@@ -414,6 +414,64 @@
       }
       return { blob: wavBlob({ getChannelData: () => y, sampleRate: sr }), unit, off };
     },
+    // partitions à plusieurs voix : notes en secondes, la voix choisie devant, les autres doucement
+    async renderPoly() {
+      const { piece, voice } = this.poly, sp = this.tempo / 160, sr = 22050;
+      const evs = [];
+      piece.voices.forEach((v, i) => { const g = voice < 0 ? 0.75 : i === voice ? 1 : 0.16; v.n.forEach(([t, d, m]) => evs.push([t / sp, d / sp, m, g])); });
+      const end = Math.max(...evs.map(e => e[0] + e[1]));
+      const n = Math.ceil((end + 2.5) * sr), x = new Float32Array(n);
+      const A = Math.floor(0.03 * sr), Rl = Math.floor(0.12 * sr);
+      for (let i = 0; i < evs.length; i++) {
+        const [t, d, m, g] = evs[i];
+        const inc = 440 * Math.pow(2, (m + this.key - 69) / 12) / sr;
+        const s0 = Math.floor((t + 0.05) * sr), len = Math.floor(d * 0.97 * sr);
+        let ph = 0;
+        for (let k = 0; k < len + Rl && s0 + k < n; k++) {
+          const env = (k < A ? k / A : k < len ? 1 - 0.25 * (k / Math.max(len, 1)) : 0.75 * Math.exp(-6 * (k - len) / Rl)) * g;
+          const tri = 4 * Math.abs(ph - Math.floor(ph + 0.5)) - 1;
+          x[s0 + k] += env * (0.5 * tri + 0.16 * Math.sin(4 * Math.PI * ph) + 0.12 * Math.sin(2 * Math.PI * ph));
+          ph += inc; if (ph >= 1) ph -= 1;
+        }
+        if (i % 80 === 79) await new Promise(res => setTimeout(res, 0));
+      }
+      let lp = 0; for (let i = 0; i < n; i++) { lp += 0.35 * (x[i] - lp); x[i] = lp; }
+      const sc = sr / 44100, combs = [1116, 1188, 1277, 1356].map(dl => ({ b: new Float32Array(Math.floor(dl * sc)), i: 0, f: 0 }));
+      const aps = [556, 441].map(dl => ({ b: new Float32Array(Math.floor(dl * sc)), i: 0 }));
+      const y = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        const inp = x[i] * 0.2; let o = 0;
+        for (const c of combs) { const v = c.b[c.i]; c.f = v * 0.6 + c.f * 0.4; c.b[c.i] = inp + c.f * 0.82; if (++c.i >= c.b.length) c.i = 0; o += v; }
+        for (const a of aps) { const v = a.b[a.i]; const w = o + v * 0.5; a.b[a.i] = w; o = v - w * 0.5; if (++a.i >= a.b.length) a.i = 0; }
+        y[i] = x[i] * 0.8 + o * 0.5;
+      }
+      return wavBlob({ getChannelData: () => y, sampleRate: sr });
+    },
+    async startPoly() {
+      const gen = ++this.gen;
+      $('#plTitle').textContent = 'Préparation du son…';
+      let blob;
+      try { blob = await this.renderPoly(); } catch (e) { console.error(e); this.fail('Le son n’a pas pu être préparé sur cet appareil.'); return; }
+      if (gen !== this.gen || !this.box) return;
+      if (this.url) URL.revokeObjectURL(this.url);
+      this.url = URL.createObjectURL(blob);
+      this.audio.src = this.url;
+      try { await this.audio.play(); } catch (e) { this.fail('Le téléphone a bloqué le son. Touchez « Reprendre » pour lancer la lecture.'); this.paused = true; $('#plPause').textContent = 'Reprendre'; return; }
+      this.paused = false;
+      $('#plTitle').textContent = this.title;
+      $('#plPause').textContent = 'Pause';
+    },
+    playPoly(box, piece, voice) {
+      this.unlock();
+      this.stop();
+      this.box = box; this.events = []; this.poly = { piece, voice };
+      this.title = piece.t + ' — ' + (voice < 0 ? 'toutes les voix' : piece.voices[voice].name);
+      $('#player').hidden = false;
+      const pb = box.querySelector('[data-act=play]');
+      pb.classList.add('playing'); pb.lastChild.textContent = 'Arrêter';
+      pb.querySelector('path').setAttribute('d', 'M3.5 3.5h9v9h-9z');
+      this.startPoly();
+    },
     async startAt(idx) {
       const gen = ++this.gen;
       cancelAnimationFrame(this.raf);
@@ -484,7 +542,7 @@
     restart() {
       if (!this.box) return;
       clearTimeout(this._rt);
-      this._rt = setTimeout(() => { if (this.box) { this.audio.pause(); this.startAt(this.idx); } }, 300);
+      this._rt = setTimeout(() => { if (this.box) { this.audio.pause(); if (this.poly) this.startPoly(); else this.startAt(this.idx); } }, 300);
     },
     stop() {
       this.gen++;
@@ -498,7 +556,7 @@
         b.classList.remove('playing'); b.lastChild.textContent = 'Jouer la partition';
         b.querySelector('path').setAttribute('d', 'M4 2.5v11l9-5.5z');
       }
-      this.box = null; this.paused = false;
+      this.box = null; this.paused = false; this.poly = null;
       $('#player').hidden = !(typeof Fold !== 'undefined' && Fold.mode === 'tabletop');
       $('#plTitle').textContent = 'Touchez « Jouer la partition » sur un chant';
     }
@@ -1479,16 +1537,30 @@
     return '<section class="part cantique' + (mine ? ' mine' : '') + '" data-toc="' + esc(it.t) + '"><div class="ph"><h3>' + esc(it.t) + '</h3></div>' +
       (it.when || badge ? '<div class="libwhen">' + esc(it.when || '') + (badge || '') + '</div>' : '') +
       (it.r && it.r.length ? '<div class="refrain"><span class="rlab">Refrain</span>' + it.r.map(esc).join('<br>') + '</div>' : '') +
-      '<ol class="couplets">' + it.c.map(v => '<li>' + v.map(esc).join('<br>') + '</li>').join('') + '</ol>' +
+      polyHTML(it.poly) + '<ol class="couplets">' + it.c.map(v => '<li>' + v.map(esc).join('<br>') + '</li>').join('') + '</ol>' +
       (it.src ? '<p class="cantsrc">' + esc(it.src) + '</p>' : '') +
       (mine ? '<div class="mcact"><button data-mc-edit="' + it.id + '">Modifier</button><button class="del" data-mc-del="' + it.id + '">Supprimer</button></div>' : '') + '</section>';
   }
   function gregHTML(it, badge) {
     return '<section class="part chantlib" data-toc="' + esc(it.lt) + '"><div class="ph"><h3>' + esc(it.lt) + '</h3><span class="alt">' + esc(it.t) + '</span></div>' +
-      '<div class="libwhen">' + esc(it.when) + (badge || '') + '</div>' + chantBlock(it.ids, it.lt) +
+      '<div class="libwhen">' + esc(it.when) + (badge || '') + '</div>' + chantBlock(it.ids, it.lt) + polyHTML(it.poly) +
       '<div class="chla">' + fmt(it.la, { lang: 'la' }) + '</div><div class="chfr" lang="fr"><div class="chfr-t">Traduction</div>' + fmt(it.fr, { lang: 'fr' }) + '</div></section>';
   }
   const showChants = () => showLib('chants');
+  // partition à plusieurs voix : choix de la voix, lecture, image gravée
+  function polyHTML(keys) {
+    if (!keys || !keys.length || !S.polyData) return '';
+    return keys.map(k => {
+      const pc = S.polyData[k]; if (!pc) return '';
+      const sel = S.polyVoice[k] !== undefined ? S.polyVoice[k] : -1;
+      return '<div class="poly" data-poly="' + esc(k) + '"><div class="poly-h">Plusieurs voix · ' + esc(pc.t) + '</div>' +
+        '<div class="poly-v" role="group" aria-label="Voix">' + ['Toutes'].concat(pc.voices.map(v => v.name)).map((n, i) => '<button data-pvoice="' + (i - 1) + '" aria-pressed="' + (sel === i - 1) + '">' + esc(n) + '</button>').join('') + '</div>' +
+        '<div class="chant-bar"><button class="play" data-act="play">' + PLAY_SVG + '<span>Jouer la partition</span></button><span class="chant-name">' + (sel < 0 ? 'Toutes les voix' : esc(pc.voices[sel].name) + ' en avant, les autres doucement') + '</span></div>' +
+        '<img class="poly-img" src="' + esc(pc.svg) + '" alt="Partition : ' + esc(pc.t) + '" loading="lazy">' +
+        '<p class="cantsrc">' + esc(pc.credit) + '</p></div>';
+    }).join('');
+  }
+  S.polyVoice = {};
 
   // ------------------------------------------------------------------ Chants et Prières : une liste de titres à chercher, puis un seul texte à la fois
   S.libSel = { chants: null, prieres: null };
@@ -1517,7 +1589,10 @@
     const isCh = kind === 'chants';
     if (!$('#view').querySelector('.librow, .libback')) $('#view').innerHTML = '<div class="loading">Chargement…</div>';
     let data;
-    try { data = await (isCh ? (S.chantLib || (S.chantLib = getJSON('data/chants_lib.json'))) : (S.prieres || (S.prieres = getJSON('data/prieres.json')))); }
+    try {
+      data = await (isCh ? (S.chantLib || (S.chantLib = getJSON('data/chants_lib.json'))) : (S.prieres || (S.prieres = getJSON('data/prieres.json'))));
+      if (isCh && !S.polyData) S.polyData = await getJSON('data/poly.json').catch(() => ({}));
+    }
     catch (e) { if (isCh) S.chantLib = null; else S.prieres = null; $('#view').innerHTML = '<div class="err">Le contenu n’a pas pu être chargé.</div>'; return; }
     if (S.sect !== kind) return;
     const items = libItems(kind, data);
@@ -1674,6 +1749,19 @@
     if (t.dataset.sect) { setSect(t.dataset.sect); return; }
     if (t.dataset.view) { if (t.dataset.view === 'avenir') { S.calSel = new Date(S.date); S.calMonth = null; } S.view = t.dataset.view; store('missel-view', S.view === 'avenir' ? 'propre' : S.view); showView(); return; }
     if (t.dataset.variant) { S.variant[iso(S.date)] = +t.dataset.variant; render(); return; }
+    const pbox = t.closest('.poly');
+    if (pbox) {
+      const k = pbox.dataset.poly, pc = S.polyData && S.polyData[k];
+      if (t.dataset.pvoice !== undefined) {
+        const v = +t.dataset.pvoice; S.polyVoice[k] = v;
+        pbox.querySelectorAll('[data-pvoice]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.pvoice === v)));
+        pbox.querySelector('.chant-name').textContent = v < 0 ? 'Toutes les voix' : pc.voices[v].name + ' en avant, les autres doucement';
+        if (Player.box === pbox) Player.playPoly(pbox, pc, v);
+        return;
+      }
+      if (t.dataset.act === 'play' && pc) { if (Player.box === pbox) { Player.stop(); return; } Player.playPoly(pbox, pc, S.polyVoice[k] !== undefined ? S.polyVoice[k] : -1); }
+      return;
+    }
     const box = t.closest('.chant');
     if (box && t.dataset.act === 'score') {
       const el = box.querySelector('.score');

@@ -134,6 +134,14 @@ body.lib-list[data-sect="chants"] .libgrp, body.lib-list[data-sect="prieres"] .l
 .libnow { display: flex; flex-wrap: wrap; gap: 6px; }
 .libnow button { border: 0; background: var(--acc); color: var(--acc-ink); border-radius: 999px; padding: 7px 14px; font: inherit; font-size: 16px; cursor: pointer; }
 .libempty { color: var(--ink-soft); text-align: center; padding: 30px 10px; }
+.poly { margin: 12px 0; padding: 10px 0 4px; border-top: 1px dashed var(--line); }
+.poly-h { font-family: var(--caps); font-size: 14px; letter-spacing: .04em; color: var(--acc); margin-bottom: 8px; }
+.poly-v { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.poly-v button { border: 1px solid var(--line); background: var(--sheet); color: var(--ink); border-radius: 999px; padding: 6px 14px; font-family: var(--caps); font-size: 15px; letter-spacing: .03em; cursor: pointer; }
+.poly-v button[aria-pressed="true"] { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); font-weight: 700; }
+.poly-img { display: block; width: 100%; height: auto; margin-top: 10px; background: #fff; border-radius: 10px; }
+:root[data-theme="dark"] .poly-img { filter: invert(.88) hue-rotate(180deg); background: #fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .poly-img { filter: invert(.88) hue-rotate(180deg); } }
 .libnote { color: var(--ink-soft); font-size: 16px; margin: -4px 6px 10px; }
 .libwhen { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-family: var(--caps); font-size: 14px; letter-spacing: .03em; color: var(--ink-soft); margin: -2px 0 10px; }
 .nowtag { background: var(--acc); color: var(--acc-ink); border-radius: 999px; padding: 1px 10px; font-weight: 700; }

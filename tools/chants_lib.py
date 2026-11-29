@@ -33,12 +33,12 @@ for sec in CHANTS:
             add_score(cid, it['la_t'] + (' · ' + nm if nm else ''))
         fr = MARIAN_TR[it['key']]['fr'] if it['key'] in MARIAN_TR else it['fr']
         items.append({'k': it['key'], 'kind': 'greg', 'ids': it['ids'], 'lt': it['la_t'], 't': it['fr_t'],
-                      'when': it['when']['fr'], 'season': it.get('season', ''), 'la': it['la'], 'fr': fr})
+                      'when': it['when']['fr'], 'season': it.get('season', ''), 'poly': it.get('poly', []), 'la': it['la'], 'fr': fr})
     groups.append({'sec': sec['sec'], 'items': items})
     if sec['sec'].startswith('Antiennes'):
         groups.append({'sec': 'Cantiques en français', 'items': [
             {'k': c['key'], 'kind': 'cant', 't': c['t'], 'when': c['when'], 'season': c.get('season', ''), 'src': c.get('src', ''),
-             'r': c.get('r'), 'c': c['c']} for c in CANTIQUES]})
+             'poly': c.get('poly', []), 'r': c.get('r'), 'c': c['c']} for c in CANTIQUES]})
 
 for b, d in buckets.items():
     json.dump(d, open(f'{DATA}/g_{b}.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))

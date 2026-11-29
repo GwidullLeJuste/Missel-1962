@@ -7,6 +7,7 @@
 - **Police EB Garamond** (PDF) : Georg Duffner et Octavio Pardo, SIL Open Font License 1.1.
 - **Cantiques français** (page Chants) : textes anciens du domaine public (XVIIIe–XIXe siècle).
 - **Traductions françaises des chants et des prières non tirées de Divinum Officium** : rédigées pour l'application.
+- **Partitions à plusieurs voix** : [Mutopia Project](https://www.mutopiaproject.org), domaine public — Tantum ergo de F. J. Haydn (Mutopia-2008/02/19-1322, Giorgio Vicario), Adeste fideles (Mutopia-2014/08/05-367, Matt Corks), Minuit chrétiens d'A. Adam (Mutopia-2005/12/09-640, Gérard Grès). Gravées avec LilyPond (polices Emmentaler, SIL OFL 1.1).
 - **Polices de l'interface** : EB Garamond, Alegreya Sans SC, Crimson Text (Google Fonts, SIL Open Font License).
 
 La lecture audio est une synthèse note par note, produite par l'application à partir des partitions.

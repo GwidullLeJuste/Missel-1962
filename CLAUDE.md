@@ -46,7 +46,7 @@ En ligne : GitHub Pages du dépôt `GwidullLeJuste/Missel-1962` (branche `main`,
 | `confidentialite.html` | Politique de confidentialité (pour les stores). |
 | `manifest.webmanifest`, `icons/` | PWA installable. |
 | `fonts/`, `pdf/` | Polices et moteur PDF locaux (hors ligne). |
-| `tools/` | `prieres.py` + `library_prayers.py` (page Prières) ; `build_standalone.py` (page autonome + sw.js) ; `sw.template.js` ; `doparse.py` (lecteur des fichiers Divinum Officium, rubriques 1960) ; `build.py` (génère `data/` depuis Divinum Officium) ; `chants.py` (génère les partitions depuis jgabc). |
+| `tools/` | `poly.py` + `mutopia/` (partitions à plusieurs voix) ; `chants_lib.py` + `library_chants.py` + `library_cantiques.py` (page Chants) ; `prieres.py` + `library_prayers.py` (page Prières) ; `build_standalone.py` (page autonome + sw.js) ; `sw.template.js` ; `doparse.py` (lecteur des fichiers Divinum Officium, rubriques 1960) ; `build.py` (génère `data/` depuis Divinum Officium) ; `chants.py` (génère les partitions depuis jgabc). |
 | `.well-known/` | Futur `assetlinks.json` pour le Play Store. |
 
 Dossier de développement dans la session Claude : `/home/user/missel` (page artifact `index.html` + `app.js` + `data/`). On le recopie dans ce dépôt (`app.js`, `index.html` → `src-page.html`) avant de reconstruire.
@@ -145,6 +145,9 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
   - Chants latins : partition + audio (respectent « Partitions / Texte seul »), texte latin + traduction **française seulement** (les traductions anglaises de `library_chants.py` ne sont pas utilisées). Groupes : antiennes à la Vierge (ton simple + ton solennel), à la Vierge, Saint-Sacrement, louange, temps liturgique.
   - Cantiques français : paroles seules (refrain + couplets numérotés), textes anciens du domaine public : Venez divin Messie, Les anges dans nos campagnes, Il est né le divin Enfant, Minuit chrétiens, Ave Maria de Lourdes, Je mets ma confiance.
   - **Mes cantiques** (en tête de la page) : cantiques ajoutés par l’utilisateur (titre, quand, refrain, couplets séparés par une ligne vide), gardés **seulement sur le téléphone** (localStorage, clé `missel-mescantiques`) : ajouter / modifier / supprimer (`openMc`, `mcDelete`, `<dialog id="mcDlg">`). Sert pour les cantiques encore protégés par le droit d’auteur (ex. *Chez nous soyez Reine*) qu’on ne peut pas publier dans l’app.
+  - **Partitions à plusieurs voix** (`data/poly.json` + `data/poly_<clé>.svg`, champ `poly` des chants) : Tantum ergo de Haydn (S/A/T/B), Adeste fideles à 4 voix (nouveau chant, temps de Noël), Minuit chrétiens d’Adam (Chant / Piano). Boutons de voix (« Toutes » ou une voix en avant, les autres doucement), lecture par `Player.playPoly` / `renderPoly` (notes en secondes, même synthèse). Pas de surlignage des notes (image fixe).
+    - Fabrication : sources Mutopia dans `tools/mutopia/<id>/` (`.mid` d’origine + `.conv.ly` = fichier passé par `convert-ly`, largeur fixe retirée, `\paper` 110 mm ajouté ; deux réparations pour LilyPond 2.24 : `\RemoveEmptyStaffContext` → `\Staff \RemoveEmptyStaves`, bloc Scheme inutilisé « Bogen » supprimé dans Minuit). Puis `lilypond -dno-point-and-click` → PDF → `pdftocairo -svg`, puis `python3 tools/poly.py <dossier> data` (lit les voix dans le MIDI ; aigus de Haydn −12 ; Adeste : accords séparés en deux voix par portée).
+    - Ludwig a autorisé LilyPond (outil, non embarqué : la licence GPL ne s’applique pas aux partitions produites).
   - Badge « En ce moment » : `chantSeasons()` (antienne mariale du temps, Avent, Noël, Carême, Pâques, Pentecôte), d’après la date affichée.
   - `cleanGabc()` retire les rappels sans notes (« R/. Parce. », « Repetitur ») qui cassaient la gravure (transform NaN).
 
@@ -172,7 +175,8 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
 | Cantiques français de la page Chants | textes anciens, domaine public | oui |
 | Traductions et prières rédigées pour l’app | créées pour le projet | oui |
 | LilyPond (outil de gravure, **pas embarqué dans l’app**) | GPL-3 pour le programme ; polices Emmentaler en OFL 1.1 | oui : les partitions produites ne sont pas soumises à la GPL |
-| Mutopia : Tantum ergo (Haydn, id 1322), Tantum ergo (Schubert, id 1553), Adeste fideles (id 367), Minuit chrétiens (Adam, id 640) | domaine public | oui (pas encore intégrées) |
+| Mutopia : Tantum ergo (Haydn, id 1322), Adeste fideles (id 367), Minuit chrétiens (Adam, id 640) | domaine public | oui — intégrées (partitions à plusieurs voix) |
+| Mutopia : Tantum ergo (Schubert, id 1553) | domaine public | oui — non intégrée (partition avec orchestre, trop grande pour un téléphone) |
 | Mutopia CC BY / CC BY-SA | attribution / partage à l’identique | CC BY oui avec crédit ; CC BY-SA à éviter dans l’app ; NC interdit |
 | « Mes cantiques » (saisis par l’utilisateur, restent sur son téléphone) | usage privé | rien n’est publié |
 
