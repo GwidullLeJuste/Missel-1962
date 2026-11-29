@@ -1,0 +1,139 @@
+# CLAUDE.md — Missel 1962
+
+## Règle de travail (à respecter à chaque fois)
+
+- **Ne jamais faire `git push` sans l'accord explicite de Ludwig, demandé à chaque fois.** Il teste d'abord sur son téléphone. Faire le commit en local, donner le moyen de tester (lien de l'artifact claude.ai, voir plus bas), puis demander « Je pousse sur GitHub ? » et attendre le oui.
+- Répondre en français, simplement.
+
+## But de l'application
+
+Missel de la messe traditionnelle selon le **missel romain de 1962** (rubriques de 1960) :
+
+- à l'ouverture, la messe du jour, puis les messes à venir (onglet « À venir ») ;
+- texte complet en latin + traduction : fr, en, it, es, pt, pl, nl. La langue du téléphone est choisie automatiquement, et on peut la changer dans les réglages ;
+- partitions grégoriennes de tout le propre et de tout l'ordinaire : Asperges/Vidi aquam, Kyrie, Gloria, Credo, dialogue de la préface, Sanctus, Agnus, Ite/Deo gratias ;
+- bouton « Jouer la partition » : audio avec la note en cours surlignée ;
+- export PDF de la messe entière (choix Télécharger / Partager / Imprimer) ;
+- couleur d'accent = couleur liturgique du jour ;
+- thème Auto/Clair/Sombre ;
+- gestes du fidèle (signes de croix…) en 7 langues ;
+- fonctionne entièrement hors ligne (PWA), avec une mise en page tablette, une détection des téléphones pliants et une page montre.
+
+En ligne : GitHub Pages du dépôt `GwidullLeJuste/Missel-1962` (branche `main`, racine).
+
+## Stack technique
+
+- **Pas de framework, pas de bundler, pas de npm.** HTML + CSS + JavaScript « vanilla » dans des IIFE.
+- **Exsurge** (`exsurge.min.js`) : dessine les partitions GABC en SVG.
+- **pdfmake** (`pdf/pdfmake.min.js`, octets non ASCII échappés) + police EB Garamond TTF (`pdf/`).
+- **Polices** locales en woff2 (`fonts/`) : EB Garamond, Alegreya Sans SC. Aucun appel à Google.
+- **Service worker** (`sw.js`, généré depuis `tools/sw.template.js`).
+- **Python 3** pour les outils de génération des données et de la version autonome.
+
+## Architecture et dossiers
+
+| Chemin | Rôle |
+|---|---|
+| `src-page.html` | **Source de la page** (même fichier que la page artifact claude.ai). C'est ici qu'on modifie le HTML/CSS. |
+| `index.html` | **Généré** par `tools/build_standalone.py` à partir de `src-page.html`. Ne pas éditer à la main. |
+| `sw.js` | **Généré** (versions et liste des fichiers en cache calculées par hachage). Ne pas éditer à la main. |
+| `app.js` | Toute l'application : état `S`, fusion latin/traduction (`mass()`), mise en forme (`fmt`), construction de la messe (`buildMass` : Gloria, Credo, préface), vues Propre / Messe entière / À venir, partitions (`renderScore`, `paintSvg`), lecteur audio (`Player`), export PDF (`exportPDF`, `pdfAction`), en-tête qui se cache (`Head`), menu déroulant des parties + recherche, détection des pliants, thème, langue. |
+| `calendar.js` | `Calendar1962` : Pâques, semaines, fêtes fixes, transferts, préséance de 1960. `computeDay(date)` → `{winner, commemorations, classe, color, title, season, …}`. |
+| `data/` | Données générées (environ 25 Mo). `calendar.json` ; `chants.json` (association messe → chants, ordinaire, `extra`) ; `g_*.json` (GABC des partitions) ; `m_*.json` (textes latins par saison/sanctoral) ; `v_<langue>_*.json` (traductions) ; `t_<langue>.json` (titres des messes) ; `o_<langue>.json` (ordinaire). |
+| `montre.html` | Page montre (petits écrans ronds, fond noir). |
+| `confidentialite.html` | Politique de confidentialité (pour les stores). |
+| `manifest.webmanifest`, `icons/` | PWA installable. |
+| `fonts/`, `pdf/` | Polices et moteur PDF locaux (hors ligne). |
+| `tools/` | `build_standalone.py` (page autonome + sw.js) ; `sw.template.js` ; `doparse.py` (lecteur des fichiers Divinum Officium, rubriques 1960) ; `build.py` (génère `data/` depuis Divinum Officium) ; `chants.py` (génère les partitions depuis jgabc). |
+| `.well-known/` | Futur `assetlinks.json` pour le Play Store. |
+
+Dossier de développement dans la session Claude : `/home/user/missel` (page artifact `index.html` + `app.js` + `data/`). On le recopie dans ce dépôt (`app.js`, `index.html` → `src-page.html`) avant de reconstruire.
+
+## Conventions de code
+
+- JavaScript vanilla, `const`/`let`, fonctions courtes, sélecteur `$()`. Le texte de l'interface est en français ; les titres de sections sont traduits par le dictionnaire `H` / `T()`.
+- Couleurs uniquement par des variables CSS sur `:root` : `--acc`, `--acc-soft`, `--lit-<couleur>`, `--ink`, `--paper`, `--sheet`, `--line`. Elles sont redéfinies pour le mode sombre (`prefers-color-scheme` + `[data-theme]`).
+- Interface mobile d'abord : marge latérale de 16 px, pas de défilement horizontal, `font-size` ≥ 16 px sur les champs (sinon iOS zoome).
+- Rubriques affichées dans la langue du lecteur, jamais en latin seul. Écrire « Credo », jamais « Profession de foi ».
+- Toute ressource doit être locale (hors ligne). Les scripts sont versionnés par `?v=hash` (fait par le build).
+- Après un changement de la page ou d'`app.js` : **toujours relancer** `python3 tools/build_standalone.py src-page.html`.
+- Messages de commit en français, décrivant le changement pour l'utilisateur.
+
+## Commandes
+
+```bash
+# Reconstruire index.html + sw.js après une modification
+python3 tools/build_standalone.py src-page.html
+
+# Lancer en local
+python3 -m http.server 8765        # puis http://localhost:8765/
+
+# Vérifier la syntaxe JS
+node -e "new Function(require('fs').readFileSync('app.js','utf8'))"
+
+# Tester dans un vrai navigateur (Chromium + Playwright déjà installés dans la session cloud)
+#   viewport téléphone 390×844, locale fr-FR ; vérifier qu'il n'y a pas d'erreur pageerror/console
+#   et faire des captures (#ddBtn, #q, onglets, bouton PDF…).
+
+# Vérifier le déploiement GitHub Pages après un push (seulement après accord)
+gh api repos/GwidullLeJuste/Missel-1962/actions/runs --jq '.workflow_runs[0] | .head_sha[0:7]+" "+.status+" "+(.conclusion//"")'
+```
+
+**Tester sur le téléphone avant de pousser :** publier la page de `/home/user/missel` comme artifact claude.ai (même lien à chaque fois, fichier `app.js` joint), puis ouvrir ce lien sur le téléphone. Il n'y a pas de tests automatiques dans le dépôt.
+
+Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sources Divinum Officium et jgabc téléchargées dans le scratchpad. Les chemins sont en dur en tête des scripts et sont à adapter.
+
+## Décisions importantes (et pourquoi)
+
+- **Sources libres** : textes de Divinum Officium (MIT), partitions jgabc (domaine public). Les textes sont analysés en Python (conditions, `@ref`, commun, prières `$`), car l'exécution de leur Perl n'était pas possible.
+- **Calendrier 1962 maison** (`calendar.js`) : il est autonome et hors ligne, et il applique la préséance de 1960.
+- **Préfaces : uniquement les 15 du missel de 1962** (liste `P1962` : Communis, Trinitate, Nat, Epi, Quad, Quad5, Pasch, Asc, Spiritu, Maria, Joseph, Apostolis, Defunctorum, Cord, Regis).
+  - Les dimanches de l'Avent prennent la préface de la Trinité, et les féries la préface commune. **Il n'y a pas de préface de l'Avent en 1962 :** Ludwig l'a confirmé, ne pas la rajouter.
+  - La Fête-Dieu prend la préface de Noël.
+  - Les lignes « (rubrica …) » des données DO sont ignorées.
+- **Audio** : les échantillons sont synthétisés en JS directement dans un Float32Array (triangle + sinus, réverbération), encodés en WAV et joués par un élément `<audio>`. C'est le seul moyen qui sonne sur iPhone en mode silencieux. `OfflineAudioContext` était trop lent (Credo ≈ 20 s).
+- **Partitions en mode sombre** : `paintSvg` impose un `fill` explicite, et les partitions sont redessinées à chaque changement de thème.
+- **PDF** :
+  - couleurs foncées imprimables (`PDF_COL`), même en noir et blanc ;
+  - accent = couleur liturgique, pas de rouge ;
+  - deux colonnes séparées par un trait vertical ;
+  - partitions converties en PNG avec la police `MisselPrint` intégrée, pour que les paroles tombent sous les bonnes notes ;
+  - nom de fichier en ASCII ;
+  - choix Télécharger / Partager / Imprimer, parce que sur Android le simple « télécharger » ouvrait le partage.
+- **Mises à jour sur Android** :
+  - scripts versionnés ;
+  - `updateViaCache: 'none'`, et `reg.update()` au retour sur l'app ;
+  - le service worker envoie `updated`, la page se recharge et affiche le toast « Mise à jour installée » ;
+  - cache du code séparé du cache des données (25 Mo), pour ne pas tout retélécharger.
+- **Arabe libanais retiré** (il buguait, à la demande de Ludwig).
+- **Parties de la messe** : un menu déroulant (bouton + liste) remplace la bande horizontale. Il est caché sur tablette (≥ 1000 px), où le sommaire est dans la colonne de gauche.
+- **Recherche** : elle ignore les accents et les majuscules (æ = ae, œ = oe) et surligne avec `<mark class="hit">` dans l'onglet ouvert. Elle ouvre les `<details>` qui contiennent un résultat.
+- **Pliants** : `viewport.segments` / `devicePosture` ajoutent les classes `fold-book` (latin | traduction de part et d'autre de la charnière) et `fold-tabletop` (lecteur en bas).
+
+## Ce qui est fini
+
+- Calendrier 1962 complet. Messe du jour et messes à venir.
+- Textes latin + 7 traductions. Titres des messes traduits. Rubriques et gestes traduits.
+- Partitions de tout le propre et de l'ordinaire, avec lecture audio et surlignage des notes.
+- Modes « Partitions » / « Texte seul ». Affichage Latin / Les deux / Traduction.
+- Thème Auto/Clair/Sombre. Accent liturgique.
+- Export PDF (télécharger / partager / imprimer).
+- PWA hors ligne et mises à jour automatiques. Tablette, pliants, montre.
+- Menu déroulant des parties + barre de recherche (commit 89e3cfb).
+
+## Ce qui reste à faire
+
+- Publication sur les stores (voir README) :
+  - Play Store : paquet PWABuilder, `assetlinks.json` (il faut un domaine personnalisé ou un dépôt `*.github.io`) et le test fermé de 14 jours ;
+  - App Store : il faut un Mac + Xcode.
+- Vraie application de montre (Apple Watch / Wear OS) : pour l'instant, il n'y a que `montre.html`.
+- Rendre les chemins de `tools/build.py` / `chants.py` / `doparse.py` configurables (ils sont en dur, vers le scratchpad de la session).
+- Éventuellement : enregistrements réels (les audios Una Voce n'ont pas été intégrés).
+
+## Bugs connus / limites
+
+- **Recherche en mode Partitions** : le latin chanté sous les notes fait partie du SVG et n'est pas trouvé. Les traductions le sont. En « Texte seul », tout est trouvé.
+- L'audio est une synthèse (pas une voix), avec un tempo et un rythme simplifiés.
+- Le mode pliant ne s'active que si le navigateur expose `viewport.segments` / `devicePosture` (Chrome Android). Ailleurs, la mise en page est normale.
+- Le premier lancement doit se faire avec du réseau (environ 30 Mo mis en cache) avant de marcher hors ligne.
+- `montre.html` affiche la date en français quelle que soit la langue choisie.
