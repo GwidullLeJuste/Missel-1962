@@ -1473,13 +1473,14 @@
   // barre du haut : cachée quand on descend dans le texte, revient quand on remonte
   const Head = {
     el: document.querySelector('.top'), last: 0, until: 0,
-    hide() { if (!$('#sheet').hidden) return; this.el.classList.add('hide'); },
-    show() { this.el.classList.remove('hide'); },
+    nav: document.querySelector('.tabs'),
+    hide() { if (!$('#sheet').hidden) return; this.el.classList.add('hide'); if (this.nav) this.nav.classList.add('hide'); },
+    show() { this.el.classList.remove('hide'); if (this.nav) this.nav.classList.remove('hide'); },
     lock(ms) { this.until = Date.now() + ms; },
     onScroll() {
       const y = window.scrollY, dy = y - this.last;
       if (Date.now() < this.until) { this.last = y; return; }
-      if (y < 80) this.show();
+      if (y < 80 || y + window.innerHeight >= document.documentElement.scrollHeight - 40) this.show();
       else if (dy > 6) this.hide();
       else if (dy < -10) this.show();
       this.last = y;
