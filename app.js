@@ -1,4 +1,4 @@
-/* Missel 1962 — application */
+/* Missa est — application */
 (function () {
   'use strict';
   const $ = s => document.querySelector(s);
@@ -1238,7 +1238,7 @@
       off.querySelectorAll(':scope > section').forEach(secEl => content.push(...blocks(secEl, acc, imgs)));
       const doc = {
         pageSize: 'A4', pageMargins: [40, 44, 40, 48],
-        info: { title: (titleV || titleLa) + ' — ' + dateTxt, author: 'Missel 1962' },
+        info: { title: (titleV || titleLa) + ' — ' + dateTxt, author: 'Missa est' },
         defaultStyle: { font: 'Garamond', fontSize: 10.5, lineHeight: 1.18 },
         content,
         footer: (cur, tot) => ({ columns: [{ text: (titleV || titleLa) + ' · ' + dateTxt, fontSize: 8, color: '#888' }, { text: cur + ' / ' + tot, alignment: 'right', fontSize: 8, color: '#888' }], margin: [40, 16, 40, 0] }),

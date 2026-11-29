@@ -1,4 +1,4 @@
-# CLAUDE.md — Missel 1962
+# CLAUDE.md — Missa est (missel de 1962)
 
 ## Règle de travail (à respecter à chaque fois)
 
@@ -85,6 +85,8 @@ gh api repos/GwidullLeJuste/Missel-1962/actions/runs --jq '.workflow_runs[0] | .
 Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sources Divinum Officium et jgabc téléchargées dans le scratchpad. Les chemins sont en dur en tête des scripts et sont à adapter.
 
 ## Décisions importantes (et pourquoi)
+
+- **Nom de l’application : « Missa est »** (demandé par Ludwig). Il apparaît dans la page (`<title>`, `.brand`), le manifeste, `apple-mobile-web-app-title` (dans `tools/build_standalone.py`), `montre.html`, `confidentialite.html`, l’auteur des PDF et le README. Le dépôt GitHub garde son nom `Missel-1962`.
 
 - **Sources libres** : textes de Divinum Officium (MIT), partitions jgabc (domaine public). Les textes sont analysés en Python (conditions, `@ref`, commun, prières `$`), car l'exécution de leur Perl n'était pas possible.
 - **Calendrier 1962 maison** (`calendar.js`) : il est autonome et hors ligne, et il applique la préséance de 1960.
