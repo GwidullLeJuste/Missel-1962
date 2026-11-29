@@ -1032,7 +1032,15 @@
         const L = la ? blocks(la, acc, imgs) : [], F = fr ? blocks(fr, acc, imgs) : [];
         if (S.lang === 'la') out.push({ stack: L });
         else if (S.lang === 'fr') out.push({ stack: F.length ? F : L });
-        else out.push({ columns: [{ width: '*', stack: L }, { width: '*', stack: F, color: '#333' }], columnGap: 16, margin: [0, 0, 0, 4] });
+        else out.push({
+          // deux colonnes séparées par un trait vertical dans la couleur du jour
+          table: { widths: ['*', '*'], body: [[{ stack: L }, { stack: F, color: '#333' }]] },
+          layout: {
+            hLineWidth: () => 0, vLineWidth: i => (i === 1 ? 2.2 : 0), vLineColor: () => acc,
+            paddingLeft: i => (i === 1 ? 13 : 0), paddingRight: i => (i === 0 ? 13 : 0),
+            paddingTop: () => 2, paddingBottom: () => 3,
+          },
+        });
       } else if (cl.contains('chant')) {
         const im = imgs.get(n);
         if (im) out.push({ image: im.data, width: Math.min(515, im.w * 0.72), margin: [0, 4, 0, 6], unbreakable: true });
