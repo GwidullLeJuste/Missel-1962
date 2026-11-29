@@ -131,6 +131,11 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
   - en paysage, elle passe à la verticale sur le bord droit (le contenu garde une marge à droite) ;
   - barre du haut au même style (carte flottante arrondie, boutons en pilule) ; dans la section Messe, elle contient le choix Propre / Messe entière / À venir (`.vseg`) ; sur tablette, le sommaire latéral démarre sous elle (`--head-h`).
 - **À venir = calendrier** (`upcomingHTML()`) : grille du mois (L→D, barre de la couleur liturgique sous chaque jour, dimanches et fêtes de Ire/IIe classe en gras, aujourd’hui entouré), flèches mois précédent/suivant (`data-calnav`), détail du jour touché (`data-cal`, `S.calSel`, `S.calMonth`) avec « Voir la messe », puis la liste des dimanches et fêtes de Ire classe du mois. Dans cette vue, le menu des parties, la recherche, la carte du jour et « Partitions / Texte seul » sont masqués (`body[data-view="avenir"]`). Ne pas utiliser la classe `.big` (déjà prise par le texte).
+- **Chants et Prières se consultent sans faire défiler** (`showLib(kind)`, `libItems`, `S.libCat`, `S.libSel`) :
+  - accueil : « En ce moment » (chants) puis quelques **catégories** (tuiles) ; dans une catégorie, la liste courte des titres ; un titre ouvre **un seul texte**, avec un bouton retour ;
+  - la **recherche du haut** (« Rechercher un chant / une prière ») filtre les titres puis le texte ; le menu des parties est masqué dans ces deux sections ;
+  - toucher à nouveau l’onglet du bas revient à l’accueil de la section ;
+  - les interrupteurs « Traduction française » (chants) / « Traduction latine » (prières) sont sous le texte ouvert.
 - **Prières** : `data/prieres.json` (24 prières), fabriqué par `tools/prieres.py` à partir de `tools/library_prayers.py` (Ave, Gloria, Credo et leurs traductions repris de Divinum Officium ; le Notre Père latin aussi, mais son texte français est celui donné par Ludwig, prioritaire sur Divinum Officium) ; affichage par `showPrieres()`.
   - Texte dans la langue de l’application : fr et en complets ; it/es/pt/pl/nl seulement pour signe de croix, Pater, Ave, Gloria, Credo, sinon repli sur l’anglais.
   - Interrupteur « Traduction latine » : latin en gris sous chaque prière (clé `missel-prla`).

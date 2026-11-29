@@ -1352,6 +1352,7 @@
     Q.hits = []; Q.i = -1;
   }
   function runSearch(jump) {
+    if (S.sect === 'chants' || S.sect === 'prieres') { if (jump) { S.libSel[S.sect] = null; showLib(S.sect); } return; }
     clearSearch();
     const raw = ($('#q').value || '').trim();
     const qn = $('#qn');
@@ -1420,8 +1421,10 @@
     document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.sect === s)));
     window.scrollTo({ top: 0, behavior: same ? 'smooth' : 'auto' });
     Head.show();
-    if (same) return;
+    if (same) { if (s !== 'messe' && (S.libSel[s] || S.libCat[s])) { S.libSel[s] = null; S.libCat[s] = null; $('#q').value = ''; showLib(s); } return; }
     closeDD();
+    clearSearch(); $('#q').value = ''; $('#qn').textContent = ''; $('#qPrev').hidden = $('#qNext').hidden = true;
+    $('#q').placeholder = s === 'chants' ? 'Rechercher un chant…' : s === 'prieres' ? 'Rechercher une prière…' : 'Rechercher…';
     if (s === 'messe') { showView(); setHeadH(); return; }
     Player.stop();
     const d = SECTS[s];
@@ -1441,30 +1444,12 @@
     store('missel-prla', on ? '1' : '0');
     const c = $('#prLa'); if (c) c.checked = on;
   }
-  async function showPrieres() {
-    $('#view').innerHTML = '<div class="loading">Chargement des prières…</div>';
-    let data;
-    try { data = await (S.prieres || (S.prieres = getJSON('data/prieres.json'))); }
-    catch (e) { S.prieres = null; $('#view').innerHTML = '<div class="err">Les prières n’ont pas pu être chargées.</div>'; return; }
-    if (S.sect !== 'prieres') return;
-    const laOn = store('missel-prla') === '1';
-    document.body.classList.toggle('pr-la', laOn);
-    let h = '<label class="prtoggle"><span>Traduction latine<small>En gris, sous chaque prière.</small></span><input type="checkbox" id="prLa" role="switch"' + (laOn ? ' checked' : '') + '><i aria-hidden="true"></i></label>';
-    for (const g of data) {
-      h += '<h2 class="libgrp">' + esc(g.sec) + '</h2>';
-      for (const it of g.items) {
-        h += '<section class="part prayer" data-toc="' + esc(pick(it.t)) + '"><div class="ph"><h3>' + esc(pick(it.t)) + '</h3></div>' +
-          '<div class="prv" lang="' + vlAttr() + '">' + fmt(pick(it.tr), { lang: 'fr' }) + '</div>' +
-          (it.la ? '<div class="prl">' + (it.lt ? '<div class="prl-t">' + esc(it.lt) + '</div>' : '') + fmt(it.la, { lang: 'la' }) + '</div>' : '') +
-          '</section>';
-      }
-    }
-    $('#view').innerHTML = h;
-    $('#prLa').onchange = e => setPrLa(e.target.checked);
-    afterView();
-    if (($('#q').value || '').trim().length >= 2) runSearch(false);
-    setHeadH();
+  function prayerHTML(it) {
+    return '<section class="part prayer" data-toc="' + esc(pick(it.t)) + '"><div class="ph"><h3>' + esc(pick(it.t)) + '</h3></div>' +
+      '<div class="prv" lang="' + vlAttr() + '">' + fmt(pick(it.tr), { lang: 'fr' }) + '</div>' +
+      (it.la ? '<div class="prl">' + (it.lt ? '<div class="prl-t">' + esc(it.lt) + '</div>' : '') + fmt(it.la, { lang: 'la' }) + '</div>' : '') + '</section>';
   }
+  const showPrieres = () => showLib('prieres');
 
   // ------------------------------------------------------------------ page des chants (chants grégoriens + cantiques français)
   function easterOf(y) {
@@ -1490,44 +1475,104 @@
     if (dfe >= 49 && dfe <= 55) set.add('pent');
     return set;
   }
-  async function showChants() {
-    $('#view').innerHTML = '<div class="loading">Chargement des chants…</div>';
-    let data;
-    try { data = await (S.chantLib || (S.chantLib = getJSON('data/chants_lib.json'))); }
-    catch (e) { S.chantLib = null; $('#view').innerHTML = '<div class="err">Les chants n’ont pas pu être chargés.</div>'; return; }
-    if (S.sect !== 'chants') return;
-    const now = chantSeasons(S.date || new Date());
-    const cantHTML = (it, mine) => '<section class="part cantique' + (mine ? ' mine' : '') + '" data-toc="' + esc(it.t) + '"' + (mine ? ' id="mc-' + it.id + '"' : '') + '><div class="ph"><h3>' + esc(it.t) + '</h3></div>' +
-      (it.when || badge(it) ? '<div class="libwhen">' + esc(it.when || '') + badge(it) + '</div>' : '') +
+  function cantHTML(it, mine, badge) {
+    return '<section class="part cantique' + (mine ? ' mine' : '') + '" data-toc="' + esc(it.t) + '"><div class="ph"><h3>' + esc(it.t) + '</h3></div>' +
+      (it.when || badge ? '<div class="libwhen">' + esc(it.when || '') + (badge || '') + '</div>' : '') +
       (it.r && it.r.length ? '<div class="refrain"><span class="rlab">Refrain</span>' + it.r.map(esc).join('<br>') + '</div>' : '') +
       '<ol class="couplets">' + it.c.map(v => '<li>' + v.map(esc).join('<br>') + '</li>').join('') + '</ol>' +
       (it.src ? '<p class="cantsrc">' + esc(it.src) + '</p>' : '') +
       (mine ? '<div class="mcact"><button data-mc-edit="' + it.id + '">Modifier</button><button class="del" data-mc-del="' + it.id + '">Supprimer</button></div>' : '') + '</section>';
-    const badge = it => it.season && now.has(it.season) ? '<span class="nowtag">En ce moment</span>' : '';
-    const mine = mcLoad();
-    const trOn = store('missel-chtr') !== '0';
-    document.body.classList.toggle('ch-tr', trOn);
-    let h = '<label class="prtoggle"><span>Traduction française<small>En gris, sous le texte latin de chaque chant.</small></span><input type="checkbox" id="chTr" role="switch"' + (trOn ? ' checked' : '') + '><i aria-hidden="true"></i></label>' +
-      '<h2 class="libgrp">Mes cantiques</h2><p class="libnote">Ajoutez les cantiques de votre paroisse : ils restent seulement sur ce téléphone.</p>' +
-      '<button class="mcadd" data-mc-add="1">+ Ajouter un cantique</button>' + mine.map(it => cantHTML(it, true)).join('');
-    for (const g of data) {
-      h += '<h2 class="libgrp">' + esc(g.sec) + '</h2>';
-      if (g.sec.startsWith('Antiennes')) h += '<p class="libnote">À la fin de la messe ou des complies, on chante l’antienne du temps de l’année.</p>';
-      for (const it of g.items) {
-        if (it.kind === 'greg') {
-          h += '<section class="part chantlib" data-toc="' + esc(it.lt) + '"><div class="ph"><h3>' + esc(it.lt) + '</h3><span class="alt">' + esc(it.t) + '</span></div>' +
-            '<div class="libwhen">' + esc(it.when) + badge(it) + '</div>' + chantBlock(it.ids, it.lt) +
-            '<div class="chla">' + fmt(it.la, { lang: 'la' }) + '</div><div class="chfr" lang="fr"><div class="chfr-t">Traduction</div>' + fmt(it.fr, { lang: 'fr' }) + '</div></section>';
-        } else h += cantHTML(it, false);
-      }
+  }
+  function gregHTML(it, badge) {
+    return '<section class="part chantlib" data-toc="' + esc(it.lt) + '"><div class="ph"><h3>' + esc(it.lt) + '</h3><span class="alt">' + esc(it.t) + '</span></div>' +
+      '<div class="libwhen">' + esc(it.when) + (badge || '') + '</div>' + chantBlock(it.ids, it.lt) +
+      '<div class="chla">' + fmt(it.la, { lang: 'la' }) + '</div><div class="chfr" lang="fr"><div class="chfr-t">Traduction</div>' + fmt(it.fr, { lang: 'fr' }) + '</div></section>';
+  }
+  const showChants = () => showLib('chants');
+
+  // ------------------------------------------------------------------ Chants et Prières : une liste de titres à chercher, puis un seul texte à la fois
+  S.libSel = { chants: null, prieres: null };
+  S.libCat = { chants: null, prieres: null };
+  const normQ = t => [...String(t || '')].map(normCh).join('');
+  const flat = v => Array.isArray(v) ? v.map(flat).join(' ') : String(v || '');
+  function libItems(kind, data) {
+    const items = [];
+    if (kind === 'prieres') {
+      for (const g of data) for (const it of g.items)
+        items.push({ key: it.k, grp: g.sec, title: pick(it.t), sub: it.lt || '', text: flat(pick(it.tr)) + ' ' + flat(it.la), html: () => prayerHTML(it) });
+      return items;
     }
+    const now = chantSeasons(S.date || new Date());
+    const badge = it => it.season && now.has(it.season) ? '<span class="nowtag">En ce moment</span>' : '';
+    for (const it of mcLoad())
+      items.push({ key: 'mc-' + it.id, grp: 'Mes cantiques', title: it.t, sub: it.when || '', text: flat(it.r) + ' ' + flat(it.c), html: () => cantHTML(it, true) });
+    for (const g of data) for (const it of g.items) {
+      const b = badge(it);
+      if (it.kind === 'greg') items.push({ key: it.k, grp: g.sec, title: it.lt, sub: it.t + ' · ' + it.when, now: !!b, text: flat(it.la) + ' ' + flat(it.fr), html: () => gregHTML(it, b) });
+      else items.push({ key: it.k, grp: g.sec, title: it.t, sub: it.when, now: !!b, text: flat(it.r) + ' ' + flat(it.c), html: () => cantHTML(it, false, b) });
+    }
+    return items;
+  }
+  async function showLib(kind) {
+    const isCh = kind === 'chants';
+    if (!$('#view').querySelector('.librow, .libback')) $('#view').innerHTML = '<div class="loading">Chargement…</div>';
+    let data;
+    try { data = await (isCh ? (S.chantLib || (S.chantLib = getJSON('data/chants_lib.json'))) : (S.prieres || (S.prieres = getJSON('data/prieres.json')))); }
+    catch (e) { if (isCh) S.chantLib = null; else S.prieres = null; $('#view').innerHTML = '<div class="err">Le contenu n’a pas pu être chargé.</div>'; return; }
+    if (S.sect !== kind) return;
+    const items = libItems(kind, data);
+    const sel = items.find(x => x.key === S.libSel[kind]);
     Player.stop();
+    $('#qn').textContent = ''; $('#qPrev').hidden = $('#qNext').hidden = true;
+    let h;
+    const q0 = ($('#q').value || '').trim();
+    document.body.classList.toggle('lib-list', !sel);
+    if (sel) {
+      // un seul texte, avec retour à la liste
+      const on = isCh ? store('missel-chtr') !== '0' : store('missel-prla') === '1';
+      document.body.classList.toggle(isCh ? 'ch-tr' : 'pr-la', on);
+      const showTg = !isCh || sel.html().includes('chfr');
+      h = '<button class="libback" data-lib-back="1">‹ ' + (S.libCat[kind] && !q0 ? esc(S.libCat[kind]) : (isCh ? 'Tous les chants' : 'Toutes les prières')) + '</button>' + sel.html() +
+        (showTg ? '<label class="prtoggle"><span>' + (isCh ? 'Traduction française' : 'Traduction latine') + '<small>' + (isCh ? 'En gris, sous le texte latin.' : 'En gris, sous la prière.') + '</small></span><input type="checkbox" id="libTg" role="switch"' + (on ? ' checked' : '') + '><i aria-hidden="true"></i></label>' : '');
+      $('#view').innerHTML = h;
+      const tg = $('#libTg');
+      if (tg) tg.onchange = e => { document.body.classList.toggle(isCh ? 'ch-tr' : 'pr-la', e.target.checked); store(isCh ? 'missel-chtr' : 'missel-prla', e.target.checked ? '1' : '0'); };
+      afterView();
+      setHeadH();
+      return;
+    }
+    // sans recherche : les catégories (quelques boutons) ; dans une catégorie : ses titres ; avec recherche : les résultats
+    const q = normQ(($('#q').value || '').trim());
+    const cat = S.libCat[kind];
+    const rows = list => '<div class="liblist">' + list.map(x => '<button class="librow" data-lib-open="' + esc(x.key) + '"><span class="lt">' + esc(x.title) + (x.now ? '<span class="nowtag">En ce moment</span>' : '') + '</span>' + (x.sub ? '<span class="ls">' + esc(x.sub) + '</span>' : '') + '</button>').join('') + '</div>';
+    h = '';
+    if (q) {
+      const shown = items.filter(x => normQ(x.title + ' ' + x.sub).includes(q)).concat(items.filter(x => !normQ(x.title + ' ' + x.sub).includes(q) && normQ(x.text).includes(q)));
+      $('#qn').textContent = shown.length + (shown.length > 1 ? ' résultats' : ' résultat');
+      h = shown.length ? rows(shown) : '<p class="libempty">Aucun résultat pour « ' + esc($('#q').value.trim()) + ' ».</p>';
+    } else if (cat) {
+      const list = items.filter(x => x.grp === cat);
+      h = '<button class="libback" data-lib-cat="">‹ ' + (isCh ? 'Tous les chants' : 'Toutes les prières') + '</button><h2 class="libgrp">' + esc(cat) + '</h2>' +
+        (cat === 'Mes cantiques' ? '<button class="mcadd" data-mc-add="1">+ Ajouter un cantique</button>' : '') +
+        (list.length ? rows(list) : '<p class="libempty">Aucun cantique ajouté pour l’instant.</p>');
+    } else {
+      const now = items.filter(x => x.now);
+      if (now.length) h += '<h2 class="libgrp">En ce moment</h2><div class="libnow">' + now.map(x => '<button data-lib-open="' + esc(x.key) + '">' + esc(x.title) + '</button>').join('') + '</div>';
+      const cats = [];
+      for (const x of items) if (!cats.includes(x.grp)) cats.push(x.grp);
+      if (isCh && !cats.includes('Mes cantiques')) cats.unshift('Mes cantiques');
+      h += '<h2 class="libgrp">' + (isCh ? 'Catégories' : 'Prières') + '</h2><div class="libcats">' + cats.map(c => {
+        const n = items.filter(x => x.grp === c).length;
+        return '<button class="libcat" data-lib-cat="' + esc(c) + '"><span>' + esc(c) + ' <b>' + n + '</b></span></button>';
+      }).join('') + '</div><p class="libnote libhint">Ou tapez un mot dans « Rechercher » en haut.</p>';
+    }
     $('#view').innerHTML = h;
-    $('#chTr').onchange = e => { document.body.classList.toggle('ch-tr', e.target.checked); store('missel-chtr', e.target.checked ? '1' : '0'); };
     afterView();
-    if (($('#q').value || '').trim().length >= 2) runSearch(false);
     setHeadH();
   }
+  function openLib(key) { S.libSel[S.sect] = key; window.scrollTo(0, 0); Head.show(); showLib(S.sect); }
+  function setLibCat(c) { S.libCat[S.sect] = c || null; S.libSel[S.sect] = null; window.scrollTo(0, 0); Head.show(); showLib(S.sect); }
+  function backLib() { S.libSel[S.sect] = null; window.scrollTo(0, 0); Head.show(); showLib(S.sect); }
 
   // ------------------------------------------------------------------ « Mes cantiques » : gardés seulement sur ce téléphone (localStorage)
   const MC_KEY = 'missel-mescantiques';
@@ -1557,13 +1602,13 @@
     if (i >= 0) list[i] = it; else list.unshift(it);
     if (!mcSave(list)) { alert('Le cantique n’a pas pu être enregistré sur ce téléphone (stockage bloqué ou plein).'); return; }
     closeMc();
-    showChants().then(() => { const el = document.getElementById('mc-' + it.id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    S.libSel.chants = 'mc-' + it.id; S.libCat.chants = 'Mes cantiques'; window.scrollTo(0, 0); showChants();
   });
   function mcDelete(id) {
     const list = mcLoad(), it = list.find(x => x.id === id);
     if (!it || !confirm('Supprimer « ' + it.t + ' » de ce téléphone ?')) return;
     mcSave(list.filter(x => x.id !== id));
-    const y = window.scrollY; showChants().then(() => window.scrollTo(0, y));
+    S.libSel.chants = null; S.libCat.chants = 'Mes cantiques'; window.scrollTo(0, 0); showChants();
   }
 
   // ------------------------------------------------------------------ guide pour débuter (ouvert à la première visite, puis depuis les réglages)
@@ -1616,6 +1661,9 @@
     if (t.dataset.pdf) { pdfAction(t.dataset.pdf); return; }
     if (t.dataset.themeSet) { setTheme(t.dataset.themeSet); return; }
     if (t.dataset.mode) { setMode(t.dataset.mode, true); return; }
+    if (t.dataset.libOpen) { openLib(t.dataset.libOpen); return; }
+    if (t.dataset.libBack) { backLib(); return; }
+    if (t.dataset.libCat !== undefined) { setLibCat(t.dataset.libCat); return; }
     if (t.dataset.mcAdd) { openMc(); return; }
     if (t.dataset.mcEdit) { openMc(t.dataset.mcEdit); return; }
     if (t.dataset.mcDel) { mcDelete(t.dataset.mcDel); return; }

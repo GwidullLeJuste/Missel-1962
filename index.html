@@ -126,6 +126,24 @@ body:not([data-sect="messe"]) .secttl { display: block; }
 .chantlib .chfr { display: none; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); color: var(--ink-soft); font-size: .92em; }
 body.ch-tr .chantlib .chfr { display: block; }
 .chfr-t { font-family: var(--caps); font-size: 13px; letter-spacing: .05em; margin-bottom: 4px; }
+body[data-sect="chants"] .dd, body[data-sect="prieres"] .dd { display: none !important; }
+.liblist { display: grid; gap: 6px; }
+.librow { display: grid; gap: 1px; text-align: left; width: 100%; border: 1px solid var(--line); background: var(--sheet); color: var(--ink); border-radius: 14px; padding: 8px 14px; cursor: pointer; font: inherit; }
+.librow:active { background: var(--acc-soft); }
+.librow .lt { font-size: 17px; line-height: 1.3; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.librow .ls { font-family: var(--caps); font-size: 13px; letter-spacing: .02em; color: var(--ink-soft); }
+.librow .nowtag { font-size: 12px; }
+.libback { border: 0; background: var(--acc-soft); color: var(--acc); border-radius: 999px; padding: 8px 16px; font-family: var(--caps); font-size: 16px; letter-spacing: .03em; cursor: pointer; margin: 4px 0 10px; }
+.libcats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.libcat { display: flex; align-items: center; text-align: left; border: 1px solid var(--line); background: var(--sheet); color: var(--ink); border-radius: 16px; padding: 9px 12px; cursor: pointer; font: inherit; font-size: 16px; line-height: 1.25; }
+.libcat b { font-family: var(--caps); font-size: 12px; color: var(--acc); background: var(--acc-soft); border-radius: 999px; padding: 0 7px; white-space: nowrap; }
+body[data-sect="chants"].lib-list .modebar { display: none; }
+body.lib-list[data-sect="chants"] .libgrp, body.lib-list[data-sect="prieres"] .libgrp { margin: 14px 6px 8px; }
+.libcat:active { background: var(--acc-soft); }
+.libhint { text-align: center; margin-top: 12px; font-size: 15px; }
+.libnow { display: flex; flex-wrap: wrap; gap: 6px; }
+.libnow button { border: 0; background: var(--acc); color: var(--acc-ink); border-radius: 999px; padding: 7px 14px; font: inherit; font-size: 16px; cursor: pointer; }
+.libempty { color: var(--ink-soft); text-align: center; padding: 30px 10px; }
 .libnote { color: var(--ink-soft); font-size: 16px; margin: -4px 6px 10px; }
 .libwhen { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-family: var(--caps); font-size: 14px; letter-spacing: .03em; color: var(--ink-soft); margin: -2px 0 10px; }
 .nowtag { background: var(--acc); color: var(--acc-ink); border-radius: 999px; padding: 1px 10px; font-weight: 700; }
@@ -717,9 +735,9 @@ footer a { color: var(--acc); }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=b2b242173c"></script>
-<script src="./calendar.js?v=b2b242173c"></script>
-<script src="./app.js?v=b2b242173c"></script>
+<script src="./exsurge.min.js?v=af9d98a0ee"></script>
+<script src="./calendar.js?v=af9d98a0ee"></script>
+<script src="./app.js?v=af9d98a0ee"></script>
 
 <script>
 if ('serviceWorker' in navigator) {
