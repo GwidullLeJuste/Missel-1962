@@ -955,7 +955,8 @@
 
 
   // ------------------------------------------------------------------ export PDF
-  const PDF_COL = { violet: '#6a3d8f', blanc: '#9a7424', rouge: '#b0201f', vert: '#2f7a4b', rose: '#b94c78', noir: '#2b2b2b' };
+  // couleurs foncées pour l'impression : contraste ≥ 7:1, gris foncé en noir et blanc
+  const PDF_COL = { violet: '#5b2c83', blanc: '#6e5210', rouge: '#9a1c1c', vert: '#1d5c35', rose: '#9c2f5a', noir: '#222222' };
   let RED = '#b0201f'; // remplacé par la couleur liturgique du jour à chaque export
   function loadScript(src) { return new Promise((ok, ko) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => ko(new Error(src)); document.head.appendChild(sc); }); }
   function b64(buf) { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
@@ -1053,7 +1054,7 @@
       else if (cl.contains('ref')) out.push({ text: n.textContent, color: RED, fontSize: 8.5, margin: [0, 2, 0, 1] });
       else if (tag === 'P' && cl.contains('big')) out.push({ text: runs(n), bold: true, alignment: 'center', margin: [0, 4, 0, 4] });
       else if (tag === 'P' && cl.contains('sub')) out.push({ text: n.textContent, color: RED, fontSize: 9.5, characterSpacing: .5, margin: [0, 4, 0, 2] });
-      else if (tag === 'P' && cl.contains('rub')) out.push({ text: runs(n), color: RED, italics: true, fontSize: 9, margin: [0, 0, 0, 3] });
+      else if (tag === 'P' && cl.contains('rub')) out.push({ text: runs(n), color: RED, italics: true, fontSize: 9.5, margin: [0, 0, 0, 3] });
       else if (tag === 'P') out.push({ text: runs(n), margin: [0, 0, 0, 3] });
       else if (tag === 'SUMMARY' || cl.contains('chant-bar') || cl.contains('trans-l') || cl.contains('tag')) return;
       else out.push(...blocks(n, acc, imgs));
