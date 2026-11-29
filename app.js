@@ -3,10 +3,9 @@
   'use strict';
   const $ = s => document.querySelector(s);
   const S = { cal: null, chants: null, ordo: null, chunks: {}, vchunks: {}, gab: {}, lang: 'both', vl: 'fr', titles: {}, date: null, variant: {}, renderId: 0 };
-  const VL = { fr: 'Français', en: 'English', it: 'Italiano', es: 'Español', pt: 'Português', pl: 'Polski', nl: 'Nederlands', lb: 'العربية اللبنانية' };
-  // langue des données : l'arabe libanais est traduit à la volée depuis le français
-  const dataVl = () => S.vl === 'lb' ? 'fr' : S.vl;
-  const vlAttr = () => S.vl === 'lb' ? 'ar-LB' : S.vl;
+  const VL = { fr: 'Français', en: 'English', it: 'Italiano', es: 'Español', pt: 'Português', pl: 'Polski', nl: 'Nederlands' };
+  const dataVl = () => S.vl;
+  const vlAttr = () => S.vl;
   // noms des parties de la messe dans chaque langue
   const H = {
     fr: { introit: 'Introït', collect: 'Collecte', epistle: 'Épître', gradual: 'Graduel', alleluia: 'Alléluia', tract: 'Trait', gt: 'Graduel et Trait', sequence: 'Séquence', gospel: 'Évangile', offertory: 'Offertoire', secret: 'Secrète', preface: 'Préface', communion: 'Communion', postcommunion: 'Postcommunion', comm: 'Commémoraison', lesson: 'Leçon', prayer: 'Oraison', superpop: 'Oraison sur le peuple', sp: 'v. Prions.\nV. Humiliez vos têtes devant Dieu.', aspersion: 'Aspersion', before: 'Avant la messe', liturgy: 'Liturgie du jour', communio: 'Communion des fidèles' },
@@ -15,7 +14,6 @@
     es: { introit: 'Introito', collect: 'Colecta', epistle: 'Epístola', gradual: 'Gradual', alleluia: 'Aleluya', tract: 'Tracto', gt: 'Gradual y Tracto', sequence: 'Secuencia', gospel: 'Evangelio', offertory: 'Ofertorio', secret: 'Secreta', preface: 'Prefacio', communion: 'Comunión', postcommunion: 'Poscomunión', comm: 'Conmemoración', lesson: 'Lección', prayer: 'Oración', superpop: 'Oración sobre el pueblo', sp: 'v. Oremos.\nV. Inclinad vuestras cabezas ante Dios.', aspersion: 'Aspersión', before: 'Antes de la Misa', liturgy: 'Liturgia del día', communio: 'Comunión de los fieles' },
     pt: { introit: 'Intróito', collect: 'Coleta', epistle: 'Epístola', gradual: 'Gradual', alleluia: 'Aleluia', tract: 'Trato', gt: 'Gradual e Trato', sequence: 'Sequência', gospel: 'Evangelho', offertory: 'Ofertório', secret: 'Secreta', preface: 'Prefácio', communion: 'Comunhão', postcommunion: 'Pós-comunhão', comm: 'Comemoração', lesson: 'Lição', prayer: 'Oração', superpop: 'Oração sobre o povo', sp: 'v. Oremos.\nV. Inclinai as vossas cabeças diante de Deus.', aspersion: 'Aspersão', before: 'Antes da Missa', liturgy: 'Liturgia do dia', communio: 'Comunhão dos fiéis' },
     pl: { introit: 'Introit', collect: 'Kolekta', epistle: 'Lekcja', gradual: 'Graduał', alleluia: 'Alleluja', tract: 'Traktus', gt: 'Graduał i Traktus', sequence: 'Sekwencja', gospel: 'Ewangelia', offertory: 'Offertorium', secret: 'Sekreta', preface: 'Prefacja', communion: 'Komunia', postcommunion: 'Pokomunia', comm: 'Wspomnienie', lesson: 'Lekcja', prayer: 'Modlitwa', superpop: 'Modlitwa nad ludem', sp: 'v. Módlmy się.\nV. Pochylcie głowy przed Bogiem.', aspersion: 'Aspersja', before: 'Przed Mszą', liturgy: 'Liturgia dnia', communio: 'Komunia wiernych' },
-    lb: { introit: 'ترتيلة الدخول', collect: 'الصلاة الافتتاحيّة', epistle: 'الرسالة', gradual: 'الترتيلة بين القراءات', alleluia: 'هللويا', tract: 'الترتيلة', gt: 'ترتيلة ورتيلة', sequence: 'المتتالية', gospel: 'الإنجيل', offertory: 'ترتيلة التقدمة', secret: 'صلاة القرابين', preface: 'المقدّمة', communion: 'ترتيلة المناولة', postcommunion: 'صلاة بعد المناولة', comm: 'تذكار', lesson: 'قراية', prayer: 'صلاة', superpop: 'صلاة عالشعب', sp: 'v. خلّينا نصلّي.\nV. حنّوا روسكن قدّام الله.', aspersion: 'رشّ المي المقدّسة', before: 'قبل القدّاس', liturgy: 'ليتورجيا النهار', communio: 'مناولة المؤمنين' },
     nl: { introit: 'Introïtus', collect: 'Collecta', epistle: 'Epistel', gradual: 'Graduale', alleluia: 'Alleluia', tract: 'Tractus', gt: 'Graduale en Tractus', sequence: 'Sequentie', gospel: 'Evangelie', offertory: 'Offertorium', secret: 'Secreta', preface: 'Prefatie', communion: 'Communio', postcommunion: 'Postcommunio', comm: 'Gedachtenis', lesson: 'Les', prayer: 'Gebed', superpop: 'Gebed over het volk', sp: 'v. Laat ons bidden.\nV. Buigt uw hoofden voor God.', aspersion: 'Besprenging', before: 'Voor de Mis', liturgy: 'Liturgie van de dag', communio: 'Communie van de gelovigen' },
   };
   const T = k => (H[S.vl] || H.fr)[k] || H.fr[k];
@@ -863,8 +861,7 @@
     Player.stop();
     $('#view').innerHTML = body;
     afterView();
-    document.body.classList.toggle('rtl-tr', S.vl === 'lb');
-    if (S.vl === 'lb') translateLB();
+
   }
 
   async function render() {
@@ -904,7 +901,7 @@
       const names = /12-25/.test(day.winner) ? ['Messe de minuit', 'Messe de l’aurore', 'Messe du jour'] : /Quad6-4/.test(day.winner) ? ['Messe chrismale', 'Messe du soir'] : ['1re messe', '2e messe', '3e messe'];
       h += '<div class="variants" role="group" aria-label="Choix de la messe">' + ctx.variants.map((r, k) => '<button class="btn' + (r === ctx.rel ? ' primary' : '') + '" data-variant="' + (k + 1) + '">' + names[k] + '</button>').join('') + '</div>';
     }
-    h += '<div class="actions"><button class="pdfbtn" id="pdfBtn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 1h2v7.2l2.6-2.6 1.4 1.4L8 12 3 7l1.4-1.4L7 8.2zM2 13h12v2H2z"/></svg>Télécharger la messe en PDF</button><span class="pdfmsg" id="pdfMsg" role="status"></span></div><p class="pdfmsg" id="trMsg" role="status"></p>';
+    h += '<div class="actions"><button class="pdfbtn" id="pdfBtn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 1h2v7.2l2.6-2.6 1.4 1.4L8 12 3 7l1.4-1.4L7 8.2zM2 13h12v2H2z"/></svg>Télécharger la messe en PDF</button><span class="pdfmsg" id="pdfMsg" role="status"></span></div>';
     dIn.innerHTML = h;
     showView();
   }
@@ -920,14 +917,14 @@
     render();
   }
   async function loadVernacular(vl) {
-    const dv = vl === 'lb' ? 'fr' : vl;
+    const dv = vl;
     const [o, t] = await Promise.all([getJSON('data/o_' + dv + '.json'), getJSON('data/t_' + dv + '.json')]);
     S.ordo.fr = o; S.titles = t;
   }
   // langue du téléphone : première langue préférée disponible
   function autoVl() {
     const ls = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'fr']);
-    for (const l of ls) { const k = (l || '').slice(0, 2).toLowerCase(); if (k === 'ar' && VL.lb) return 'lb'; if (VL[k]) return k; }
+    for (const l of ls) { const k = (l || '').slice(0, 2).toLowerCase(); if (VL[k]) return k; }
     return 'fr';
   }
   async function setVl(choice) {
@@ -954,71 +951,6 @@
     if (rerender && S.ctx) showView();
   }
 
-
-  // ------------------------------------------------------------------ traduction en arabe libanais (Claude, à la demande)
-  const LB_KEY = 'missel-lb-v1';
-  let lbMem = null;
-  function lbStore() { if (!lbMem) { try { lbMem = JSON.parse(localStorage.getItem(LB_KEY) || '{}'); } catch (e) { lbMem = {}; } } return lbMem; }
-  function lbSave() { try { localStorage.setItem(LB_KEY, JSON.stringify(lbMem)); } catch (e) { /* stockage plein : on garde en mémoire */ } }
-  function hsh(t) { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + t.length; }
-  let lbGen = 0, sampleFn;
-  function lbUnits() {
-    const els = [...document.querySelectorAll('#view [lang="ar-LB"] p, #day h1[lang="ar-LB"]')];
-    return els.map(el => {
-      const mk = el.querySelector(':scope > .vr, :scope > .who');
-      const text = (el.textContent.slice(mk ? mk.textContent.length : 0)).replace(/\s+/g, ' ').trim();
-      return { el, mk, text, key: text ? hsh(text) : '' };
-    }).filter(u => u.text && /[A-Za-zÀ-ÿ]/.test(u.text));
-  }
-  function lbApply(u, ar) {
-    if (!u.el.isConnected || !ar) return;
-    u.el.innerHTML = (u.mk ? u.mk.outerHTML : '') + esc(ar).replace(/✠|\+/g, '<span class="cross">✠</span>');
-    u.el.dataset.lb = '1';
-  }
-  async function translateLB() {
-    if (S.vl !== 'lb') return;
-    const gen = ++lbGen;
-    const msg = $('#trMsg');
-    const say = t => { if (msg) msg.textContent = t; };
-    const mem = lbStore();
-    const units = lbUnits();
-    const todo = [];
-    units.forEach(u => { if (mem[u.key]) lbApply(u, mem[u.key]); else todo.push(u); });
-    if (!todo.length) { say(''); return; }
-    if (sampleFn === undefined) sampleFn = window.claude && window.claude.use ? await window.claude.use('sample').catch(() => null) : null;
-    if (!sampleFn) { say('La traduction en arabe libanais fonctionne dans claude.ai : le texte reste en français ici.'); return; }
-    // paquets de ~3500 caractères
-    const uniq = []; const seen = {};
-    todo.forEach(u => { if (!seen[u.key]) { seen[u.key] = 1; uniq.push(u); } });
-    const batches = []; let cur = [], len = 0;
-    uniq.forEach(u => { if (cur.length && (len + u.text.length > 3500 || cur.length >= 30)) { batches.push(cur); cur = []; len = 0; } cur.push(u); len += u.text.length; });
-    if (cur.length) batches.push(cur);
-    let done = 0, failed = false;
-    say('Traduction en arabe libanais… 0/' + batches.length);
-    const run = async (b) => {
-      if (gen !== lbGen || failed) return;
-      const prompt = 'You translate texts of the Traditional Latin Mass (Roman Missal of 1962) from French into LEBANESE ARABIC DIALECT (اللهجة اللبنانية المحكية), written in Arabic script, as a Lebanese Catholic would say it. Stay faithful to the meaning; keep a respectful, prayerful tone; use usual Lebanese Christian names (يسوع المسيح، مريم العدرا، الروح القدس). Keep Bible references, numbers and the cross sign ✠ unchanged. Rubrics (instructions for the priest) are translated too.\n\nReply with ONLY a JSON array of ' + b.length + ' strings: the translations, in the same order.\n\n' + JSON.stringify(b.map(u => u.text));
-      try {
-        const out = await sampleFn.json(prompt, { cache: { gcTime: 86400000 } });
-        if (!Array.isArray(out) || out.length !== b.length) throw { code: 'invalid_json' };
-        b.forEach((u, i) => { if (typeof out[i] === 'string' && out[i].trim()) mem[u.key] = out[i].trim(); });
-        lbSave();
-        if (gen === lbGen) lbUnits().forEach(u => { if (mem[u.key] && !u.el.dataset.lb) lbApply(u, mem[u.key]); });
-      } catch (e) {
-        const c = e && e.code;
-        if (c === 'not_granted' || c === 'sampling_disabled' || c === 'capability_disabled' || c === 'not_declared') { failed = true; say('Traduction non autorisée : acceptez la demande de Claude, ou choisissez une autre langue dans les réglages.'); return; }
-        if (c === 'rate_limited') { failed = true; say('Trop de demandes pour le moment : réessayez dans quelques minutes (rechargez la page).'); return; }
-        if (c === 'cancelled') return;
-      }
-      done++;
-      if (gen === lbGen && !failed) say(done < batches.length ? 'Traduction en arabe libanais… ' + done + '/' + batches.length : '');
-    };
-    // deux paquets à la fois
-    let i = 0;
-    const worker = async () => { while (i < batches.length && gen === lbGen && !failed) { const b = batches[i++]; await run(b); } };
-    await Promise.all([worker(), worker()]);
-    if (gen === lbGen && !failed && lbUnits().some(u => !u.el.dataset.lb)) say('Une partie du texte n’a pas pu être traduite ; elle reste en français.');
-  }
 
   // ------------------------------------------------------------------ export PDF
   const PDF_COL = { violet: '#6a3d8f', blanc: '#9a7424', rouge: '#b0201f', vert: '#2f7a4b', rose: '#b94c78', noir: '#2b2b2b' };
@@ -1185,7 +1117,6 @@
       const blob = await new Promise((ok, ko) => { try { pdfMake.createPdf(doc).getBlob(ok); } catch (e) { ko(e); } });
       window.__lastPdf = blob;
       const fname = 'Messe ' + iso(S.date) + ' - ' + (titleV || titleLa).replace(/[\\/:*?"<>|]/g, '').slice(0, 80) + '.pdf';
-      if (S.vl === 'lb') say('Le PDF utilise la traduction française (la police du PDF n’a pas l’arabe).');
       if (!downloads) {
         // application autonome : partage (téléphone) ou téléchargement direct
         const file = typeof File === 'function' ? new File([blob], fname, { type: 'application/pdf' }) : null;
@@ -1312,10 +1243,6 @@
     S.gall = store('missel-gall') !== '0'; $('#optGall').checked = S.gall;
     S.view = store('missel-view') === 'messe' ? 'messe' : 'propre';
     const cr = store('missel-credo'); if (cr) $('#optCredo').value = cr;
-    if (!window.claude) {
-      const o = document.querySelector('#vlang option[value="lb"]'); if (o) o.remove();
-      delete VL.lb;
-    }
     try {
       const choice = VL[store('missel-vl')] ? store('missel-vl') : 'auto';
       S.vl = choice === 'auto' ? autoVl() : choice;
