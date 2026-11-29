@@ -958,7 +958,7 @@
       const names = /12-25/.test(day.winner) ? ['Messe de minuit', 'Messe de l’aurore', 'Messe du jour'] : /Quad6-4/.test(day.winner) ? ['Messe chrismale', 'Messe du soir'] : ['1re messe', '2e messe', '3e messe'];
       h += '<div class="variants" role="group" aria-label="Choix de la messe">' + ctx.variants.map((r, k) => '<button class="btn' + (r === ctx.rel ? ' primary' : '') + '" data-variant="' + (k + 1) + '">' + names[k] + '</button>').join('') + '</div>';
     }
-    h += '<div class="actions"><button class="pdfbtn" id="pdfBtn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 1h2v7.2l2.6-2.6 1.4 1.4L8 12 3 7l1.4-1.4L7 8.2zM2 13h12v2H2z"/></svg>Télécharger la messe en PDF</button><span class="pdfmsg" id="pdfMsg" role="status"></span></div>';
+    h += '<div class="actions"><button class="pdfbtn" id="pdfBtn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h7l3 3v11H3zM9 2v3h3M5 8h6M5 10.5h6M5 13h4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>PDF de la messe</button><span class="pdfmsg" id="pdfMsg" role="status"></span><div class="pdfchoice" id="pdfChoice" hidden></div></div>';
     dIn.innerHTML = h;
     showView();
   }
@@ -1193,27 +1193,19 @@
       };
       const blob = await new Promise((ok, ko) => { try { pdfMake.createPdf(doc).getBlob(ok); } catch (e) { ko(e); } });
       window.__lastPdf = blob;
-      const fname = 'Messe ' + iso(S.date) + ' - ' + (titleV || titleLa).replace(/[\\/:*?"<>|]/g, '').slice(0, 80) + '.pdf';
-      if (!downloads) {
-        // application autonome : partage (téléphone) ou téléchargement direct
-        const file = typeof File === 'function' ? new File([blob], fname, { type: 'application/pdf' }) : null;
-        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-          try { await navigator.share({ files: [file], title: fname }); say('PDF prêt.'); return; } catch (e) { if (e && e.name === 'AbortError') { say(''); return; } }
-        }
-        const url = URL.createObjectURL(blob), a = document.createElement('a');
-        a.href = url; a.download = fname; document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 60000);
-        say('PDF enregistré (' + Math.round(blob.size / 1024) + ' Ko).');
-        return;
-      }
-      say('Enregistrement…');
-      try {
-        await downloads.save({ filename: fname, data: blob });
-        say('PDF enregistré.');
-      } catch (e) {
-        const c = e && e.code;
-        say(c === 'declined' ? 'Enregistrement annulé.' : c === 'host_unavailable' ? 'Cette application ne peut pas enregistrer de fichier. Ouvrez la page dans un navigateur.' : c === 'rate_limited' ? 'Une demande est déjà en cours, réessayez dans un instant.' : 'L’enregistrement a échoué.');
-      }
+      // nom de fichier simple (sans accents ni apostrophe typographique, que certains navigateurs refusent)
+      const safe = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[æÆ]/g, 'ae').replace(/[œŒ]/g, 'oe')
+        .replace(/[^A-Za-z0-9 _-]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 70).trim();
+      const fname = 'Messe ' + iso(S.date) + ' - ' + safe(titleV || titleLa) + '.pdf';
+      // le PDF est prêt : on propose Télécharger / Partager / Imprimer
+      S.pdf = { blob, fname, downloads };
+      const file = typeof File === 'function' ? new File([blob], fname, { type: 'application/pdf' }) : null;
+      const canShare = !downloads && !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
+      const canPrint = !downloads;
+      say('PDF prêt (' + Math.round(blob.size / 1024) + ' Ko) :');
+      const box = $('#pdfChoice');
+      box.innerHTML = '<button class="pdfopt" data-pdf="dl">Télécharger</button>' + (canShare ? '<button class="pdfopt" data-pdf="share">Partager</button>' : '') + (canPrint ? '<button class="pdfopt" data-pdf="print">Imprimer</button>' : '');
+      box.hidden = false;
     } catch (e) {
       console.error(e);
       say('Le PDF n’a pas pu être créé. Réessayez.');
@@ -1236,6 +1228,43 @@
   }
   setTheme(store('missel-theme') || 'auto');
 
+  async function pdfAction(kind) {
+    const P = S.pdf, msg = $('#pdfMsg');
+    if (!P) return;
+    const say = t => { if (msg) msg.textContent = t; };
+    if (kind === 'dl') {
+      if (P.downloads) {
+        try { await P.downloads.save({ filename: P.fname, data: P.blob }); say('PDF enregistré.'); }
+        catch (e) {
+          const c = e && e.code;
+          say(c === 'declined' ? 'Enregistrement annulé.' : c === 'host_unavailable' ? 'Cette application ne peut pas enregistrer de fichier. Ouvrez la page dans un navigateur.' : c === 'rate_limited' ? 'Une demande est déjà en cours, réessayez dans un instant.' : 'L’enregistrement a échoué.');
+        }
+        return;
+      }
+      const url = URL.createObjectURL(P.blob), a = document.createElement('a');
+      a.href = url; a.download = P.fname; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 120000);
+      say('PDF téléchargé : retrouvez-le dans vos Téléchargements (ou Fichiers sur iPhone).');
+    } else if (kind === 'share') {
+      try { await navigator.share({ files: [new File([P.blob], P.fname, { type: 'application/pdf' })], title: P.fname }); say('PDF partagé.'); }
+      catch (e) { if (!(e && e.name === 'AbortError')) say('Le partage n’a pas fonctionné sur cet appareil : utilisez Télécharger.'); }
+    } else if (kind === 'print') {
+      const url = URL.createObjectURL(P.blob);
+      const fr = document.createElement('iframe');
+      fr.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0';
+      fr.src = url;
+      let done = false;
+      const fallback = () => { if (done) return; done = true; window.open(url, '_blank') || (location.href = url); say('Le PDF s’ouvre : imprimez-le depuis le menu de partage ou d’impression.'); };
+      fr.onload = () => {
+        try { fr.contentWindow.focus(); fr.contentWindow.print(); done = true; say('Fenêtre d’impression ouverte.'); }
+        catch (e) { fallback(); }
+      };
+      document.body.appendChild(fr);
+      setTimeout(() => { if (!done) fallback(); }, 2500);
+      setTimeout(() => { fr.remove(); URL.revokeObjectURL(url); }, 120000);
+    }
+  }
+
   // ------------------------------------------------------------------ événements
   document.addEventListener('click', async e => {
     const a = e.target.closest('#toc a, #tocSide a');
@@ -1255,7 +1284,8 @@
     }
     const t = e.target.closest('button');
     if (!t) return;
-    if (t.id === 'pdfBtn') { exportPDF(); return; }
+    if (t.id === 'pdfBtn') { $('#pdfChoice').hidden = true; exportPDF(); return; }
+    if (t.dataset.pdf) { pdfAction(t.dataset.pdf); return; }
     if (t.dataset.themeSet) { setTheme(t.dataset.themeSet); return; }
     if (t.dataset.mode) { setMode(t.dataset.mode, true); return; }
     if (t.dataset.date) { S.view = 'propre'; go(fromIso(t.dataset.date)); return; }
