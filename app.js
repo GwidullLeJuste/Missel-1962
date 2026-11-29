@@ -733,6 +733,8 @@
     return html;
   }
   function wrapOrdo(head, inner) {
+    // « Profession de foi » : on dit simplement Credo
+    if (head && /profession de foi/i.test(head.fr || '')) head = { la: 'Credo', fr: 'Credo' };
     const h = head ? '<div class="ph"><h3>' + esc(head.fr || head.la) + '</h3>' + (head.la && head.la !== head.fr ? '<span class="alt">' + esc(head.la) + '</span>' : '') + '</div>' : '';
     return '<section class="part ordo"' + (head ? ' data-toc="' + esc(head.fr || head.la) + '"' : '') + '>' + h + inner + '</section>';
   }
