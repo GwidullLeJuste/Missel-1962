@@ -130,6 +130,16 @@ dialog.guide::backdrop { background: rgba(0,0,0,.55); }
 .g-colors li { display: grid; grid-template-columns: 22px 1fr; gap: 0 10px; align-items: start; line-height: 1.4; }
 .g-colors .sw { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line); margin-top: 1px; grid-row: span 2; }
 .g-colors b { font-family: var(--caps); letter-spacing: .03em; font-size: 16px; display: block; }
+.g-cross { border: 1px solid var(--line); border-radius: 14px; padding: 4px 14px 6px; margin: 8px 0 12px; background: var(--sheet); }
+.g-cross h4 { margin-top: 10px; }
+.g-cx { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: start; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.g-cx p { margin: 0; }
+.g-sym { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; margin-top: 2px; }
+.g-sym.pr { color: var(--rubric); background: var(--rubric-soft); font-size: 20px; line-height: 1; }
+.g-sym.fi { background: var(--acc-soft); }
+.g-sym.fi svg { width: 12px; height: 17px; fill: var(--acc); }
+.g-symi { color: var(--rubric); }
+.g-rule { margin: 10px 0 6px !important; }
 .g-app { border-left: 3px solid var(--acc); background: var(--acc-soft); border-radius: 0 10px 10px 0; padding: 8px 12px; }
 .g-foot { padding: 10px 16px max(12px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--sheet); }
 .g-go { width: 100%; height: 48px; border: 0; border-radius: 12px; background: var(--acc); color: var(--paper); font-family: var(--caps); font-size: 18px; letter-spacing: .05em; cursor: pointer; }
@@ -516,6 +526,12 @@ footer a { color: var(--acc); }
         <dt>S’incliner</dt><dd>Au nom de Jésus, au <i>Gloria Patri</i>, et au nom de Marie et du saint du jour.</dd>
         <dt>Génuflexion</dt><dd>En passant devant le tabernacle (genou droit à terre), au Credo à <i>Et incarnatus est</i>, et au dernier Évangile à <i>Et Verbum caro factum est</i>.</dd>
       </dl>
+      <div class="g-cross">
+        <h4>Deux sortes de croix dans l’application</h4>
+        <div class="g-cx"><span class="g-sym pr" aria-hidden="true">✠</span><p><b>La croix rouge au milieu du texte, c’est le prêtre seul.</b> Les missels l’impriment ainsi depuis des siècles&nbsp;: elle marque l’instant exact où le prêtre trace une croix avec la main, surtout pour <b>bénir les offrandes</b> (l’hostie et le calice) pendant l’Offertoire et le Canon. Par exemple, après la consécration&nbsp;: «&nbsp;sacrosánctum Fílii tui Cor<span class="g-symi">✠</span>pus, et Sán<span class="g-symi">✠</span>guinem&nbsp;» — une croix sur l’hostie, puis une sur le calice. La croix tombe au milieu du mot parce que le geste se fait sur cette syllabe.<br><b>Les fidèles ne font rien à ces croix-là</b>&nbsp;: ils restent à genoux, en prière.</p></div>
+        <div class="g-cx"><span class="g-sym fi" aria-hidden="true"><svg viewBox="0 0 14 20"><path d="M5.6 0h2.8v5.2H14V8H8.4v12H5.6V8H0V5.2h5.6z"/></svg></span><p><b>La croix latine dans un encadré «&nbsp;Fidèles&nbsp;», c’est pour vous.</b> Là, vous faites le signe de croix ou le geste indiqué. Chaque fois que les fidèles doivent se signer, l’application l’indique par un de ces encadrés.</p></div>
+        <p class="g-rule">En résumé&nbsp;: <b><span class="g-symi">✠</span> dans le texte = le prêtre</b>&nbsp;; <b>encadré «&nbsp;Fidèles&nbsp;» = vous</b>.</p>
+      </div>
       <p class="g-app">Dans l’application, des encadrés <b>Fidèles</b> marqués d’une croix rappellent ces gestes au bon moment.</p>
     </section>
 
@@ -569,9 +585,9 @@ footer a { color: var(--acc); }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=b56991a76b"></script>
-<script src="./calendar.js?v=b56991a76b"></script>
-<script src="./app.js?v=b56991a76b"></script>
+<script src="./exsurge.min.js?v=0558379ee8"></script>
+<script src="./calendar.js?v=0558379ee8"></script>
+<script src="./app.js?v=0558379ee8"></script>
 
 <script>
 if ('serviceWorker' in navigator) {
