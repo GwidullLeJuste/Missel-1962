@@ -487,7 +487,8 @@
         b.querySelector('path').setAttribute('d', 'M4 2.5v11l9-5.5z');
       }
       this.box = null; this.paused = false;
-      $('#player').hidden = true;
+      $('#player').hidden = !(typeof Fold !== 'undefined' && Fold.mode === 'tabletop');
+      $('#plTitle').textContent = 'Touchez « Jouer la partition » sur un chant';
     }
   };
 
@@ -1291,6 +1292,52 @@
   };
   window.addEventListener('scroll', () => Head.onScroll(), { passive: true });
 
+  // ------------------------------------------------------------------ téléphones pliants
+  // Mode livre (pli vertical) : latin à gauche, traduction à droite, de part et d'autre de la charnière.
+  // Mode chevalet (pli horizontal) : texte en haut, lecteur en bas.
+  const Fold = {
+    mode: 'none',
+    detect() {
+      const root = document.documentElement;
+      const segs = (window.viewport && window.viewport.segments) || null;
+      const posture = navigator.devicePosture ? navigator.devicePosture.type : '';
+      let mode = 'none';
+      if (segs && segs.length === 2) {
+        const [a, b] = segs;
+        if (Math.abs(a.top - b.top) < 2 && b.left >= a.right - 1) {
+          mode = 'book';
+          root.style.setProperty('--seg-a-w', a.width + 'px');
+          root.style.setProperty('--seg-b-w', b.width + 'px');
+          root.style.setProperty('--hinge', Math.max(0, b.left - a.right) + 'px');
+        } else if (Math.abs(a.left - b.left) < 2 && b.top >= a.bottom - 1) {
+          mode = 'tabletop';
+          root.style.setProperty('--seg-top-h', a.height + 'px');
+          root.style.setProperty('--seg-bot-top', b.top + 'px');
+          root.style.setProperty('--seg-bot-h', b.height + 'px');
+        }
+      } else if (posture === 'folded' && innerWidth > innerHeight) {
+        // pliure signalée sans segments : on suppose la charnière au milieu
+        mode = 'tabletop';
+        root.style.setProperty('--seg-top-h', Math.round(innerHeight / 2) + 'px');
+        root.style.setProperty('--seg-bot-top', Math.round(innerHeight / 2) + 'px');
+        root.style.setProperty('--seg-bot-h', Math.round(innerHeight / 2) + 'px');
+      }
+      root.classList.toggle('fold-book', mode === 'book');
+      root.classList.toggle('fold-tabletop', mode === 'tabletop');
+      if (mode !== this.mode) {
+        this.mode = mode;
+        const st = $('#foldState');
+        if (st) st.textContent = mode === 'book' ? 'Écran pliant en mode livre : latin à gauche, traduction à droite.' : mode === 'tabletop' ? 'Écran pliant en mode chevalet : texte en haut, lecteur en bas.' : '';
+        if (mode === 'tabletop' && S.ctx && !Player.box) $('#player').hidden = false;
+        if (mode !== 'tabletop' && !Player.box) $('#player').hidden = true;
+        setTimeout(() => document.querySelectorAll('.chant').forEach(b => { if (b._score && Player.box !== b) layoutScore(b, true); }), 60);
+      }
+    },
+  };
+  window.addEventListener('resize', () => Fold.detect());
+  try { if (navigator.devicePosture) navigator.devicePosture.addEventListener('change', () => Fold.detect()); } catch (e) {}
+  try { if (window.viewport && window.viewport.addEventListener) window.viewport.addEventListener('segmentschange', () => Fold.detect()); } catch (e) {}
+
   // ------------------------------------------------------------------ démarrage
   (async function init() {
     setLang(store('missel-lang') || 'both');
@@ -1312,6 +1359,7 @@
       return;
     }
     S.date = fromIso(location.hash.slice(1)) || new Date();
-    render();
+    await render();
+    Fold.detect();
   })();
 })();

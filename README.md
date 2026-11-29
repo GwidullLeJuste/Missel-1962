@@ -24,6 +24,7 @@ Ouvrez-la une fois avec du réseau : textes, partitions et calendrier sont alors
 ## Tablette et montre
 
 - **Tablette** : sur grand écran (iPad à l'horizontale, tablettes Android), le sommaire des parties de la messe est fixe à gauche, et le latin et la traduction sont côte à côte.
+- **Téléphones pliants** : quand le navigateur signale un écran plié (Chrome sur Android), l'application s'adapte. En **mode livre** (Galaxy Fold à moitié ouvert), le latin est sur l'écran de gauche et la traduction sur celui de droite, de part et d'autre de la charnière. En **mode chevalet** (Galaxy Flip posé à moitié plié), le texte et la partition restent en haut et le lecteur audio occupe la moitié basse, avec de grands boutons.
 - **Montre** : la page `montre.html` est faite pour les tout petits écrans (ronds compris) : messe du jour, couleur, classe, et les 7 jours suivants. Elle marche aussi hors ligne. Une vraie application de montre (Apple Watch, Wear OS) doit être programmée à part, dans Xcode ou Android Studio ; cette page peut lui servir de modèle.
 
 ## Publier sur le Play Store et l'App Store

@@ -209,6 +209,24 @@ details.more[open] summary { margin-bottom: 6px; }
   .tocside a.cur { color: var(--acc); background: var(--acc-soft); border-left-color: var(--acc); font-weight: 700; }
   .tocwrap { display: none; }
 }
+/* ---------- téléphones pliants ---------- */
+/* mode livre : une colonne par écran, la charnière entre les deux */
+.fold-book main.gut { max-width: none; padding-left: 0; padding-right: 0; }
+.fold-book .pair { grid-template-columns: calc(var(--seg-a-w) - 32px) calc(var(--seg-b-w) - 32px) !important; column-gap: calc(var(--hinge) + 32px); }
+.fold-book body.lang-both .pair .fr, .fold-book .pair .fr { border-left: 0 !important; padding-left: 0 !important; margin: 0 !important; color: var(--ink) !important; }
+.fold-book .pair .la .rub-v { display: none !important; }
+.fold-book .pair .fr .rub-m { display: block !important; }
+.fold-book .part, .fold-book .day, .fold-book .tabs, .fold-book .modebar, .fold-book footer { margin-left: 16px; margin-right: 16px; }
+/* mode chevalet : le texte dans la moitié haute, le lecteur dans la moitié basse */
+.fold-tabletop main.gut { padding-bottom: calc(var(--seg-bot-h) + 20px); }
+.fold-tabletop .player { top: var(--seg-bot-top); bottom: 0; display: flex; align-items: center; box-shadow: none; border-top: 2px solid var(--acc); }
+.fold-tabletop .player .gut { width: 100%; gap: 14px; }
+.fold-tabletop .pl-ttl { font-size: 18px; white-space: normal; }
+.fold-tabletop .player .btn { font-size: 20px; padding: 12px 22px; }
+.fold-tabletop .pl-row { font-size: 15px; }
+.fold-tabletop .pl-row input[type=range] { width: 200px; }
+#foldState:empty { display: none; }
+#foldState { font-size: 14px; color: var(--acc); margin: 0; }
 .loading { padding: 30px 0; text-align: center; color: var(--ink-soft); font-style: italic; }
 .err { background: var(--rubric-soft); color: var(--rubric); padding: 12px 16px; border-radius: 10px; }
 footer { font-size: 14px; color: var(--ink-soft); margin-top: 26px; line-height: 1.5; }
@@ -253,6 +271,7 @@ footer a { color: var(--acc); }
         <select id="optCredo"><option value="749">Credo III</option><option value="344">Credo I</option></select>
       </div>
       <label class="ck"><input type="checkbox" id="optGall" checked><span>Préfaces propres à la France<small>Préface de l’Avent aux messes de l’Avent sans préface propre, comme dans les missels français (Barroux, ICRSP). Décochée : règle romaine générale (Trinité le dimanche).</small></span></label>
+      <p id="foldState" role="status"></p>
       <label class="ck"><input type="checkbox" id="optRub" checked><span>Rubriques détaillées<small>Les longues indications en rouge sur les gestes du prêtre.</small></span></label>
     </div>
   </div>
