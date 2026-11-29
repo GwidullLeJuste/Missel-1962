@@ -954,7 +954,8 @@
 
   function showView() {
     const v = S.view;
-    document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === v)));
+    document.querySelectorAll('.vseg button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === v)));
+    if (S.sect !== 'messe') return;
     const ctx = S.ctx, day = S.day;
     if (!ctx) return;
     let body = '';
@@ -1384,6 +1385,31 @@
     upd();
   })();
 
+  // ------------------------------------------------------------------ sections du bas : Chants | Messe | Prières
+  S.sect = 'messe';
+  const SECTS = {
+    chants: { t: 'Chants', h: 'Cantiques et chants de sortie', p: 'Bientôt ici : les cantiques et les chants de sortie, avec leurs paroles.', icon: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>' },
+    prieres: { t: 'Prières', h: 'Prières usuelles', p: 'Bientôt ici : les prières usuelles, et les prières avant et après la communion.', icon: '<path d="M12 2.8c1.7 2 1.7 3.6 0 4.7-1.7-1.1-1.7-2.7 0-4.7zM12 7.5V10"/><rect x="8.5" y="10" width="7" height="11" rx="1.5"/><path d="M6 21h12"/>' },
+  };
+  function setSect(s) {
+    const same = s === S.sect;
+    S.sect = s;
+    document.body.dataset.sect = s;
+    document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.sect === s)));
+    window.scrollTo({ top: 0, behavior: same ? 'smooth' : 'auto' });
+    Head.show();
+    if (same) return;
+    closeDD();
+    if (s === 'messe') { showView(); setHeadH(); return; }
+    Player.stop();
+    const d = SECTS[s];
+    $('#sectTtl').textContent = d.t;
+    $('#view').innerHTML = '<div class="soon"><svg viewBox="0 0 24 24" aria-hidden="true">' + d.icon + '</svg><h2>' + d.h + '</h2><p>' + d.p + '</p></div>';
+    afterView();
+    setHeadH();
+  }
+  document.body.dataset.sect = 'messe';
+
   // ------------------------------------------------------------------ guide pour débuter (ouvert à la première visite, puis depuis les réglages)
   function openGuide(first) {
     const d = $('#guide');
@@ -1436,6 +1462,7 @@
     if (t.dataset.mode) { setMode(t.dataset.mode, true); return; }
     if (t.dataset.date) { S.view = 'propre'; go(fromIso(t.dataset.date)); return; }
     if (t.dataset.lang) { setLang(t.dataset.lang, true); return; }
+    if (t.dataset.sect) { setSect(t.dataset.sect); return; }
     if (t.dataset.view) { S.view = t.dataset.view; store('missel-view', S.view === 'avenir' ? 'propre' : S.view); showView(); return; }
     if (t.dataset.variant) { S.variant[iso(S.date)] = +t.dataset.variant; render(); return; }
     const box = t.closest('.chant');
