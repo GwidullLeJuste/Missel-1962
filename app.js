@@ -842,17 +842,35 @@
 
   // ------------------------------------------------------------------ rendu
   const classLbl = c => c === 'IV' ? 'IVe classe' : c + (c === 'I' ? 're' : 'e') + ' classe';
+  // « À venir » : calendrier du mois (couleur liturgique de chaque jour), détail du jour choisi, fêtes du mois
+  const FR_MONTH = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' });
+  function dayTitle(r) { return (S.titles[r.winner] || '').replace(/\s+/g, ' ') || r.title; }
   function upcomingHTML() {
-    const start = new Date(S.date);
-    let h = '<section class="part" data-toc="À venir"><div class="ph"><h3>Messes à venir</h3></div><ul class="upc">';
-    for (let k = 0; k < 28; k++) {
-      const d = new Date(start); d.setDate(start.getDate() + k);
-      const r = Calendar1962.computeDay(d);
-      const tv = (S.titles[r.winner] || '').replace(/\s+/g, ' ');
-      h += '<li class="' + (r.sunday ? 'sun' : '') + '"><button data-date="' + iso(d) + '"' + (k === 0 ? ' aria-current="date"' : '') + '><span class="d">' + cap(FR_SHORT.format(d).replace('.', '')) + '<b>' + d.getDate() + '</b>' + FR_MON.format(d).replace('.', '') + '</span>' +
-        '<span class="t"><i class="dot" style="--c: var(--lit-' + r.color + ')"></i><span>' + esc(tv || r.title) + '<small>' + classLbl(r.classe) + ' · ' + COLOR_NAME[r.color].toLowerCase() + '</small></span></span></button></li>';
+    if (!S.calSel) S.calSel = new Date(S.date);
+    if (!S.calMonth) S.calMonth = new Date(S.calSel.getFullYear(), S.calSel.getMonth(), 1);
+    const m0 = S.calMonth, y = m0.getFullYear(), mo = m0.getMonth();
+    const todayIso = iso(new Date()), selIso = iso(S.calSel);
+    const first = new Date(y, mo, 1), lead = (first.getDay() + 6) % 7, days = new Date(y, mo + 1, 0).getDate();
+    let grid = '';
+    for (let i = 0; i < lead; i++) grid += '<span class="cal-x"></span>';
+    const feasts = [];
+    for (let d = 1; d <= days; d++) {
+      const dt = new Date(y, mo, d), r = Calendar1962.computeDay(dt), id = iso(dt);
+      const big = r.classe === 'I' || r.classe === 'II';
+      if (r.sunday || r.classe === 'I') feasts.push([dt, r]);
+      grid += '<button class="cal-d' + (r.sunday ? ' sun' : '') + (big ? ' cbig' : '') + (id === todayIso ? ' today' : '') + (id === selIso ? ' sel' : '') + '" data-cal="' + id + '" style="--c: var(--lit-' + r.color + ')" aria-label="' + esc(cap(FR_DATE.format(dt)) + ' : ' + dayTitle(r)) + '"><b>' + d + '</b><i></i></button>';
     }
-    return h + '</ul></section>';
+    const rs = Calendar1962.computeDay(S.calSel);
+    const sel = '<div class="cal-sel" style="--c: var(--lit-' + rs.color + ')"><div class="cal-sel-d">' + esc(cap(FR_DATE.format(S.calSel))) + (selIso === todayIso ? ' · aujourd’hui' : '') + '</div>' +
+      '<div class="cal-sel-t">' + esc(dayTitle(rs)) + '</div>' + (dayTitle(rs) !== rs.title ? '<div class="cal-sel-la">' + esc(rs.title) + '</div>' : '') +
+      '<div class="cal-sel-m"><span class="chip"><i class="dot"></i>' + COLOR_NAME[rs.color] + '</span><span class="chip">' + classLbl(rs.classe) + '</span></div>' +
+      '<button class="btn cal-open" data-date="' + selIso + '">Voir la messe</button></div>';
+    const list = feasts.map(([dt, r]) => '<li><button data-cal="' + iso(dt) + '" style="--c: var(--lit-' + r.color + ')"><span class="d">' + cap(FR_SHORT.format(dt).replace('.', '')) + '<b>' + dt.getDate() + '</b></span><span class="t">' + esc(dayTitle(r)) + '<small>' + classLbl(r.classe) + ' · ' + COLOR_NAME[r.color].toLowerCase() + '</small></span></button></li>').join('');
+    return '<section class="part calendar" data-toc="Calendrier">' +
+      '<div class="cal-head"><button class="ib" data-calnav="-1" aria-label="Mois précédent">‹</button><h3>' + cap(FR_MONTH.format(m0)) + '</h3><button class="ib" data-calnav="1" aria-label="Mois suivant">›</button></div>' +
+      '<div class="cal-grid"><span class="cal-w">L</span><span class="cal-w">M</span><span class="cal-w">M</span><span class="cal-w">J</span><span class="cal-w">V</span><span class="cal-w">S</span><span class="cal-w sun">D</span>' + grid + '</div>' +
+      sel + '</section>' +
+      '<section class="part"><div class="ph"><h3>Dimanches et grandes fêtes du mois</h3></div><ul class="upc cal-list">' + list + '</ul></section>';
   }
 
   // textes de l'ordinaire tirés de l'Ordo (latin + langue choisie, même paragraphe)
@@ -957,6 +975,7 @@
   function showView() {
     const v = S.view;
     document.querySelectorAll('.vseg button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === v)));
+    document.body.dataset.view = v;
     if (S.sect === 'chants') { showChants(); return; }
     if (S.sect === 'prieres') { showPrieres(); return; }
     const ctx = S.ctx, day = S.day;
@@ -1553,10 +1572,12 @@
     if (t.dataset.pdf) { pdfAction(t.dataset.pdf); return; }
     if (t.dataset.themeSet) { setTheme(t.dataset.themeSet); return; }
     if (t.dataset.mode) { setMode(t.dataset.mode, true); return; }
+    if (t.dataset.cal) { S.calSel = fromIso(t.dataset.cal); S.calMonth = new Date(S.calSel.getFullYear(), S.calSel.getMonth(), 1); const y = window.scrollY; showView(); if (!t.closest('.cal-list')) window.scrollTo(0, y); else window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    if (t.dataset.calnav) { S.calMonth = new Date(S.calMonth.getFullYear(), S.calMonth.getMonth() + +t.dataset.calnav, 1); { const td = new Date(); S.calSel = td.getFullYear() === S.calMonth.getFullYear() && td.getMonth() === S.calMonth.getMonth() ? td : new Date(S.calMonth); } const y = window.scrollY; showView(); window.scrollTo(0, y); return; }
     if (t.dataset.date) { S.view = 'propre'; go(fromIso(t.dataset.date)); return; }
     if (t.dataset.lang) { setLang(t.dataset.lang, true); return; }
     if (t.dataset.sect) { setSect(t.dataset.sect); return; }
-    if (t.dataset.view) { S.view = t.dataset.view; store('missel-view', S.view === 'avenir' ? 'propre' : S.view); showView(); return; }
+    if (t.dataset.view) { if (t.dataset.view === 'avenir') { S.calSel = new Date(S.date); S.calMonth = null; } S.view = t.dataset.view; store('missel-view', S.view === 'avenir' ? 'propre' : S.view); showView(); return; }
     if (t.dataset.variant) { S.variant[iso(S.date)] = +t.dataset.variant; render(); return; }
     const box = t.closest('.chant');
     if (box && t.dataset.act === 'score') {
