@@ -91,6 +91,22 @@
       }
       if (/^[&$]/.test(ln)) continue;
       let m;
+      // indications restées en latin ou abîmées dans les données traduites
+      if (/^(§R[VM]§)?!/.test(ln)) {
+        ln = ln.replace(/\s*\*D\b.*$/, '');
+        if (S.vl === 'fr') ln = ln.replace('Et extendens ac jungens manus, clara voce dicit:', 'Puis, étendant et joignant les mains, il dit à haute voix :');
+      }
+      if ((m = /^§RM§(.*)/.exec(ln))) {
+        const t = m[1].replace(/^!\s*/, '').replace(/^\((.*)\)\s*$/, '$1').trim();
+        if (t) out.push('<p class="rub rub-m' + (t.length > 90 ? ' long' : '') + '">' + inline(t) + '</p>');
+        continue;
+      }
+      if ((m = /^§RV§(.*)/.exec(ln))) {
+        const t = m[1].replace(/^!\s*/, '').replace(/^\((.*)\)\s*$/, '$1').trim();
+        if (t) out.push('<p class="rub rub-v' + (t.length > 90 ? ' long' : '') + '">' + inline(t) + '</p>');
+        continue;
+      }
+      if (ctx && ctx.dropInline) ln = ln.replace(/\s*\((?!\s*All[eé]l)[^()]{2,}\)\s*/g, ' ').replace(/\s{2,}/g, ' ');
       if ((m = /^!!!(.*)/.exec(ln))) { out.push('<p class="big">' + inline(m[1]) + '</p>'); continue; }
       if ((m = /^!!(.*)/.exec(ln))) { out.push('<p class="sub">' + inline(m[1]) + '</p>'); continue; }
       if ((m = /^!(.*)/.exec(ln))) {
@@ -112,8 +128,29 @@
     }
     return out.join('');
   }
+  // une indication (rubrique) sur sa propre ligne, et non une référence biblique
+  const isRefTxt = t => /^(Ps|Ps\.|[1-4]?\s?[A-Z][a-zæ]{1,9}\.?)\s*\d+[\s,:.]/.test(t) && t.length < 60;
+  function isRubLine(l) {
+    const t = (l || '').trim();
+    if (/^![^!*]/.test(t)) return !isRefTxt(t.slice(1).trim());
+    return /^\([^()]*\)$/.test(t);
+  }
+  // les indications latines sont remplacées par celles de la traduction (même ordre)
+  function swapRubrics(la, fr) {
+    const L = (Array.isArray(la) ? la : String(la || '').split('\n'));
+    const F = (Array.isArray(fr) ? fr : String(fr || '').split('\n'));
+    const vr = F.filter(isRubLine);
+    let k = 0;
+    const laOut = L.map(l => isRubLine(l) ? '§RV§' + (vr[k++] || '') : l);
+    // côté traduction, on marque les indications recopiées au-dessus du latin
+    let j = 0;
+    const frOut = F.map(l => (isRubLine(l) && j++ < k) ? '§RM§' + l : l);
+    return [laOut, frOut];
+  }
   function pair(la, fr, ctx) {
-    const c1 = Object.assign({}, ctx, { lang: 'la' }), c2 = Object.assign({}, ctx, { lang: 'fr' });
+    const hasV = !!fr && (Array.isArray(fr) ? fr.join('\n') : String(fr)).trim() !== (Array.isArray(la) ? la.join('\n') : String(la || '')).trim();
+    if (hasV) [la, fr] = swapRubrics(la, fr);
+    const c1 = Object.assign({}, ctx, { lang: 'la', dropInline: hasV && S.lang !== 'la' }), c2 = Object.assign({}, ctx, { lang: 'fr' });
     return '<div class="pair"><div class="la">' + fmt(la || '', c1) + '</div><div class="fr" lang="' + vlAttr() + '">' + fmt(fr || la || '', c2) + '</div></div>';
   }
 
@@ -1054,6 +1091,7 @@
       else if (cl.contains('ref')) out.push({ text: n.textContent, color: RED, fontSize: 8.5, margin: [0, 2, 0, 1] });
       else if (tag === 'P' && cl.contains('big')) out.push({ text: runs(n), bold: true, alignment: 'center', margin: [0, 4, 0, 4] });
       else if (tag === 'P' && cl.contains('sub')) out.push({ text: n.textContent, color: RED, fontSize: 9.5, characterSpacing: .5, margin: [0, 4, 0, 2] });
+      else if (tag === 'P' && cl.contains('rub-v') && S.lang !== 'la') return;
       else if (tag === 'P' && cl.contains('rub')) out.push({ text: runs(n), color: RED, italics: true, fontSize: 9.5, margin: [0, 0, 0, 3] });
       else if (tag === 'P') out.push({ text: runs(n), margin: [0, 0, 0, 3] });
       else if (tag === 'SUMMARY' || cl.contains('chant-bar') || cl.contains('trans-l') || cl.contains('tag')) return;

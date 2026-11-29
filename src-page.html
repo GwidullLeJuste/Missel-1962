@@ -129,6 +129,13 @@ body.lang-la .pair .fr, body.lang-fr .pair .la { display: none; }
 .trans { margin-top: 12px; }
 .trans-l { font-family: var(--caps); font-size: 13px; letter-spacing: .05em; color: var(--ink-soft); margin-bottom: 2px; }
 .rub { color: var(--rubric); font-style: italic; font-size: 16px; line-height: 1.4; }
+/* indications traduites : une seule fois. Deux colonnes : côté traduction. Téléphone : au-dessus du latin. */
+.la .rub-v { display: none; }
+body.lang-la .la .rub-v { display: block; }
+@media (max-width: 720px) {
+  body.lang-both .la .rub-v { display: block; }
+  body.lang-both .pair .fr .rub-m { display: none; }
+}
 body.no-rub .rub.long { display: none; }
 .ref { color: var(--rubric); font-size: 14px; font-family: var(--caps); letter-spacing: .03em; display: block; margin: 2px 0 1px; }
 .vr { color: var(--rubric); font-weight: 600; margin-right: 3px; }
