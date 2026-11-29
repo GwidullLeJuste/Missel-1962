@@ -519,8 +519,13 @@
     if (/^Commune\/C10/.test(rel) || /^Tempora\/Pasc0-/.test(rel)) gloria = true;
     const credo = hasLine(m, /^Credo$/i) || (day.sunday && !requiem);
     let pref = '', prefParam = '';
-    const pm = (m.rule || []).map(l => /^Prefatio=([^=;]+)(?:=([^;]+))?/.exec(l.trim())).find(Boolean);
-    if (pm) { pref = pm[1]; prefParam = pm[2] || ''; }
+    // règle de la messe ; une préface réservée à une autre édition (« (rubrica divino) »…) est ignorée
+    const pm = (m.rule || []).map(l => l.trim()).filter(l => !/\(\s*rubrica\b/i.test(l)).map(l => /^Prefatio=([^=;(]+)(?:=([^;(]+))?/.exec(l)).find(Boolean);
+    if (pm) { pref = pm[1].trim(); prefParam = (pm[2] || '').trim(); }
+    // les 15 préfaces du missel de 1962 seulement
+    if (pref === 'Sacramento') pref = 'Nat';  // Fête-Dieu : préface de Noël
+    const P1962 = ['Communis', 'Trinitate', 'Nat', 'Epi', 'Quad', 'Quad5', 'Pasch', 'Asc', 'Spiritu', 'Maria', 'Joseph', 'Apostolis', 'Defunctorum', 'Cord', 'Regis'];
+    if (pref && !P1962.includes(pref)) { pref = ''; prefParam = ''; }
     if (!pref) {
       pref = requiem ? 'Defunctorum'
         : day.season === 'Nativitatis' ? 'Nat' : day.season === 'Epiphaniae' ? 'Epi'
@@ -528,8 +533,6 @@
         : /Octava Paschae|Paschale/.test(day.season) ? 'Pasch' : day.season === 'Ascensionis' ? 'Asc'
         : day.season === 'Octava Pentecostes' ? 'Spiritu' : /^Commune\/C10/.test(rel) ? 'Maria' : day.sunday ? 'Trinitate' : 'Communis';
       if (/^Commune\/C10/.test(rel)) prefParam = 'Veneratióne';
-      // préface de l'Avent (préfaces propres à la France)
-      if (S.gall && /^Adv/.test(day.weekname) && (pref === 'Trinitate' || pref === 'Communis')) pref = 'Adv_';
     }
     return { rel, m, comms, variants, requiem, passio, paschal, lent, ferial, gloria, credo, pref, prefParam, special: /Quad6-[56]/.test(rel) };
   }
@@ -1360,7 +1363,6 @@
   $('#dateBtn').onclick = e => { const i = $('#datePick'); if (e.target !== i && i.showPicker) { try { i.showPicker(); } catch (x) {} } };
   $('#gear').onclick = () => { Head.show(); const sh = $('#sheet'); sh.hidden = !sh.hidden; $('#gear').setAttribute('aria-expanded', String(!sh.hidden)); setHeadH(); };
   $('#optRub').onchange = e => { document.body.classList.toggle('no-rub', !e.target.checked); store('missel-rub', e.target.checked ? '1' : '0'); };
-  $('#optGall').onchange = e => { S.gall = e.target.checked; store('missel-gall', S.gall ? '1' : '0'); render(); };
   $('#optCredo').onchange = e => { store('missel-credo', e.target.value); showView(); };
   $('#vlang').onchange = e => setVl(e.target.value);
   $('#plPause').onclick = () => Player.pause();
@@ -1439,7 +1441,6 @@
     setLang(store('missel-lang') || 'both');
     setMode(store('missel-mode') || 'chant');
     if (store('missel-rub') === '0') { $('#optRub').checked = false; document.body.classList.add('no-rub'); }
-    S.gall = store('missel-gall') !== '0'; $('#optGall').checked = S.gall;
     S.view = store('missel-view') === 'messe' ? 'messe' : 'propre';
     const cr = store('missel-credo'); if (cr) $('#optCredo').value = cr;
     try {
