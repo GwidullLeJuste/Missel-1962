@@ -1,33 +1,52 @@
 // Service worker : l'application et ses données restent dans le téléphone (hors ligne).
-const VERSION = 'missel-1795969539';
-const CORE = ["./", "index.html", "app.js", "calendar.js", "exsurge.min.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-64.png", "data/calendar.json", "data/chants.json", "data/g_0.json", "data/g_1.json", "data/g_10.json", "data/g_11.json", "data/g_2.json", "data/g_3.json", "data/g_30.json", "data/g_31.json", "data/g_32.json", "data/g_33.json", "data/g_4.json", "data/g_42.json", "data/g_5.json", "data/g_79.json", "data/g_8.json", "data/g_9.json", "data/m_C.json", "data/m_S01.json", "data/m_S02.json", "data/m_S03.json", "data/m_S04.json", "data/m_S05.json", "data/m_S06.json", "data/m_S07.json", "data/m_S08.json", "data/m_S09.json", "data/m_S10.json", "data/m_S11.json", "data/m_S12.json", "data/m_TAdv.json", "data/m_TEpi.json", "data/m_TNat.json", "data/m_TPasc.json", "data/m_TPent.json", "data/m_TQuad.json", "data/m_TQuadp.json", "data/m_TX.json", "data/o_en.json", "data/o_es.json", "data/o_fr.json", "data/o_it.json", "data/o_la.json", "data/o_nl.json", "data/o_pl.json", "data/o_pt.json", "data/t_en.json", "data/t_es.json", "data/t_fr.json", "data/t_it.json", "data/t_nl.json", "data/t_pl.json", "data/t_pt.json", "fonts/alegreya-sans-sc-latin-500-normal.woff2", "fonts/alegreya-sans-sc-latin-700-normal.woff2", "fonts/alegreya-sans-sc-latin-ext-500-normal.woff2", "fonts/alegreya-sans-sc-latin-ext-700-normal.woff2", "fonts/crimson-text-latin-400-italic.woff2", "fonts/crimson-text-latin-400-normal.woff2", "fonts/crimson-text-latin-ext-400-italic.woff2", "fonts/crimson-text-latin-ext-400-normal.woff2", "fonts/eb-garamond-latin-400-italic.woff2", "fonts/eb-garamond-latin-400-normal.woff2", "fonts/eb-garamond-latin-500-italic.woff2", "fonts/eb-garamond-latin-500-normal.woff2", "fonts/eb-garamond-latin-600-italic.woff2", "fonts/eb-garamond-latin-600-normal.woff2", "fonts/eb-garamond-latin-ext-400-italic.woff2", "fonts/eb-garamond-latin-ext-400-normal.woff2", "fonts/eb-garamond-latin-ext-500-italic.woff2", "fonts/eb-garamond-latin-ext-500-normal.woff2", "fonts/eb-garamond-latin-ext-600-italic.woff2", "fonts/eb-garamond-latin-ext-600-normal.woff2", "fonts/fonts.css", "pdf/ebg-b.ttf", "pdf/ebg-bi.ttf", "pdf/ebg-i.ttf", "pdf/ebg-r.ttf", "pdf/pdfmake.min.js", "icons/maskable-512.png", "confidentialite.html", "montre.html"];
+// Deux réserves : le code (petit, change à chaque version) et les données (grosses, changent rarement).
+const VERSION = 'missel-96fb83a69e';
+const DATA = 'missel-data-ac1293d2db';
+const LIGHT = ["./", "index.html", "app.js?v=96fb83a69e", "calendar.js?v=96fb83a69e", "exsurge.min.js?v=96fb83a69e", "calendar.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-64.png", "icons/maskable-512.png", "confidentialite.html", "montre.html"];
+const HEAVY = ["data/calendar.json", "data/chants.json", "data/g_0.json", "data/g_1.json", "data/g_10.json", "data/g_11.json", "data/g_2.json", "data/g_3.json", "data/g_30.json", "data/g_31.json", "data/g_32.json", "data/g_33.json", "data/g_4.json", "data/g_42.json", "data/g_5.json", "data/g_79.json", "data/g_8.json", "data/g_9.json", "data/m_C.json", "data/m_S01.json", "data/m_S02.json", "data/m_S03.json", "data/m_S04.json", "data/m_S05.json", "data/m_S06.json", "data/m_S07.json", "data/m_S08.json", "data/m_S09.json", "data/m_S10.json", "data/m_S11.json", "data/m_S12.json", "data/m_TAdv.json", "data/m_TEpi.json", "data/m_TNat.json", "data/m_TPasc.json", "data/m_TPent.json", "data/m_TQuad.json", "data/m_TQuadp.json", "data/m_TX.json", "data/o_en.json", "data/o_es.json", "data/o_fr.json", "data/o_it.json", "data/o_la.json", "data/o_nl.json", "data/o_pl.json", "data/o_pt.json", "data/t_en.json", "data/t_es.json", "data/t_fr.json", "data/t_it.json", "data/t_nl.json", "data/t_pl.json", "data/t_pt.json", "fonts/alegreya-sans-sc-latin-500-normal.woff2", "fonts/alegreya-sans-sc-latin-700-normal.woff2", "fonts/alegreya-sans-sc-latin-ext-500-normal.woff2", "fonts/alegreya-sans-sc-latin-ext-700-normal.woff2", "fonts/crimson-text-latin-400-italic.woff2", "fonts/crimson-text-latin-400-normal.woff2", "fonts/crimson-text-latin-ext-400-italic.woff2", "fonts/crimson-text-latin-ext-400-normal.woff2", "fonts/eb-garamond-latin-400-italic.woff2", "fonts/eb-garamond-latin-400-normal.woff2", "fonts/eb-garamond-latin-500-italic.woff2", "fonts/eb-garamond-latin-500-normal.woff2", "fonts/eb-garamond-latin-600-italic.woff2", "fonts/eb-garamond-latin-600-normal.woff2", "fonts/eb-garamond-latin-ext-400-italic.woff2", "fonts/eb-garamond-latin-ext-400-normal.woff2", "fonts/eb-garamond-latin-ext-500-italic.woff2", "fonts/eb-garamond-latin-ext-500-normal.woff2", "fonts/eb-garamond-latin-ext-600-italic.woff2", "fonts/eb-garamond-latin-ext-600-normal.woff2", "fonts/fonts.css", "pdf/ebg-b.ttf", "pdf/ebg-bi.ttf", "pdf/ebg-i.ttf", "pdf/ebg-r.ttf", "pdf/pdfmake.min.js"];
 const VFILES = {"en": ["data/v_en_C.json", "data/v_en_S01.json", "data/v_en_S02.json", "data/v_en_S03.json", "data/v_en_S04.json", "data/v_en_S05.json", "data/v_en_S06.json", "data/v_en_S07.json", "data/v_en_S08.json", "data/v_en_S09.json", "data/v_en_S10.json", "data/v_en_S11.json", "data/v_en_S12.json", "data/v_en_TAdv.json", "data/v_en_TEpi.json", "data/v_en_TNat.json", "data/v_en_TPasc.json", "data/v_en_TPent.json", "data/v_en_TQuad.json", "data/v_en_TQuadp.json", "data/v_en_TX.json"], "es": ["data/v_es_C.json", "data/v_es_S01.json", "data/v_es_S02.json", "data/v_es_S03.json", "data/v_es_S04.json", "data/v_es_S05.json", "data/v_es_S06.json", "data/v_es_S07.json", "data/v_es_S08.json", "data/v_es_S09.json", "data/v_es_S10.json", "data/v_es_S11.json", "data/v_es_S12.json", "data/v_es_TAdv.json", "data/v_es_TEpi.json", "data/v_es_TNat.json", "data/v_es_TPasc.json", "data/v_es_TPent.json", "data/v_es_TQuad.json", "data/v_es_TQuadp.json", "data/v_es_TX.json"], "fr": ["data/v_fr_C.json", "data/v_fr_S01.json", "data/v_fr_S02.json", "data/v_fr_S03.json", "data/v_fr_S04.json", "data/v_fr_S05.json", "data/v_fr_S06.json", "data/v_fr_S07.json", "data/v_fr_S08.json", "data/v_fr_S09.json", "data/v_fr_S10.json", "data/v_fr_S11.json", "data/v_fr_S12.json", "data/v_fr_TAdv.json", "data/v_fr_TEpi.json", "data/v_fr_TNat.json", "data/v_fr_TPasc.json", "data/v_fr_TPent.json", "data/v_fr_TQuad.json", "data/v_fr_TQuadp.json", "data/v_fr_TX.json"], "it": ["data/v_it_C.json", "data/v_it_S01.json", "data/v_it_S02.json", "data/v_it_S03.json", "data/v_it_S04.json", "data/v_it_S05.json", "data/v_it_S06.json", "data/v_it_S07.json", "data/v_it_S08.json", "data/v_it_S09.json", "data/v_it_S10.json", "data/v_it_S11.json", "data/v_it_S12.json", "data/v_it_TAdv.json", "data/v_it_TEpi.json", "data/v_it_TNat.json", "data/v_it_TPasc.json", "data/v_it_TPent.json", "data/v_it_TQuad.json", "data/v_it_TQuadp.json", "data/v_it_TX.json"], "nl": ["data/v_nl_C.json", "data/v_nl_S01.json", "data/v_nl_S02.json", "data/v_nl_S03.json", "data/v_nl_S04.json", "data/v_nl_S05.json", "data/v_nl_S06.json", "data/v_nl_S07.json", "data/v_nl_S08.json", "data/v_nl_S09.json", "data/v_nl_S10.json", "data/v_nl_S11.json", "data/v_nl_S12.json", "data/v_nl_TAdv.json", "data/v_nl_TEpi.json", "data/v_nl_TNat.json", "data/v_nl_TPasc.json", "data/v_nl_TPent.json", "data/v_nl_TQuad.json", "data/v_nl_TQuadp.json", "data/v_nl_TX.json"], "pl": ["data/v_pl_C.json", "data/v_pl_S01.json", "data/v_pl_S02.json", "data/v_pl_S03.json", "data/v_pl_S04.json", "data/v_pl_S05.json", "data/v_pl_S06.json", "data/v_pl_S07.json", "data/v_pl_S08.json", "data/v_pl_S09.json", "data/v_pl_S10.json", "data/v_pl_S11.json", "data/v_pl_S12.json", "data/v_pl_TAdv.json", "data/v_pl_TEpi.json", "data/v_pl_TNat.json", "data/v_pl_TPasc.json", "data/v_pl_TPent.json", "data/v_pl_TQuad.json", "data/v_pl_TQuadp.json", "data/v_pl_TX.json"], "pt": ["data/v_pt_C.json", "data/v_pt_S01.json", "data/v_pt_S02.json", "data/v_pt_S03.json", "data/v_pt_S04.json", "data/v_pt_S05.json", "data/v_pt_S06.json", "data/v_pt_S07.json", "data/v_pt_S08.json", "data/v_pt_S09.json", "data/v_pt_S10.json", "data/v_pt_S11.json", "data/v_pt_S12.json", "data/v_pt_TAdv.json", "data/v_pt_TEpi.json", "data/v_pt_TNat.json", "data/v_pt_TPasc.json", "data/v_pt_TPent.json", "data/v_pt_TQuad.json", "data/v_pt_TQuadp.json", "data/v_pt_TX.json"]};
 const PDF = ["pdf/ebg-b.ttf", "pdf/ebg-bi.ttf", "pdf/ebg-i.ttf", "pdf/ebg-r.ttf", "pdf/pdfmake.min.js"];
+const isData = u => /\/(data|fonts|pdf)\//.test(new URL(u, self.location).pathname);
 
+async function addMissing(cacheName, list) {
+  const c = await caches.open(cacheName);
+  for (const u of list) {
+    if (await c.match(u)) continue;
+    try { await c.add(u); } catch (err) {}
+  }
+}
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  e.waitUntil((async () => {
+    const c = await caches.open(VERSION);
+    await c.addAll(LIGHT);
+    await addMissing(DATA, HEAVY);
+    await self.skipWaiting();
+  })());
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil((async () => {
+    const ks = await caches.keys();
+    const hadOld = ks.some(k => k.startsWith('missel-') && !k.startsWith('missel-data-') && k !== VERSION);
+    await Promise.all(ks.filter(k => k !== VERSION && k !== DATA).map(k => caches.delete(k)));
+    await self.clients.claim();
+    // prévenir les pages ouvertes qu'une nouvelle version est prête
+    if (hadOld) (await self.clients.matchAll({ type: 'window' })).forEach(c => c.postMessage({ type: 'updated' }));
+  })());
 });
-// la page indique la langue de traduction : on met ses textes (et l'export PDF) en réserve
+// la page indique la langue de traduction : ses textes d'abord, puis toutes les autres langues
 self.addEventListener('message', e => {
   const vl = e.data && e.data.warm;
   if (!vl) return;
-  // la langue du téléphone d'abord, puis toutes les autres : tout marche ensuite sans internet
   const order = [vl].concat(Object.keys(VFILES).filter(k => k !== vl));
   const list = order.reduce((a, k) => a.concat(VFILES[k] || []), []).concat(PDF);
-  e.waitUntil(caches.open(VERSION).then(async c => {
-    for (const u of list) { if (!(await c.match(u))) { try { await c.add(u); } catch (err) {} } }
-  }));
+  e.waitUntil(addMissing(DATA, list));
 });
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  const fonts = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
-  if (url.origin !== location.origin && !fonts) return;
-  // page : réseau d'abord (mises à jour), sinon la copie gardée
+  if (url.origin !== location.origin) return;
+  // pages : réseau d'abord (mises à jour), sinon la copie gardée
   if (req.mode === 'navigate') {
     const page = /montre\.html$/.test(url.pathname) ? 'montre.html' : /confidentialite\.html$/.test(url.pathname) ? 'confidentialite.html' : 'index.html';
     e.respondWith(fetch(req).then(r => { const cp = r.clone(); caches.open(VERSION).then(c => c.put(page, cp)); return r; })
@@ -36,7 +55,7 @@ self.addEventListener('fetch', e => {
   }
   // le reste : la copie gardée d'abord, sinon le réseau (et on garde la réponse)
   e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {
-    if (r && (r.ok || r.type === 'opaque')) { const cp = r.clone(); caches.open(VERSION).then(c => c.put(req, cp)); }
+    if (r && r.ok) { const cp = r.clone(); caches.open(isData(req.url) ? DATA : VERSION).then(c => c.put(req, cp)); }
     return r;
   })));
 });

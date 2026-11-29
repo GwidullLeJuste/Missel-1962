@@ -10,6 +10,9 @@ head = head.replace('<meta charset="utf-8">\n', '').replace('<meta name="claude:
 # polices dans l'application (aucun appel à Google : marche sans internet)
 head = re.sub(r'<link rel="preconnect"[^>]*>\n', '', head)
 head = re.sub(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com[^"]*">', '<link rel="stylesheet" href="fonts/fonts.css">', head)
+import hashlib
+ver = hashlib.sha1(b''.join(open(os.path.join(ROOT, f), 'rb').read() for f in ('app.js', 'calendar.js', 'exsurge.min.js')) + body.encode()).hexdigest()[:10]
+body = body.replace('src="./app.js"', f'src="./app.js?v={ver}"').replace('src="./calendar.js"', f'src="./calendar.js?v={ver}"').replace('src="./exsurge.min.js"', f'src="./exsurge.min.js?v={ver}"')
 page = f'''<!doctype html>
 <html lang="fr">
 <head>
@@ -31,7 +34,12 @@ page = f'''<!doctype html>
 <script>
 if ('serviceWorker' in navigator) {{
   window.addEventListener('load', () => {{
-    navigator.serviceWorker.register('sw.js').then(reg => navigator.serviceWorker.ready).then(reg => {{
+    navigator.serviceWorker.register('sw.js', {{ updateViaCache: 'none' }}).then(reg => {{
+      // à chaque retour dans l'application (Android la garde souvent ouverte), on cherche une mise à jour
+      document.addEventListener('visibilitychange', () => {{ if (document.visibilityState === 'visible') reg.update().catch(() => {{}}); }});
+      setInterval(() => reg.update().catch(() => {{}}), 30 * 60 * 1000);
+      return navigator.serviceWorker.ready;
+    }}).then(reg => {{
       let vl = 'fr';
       try {{ vl = localStorage.getItem('missel-vl') || 'auto'; }} catch (e) {{}}
       const ok = ['fr', 'en', 'it', 'es', 'pt', 'pl', 'nl'];
@@ -39,6 +47,26 @@ if ('serviceWorker' in navigator) {{
       if (reg.active) reg.active.postMessage({{ warm: vl }});
     }}).catch(() => {{}});
   }});
+  // une nouvelle version vient d'être installée : on recharge (sauf si un chant est en cours de lecture)
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('message', e => {{
+    if (!e.data || e.data.type !== 'updated' || reloaded) return;
+    const go = () => {{ if (reloaded) return; reloaded = true; try {{ sessionStorage.setItem('missel-updated', '1'); }} catch (x) {{}} location.reload(); }};
+    if (document.getElementById('player') && !document.getElementById('player').hidden) {{
+      const t = setInterval(() => {{ if (document.getElementById('player').hidden) {{ clearInterval(t); go(); }} }}, 2000);
+    }} else go();
+  }});
+  try {{
+    if (sessionStorage.getItem('missel-updated')) {{
+      sessionStorage.removeItem('missel-updated');
+      window.addEventListener('load', () => {{
+        const d = document.createElement('div');
+        d.textContent = 'Mise à jour installée';
+        d.style.cssText = 'position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--acc,#3d2458);color:var(--acc-ink,#fff);padding:10px 18px;border-radius:999px;font-family:var(--caps,sans-serif);z-index:50';
+        document.body.appendChild(d); setTimeout(() => d.remove(), 3500);
+      }});
+    }}
+  }} catch (x) {{}}
 }}
 </script>
 </body>
@@ -47,7 +75,7 @@ if ('serviceWorker' in navigator) {{
 open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8').write(page)
 
 data = sorted(os.listdir(os.path.join(ROOT, 'data')))
-core = ['./', 'index.html', 'app.js', 'calendar.js', 'exsurge.min.js', 'manifest.webmanifest',
+core = ['./', 'index.html', 'app.js?v=' + ver, 'calendar.js?v=' + ver, 'exsurge.min.js?v=' + ver, 'calendar.js', 'manifest.webmanifest',
         'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-64.png']
 core += ['data/' + f for f in data if re.match(r'^(calendar|chants)\.json$|^(m|g|o|t)_', f)]
 core += ['fonts/' + f for f in sorted(os.listdir(os.path.join(ROOT, 'fonts')))]
@@ -59,8 +87,15 @@ for f in data:
     if m:
         vfiles.setdefault(m.group(1), []).append('data/' + f)
 pdf = ['pdf/' + f for f in sorted(os.listdir(os.path.join(ROOT, 'pdf')))]
-ver = str(int(os.path.getmtime(os.path.join(ROOT, 'app.js'))))
 sw = open(os.path.join(ROOT, 'tools', 'sw.template.js'), encoding='utf-8').read()
+heavy = [u for u in core if u.startswith(('data/', 'fonts/', 'pdf/'))]
+light = [u for u in core if u not in heavy]
+dh = hashlib.sha1()
+for d in ('data', 'fonts', 'pdf'):
+    for f in sorted(os.listdir(os.path.join(ROOT, d))):
+        dh.update(f.encode()); dh.update(open(os.path.join(ROOT, d, f), 'rb').read())
+dver = dh.hexdigest()[:10]
+sw = sw.replace('__DATAVERSION__', dver).replace('__LIGHT__', json.dumps(light)).replace('__HEAVY__', json.dumps(heavy))
 sw = sw.replace('__VERSION__', ver).replace('__CORE__', json.dumps(core)).replace('__VFILES__', json.dumps(vfiles)).replace('__PDF__', json.dumps(pdf))
 open(os.path.join(ROOT, 'sw.js'), 'w', encoding='utf-8').write(sw)
 print('index.html + sw.js écrits ; fichiers de base :', len(core))

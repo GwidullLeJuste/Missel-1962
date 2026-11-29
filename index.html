@@ -331,14 +331,19 @@ footer a { color: var(--acc); }
   </div>
 </div>
 
-<script src="./exsurge.min.js"></script>
-<script src="./calendar.js"></script>
-<script src="./app.js"></script>
+<script src="./exsurge.min.js?v=96fb83a69e"></script>
+<script src="./calendar.js?v=96fb83a69e"></script>
+<script src="./app.js?v=96fb83a69e"></script>
 
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js').then(reg => navigator.serviceWorker.ready).then(reg => {
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+      // à chaque retour dans l'application (Android la garde souvent ouverte), on cherche une mise à jour
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+      setInterval(() => reg.update().catch(() => {}), 30 * 60 * 1000);
+      return navigator.serviceWorker.ready;
+    }).then(reg => {
       let vl = 'fr';
       try { vl = localStorage.getItem('missel-vl') || 'auto'; } catch (e) {}
       const ok = ['fr', 'en', 'it', 'es', 'pt', 'pl', 'nl'];
@@ -346,6 +351,26 @@ if ('serviceWorker' in navigator) {
       if (reg.active) reg.active.postMessage({ warm: vl });
     }).catch(() => {});
   });
+  // une nouvelle version vient d'être installée : on recharge (sauf si un chant est en cours de lecture)
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('message', e => {
+    if (!e.data || e.data.type !== 'updated' || reloaded) return;
+    const go = () => { if (reloaded) return; reloaded = true; try { sessionStorage.setItem('missel-updated', '1'); } catch (x) {} location.reload(); };
+    if (document.getElementById('player') && !document.getElementById('player').hidden) {
+      const t = setInterval(() => { if (document.getElementById('player').hidden) { clearInterval(t); go(); } }, 2000);
+    } else go();
+  });
+  try {
+    if (sessionStorage.getItem('missel-updated')) {
+      sessionStorage.removeItem('missel-updated');
+      window.addEventListener('load', () => {
+        const d = document.createElement('div');
+        d.textContent = 'Mise à jour installée';
+        d.style.cssText = 'position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--acc,#3d2458);color:var(--acc-ink,#fff);padding:10px 18px;border-radius:999px;font-family:var(--caps,sans-serif);z-index:50';
+        document.body.appendChild(d); setTimeout(() => d.remove(), 3500);
+      });
+    }
+  } catch (x) {}
 }
 </script>
 </body>
