@@ -121,6 +121,11 @@ body:not([data-sect="messe"]) .secttl { display: block; }
 .mcact { display: flex; gap: 8px; margin-top: 10px; }
 .mcact button { border: 1px solid var(--line); background: var(--sheet); color: var(--ink); border-radius: 999px; padding: 5px 14px; font-family: var(--caps); font-size: 14px; cursor: pointer; }
 .mcact button.del { color: var(--rubric); }
+.chantlib .chla p, .chantlib .chfr p { margin: 0 0 8px; }
+.chantlib .chla { margin-top: 12px; }
+.chantlib .chfr { display: none; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); color: var(--ink-soft); font-size: .92em; }
+body.ch-tr .chantlib .chfr { display: block; }
+.chfr-t { font-family: var(--caps); font-size: 13px; letter-spacing: .05em; margin-bottom: 4px; }
 .libnote { color: var(--ink-soft); font-size: 16px; margin: -4px 6px 10px; }
 .libwhen { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-family: var(--caps); font-size: 14px; letter-spacing: .03em; color: var(--ink-soft); margin: -2px 0 10px; }
 .nowtag { background: var(--acc); color: var(--acc-ink); border-radius: 999px; padding: 1px 10px; font-weight: 700; }
@@ -712,9 +717,9 @@ footer a { color: var(--acc); }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=7e65addca9"></script>
-<script src="./calendar.js?v=7e65addca9"></script>
-<script src="./app.js?v=7e65addca9"></script>
+<script src="./exsurge.min.js?v=b2b242173c"></script>
+<script src="./calendar.js?v=b2b242173c"></script>
+<script src="./app.js?v=b2b242173c"></script>
 
 <script>
 if ('serviceWorker' in navigator) {

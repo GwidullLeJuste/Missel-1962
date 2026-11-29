@@ -1505,7 +1505,10 @@
       (mine ? '<div class="mcact"><button data-mc-edit="' + it.id + '">Modifier</button><button class="del" data-mc-del="' + it.id + '">Supprimer</button></div>' : '') + '</section>';
     const badge = it => it.season && now.has(it.season) ? '<span class="nowtag">En ce moment</span>' : '';
     const mine = mcLoad();
-    let h = '<h2 class="libgrp">Mes cantiques</h2><p class="libnote">Ajoutez les cantiques de votre paroisse : ils restent seulement sur ce téléphone.</p>' +
+    const trOn = store('missel-chtr') !== '0';
+    document.body.classList.toggle('ch-tr', trOn);
+    let h = '<label class="prtoggle"><span>Traduction française<small>En gris, sous le texte latin de chaque chant.</small></span><input type="checkbox" id="chTr" role="switch"' + (trOn ? ' checked' : '') + '><i aria-hidden="true"></i></label>' +
+      '<h2 class="libgrp">Mes cantiques</h2><p class="libnote">Ajoutez les cantiques de votre paroisse : ils restent seulement sur ce téléphone.</p>' +
       '<button class="mcadd" data-mc-add="1">+ Ajouter un cantique</button>' + mine.map(it => cantHTML(it, true)).join('');
     for (const g of data) {
       h += '<h2 class="libgrp">' + esc(g.sec) + '</h2>';
@@ -1513,12 +1516,14 @@
       for (const it of g.items) {
         if (it.kind === 'greg') {
           h += '<section class="part chantlib" data-toc="' + esc(it.lt) + '"><div class="ph"><h3>' + esc(it.lt) + '</h3><span class="alt">' + esc(it.t) + '</span></div>' +
-            '<div class="libwhen">' + esc(it.when) + badge(it) + '</div>' + chantBlock(it.ids, it.lt) + pair(it.la, it.fr) + '</section>';
+            '<div class="libwhen">' + esc(it.when) + badge(it) + '</div>' + chantBlock(it.ids, it.lt) +
+            '<div class="chla">' + fmt(it.la, { lang: 'la' }) + '</div><div class="chfr" lang="fr"><div class="chfr-t">Traduction</div>' + fmt(it.fr, { lang: 'fr' }) + '</div></section>';
         } else h += cantHTML(it, false);
       }
     }
     Player.stop();
     $('#view').innerHTML = h;
+    $('#chTr').onchange = e => { document.body.classList.toggle('ch-tr', e.target.checked); store('missel-chtr', e.target.checked ? '1' : '0'); };
     afterView();
     if (($('#q').value || '').trim().length >= 2) runSearch(false);
     setHeadH();
