@@ -120,6 +120,8 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
 - Export PDF (télécharger / partager / imprimer).
 - PWA hors ligne et mises à jour automatiques. Tablette, pliants, montre.
 - Menu déroulant des parties + barre de recherche (commit 89e3cfb).
+- Croix latine (SVG) dans les encadrés « Fidèles ».
+- Guide « Découvrir la messe tridentine » pour débutants : `<dialog id="guide">` dans la page, ouvert à la première visite (clé `missel-guide` dans localStorage), puis depuis les Réglages (`#guideOpen`). Texte en français uniquement.
 
 ## Ce qui reste à faire
 
@@ -128,6 +130,7 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
   - App Store : il faut un Mac + Xcode.
 - Vraie application de montre (Apple Watch / Wear OS) : pour l'instant, il n'y a que `montre.html`.
 - Rendre les chemins de `tools/build.py` / `chants.py` / `doparse.py` configurables (ils sont en dur, vers le scratchpad de la session).
+- Traduire le guide pour débutants dans les 6 autres langues (il est en français seulement).
 - Éventuellement : enregistrements réels (les audios Una Voce n'ont pas été intégrés).
 
 ## Bugs connus / limites

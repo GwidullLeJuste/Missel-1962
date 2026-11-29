@@ -85,6 +85,55 @@ button, select, input { font: inherit; color: inherit; }
 .qn { font-family: var(--caps); font-size: 13px; color: var(--ink-soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .qb { border: 0; background: var(--acc-soft); color: var(--acc); border-radius: 8px; width: 30px; height: 28px; cursor: pointer; font-size: 15px; flex: none; }
 .ddlist[hidden] { display: none; }
+/* ---------- guide pour débuter ---------- */
+.guidebtn { display: flex; gap: 12px; align-items: center; text-align: left; width: 100%; border: 1px solid var(--acc); background: var(--acc-soft); color: var(--ink); border-radius: 12px; padding: 10px 12px; font: inherit; font-size: 17px; cursor: pointer; }
+.guidebtn svg { width: 26px; height: 26px; flex: none; fill: none; stroke: var(--acc); stroke-width: 1.8; stroke-linejoin: round; }
+html.noscroll, html.noscroll body { overflow: hidden; }
+dialog.guide { padding: 0; border: 0; margin: 0; width: 100%; max-width: 100%; height: 100%; max-height: 100%; background: var(--paper); color: var(--ink); }
+dialog.guide[open] { display: flex; flex-direction: column; }
+dialog.guide::backdrop { background: rgba(0,0,0,.55); }
+@media (min-width: 760px) { dialog.guide { margin: auto; max-width: 720px; height: min(92vh, 1000px); border-radius: 18px; box-shadow: 0 20px 60px rgba(0,0,0,.35); } }
+.g-head { display: flex; align-items: center; gap: 12px; justify-content: space-between; padding: max(12px, env(safe-area-inset-top)) 16px 12px; border-bottom: 1px solid var(--line); background: var(--sheet); }
+.g-head h2 { margin: 0; font-size: 22px; line-height: 1.2; font-weight: 500; }
+.g-kick { font-family: var(--caps); color: var(--acc); font-size: 14px; letter-spacing: .05em; }
+.g-x svg { stroke-width: 2.2; }
+.g-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 8px 16px 24px; font-size: 18px; line-height: 1.55; }
+.g-body section { scroll-margin-top: 8px; padding-top: 6px; }
+.g-body h3 { font-size: 22px; font-weight: 500; margin: 22px 0 8px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--acc); }
+.g-body h4 { font-family: var(--caps); font-size: 16px; letter-spacing: .04em; margin: 16px 0 6px; font-weight: 700; }
+.g-body p { margin: 0 0 10px; }
+.g-lead { font-size: 19px; margin-top: 8px !important; }
+.g-toc { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 4px; }
+.g-toc a { text-decoration: none; color: var(--acc); background: var(--acc-soft); border-radius: 999px; padding: 4px 11px; font-family: var(--caps); font-size: 15px; letter-spacing: .02em; }
+.g-dl { margin: 0 0 10px; }
+.g-dl dt { font-family: var(--caps); font-weight: 700; letter-spacing: .03em; color: var(--acc); font-size: 16px; margin-top: 10px; }
+.g-dl dd { margin: 2px 0 0; }
+.g-part { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; color: var(--ink); }
+.g-part span { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: 0; color: var(--ink-soft); text-transform: none; }
+.g-steps { list-style: none; counter-reset: st; margin: 0 0 6px; padding: 0; border-left: 2px solid var(--acc-soft); }
+.g-steps[start="12"] { counter-reset: st 11; }
+.g-steps li { counter-increment: st; position: relative; padding: 4px 0 8px 24px; }
+.g-steps li::before { content: counter(st); position: absolute; left: -13px; top: 5px; width: 24px; height: 24px; border-radius: 50%; background: var(--paper); border: 2px solid var(--acc); color: var(--acc); font-family: var(--caps); font-size: 13px; font-weight: 700; display: grid; place-items: center; }
+.g-steps li.g-key { background: var(--acc-soft); border-radius: 0 10px 10px 0; padding-right: 10px; padding-top: 8px; }
+.g-steps li.g-key::before { background: var(--acc); color: var(--paper); top: 9px; }
+.g-cols { display: grid; gap: 4px 20px; }
+@media (min-width: 640px) { .g-cols { grid-template-columns: 1fr 1fr; } }
+.g-cols ul, .g-ul { margin: 0 0 10px; padding: 0; list-style: none; }
+.g-cols li { padding: 4px 0; border-bottom: 1px solid var(--line); }
+.g-ul li { position: relative; padding: 0 0 8px 18px; }
+.g-ul li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 7px; height: 7px; border-radius: 50%; background: var(--acc); }
+.g-pos { font-family: var(--caps); font-size: 14px; font-weight: 700; letter-spacing: .03em; border-radius: 6px; padding: 0 6px; margin-right: 2px; white-space: nowrap; }
+.g-pos.k { background: var(--acc); color: var(--paper); }
+.g-pos.s { border: 1.5px solid var(--acc); color: var(--acc); }
+.g-pos.a { background: var(--line); color: var(--ink); }
+.g-colors { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 8px; }
+.g-colors li { display: grid; grid-template-columns: 22px 1fr; gap: 0 10px; align-items: start; line-height: 1.4; }
+.g-colors .sw { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line); margin-top: 1px; grid-row: span 2; }
+.g-colors b { font-family: var(--caps); letter-spacing: .03em; font-size: 16px; display: block; }
+.g-app { border-left: 3px solid var(--acc); background: var(--acc-soft); border-radius: 0 10px 10px 0; padding: 8px 12px; }
+.g-foot { padding: 10px 16px max(12px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--sheet); }
+.g-go { width: 100%; height: 48px; border: 0; border-radius: 12px; background: var(--acc); color: var(--paper); font-family: var(--caps); font-size: 18px; letter-spacing: .05em; cursor: pointer; }
+
 mark.hit { background: color-mix(in srgb, var(--acc) 28%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
 mark.hit.now { background: var(--acc); color: var(--acc-ink); }
 .tocwrap { position: relative; border-top: 1px solid var(--line); }
@@ -323,6 +372,7 @@ footer a { color: var(--acc); }
       </div>
       <p id="foldState" role="status"></p>
       <label class="ck"><input type="checkbox" id="optRub" checked><span>Rubriques détaillées<small>Les longues indications en rouge sur les gestes du prêtre.</small></span></label>
+      <button class="guidebtn" id="guideOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H10c1.1 0 2 .9 2 2v14c0-1.1-.9-2-2-2H4zM20 5.5c0-.8-.7-1.5-1.5-1.5H14c-1.1 0-2 .9-2 2v14c0-1.1.9-2 2-2h6z"/></svg><span>Découvrir la messe tridentine<small>Le guide pour débuter : déroulement, gestes, communion…</small></span></button>
     </div>
   </div>
 </header>
@@ -365,9 +415,163 @@ footer a { color: var(--acc); }
   </div>
 </div>
 
-<script src="./exsurge.min.js?v=909885fbed"></script>
-<script src="./calendar.js?v=909885fbed"></script>
-<script src="./app.js?v=909885fbed"></script>
+<dialog class="guide" id="guide" aria-labelledby="gTitle">
+  <div class="g-head">
+    <div><div class="g-kick">Guide pour débuter</div><h2 id="gTitle">Découvrir la messe tridentine</h2></div>
+    <button class="ib flat g-x" id="guideX" aria-label="Fermer le guide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="g-body" id="guideBody">
+    <p class="g-lead">C’est votre première messe selon le missel de 1962&nbsp;? Ce guide explique en quelques minutes ce qui va se passer, pourquoi, et comment le suivre avec l’application. Vous pourrez le relire quand vous voulez depuis les <b>Réglages</b> (le bouton en haut à droite).</p>
+
+    <nav class="g-toc" aria-label="Sommaire du guide">
+      <a href="#g1">Qu’est-ce que c’est&nbsp;?</a><a href="#g2">Ce qui surprend</a><a href="#g3">Le déroulement</a><a href="#g4">Propre et ordinaire</a><a href="#g5">Debout, assis, à genoux</a><a href="#g6">Signes de croix</a><a href="#g7">La communion</a><a href="#g8">Couleurs et temps</a><a href="#g9">Conseils</a><a href="#g10">L’application</a>
+    </nav>
+
+    <section id="g1"><h3>Qu’est-ce que la messe tridentine&nbsp;?</h3>
+      <p>C’est la forme de la messe romaine codifiée par saint Pie V en 1570, à la suite du <b>concile de Trente</b>, d’où son nom. Saint Pie V n’a pas inventé un rite&nbsp;: il a fixé celui que l’Église de Rome célébrait depuis des siècles. L’essentiel de ses prières est très ancien&nbsp;; le Canon romain, la grande prière au cœur de la messe, est attesté dès la fin du IV<sup>e</sup>&nbsp;siècle.</p>
+      <p>Le missel a été retouché plusieurs fois&nbsp;; l’application suit sa <b>dernière édition, celle de 1962</b>, publiée sous saint Jean&nbsp;XXIII. On parle aussi de «&nbsp;messe traditionnelle&nbsp;», «&nbsp;messe de saint Pie&nbsp;V&nbsp;», «&nbsp;forme extraordinaire&nbsp;» ou <i>usus antiquior</i>.</p>
+      <p>Ce n’est pas une autre messe&nbsp;: c’est le même sacrifice du Christ rendu présent sur l’autel, célébré selon un rite plus ancien que le missel de saint Paul&nbsp;VI (1969), celui de la plupart des paroisses.</p>
+    </section>
+
+    <section id="g2"><h3>Ce qui surprend la première fois</h3>
+      <dl class="g-dl">
+        <dt>Le latin</dt><dd>C’est la langue de la liturgie romaine depuis l’Antiquité. Un missel, comme cette application, donne la traduction en face du texte latin.</dd>
+        <dt>Le prêtre tourné vers l’autel</dt><dd>Prêtre et fidèles regardent dans la même direction, vers le Seigneur (traditionnellement vers l’orient). Le prêtre ne tourne pas le dos à l’assemblée&nbsp;: il la conduit dans la prière.</dd>
+        <dt>Le silence</dt><dd>Beaucoup de prières sont dites à voix basse, surtout le Canon. Ce silence est lui-même une prière&nbsp;: on n’a pas besoin de tout entendre pour s’unir à ce qui se passe.</dd>
+        <dt>Le servant répond</dt><dd>À la messe basse, c’est surtout le servant (l’enfant de chœur) qui répond au prêtre, au nom de tous. À la messe chantée, le chœur et souvent toute l’assemblée chantent les réponses.</dd>
+        <dt>Le chant grégorien</dt><dd>C’est le chant propre de la liturgie romaine&nbsp;: une seule ligne mélodique, sans accompagnement obligatoire, au rythme libre du texte.</dd>
+      </dl>
+      <p>Il existe trois formes&nbsp;: la <b>messe basse</b> (lue, sans chant, environ 30 à 45&nbsp;minutes), la <b>messe chantée</b> (<i>missa cantata</i>) et la <b>messe solennelle</b>, avec diacre et sous-diacre.</p>
+    </section>
+
+    <section id="g3"><h3>Le déroulement de la messe</h3>
+      <p>La messe a deux grandes parties&nbsp;: d’abord on écoute la parole de Dieu, ensuite le sacrifice est offert.</p>
+      <h4 class="g-part">1. La messe des catéchumènes <span>l’instruction</span></h4>
+      <ol class="g-steps">
+        <li><b>Aspersion</b> (le dimanche, avant la grand-messe)&nbsp;: <i>Asperges me</i>, ou <i>Vidi aquam</i> au temps pascal. Le prêtre asperge les fidèles d’eau bénite.</li>
+        <li><b>Prières au bas de l’autel</b>&nbsp;: le psaume 42 et le <i>Confiteor</i>. Le prêtre, puis les fidèles, reconnaissent leurs péchés.</li>
+        <li><b>Introït</b>&nbsp;: chant d’entrée, propre au jour.</li>
+        <li><b>Kyrie</b>&nbsp;: «&nbsp;Seigneur, prends pitié&nbsp;», neuf invocations.</li>
+        <li><b>Gloria</b>&nbsp;: hymne de louange (omis en Avent, en Carême et aux messes des défunts).</li>
+        <li><b>Collecte</b>&nbsp;: la prière du jour.</li>
+        <li><b>Épître</b>&nbsp;: lecture tirée surtout des lettres des Apôtres.</li>
+        <li><b>Graduel et Alléluia</b>, ou <b>Trait</b> en temps de pénitence&nbsp;: chants de méditation.</li>
+        <li><b>Évangile</b>&nbsp;: tout le monde se lève.</li>
+        <li><b>Sermon</b>, souvent, le dimanche.</li>
+        <li><b>Credo</b>&nbsp;: la profession de foi, les dimanches et les grandes fêtes.</li>
+      </ol>
+      <h4 class="g-part">2. La messe des fidèles <span>le sacrifice</span></h4>
+      <ol class="g-steps" start="12">
+        <li><b>Offertoire</b>&nbsp;: le prêtre offre le pain et le vin, pendant le chant d’offertoire.</li>
+        <li><b>Secrète</b>&nbsp;: prière sur les offrandes, dite à voix basse.</li>
+        <li><b>Préface et Sanctus</b>&nbsp;: chant d’action de grâces, puis «&nbsp;Saint, saint, saint&nbsp;».</li>
+        <li class="g-key"><b>Canon et consécration</b>&nbsp;: la grande prière, dite à voix basse. Le prêtre prononce les paroles du Christ&nbsp;: le pain et le vin deviennent le Corps et le Sang du Christ. Il élève l’hostie, puis le calice, et la clochette sonne. C’est le moment le plus saint de la messe.</li>
+        <li><b>Pater noster</b>&nbsp;: le Notre Père. Les fidèles répondent «&nbsp;<i>Sed libera nos a malo</i>&nbsp;».</li>
+        <li><b>Agnus Dei</b>&nbsp;: «&nbsp;Agneau de Dieu…&nbsp;».</li>
+        <li><b>Communion</b>, puis le chant de communion.</li>
+        <li><b>Postcommunion</b>&nbsp;: prière d’action de grâces.</li>
+        <li><b>Ite, missa est et bénédiction</b>&nbsp;: l’envoi, puis le prêtre bénit les fidèles.</li>
+        <li><b>Dernier Évangile</b>&nbsp;: le début de l’Évangile selon saint Jean, «&nbsp;Au commencement était le Verbe&nbsp;».</li>
+      </ol>
+    </section>
+
+    <section id="g4"><h3>Propre et ordinaire</h3>
+      <p>L’<b>ordinaire</b>, c’est ce qui ne change pas d’une messe à l’autre&nbsp;: prières au bas de l’autel, Kyrie, Gloria, Credo, Offertoire, Canon, Pater, Agnus Dei…</p>
+      <p>Le <b>propre</b>, c’est ce qui change chaque jour selon la fête ou le temps&nbsp;: Introït, Collecte, Épître, Graduel, Évangile, Offertoire, Secrète, Communion, Postcommunion, et parfois la Préface.</p>
+      <p class="g-app">Dans l’application, l’onglet <b>Propre</b> montre les textes du jour, et l’onglet <b>Messe entière</b> les place dans l’ordinaire complet, dans l’ordre de la célébration.</p>
+    </section>
+
+    <section id="g5"><h3>Debout, assis, à genoux</h3>
+      <p>Les habitudes varient selon les pays et les communautés&nbsp;: <b>dans le doute, faites comme vos voisins.</b> Voici les plus courantes.</p>
+      <div class="g-cols">
+        <div><h4>Messe basse</h4><ul>
+          <li><span class="g-pos k">À genoux</span> du début jusqu’à l’Évangile</li>
+          <li><span class="g-pos s">Debout</span> pour l’Évangile</li>
+          <li><span class="g-pos a">Assis</span> pour le sermon</li>
+          <li><span class="g-pos s">Debout</span> pour le Credo (génuflexion à <i>Et incarnatus est</i>)</li>
+          <li><span class="g-pos a">Assis</span> à l’Offertoire</li>
+          <li><span class="g-pos k">À genoux</span> du Sanctus jusqu’à la bénédiction</li>
+          <li><span class="g-pos s">Debout</span> pour le dernier Évangile</li>
+        </ul></div>
+        <div><h4>Messe chantée</h4><ul>
+          <li><span class="g-pos s">Debout</span> à l’entrée du prêtre et à l’aspersion</li>
+          <li><span class="g-pos k">À genoux</span> aux prières au bas de l’autel</li>
+          <li><span class="g-pos s">Debout</span> de l’Introït à la Collecte</li>
+          <li><span class="g-pos a">Assis</span> pour l’Épître et le Graduel</li>
+          <li><span class="g-pos s">Debout</span> pour l’Évangile, <span class="g-pos a">assis</span> au sermon</li>
+          <li><span class="g-pos s">Debout</span> au Credo&nbsp;; <span class="g-pos a">assis</span> quand le prêtre s’assied</li>
+          <li><span class="g-pos a">Assis</span> à l’Offertoire, <span class="g-pos s">debout</span> à la Préface</li>
+          <li><span class="g-pos k">À genoux</span> du Sanctus jusqu’après la communion</li>
+          <li><span class="g-pos s">Debout</span> à la Postcommunion, <span class="g-pos k">à genoux</span> à la bénédiction</li>
+          <li><span class="g-pos s">Debout</span> pour le dernier Évangile</li>
+        </ul></div>
+      </div>
+    </section>
+
+    <section id="g6"><h3>Signes de croix et gestes</h3>
+      <dl class="g-dl">
+        <dt>Signe de croix</dt><dd>Au début de la messe, à l’absolution qui suit le Confiteor, au début de l’Introït, à la fin du Gloria, du Credo et du Sanctus, et à la bénédiction finale.</dd>
+        <dt>À l’Évangile</dt><dd>Quand le prêtre l’annonce, on trace avec le pouce trois petites croix&nbsp;: sur le front, sur les lèvres et sur le cœur. On demande que la Parole soit dans notre esprit, sur nos lèvres et dans notre cœur.</dd>
+        <dt>Se frapper la poitrine</dt><dd>Au Confiteor (<i>mea culpa, mea culpa, mea maxima culpa</i>), à l’Agnus Dei, et trois fois au <i>Domine, non sum dignus</i> avant la communion.</dd>
+        <dt>S’incliner</dt><dd>Au nom de Jésus, au <i>Gloria Patri</i>, et au nom de Marie et du saint du jour.</dd>
+        <dt>Génuflexion</dt><dd>En passant devant le tabernacle (genou droit à terre), au Credo à <i>Et incarnatus est</i>, et au dernier Évangile à <i>Et Verbum caro factum est</i>.</dd>
+      </dl>
+      <p class="g-app">Dans l’application, des encadrés <b>Fidèles</b> marqués d’une croix rappellent ces gestes au bon moment.</p>
+    </section>
+
+    <section id="g7"><h3>La communion</h3>
+      <ul class="g-ul">
+        <li>Seuls les catholiques en état de grâce (sans péché grave non confessé) communient. On peut rester à sa place et faire une <b>communion spirituelle</b>&nbsp;: c’est tout à fait normal.</li>
+        <li><b>Jeûne eucharistique</b>&nbsp;: au moins une heure sans manger ni boire avant de communier (l’eau et les médicaments sont permis). C’est la loi actuelle&nbsp;; la règle de 1962 était de trois heures, et certains la gardent.</li>
+        <li>Le prêtre montre l’hostie&nbsp;: <i>Ecce Agnus Dei…</i> On dit trois fois, en se frappant la poitrine&nbsp;: <i>Domine, non sum dignus, ut intres sub tectum meum&nbsp;: sed tantum dic verbo, et sanabitur anima mea.</i> («&nbsp;Seigneur, je ne suis pas digne que vous entriez sous mon toit, mais dites seulement une parole et mon âme sera guérie.&nbsp;»)</li>
+        <li>On s’agenouille à la table de communion et l’on reçoit l’hostie <b>sur la langue</b>. Le servant tient une patène sous le menton.</li>
+        <li>Le prêtre dit&nbsp;: <i>Corpus Domini nostri Jesu Christi custodiat animam tuam in vitam æternam. Amen.</i> On ne répond pas&nbsp;: c’est le prêtre qui dit «&nbsp;Amen&nbsp;».</li>
+      </ul>
+    </section>
+
+    <section id="g8"><h3>Couleurs et temps liturgiques</h3>
+      <ul class="g-colors">
+        <li><i class="sw" style="background:#fff"></i><b>Blanc</b><span>Noël, Pâques, fêtes du Seigneur, de la Vierge, des saints qui ne sont pas martyrs</span></li>
+        <li><i class="sw" style="background:#b0201f"></i><b>Rouge</b><span>Pentecôte, fêtes de la Passion, Apôtres et martyrs</span></li>
+        <li><i class="sw" style="background:#2f7a4b"></i><b>Vert</b><span>Dimanches après l’Épiphanie et après la Pentecôte</span></li>
+        <li><i class="sw" style="background:#6a3d8f"></i><b>Violet</b><span>Avent, Septuagésime, Carême&nbsp;: pénitence et attente</span></li>
+        <li><i class="sw" style="background:#e7a1bd"></i><b>Rose</b><span>3<sup>e</sup> dimanche de l’Avent (<i>Gaudete</i>) et 4<sup>e</sup> de Carême (<i>Lætare</i>)</span></li>
+        <li><i class="sw" style="background:#222"></i><b>Noir</b><span>Vendredi saint et messes des défunts</span></li>
+      </ul>
+      <p>L’année commence avec l’<b>Avent</b>, puis viennent Noël et l’Épiphanie. La <b>Septuagésime</b> (trois dimanches avant le Carême) prépare au <b>Carême</b>, dont les deux dernières semaines forment le temps de la <b>Passion</b>. Suivent Pâques, l’Ascension, la <b>Pentecôte</b> et le long temps après la Pentecôte.</p>
+      <p>Chaque jour a une <b>classe</b>, de I (les plus grandes fêtes) à IV. Quand deux célébrations tombent le même jour, la classe décide laquelle a sa messe.</p>
+      <p class="g-app">La couleur d’accent de l’application suit la couleur liturgique du jour.</p>
+    </section>
+
+    <section id="g9"><h3>Conseils pratiques</h3>
+      <ul class="g-ul">
+        <li>Arrivez quelques minutes en avance, pour vous recueillir et ouvrir la messe du jour.</li>
+        <li><b>Ne cherchez pas à tout suivre mot à mot.</b> Regardez l’autel, écoutez, priez&nbsp;: le missel aide, il ne remplace pas la prière. Si vous êtes perdu, l’élévation et la clochette vous remettent en place.</li>
+        <li>Téléphone en mode silencieux, luminosité basse&nbsp;: le thème sombre est fait pour cela.</li>
+        <li>Une tenue sobre et soignée. Beaucoup de femmes portent un voile (une mantille), sans que ce soit obligatoire.</li>
+        <li>On garde le silence dans l’église, avant comme après la messe&nbsp;; on se salue dehors, sur le parvis.</li>
+        <li>Après la messe, restez quelques instants pour l’action de grâces.</li>
+      </ul>
+    </section>
+
+    <section id="g10"><h3>Utiliser l’application</h3>
+      <ul class="g-ul">
+        <li>La <b>messe du jour</b> s’ouvre toute seule. Les flèches ‹&nbsp;› changent de jour, et <b>Auj.</b> revient à aujourd’hui.</li>
+        <li>Les onglets&nbsp;: <b>Propre</b> (les textes du jour), <b>Messe entière</b> (toute la messe dans l’ordre) et <b>À venir</b> (les prochaines messes).</li>
+        <li>Le bouton des <b>parties</b> saute directement à l’Introït, au Kyrie, au Credo… La <b>loupe</b> cherche un mot dans le texte.</li>
+        <li><b>♪ Partitions</b> ou <b>Texte seul</b>&nbsp;: avec ou sans les notes grégoriennes.</li>
+        <li><b>Jouer la partition</b>&nbsp;: écoutez la mélodie pour apprendre le chant, la note en cours s’allume.</li>
+        <li>Les <b>Réglages</b>&nbsp;: latin seul, traduction seule ou les deux, langue de la traduction, thème clair ou sombre, et ce guide.</li>
+        <li>Le bouton <b>PDF</b> enregistre ou imprime la messe complète. Tout marche <b>sans réseau</b> après la première ouverture.</li>
+      </ul>
+    </section>
+  </div>
+  <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
+</dialog>
+
+<script src="./exsurge.min.js?v=b56991a76b"></script>
+<script src="./calendar.js?v=b56991a76b"></script>
+<script src="./app.js?v=b56991a76b"></script>
 
 <script>
 if ('serviceWorker' in navigator) {

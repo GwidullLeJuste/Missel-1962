@@ -1375,6 +1375,27 @@
     if (e.key === 'Escape') closeDD();
   });
 
+  // ------------------------------------------------------------------ guide pour débuter (ouvert à la première visite, puis depuis les réglages)
+  function openGuide(first) {
+    const d = $('#guide');
+    $('#guideGo').textContent = first ? 'Commencer' : 'Fermer';
+    if (d.showModal) { if (!d.open) d.showModal(); } else d.setAttribute('open', '');
+    $('#guideBody').scrollTop = 0;
+    document.documentElement.classList.add('noscroll');
+  }
+  function closeGuide() { const d = $('#guide'); if (d.close) d.close(); else { d.removeAttribute('open'); onGuideClosed(); } }
+  function onGuideClosed() { store('missel-guide', '1'); document.documentElement.classList.remove('noscroll'); }
+  $('#guide').addEventListener('close', onGuideClosed);
+  $('#guideGo').onclick = closeGuide;
+  $('#guideX').onclick = closeGuide;
+  $('#guideOpen').onclick = () => { $('#sheet').hidden = true; $('#gear').setAttribute('aria-expanded', 'false'); setHeadH(); openGuide(false); };
+  $('#guideBody').addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#g"]'); if (!a) return;
+    e.preventDefault();
+    const t = document.getElementById(a.getAttribute('href').slice(1));
+    const gb = $('#guideBody'); if (t) gb.scrollTo({ top: t.getBoundingClientRect().top - gb.getBoundingClientRect().top + gb.scrollTop - 4, behavior: 'smooth' });
+  });
+
   // ------------------------------------------------------------------ événements
   document.addEventListener('click', async e => {
     const a = e.target.closest('#toc a, #tocSide a');
@@ -1525,5 +1546,6 @@
     S.date = fromIso(location.hash.slice(1)) || new Date();
     await render();
     Fold.detect();
+    if (!store('missel-guide')) openGuide(true);
   })();
 })();
