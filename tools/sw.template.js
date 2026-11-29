@@ -14,7 +14,9 @@ self.addEventListener('activate', e => {
 self.addEventListener('message', e => {
   const vl = e.data && e.data.warm;
   if (!vl) return;
-  const list = (VFILES[vl] || VFILES.fr || []).concat(PDF);
+  // la langue du téléphone d'abord, puis toutes les autres : tout marche ensuite sans internet
+  const order = [vl].concat(Object.keys(VFILES).filter(k => k !== vl));
+  const list = order.reduce((a, k) => a.concat(VFILES[k] || []), []).concat(PDF);
   e.waitUntil(caches.open(VERSION).then(async c => {
     for (const u of list) { if (!(await c.match(u))) { try { await c.add(u); } catch (err) {} } }
   }));
@@ -27,8 +29,9 @@ self.addEventListener('fetch', e => {
   if (url.origin !== location.origin && !fonts) return;
   // page : réseau d'abord (mises à jour), sinon la copie gardée
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(r => { const cp = r.clone(); caches.open(VERSION).then(c => c.put('index.html', cp)); return r; })
-      .catch(() => caches.match('index.html')));
+    const page = /montre\.html$/.test(url.pathname) ? 'montre.html' : /confidentialite\.html$/.test(url.pathname) ? 'confidentialite.html' : 'index.html';
+    e.respondWith(fetch(req).then(r => { const cp = r.clone(); caches.open(VERSION).then(c => c.put(page, cp)); return r; })
+      .catch(() => caches.match(page)));
     return;
   }
   // le reste : la copie gardée d'abord, sinon le réseau (et on garde la réponse)

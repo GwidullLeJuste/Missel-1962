@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15130f">
+<title>Missel 1962 · Montre</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/* Écran de montre : fond noir (économie de batterie), gros caractères, marges pour les écrans ronds. */
+:root {
+  --bg: #000; --ink: #f2ece2; --soft: #a39b8f; --line: #2a2723;
+  --lit-violet: #b494d6; --lit-blanc: #e0c06a; --lit-rouge: #ee6b62; --lit-vert: #6cc08c; --lit-rose: #eb9dbd; --lit-noir: #c9c4bc;
+  --acc: var(--lit-blanc);
+  --caps: 'Alegreya Sans SC', 'Trebuchet MS', sans-serif; --serif: 'EB Garamond', Georgia, serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--serif); -webkit-text-size-adjust: 100%; }
+body { padding: max(10vw, env(safe-area-inset-top, 0px)) max(9vw, env(safe-area-inset-right, 0px)) max(14vw, env(safe-area-inset-bottom, 0px)) max(9vw, env(safe-area-inset-left, 0px)); }
+.day { text-align: center; display: grid; gap: 4px; justify-items: center; }
+.ring { width: 22px; height: 22px; border-radius: 50%; border: 4px solid var(--acc); }
+.date { font-family: var(--caps); font-size: 13px; letter-spacing: .05em; color: var(--soft); }
+h1 { margin: 0; font-size: 19px; line-height: 1.2; font-weight: 500; text-wrap: balance; }
+.la { font-style: italic; color: var(--soft); font-size: 13px; line-height: 1.25; text-wrap: balance; }
+.cls { font-family: var(--caps); font-size: 12px; color: var(--acc); letter-spacing: .04em; }
+.nav { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin: 12px 0 14px; }
+.nav button { background: #1b1916; color: var(--ink); border: 0; border-radius: 999px; min-height: 40px; font-size: 17px; font-family: var(--caps); }
+.nav button:active { background: #2c2925; }
+.nav .t { font-size: 12px; }
+ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+li button { width: 100%; display: grid; grid-template-columns: 30px 1fr; gap: 6px; align-items: center; text-align: left; background: #111; color: var(--ink); border: 0; border-left: 4px solid var(--c); border-radius: 12px; padding: 7px 8px; font: inherit; font-size: 14px; line-height: 1.2; }
+li .d { font-family: var(--caps); font-size: 11px; color: var(--soft); text-align: center; line-height: 1.1; }
+li .d b { display: block; font-size: 16px; color: var(--ink); font-family: var(--serif); font-weight: 500; }
+.open { display: block; text-align: center; margin-top: 14px; color: var(--acc); font-family: var(--caps); font-size: 13px; text-decoration: none; }
+</style>
+</head>
+<body>
+<section class="day" id="day"><div class="date">Chargement…</div></section>
+<div class="nav"><button id="prev" aria-label="Jour précédent">‹</button><button id="today" class="t">Auj.</button><button id="next" aria-label="Jour suivant">›</button></div>
+<ul id="list"></ul>
+<a class="open" id="open" href="./">Ouvrir la messe</a>
+<script src="calendar.js"></script>
+<script>
+(async function () {
+  const VL = ['fr', 'en', 'it', 'es', 'pt', 'pl', 'nl'];
+  let vl = 'fr';
+  try { vl = localStorage.getItem('missel-vl') || 'auto'; } catch (e) {}
+  if (!VL.includes(vl)) vl = ((navigator.languages || [navigator.language || 'fr']).map(l => (l || '').slice(0, 2)).find(l => VL.includes(l))) || 'fr';
+  const CLS = { I: 'Ire classe', II: 'IIe classe', III: 'IIIe classe', IV: 'IVe classe' };
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const [cal, titles] = await Promise.all([fetch('data/calendar.json').then(r => r.json()), fetch('data/t_' + vl + '.json').then(r => r.json()).catch(() => ({}))]);
+  Calendar1962.init(cal);
+  let date = new Date();
+  function render() {
+    const r = Calendar1962.computeDay(date);
+    document.documentElement.style.setProperty('--acc', 'var(--lit-' + r.color + ')');
+    const tv = titles[r.winner] || '';
+    const f = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).format(date);
+    document.getElementById('day').innerHTML = '<div class="ring" aria-hidden="true"></div><div class="date">' + esc(f) + '</div><h1>' + esc(tv || r.title) + '</h1>' +
+      (tv && tv !== r.title ? '<div class="la">' + esc(r.title) + '</div>' : '') + '<div class="cls">' + CLS[r.classe] + ' · ' + r.color + '</div>';
+    document.getElementById('open').href = './#' + iso(date);
+    let h = '';
+    for (let k = 1; k <= 7; k++) {
+      const d = new Date(date); d.setDate(date.getDate() + k);
+      const x = Calendar1962.computeDay(d);
+      const t = titles[x.winner] || x.title;
+      h += '<li><button data-k="' + k + '" style="--c: var(--lit-' + x.color + ')"><span class="d">' + new Intl.DateTimeFormat('fr-FR', { weekday: 'short' }).format(d).replace('.', '') + '<b>' + d.getDate() + '</b></span><span>' + esc(t) + '</span></button></li>';
+    }
+    document.getElementById('list').innerHTML = h;
+  }
+  const shift = n => { date = new Date(date); date.setDate(date.getDate() + n); render(); window.scrollTo(0, 0); };
+  document.getElementById('prev').onclick = () => shift(-1);
+  document.getElementById('next').onclick = () => shift(1);
+  document.getElementById('today').onclick = () => { date = new Date(); render(); };
+  document.getElementById('list').onclick = e => { const b = e.target.closest('button'); if (b) shift(+b.dataset.k); };
+  render();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>

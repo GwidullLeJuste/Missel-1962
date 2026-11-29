@@ -7,6 +7,9 @@ src = open(sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'src-page.ht
 cut = src.index('</style>') + len('</style>')
 head, body = src[:cut], src[cut:]
 head = head.replace('<meta charset="utf-8">\n', '').replace('<meta name="claude:viewport-fit-sides" content="cover">\n', '')
+# polices dans l'application (aucun appel à Google : marche sans internet)
+head = re.sub(r'<link rel="preconnect"[^>]*>\n', '', head)
+head = re.sub(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com[^"]*">', '<link rel="stylesheet" href="fonts/fonts.css">', head)
 page = f'''<!doctype html>
 <html lang="fr">
 <head>
@@ -47,6 +50,9 @@ data = sorted(os.listdir(os.path.join(ROOT, 'data')))
 core = ['./', 'index.html', 'app.js', 'calendar.js', 'exsurge.min.js', 'manifest.webmanifest',
         'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-64.png']
 core += ['data/' + f for f in data if re.match(r'^(calendar|chants)\.json$|^(m|g|o|t)_', f)]
+core += ['fonts/' + f for f in sorted(os.listdir(os.path.join(ROOT, 'fonts')))]
+core += ['pdf/' + f for f in sorted(os.listdir(os.path.join(ROOT, 'pdf')))]
+core += ['icons/maskable-512.png', 'confidentialite.html', 'montre.html']
 vfiles = {}
 for f in data:
     m = re.match(r'^v_([a-z]+)_', f)

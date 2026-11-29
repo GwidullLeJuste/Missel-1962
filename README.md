@@ -17,6 +17,15 @@ L'application fonctionne hors ligne une fois ouverte une première fois, et s'in
 
 Ouvrez-la une fois avec du réseau : textes, partitions et calendrier sont alors gardés dans le téléphone et tout marche sans réseau.
 
+## Hors ligne
+
+À la première ouverture (avec internet), l'application garde dans le téléphone tout ce qu'il lui faut : textes et traductions dans les 7 langues, partitions, calendrier, polices de caractères et export PDF (environ 30 Mo). Ensuite, plus besoin d'internet : changement de jour, de langue, lecture audio et PDF fonctionnent sans réseau.
+
+## Tablette et montre
+
+- **Tablette** : sur grand écran (iPad à l'horizontale, tablettes Android), le sommaire des parties de la messe est fixe à gauche, et le latin et la traduction sont côte à côte.
+- **Montre** : la page `montre.html` est faite pour les tout petits écrans (ronds compris) : messe du jour, couleur, classe, et les 7 jours suivants. Elle marche aussi hors ligne. Une vraie application de montre (Apple Watch, Wear OS) doit être programmée à part, dans Xcode ou Android Studio ; cette page peut lui servir de modèle.
+
 ## Publier sur le Play Store et l'App Store
 
 La méthode la plus simple part de l'adresse GitHub Pages et de [PWABuilder](https://www.pwabuilder.com) (gratuit, Microsoft), qui fabrique les paquets pour les stores.

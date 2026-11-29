@@ -74,13 +74,17 @@
     let i = 0;
     const L = [];
     for (let ln of lines) {
+      if (/^(§R[VM]§)?!x!/.test(ln)) continue;
       if (/^wait\d+/.test(ln.trim())) continue;
       ln = ln.replace(/\s*wait\d+\s*/g, ' ').replace(/<\/?(em|i)>/g, '*').replace(/<\/?[a-z][^>]*>/gi, '');
-      if (L.length && /~\s*$/.test(L[L.length - 1])) L[L.length - 1] = L[L.length - 1].replace(/~\s*$/, ' ') + ln.replace(/^!/, '');
+      if (L.length && /~\s*$/.test(L[L.length - 1])) L[L.length - 1] = L[L.length - 1].replace(/~\s*$/, ' ') + ln.replace(/^§R[VM]§/, '').replace(/^!/, '');
       else L.push(ln);
     }
     for (let ln of L) {
       ln = ln.replace(/\s+$/, '');
+      // indications restées en latin dans la traduction française
+      if (S.vl === 'fr') ln = ln.replace('Et extendens ac jungens manus, clara voce dicit:', 'Puis, étendant et joignant les mains, il dit à haute voix :')
+        .replace('Postea Sacerdos, junctis manibus, facit absolutionem, dicens:', 'Puis le prêtre, les mains jointes, donne l’absolution en disant :');
       if (!ln.trim()) continue;
       if (ln === '_' || /^_\s*$/.test(ln)) { out.push('<div class="sep"></div>'); continue; }
       if (/^&Gloria\s*$/.test(ln)) {
@@ -94,7 +98,7 @@
       // indications restées en latin ou abîmées dans les données traduites
       if (/^(§R[VM]§)?!/.test(ln)) {
         ln = ln.replace(/\s*\*D\b.*$/, '');
-        if (S.vl === 'fr') ln = ln.replace('Et extendens ac jungens manus, clara voce dicit:', 'Puis, étendant et joignant les mains, il dit à haute voix :');
+
       }
       if ((m = /^§RM§(.*)/.exec(ln))) {
         const t = m[1].replace(/^!\s*/, '').replace(/^\((.*)\)\s*$/, '$1').trim();
@@ -132,6 +136,7 @@
   const isRefTxt = t => /^(Ps|Ps\.|[1-4]?\s?[A-Z][a-zæ]{1,9}\.?)\s*\d+[\s,:.]/.test(t) && t.length < 60;
   function isRubLine(l) {
     const t = (l || '').trim();
+    if (/^!x!/.test(t)) return false;
     if (/^![^!*]/.test(t)) return !isRefTxt(t.slice(1).trim());
     return /^\([^()]*\)$/.test(t);
   }
@@ -139,7 +144,7 @@
   function swapRubrics(la, fr) {
     const L = (Array.isArray(la) ? la : String(la || '').split('\n'));
     const F = (Array.isArray(fr) ? fr : String(fr || '').split('\n'));
-    const vr = F.filter(isRubLine);
+    const vr = F.filter(l => isRubLine(l));
     let k = 0;
     const laOut = L.map(l => isRubLine(l) ? '§RV§' + (vr[k++] || '') : l);
     // côté traduction, on marque les indications recopiées au-dessus du latin
@@ -869,6 +874,7 @@
       return '<a href="#r' + i + '" data-r="r' + i + '">' + esc(lbl) + '</a>';
     }).join('');
     toc.hidden = !secs.length;
+    const side = $('#tocSide'); if (side) side.innerHTML = toc.innerHTML;
     setHeadH();
     if (spy) spy.disconnect();
     spy = new IntersectionObserver(ents => {
@@ -876,8 +882,9 @@
         if (!en.isIntersecting) return;
         const a = toc.querySelector('[data-r="' + en.target.id + '"]');
         if (!a) return;
-        toc.querySelectorAll('.cur').forEach(x => x.classList.remove('cur'));
+        document.querySelectorAll('#toc .cur, #tocSide .cur').forEach(x => x.classList.remove('cur'));
         a.classList.add('cur');
+        const sa = document.querySelector('#tocSide [data-r="' + en.target.id + '"]'); if (sa) sa.classList.add('cur');
         toc.scrollTo({ left: a.offsetLeft - 16, behavior: 'smooth' });
       });
     }, { rootMargin: '-60px 0px -60% 0px' });
@@ -1210,7 +1217,7 @@
 
   // ------------------------------------------------------------------ événements
   document.addEventListener('click', async e => {
-    const a = e.target.closest('#toc a');
+    const a = e.target.closest('#toc a, #tocSide a');
     const toc = $('#toc');
     if (a) {
       e.preventDefault();
@@ -1221,7 +1228,7 @@
         go2(true);
         // les partitions au-dessus peuvent finir de se graver pendant le défilement : recaler à l'arrivée
         [600, 1100].forEach(ms => setTimeout(() => { if (Math.abs(t.getBoundingClientRect().top - 10) > 6) go2(false); }, ms));
-        toc.querySelectorAll('.cur').forEach(x => x.classList.remove('cur')); a.classList.add('cur');
+        document.querySelectorAll('#toc .cur, #tocSide .cur').forEach(x => x.classList.remove('cur')); a.classList.add('cur');
       }
       return;
     }
