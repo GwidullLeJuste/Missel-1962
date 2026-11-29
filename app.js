@@ -542,11 +542,12 @@
     const fbTag = n => m.fb && m.fb.includes(n) && S.vl !== 'en' ? 'traduction anglaise' : '';
     const head = (title, alt, tag) => '<div class="ph"><h3>' + title + '</h3>' + (alt ? '<span class="alt">' + alt + '</span>' : '') + (tag ? '<span class="tag">' + tag + '</span>' : '') + '</div>';
     // chant : partition d'abord, traduction dessous, texte latin complet repliable
-    const block = (title, alt, la, fr, chants, tag) => {
-      if (!chants) return '<section class="part" data-toc="' + esc(title) + '">' + head(title, alt, tag) + pair(la, fr, tctx) + '</section>';
+    const block = (title, alt, la, fr, chants, tag, pre) => {
+      pre = pre || '';
+      if (!chants) return '<section class="part" data-toc="' + esc(title) + '">' + head(title, alt, tag) + pre + pair(la, fr, tctx) + '</section>';
       const c1 = Object.assign({}, tctx, { lang: 'la' }), c2 = Object.assign({}, tctx, { lang: 'fr' });
       const showLa = S.lang === 'la';
-      return '<section class="part" data-toc="' + esc(title) + '">' + head(title, alt, tag) + chants +
+      return '<section class="part" data-toc="' + esc(title) + '">' + head(title, alt, tag) + pre + chants +
         '<div class="trans"' + (showLa ? '' : ' lang="' + vlAttr() + '"') + '><div class="trans-l">' + (showLa ? 'Texte latin' : 'Traduction · ' + VL[S.vl]) + '</div>' + fmt(showLa ? la : (fr || la), showLa ? c1 : c2) + '</div>' +
         (showLa ? '' : '<details class="more"><summary>Texte latin complet</summary>' + fmt(la, c1) + '</details>') + '</section>';
     };
@@ -558,7 +559,7 @@
     const own = (secName) => { const s = sec(m, 'Commemoratio ' + secName); return s ? '<div class="comm-h">' + T('comm') + '</div>' + pair(s.la, s.fr, tctx) : ''; };
     switch (name) {
       case 'introitus':
-        return block(T('introit'), 'Introitus', g('Introitus', 'la'), g('Introitus', 'fr'), chantBlock(cm.in, T('introit')), fbTag('Introitus'));
+        return block(T('introit'), 'Introitus', g('Introitus', 'la'), g('Introitus', 'fr'), chantBlock(cm.in, T('introit')), fbTag('Introitus'), ctx.requiem ? '' : geste('introit'));
       case 'collect': {
         let h = '<section class="part" data-toc="' + T('collect') + '"><div class="ph"><h3>' + T('collect') + '</h3><span class="alt">Oratio</span></div>' + pair(g('Oratio', 'la'), g('Oratio', 'fr'), tctx);
         for (let k = 1; k <= 5; k++) {
@@ -595,7 +596,7 @@
         return h;
       }
       case 'evangelium':
-        return block(T('gospel'), 'Evangelium', g('Evangelium', 'la'), g('Evangelium', 'fr'), '', fbTag('Evangelium'));
+        return block(T('gospel'), 'Evangelium', g('Evangelium', 'la'), g('Evangelium', 'fr'), '', fbTag('Evangelium'), geste('gospel'));
       case 'offertorium':
         return block(T('offertory'), 'Offertorium', g('Offertorium', 'la'), g('Offertorium', 'fr'), chantBlock(cm.of, T('offertory')), fbTag('Offertorium'));
       case 'secreta':
@@ -781,7 +782,11 @@
           if (id) part += chantBlock(id, oc.label, false);
         }
       }
-      if (part) { html += wrapOrdo(curHead, part); curHead = null; }
+      if (part) {
+        const gs = ORD_GESTES.filter(([re, k]) => re.test(laTxt) && !(ctx.requiem && (k === 'agnus' || k === 'blessing'))).map(([, k]) => k);
+        if (gs.length) part = geste(...gs) + part;
+        html += wrapOrdo(curHead, part); curHead = null;
+      }
     }
     return html;
   }
@@ -791,6 +796,44 @@
     const h = head ? '<div class="ph"><h3>' + esc(head.fr || head.la) + '</h3>' + (head.la && head.la !== head.fr ? '<span class="alt">' + esc(head.la) + '</span>' : '') + '</div>' : '';
     return '<section class="part ordo"' + (head ? ' data-toc="' + esc(head.fr || head.la) + '"' : '') + '>' + h + inner + '</section>';
   }
+
+
+  // ------------------------------------------------------------------ gestes des fidèles (signes de croix, etc.)
+  const GL = { fr: 'Fidèles', en: 'Faithful', it: 'Fedeli', es: 'Fieles', pt: 'Fiéis', pl: 'Wierni', nl: 'Gelovigen' };
+  const GESTES = {
+    sign: { fr: 'Signe de croix.', en: 'Sign of the cross.', it: 'Segno della croce.', es: 'Señal de la cruz.', pt: 'Sinal da cruz.', pl: 'Znak krzyża.', nl: 'Kruisteken.' },
+    introit: { fr: 'Signe de croix au début de l’Introït.', en: 'Sign of the cross at the beginning of the Introit.', it: 'Segno della croce all’inizio dell’Introito.', es: 'Señal de la cruz al comienzo del Introito.', pt: 'Sinal da cruz no início do Intróito.', pl: 'Znak krzyża na początku Introitu.', nl: 'Kruisteken bij het begin van de Introïtus.' },
+    confiteor: { fr: 'On se frappe trois fois la poitrine à « mea culpa, mea culpa, mea máxima culpa ».', en: 'Strike the breast three times at “mea culpa, mea culpa, mea máxima culpa”.', it: 'Ci si batte il petto tre volte a «mea culpa, mea culpa, mea máxima culpa».', es: 'Se golpea el pecho tres veces en «mea culpa, mea culpa, mea máxima culpa».', pt: 'Bate-se três vezes no peito em «mea culpa, mea culpa, mea máxima culpa».', pl: 'Uderzamy się trzy razy w piersi przy „mea culpa, mea culpa, mea máxima culpa”.', nl: 'Klop drie keer op de borst bij “mea culpa, mea culpa, mea máxima culpa”.' },
+    gloria: { fr: 'On incline la tête à « Adorámus te », « Grátias ágimus tibi », « Jesu Christe » et « Súscipe deprecatiónem nostram » ; signe de croix à la fin, à « Cum Sancto Spíritu ».', en: 'Bow the head at “Adorámus te”, “Grátias ágimus tibi”, “Jesu Christe” and “Súscipe deprecatiónem nostram”; sign of the cross at the end, at “Cum Sancto Spíritu”.', it: 'Si china il capo a «Adorámus te», «Grátias ágimus tibi», «Jesu Christe» e «Súscipe deprecatiónem nostram»; segno della croce alla fine, a «Cum Sancto Spíritu».', es: 'Se inclina la cabeza en «Adorámus te», «Grátias ágimus tibi», «Jesu Christe» y «Súscipe deprecatiónem nostram»; señal de la cruz al final, en «Cum Sancto Spíritu».', pt: 'Inclina-se a cabeça em «Adorámus te», «Grátias ágimus tibi», «Jesu Christe» e «Súscipe deprecatiónem nostram»; sinal da cruz no fim, em «Cum Sancto Spíritu».', pl: 'Pochylamy głowę przy „Adorámus te”, „Grátias ágimus tibi”, „Jesu Christe” i „Súscipe deprecatiónem nostram”; znak krzyża na końcu, przy „Cum Sancto Spíritu”.', nl: 'Buig het hoofd bij “Adorámus te”, “Grátias ágimus tibi”, “Jesu Christe” en “Súscipe deprecatiónem nostram”; kruisteken aan het einde, bij “Cum Sancto Spíritu”.' },
+    gospel: { fr: 'Debout. Petit signe de croix sur le front, les lèvres et la poitrine quand le prêtre annonce l’Évangile (« Sequéntia sancti Evangélii »).', en: 'Stand. Small sign of the cross on the forehead, lips and breast when the priest announces the Gospel (“Sequéntia sancti Evangélii”).', it: 'In piedi. Piccolo segno della croce sulla fronte, sulle labbra e sul petto quando il sacerdote annuncia il Vangelo («Sequéntia sancti Evangélii»).', es: 'De pie. Pequeña señal de la cruz en la frente, los labios y el pecho cuando el sacerdote anuncia el Evangelio («Sequéntia sancti Evangélii»).', pt: 'De pé. Pequeno sinal da cruz na fronte, nos lábios e no peito quando o sacerdote anuncia o Evangelho («Sequéntia sancti Evangélii»).', pl: 'Stojąc. Mały znak krzyża na czole, ustach i piersi, gdy kapłan zapowiada Ewangelię („Sequéntia sancti Evangélii”).', nl: 'Staan. Klein kruisteken op voorhoofd, lippen en borst wanneer de priester het Evangelie aankondigt (“Sequéntia sancti Evangélii”).' },
+    credo: { fr: 'On incline la tête à « Deum », « Jesum Christum » et « simul adorátur » ; on fléchit le genou à « Et incarnátus est… et homo factus est » ; signe de croix à la fin, à « et vitam ventúri sǽculi ».', en: 'Bow the head at “Deum”, “Jesum Christum” and “simul adorátur”; genuflect at “Et incarnátus est… et homo factus est”; sign of the cross at the end, at “et vitam ventúri sǽculi”.', it: 'Si china il capo a «Deum», «Jesum Christum» e «simul adorátur»; si genuflette a «Et incarnátus est… et homo factus est»; segno della croce alla fine, a «et vitam ventúri sǽculi».', es: 'Se inclina la cabeza en «Deum», «Jesum Christum» y «simul adorátur»; se hace genuflexión en «Et incarnátus est… et homo factus est»; señal de la cruz al final, en «et vitam ventúri sǽculi».', pt: 'Inclina-se a cabeça em «Deum», «Jesum Christum» e «simul adorátur»; faz-se genuflexão em «Et incarnátus est… et homo factus est»; sinal da cruz no fim, em «et vitam ventúri sǽculi».', pl: 'Pochylamy głowę przy „Deum”, „Jesum Christum” i „simul adorátur”; przyklękamy przy „Et incarnátus est… et homo factus est”; znak krzyża na końcu, przy „et vitam ventúri sǽculi”.', nl: 'Buig het hoofd bij “Deum”, “Jesum Christum” en “simul adorátur”; kniel bij “Et incarnátus est… et homo factus est”; kruisteken aan het einde, bij “et vitam ventúri sǽculi”.' },
+    sanctus: { fr: 'Signe de croix à « Benedíctus qui venit in nómine Dómini ». Aux messes basses, on reste à genoux jusqu’à la communion.', en: 'Sign of the cross at “Benedíctus qui venit in nómine Dómini”. At Low Mass, remain kneeling until Communion.', it: 'Segno della croce a «Benedíctus qui venit in nómine Dómini». Alla Messa letta si resta in ginocchio fino alla Comunione.', es: 'Señal de la cruz en «Benedíctus qui venit in nómine Dómini». En la Misa rezada se permanece de rodillas hasta la Comunión.', pt: 'Sinal da cruz em «Benedíctus qui venit in nómine Dómini». Na Missa rezada, permanece-se de joelhos até à Comunhão.', pl: 'Znak krzyża przy „Benedíctus qui venit in nómine Dómini”. Na Mszy cichej klęczymy aż do Komunii.', nl: 'Kruisteken bij “Benedíctus qui venit in nómine Dómini”. Bij de stille Mis blijft men geknield tot de Communie.' },
+    supplices: { fr: 'Signe de croix quand le prêtre dit « omni benedictióne cælésti et grátia repleámur ».', en: 'Sign of the cross when the priest says “omni benedictióne cælésti et grátia repleámur”.', it: 'Segno della croce quando il sacerdote dice «omni benedictióne cælésti et grátia repleámur».', es: 'Señal de la cruz cuando el sacerdote dice «omni benedictióne cælésti et grátia repleámur».', pt: 'Sinal da cruz quando o sacerdote diz «omni benedictióne cælésti et grátia repleámur».', pl: 'Znak krzyża, gdy kapłan mówi „omni benedictióne cælésti et grátia repleámur”.', nl: 'Kruisteken wanneer de priester zegt “omni benedictióne cælésti et grátia repleámur”.' },
+    elevation: { fr: 'À l’élévation, on regarde l’hostie puis le calice (« Mon Seigneur et mon Dieu »), et on s’incline quand le prêtre fait la génuflexion.', en: 'At the elevation, look at the Host and then the Chalice (“My Lord and my God”), and bow when the priest genuflects.', it: 'All’elevazione si guarda l’ostia e poi il calice («Mio Signore e mio Dio») e ci si inchina quando il sacerdote genuflette.', es: 'En la elevación se mira la hostia y luego el cáliz («Señor mío y Dios mío») y se inclina cuando el sacerdote hace la genuflexión.', pt: 'Na elevação, olha-se para a hóstia e depois para o cálice («Meu Senhor e meu Deus») e inclina-se quando o sacerdote faz a genuflexão.', pl: 'Przy podniesieniu patrzymy na Hostię, a potem na kielich („Pan mój i Bóg mój”), i pochylamy się, gdy kapłan przyklęka.', nl: 'Bij de elevatie kijkt men naar de Hostie en daarna naar de kelk (“Mijn Heer en mijn God”) en buigt men wanneer de priester knielt.' },
+    agnus: { fr: 'On se frappe la poitrine à chaque invocation (« miserére nobis », « dona nobis pacem »).', en: 'Strike the breast at each invocation (“miserére nobis”, “dona nobis pacem”).', it: 'Ci si batte il petto a ogni invocazione («miserére nobis», «dona nobis pacem»).', es: 'Se golpea el pecho en cada invocación («miserére nobis», «dona nobis pacem»).', pt: 'Bate-se no peito em cada invocação («miserére nobis», «dona nobis pacem»).', pl: 'Uderzamy się w piersi przy każdym wezwaniu („miserére nobis”, „dona nobis pacem”).', nl: 'Klop op de borst bij elke aanroeping (“miserére nobis”, “dona nobis pacem”).' },
+    nonsum: { fr: 'On se frappe la poitrine à chacun des trois « Dómine, non sum dignus ».', en: 'Strike the breast at each of the three “Dómine, non sum dignus”.', it: 'Ci si batte il petto a ciascuno dei tre «Dómine, non sum dignus».', es: 'Se golpea el pecho en cada uno de los tres «Dómine, non sum dignus».', pt: 'Bate-se no peito em cada um dos três «Dómine, non sum dignus».', pl: 'Uderzamy się w piersi przy każdym z trzech „Dómine, non sum dignus”.', nl: 'Klop op de borst bij elk van de drie “Dómine, non sum dignus”.' },
+    blessing: { fr: 'À genoux, signe de croix à la bénédiction du prêtre.', en: 'Kneeling, make the sign of the cross at the priest’s blessing.', it: 'In ginocchio, segno della croce alla benedizione del sacerdote.', es: 'De rodillas, señal de la cruz en la bendición del sacerdote.', pt: 'De joelhos, sinal da cruz na bênção do sacerdote.', pl: 'Klęcząc, znak krzyża przy błogosławieństwie kapłana.', nl: 'Geknield, kruisteken bij de zegen van de priester.' },
+    lastgospel: { fr: 'Debout. Petit signe de croix sur le front, les lèvres et la poitrine au début ; on fléchit le genou à « Et Verbum caro factum est ».', en: 'Stand. Small sign of the cross on the forehead, lips and breast at the beginning; genuflect at “Et Verbum caro factum est”.', it: 'In piedi. Piccolo segno della croce sulla fronte, sulle labbra e sul petto all’inizio; si genuflette a «Et Verbum caro factum est».', es: 'De pie. Pequeña señal de la cruz en la frente, los labios y el pecho al comienzo; genuflexión en «Et Verbum caro factum est».', pt: 'De pé. Pequeno sinal da cruz na fronte, nos lábios e no peito no início; genuflexão em «Et Verbum caro factum est».', pl: 'Stojąc. Mały znak krzyża na czole, ustach i piersi na początku; przyklękamy przy „Et Verbum caro factum est”.', nl: 'Staan. Klein kruisteken op voorhoofd, lippen en borst aan het begin; kniel bij “Et Verbum caro factum est”.' },
+  };
+  function geste(...keys) {
+    return keys.filter(k => GESTES[k]).map(k => '<div class="geste" role="note"><span class="geste-i" aria-hidden="true">✠</span><p><b>' + (GL[S.vl] || GL.fr) + '</b> · ' + esc(GESTES[k][S.vl] || GESTES[k].fr) + '</p></div>').join('');
+  }
+  // repères dans l'ordinaire latin : geste à afficher avant le paragraphe
+  const ORD_GESTES = [
+    [/In nómine Patris, \+ et Fílii/, 'sign'],
+    [/Adjutórium nostrum \+/, 'sign'],
+    [/^M\. Confíteor Deo omnipoténti/m, 'confiteor'],
+    [/^S\. Indulgéntiam/m, 'sign'],
+    [/Glória in excélsis Deo\. Et in terra pax/, 'gloria'],
+    [/Credo in unum Deum, Patrem omnipoténtem/, 'credo'],
+    [/Sanctus, Sanctus, Sanctus/, 'sanctus'],
+    [/Súpplices te rogámus/, 'supplices'],
+    [/HOC EST ENIM CORPUS MEUM/, 'elevation'],
+    [/Agnus Dei, qui tollis peccáta mundi: miserére nobis/, 'agnus'],
+    [/^V\. Dómine, non sum dignus/m, 'nonsum'],
+    [/Benedícat vos omnípotens Deus/, 'blessing'],
+    [/&Ultimaev/, 'lastgospel'],
+  ];
 
   // ------------------------------------------------------------------ rendu
   const classLbl = c => c === 'IV' ? 'IVe classe' : c + (c === 'I' ? 're' : 'e') + ' classe';
@@ -830,12 +873,13 @@
     }
     return null;
   }
-  function ordSection(title, alt, id, txt) {
+  function ordSection(title, alt, id, txt, pre) {
+    pre = pre || '';
     const la = txt ? txt.la.join('\n') : '', fr = txt ? txt.fr.join('\n') : '';
     const ch = chantBlock(id, title);
-    if (!ch) return '<section class="part" data-toc="' + esc(title) + '"><div class="ph"><h3>' + esc(title) + '</h3><span class="alt">' + esc(alt) + '</span></div>' + pair(la, fr) + '</section>';
+    if (!ch) return '<section class="part" data-toc="' + esc(title) + '"><div class="ph"><h3>' + esc(title) + '</h3><span class="alt">' + esc(alt) + '</span></div>' + pre + pair(la, fr) + '</section>';
     const showLa = S.lang === 'la';
-    return '<section class="part" data-toc="' + esc(title) + '"><div class="ph"><h3>' + esc(title) + '</h3><span class="alt">' + esc(alt) + '</span></div>' + ch +
+    return '<section class="part" data-toc="' + esc(title) + '"><div class="ph"><h3>' + esc(title) + '</h3><span class="alt">' + esc(alt) + '</span></div>' + pre + ch +
       (la || fr ? '<div class="trans"' + (showLa ? '' : ' lang="' + vlAttr() + '"') + '><div class="trans-l">' + (showLa ? 'Texte latin' : 'Traduction · ' + VL[S.vl]) + '</div>' + fmt(showLa ? la : (fr || la), { lang: showLa ? 'la' : 'fr' }) + '</div>' +
         (showLa ? '' : '<details class="more"><summary>Texte latin complet</summary>' + fmt(la, { lang: 'la' }) + '</details>') : '') + '</section>';
   }
@@ -851,19 +895,19 @@
     h += properHTML(ctx, 'introitus');
     const kyName = ky.name ? ' · ' + ky.name : '';
     h += ordSection('Kyrie', 'Kyrie eléison' + kyName, ky.kyrie && ky.kyrie[0], ordText('kyrie'));
-    if (ctx.gloria && ky.gloria) h += ordSection('Gloria', 'Glória in excélsis', ky.gloria[0], ordText('gloria'));
+    if (ctx.gloria && ky.gloria) h += ordSection('Gloria', 'Glória in excélsis', ky.gloria[0], ordText('gloria'), geste('gloria'));
     ['collect', 'lectio', 'graduale', 'evangelium'].forEach(k => { h += properHTML(ctx, k); });
-    if (ctx.credo) h += ordSection('Credo', 'Credo in unum Deum', +($('#optCredo').value || 749), ordText('credo'));
+    if (ctx.credo) h += ordSection('Credo', 'Credo in unum Deum', +($('#optCredo').value || 749), ordText('credo'), geste('credo'));
     ['offertorium', 'secreta', 'prefatio'].forEach(k => { h += properHTML(ctx, k); });
-    if (ky.sanctus) h += ordSection('Sanctus', 'Sanctus, Sanctus, Sanctus', ky.sanctus[0], ordText('sanctus'));
-    if (ky.agnus) h += ordSection('Agnus Dei', 'Agnus Dei', ky.agnus[0], ordText('agnus'));
+    if (ky.sanctus) h += ordSection('Sanctus', 'Sanctus, Sanctus, Sanctus', ky.sanctus[0], ordText('sanctus'), geste('sanctus'));
+    if (ky.agnus) h += ordSection('Agnus Dei', 'Agnus Dei', ky.agnus[0], ordText('agnus'), ctx.requiem ? '' : geste('agnus'));
     ['communio', 'postcommunio'].forEach(k => { h += properHTML(ctx, k); });
     // renvoi
     const il = prayer('la', 'IteMissa'), iv = prayer('fr', 'IteMissa');
     const pick = l => ctx.requiem ? l.slice(6, 8) : /^Pasc0/.test(day.weekname) ? l.slice(2, 4) : hasLine(ctx.m, /^Benedicamus Domino/i) ? l.slice(4, 6) : l.slice(0, 2);
     const iteId = ctx.requiem ? (ky.benedicamus && ky.benedicamus[0]) : (/^Pasc0/.test(day.weekname)) ? 2988 : ((ky.ite || S.chants.ordinary[14].ite) || [])[0];
     const bene = hasLine(ctx.m, /^Benedicamus Domino/i);
-    h += ordSection(ctx.requiem ? 'Requiescant in pace' : bene ? 'Benedicamus Domino' : 'Ite, missa est', ctx.requiem ? '℟. Amen' : '℟. Deo gratias' + (/^Pasc0/.test(day.weekname) ? ', alleluia, alleluia' : ''), iteId, { la: pick(il), fr: pick(iv) });
+    h += ordSection(ctx.requiem ? 'Requiescant in pace' : bene ? 'Benedicamus Domino' : 'Ite, missa est', ctx.requiem ? '℟. Amen' : '℟. Deo gratias' + (/^Pasc0/.test(day.weekname) ? ', alleluia, alleluia' : ''), iteId, { la: pick(il), fr: pick(iv) }, ctx.requiem ? '' : geste('blessing', 'lastgospel'));
     return h;
   }
 
@@ -1114,6 +1158,8 @@
         if (im) out.push({ image: im.data, width: Math.min(515, im.w * 0.72), margin: [0, 4, 0, 6], unbreakable: true });
         const nm = n.querySelector('.chant-name');
         if (nm && nm.textContent) out.push({ text: n.dataset.label + ' · ' + nm.textContent, fontSize: 8.5, color: '#777', margin: [0, 0, 0, 4] });
+      } else if (cl.contains('geste')) {
+        out.push({ text: [{ text: '+  ', bold: true }, { text: n.querySelector('p').textContent }], color: acc, fontSize: 9.5, margin: [0, 3, 0, 5] });
       } else if (cl.contains('comm-h')) out.push({ text: n.textContent.toUpperCase(), color: acc, fontSize: 9, characterSpacing: .6, margin: [0, 6, 0, 2], headlineLevel: 1 });
       else if (cl.contains('sep')) out.push({ text: ' ', fontSize: 4 });
       else if (cl.contains('ref')) out.push({ text: n.textContent, color: RED, fontSize: 8.5, margin: [0, 2, 0, 1] });
