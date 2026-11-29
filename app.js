@@ -1375,6 +1375,15 @@
     if (e.key === 'Escape') closeDD();
   });
 
+  // ------------------------------------------------------------------ la barre du bas reste au-dessus du lecteur audio
+  (function () {
+    const pl = $('#player');
+    const upd = () => document.documentElement.style.setProperty('--pl-h', pl.hidden ? '0px' : pl.offsetHeight + 'px');
+    new MutationObserver(upd).observe(pl, { attributes: true, attributeFilter: ['hidden'] });
+    if (window.ResizeObserver) new ResizeObserver(upd).observe(pl);
+    upd();
+  })();
+
   // ------------------------------------------------------------------ guide pour débuter (ouvert à la première visite, puis depuis les réglages)
   function openGuide(first) {
     const d = $('#guide');

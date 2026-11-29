@@ -175,7 +175,7 @@ mark.hit.now { background: var(--acc); color: var(--acc-ink); }
 .sheet small { display: block; color: var(--ink-soft); font-size: 14px; line-height: 1.35; }
 
 /* ---------- jour ---------- */
-main { padding-block: 14px 130px; }
+main { padding-block: 14px calc(130px + var(--pl-h, 0px)); }
 .day { background: var(--sheet); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
 .day-band { height: 8px; background: var(--acc); }
 .day-in { padding: 14px 18px 16px; display: grid; gap: 4px; }
@@ -191,10 +191,13 @@ main { padding-block: 14px 130px; }
 .btn { border: 1px solid var(--line); background: var(--sheet); border-radius: 10px; padding: 6px 12px; cursor: pointer; font-size: 16px; }
 .btn.primary { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
 
-.tabs { display: grid; grid-template-columns: repeat(3, 1fr); margin: 14px 0 4px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--sheet); }
-.tabs button { border: 0; background: transparent; padding: 10px 6px; cursor: pointer; font-family: var(--caps); font-size: 15px; letter-spacing: .04em; }
-.tabs button + button { border-left: 1px solid var(--line); }
-.tabs button[aria-selected="true"] { background: var(--acc); color: var(--acc-ink); font-weight: 700; }
+/* barre de navigation flottante en bas (pilule) */
+.tabs { position: fixed; z-index: 24; left: 50%; transform: translateX(-50%); bottom: calc(var(--pl-h, 0px) + max(14px, env(safe-area-inset-bottom, 0px))); width: min(calc(100% - 24px), 460px); margin: 0 !important; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 6px; border-radius: 999px; background: color-mix(in srgb, var(--sheet) 86%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); border: 1px solid var(--line); box-shadow: 0 10px 34px rgba(0,0,0,.16), 0 2px 6px rgba(0,0,0,.06); transition: bottom .2s; }
+.tabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 58px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); padding: 6px 4px; cursor: pointer; font-family: var(--caps); font-size: 16px; letter-spacing: .03em; line-height: 1.1; -webkit-tap-highlight-color: transparent; transition: background .18s, color .18s; }
+.tabs button svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tabs button .lg { display: none; }
+.tabs button[aria-selected="true"] { background: var(--acc); color: var(--acc-ink); font-weight: 700; box-shadow: 0 4px 12px color-mix(in srgb, var(--acc) 35%, transparent); }
+.tabs button:not([aria-selected="true"]):active { background: var(--acc-soft); }
 
 /* ---------- texte ---------- */
 #view { display: grid; gap: 12px; margin-top: 10px; }
@@ -287,8 +290,7 @@ details.more[open] summary { margin-bottom: 6px; }
   body { font-size: 18px; }
   .ib { min-width: 36px; height: 38px; padding: 0 7px; }
   #today { display: none; }
-  .tabs .lg { display: none; }
-  .tabs button { font-size: 14px; padding: 9px 2px; }
+  .tabs button { font-size: 15px; }
   .part { padding: 10px 11px 12px; }
   .day-in { padding: 12px 13px 14px; }
 }
@@ -394,9 +396,9 @@ footer a { color: var(--acc); }
     <div class="day-in"><div class="loading">Chargement du missel…</div></div>
   </section>
   <div class="tabs" role="tablist" aria-label="Affichage">
-    <button role="tab" id="tab-propre" data-view="propre" aria-selected="true">Propre</button>
-    <button role="tab" id="tab-messe" data-view="messe" aria-selected="false">Messe<span class="lg"> entière</span></button>
-    <button role="tab" id="tab-avenir" data-view="avenir" aria-selected="false">À venir</button>
+    <button role="tab" id="tab-propre" data-view="propre" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H10c1.1 0 2 .9 2 2v14c0-1.1-.9-2-2-2H4zM20 5.5c0-.8-.7-1.5-1.5-1.5H14c-1.1 0-2 .9-2 2v14c0-1.1.9-2 2-2h6z"/></svg>Propre</button>
+    <button role="tab" id="tab-messe" data-view="messe" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10c0 4.5-2.2 7.5-5 7.5S7 7.5 7 3zM12 10.5V18M8 21h8M9.5 18h5"/><path d="M12 5.2v2.6M10.7 6.5h2.6" stroke-width="1.4"/></svg>Messe<span class="lg"> entière</span></button>
+    <button role="tab" id="tab-avenir" data-view="avenir" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/></svg>À venir</button>
   </div>
   <div class="modebar">
     <div class="seg mode" role="group" aria-label="Partitions ou texte seul">
@@ -585,9 +587,9 @@ footer a { color: var(--acc); }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=0558379ee8"></script>
-<script src="./calendar.js?v=0558379ee8"></script>
-<script src="./app.js?v=0558379ee8"></script>
+<script src="./exsurge.min.js?v=289f9da3b0"></script>
+<script src="./calendar.js?v=289f9da3b0"></script>
+<script src="./app.js?v=289f9da3b0"></script>
 
 <script>
 if ('serviceWorker' in navigator) {

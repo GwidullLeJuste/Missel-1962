@@ -121,6 +121,7 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
 - PWA hors ligne et mises à jour automatiques. Tablette, pliants, montre.
 - Menu déroulant des parties + barre de recherche (commit 89e3cfb).
 - Croix latine (SVG) dans les encadrés « Fidèles ».
+- Onglets Propre / Messe / À venir en barre flottante en bas (pilule, icônes, onglet actif plein dans la couleur liturgique), placée au-dessus du lecteur audio grâce à `--pl-h`.
 - Guide « Découvrir la messe tridentine » pour débutants : `<dialog id="guide">` dans la page, ouvert à la première visite (clé `missel-guide` dans localStorage), puis depuis les Réglages (`#guideOpen`). Texte en français uniquement.
 
 ## Ce qui reste à faire
