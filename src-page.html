@@ -96,6 +96,21 @@ body:not([data-sect="messe"]) .vseg, body:not([data-sect="messe"]) #prev, body:n
 body:not([data-sect="messe"]) .secttl { display: block; }
 .libgrp { font-family: var(--caps); font-weight: 700; color: var(--acc); font-size: 16px; letter-spacing: .06em; margin: 26px 6px 10px; }
 .libgrp:first-child { margin-top: 10px; }
+.mcdlg { border: 0; padding: 0; border-radius: 22px; width: min(calc(100% - 24px), 560px); max-height: calc(100dvh - 24px); overflow-y: auto; background: var(--paper); color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+.mcdlg::backdrop { background: rgba(0,0,0,.55); }
+.mcform { display: grid; gap: 12px; padding: 18px 16px 16px; }
+.mcform h2 { margin: 0; font-weight: 500; font-size: 22px; }
+.mcform label { display: grid; gap: 4px; font-family: var(--caps); font-size: 15px; letter-spacing: .03em; color: var(--ink-soft); }
+.mcform small { font-size: 13px; letter-spacing: 0; text-transform: none; }
+.mcform input, .mcform textarea { font: inherit; font-family: var(--serif); font-size: 17px; letter-spacing: 0; color: var(--ink); background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; width: 100%; box-sizing: border-box; resize: vertical; }
+.mcform input:focus, .mcform textarea:focus { outline: 2px solid var(--acc); outline-offset: 1px; }
+.mcnote { margin: 0; font-size: 15px; color: var(--ink-soft); }
+.mcbtns { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
+.mccancel { height: 48px; border: 1px solid var(--line); border-radius: 12px; background: var(--sheet); color: var(--ink); font-family: var(--caps); font-size: 17px; cursor: pointer; }
+.mcadd { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; border: 1.5px dashed var(--acc); background: var(--acc-soft); color: var(--acc); border-radius: 16px; padding: 12px; font-family: var(--caps); font-size: 17px; letter-spacing: .03em; cursor: pointer; margin-bottom: 10px; }
+.mcact { display: flex; gap: 8px; margin-top: 10px; }
+.mcact button { border: 1px solid var(--line); background: var(--sheet); color: var(--ink); border-radius: 999px; padding: 5px 14px; font-family: var(--caps); font-size: 14px; cursor: pointer; }
+.mcact button.del { color: var(--rubric); }
 .libnote { color: var(--ink-soft); font-size: 16px; margin: -4px 6px 10px; }
 .libwhen { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-family: var(--caps); font-size: 14px; letter-spacing: .03em; color: var(--ink-soft); margin: -2px 0 10px; }
 .nowtag { background: var(--acc); color: var(--acc-ink); border-radius: 999px; padding: 1px 10px; font-weight: 700; }
@@ -513,6 +528,17 @@ footer a { color: var(--acc); }
   </div>
 </div>
 
+<dialog class="mcdlg" id="mcDlg" aria-labelledby="mcTtl">
+  <form id="mcForm" class="mcform">
+    <h2 id="mcTtl">Nouveau cantique</h2>
+    <label>Titre<input id="mcT" required maxlength="120" autocomplete="off"></label>
+    <label>Quand le chanter <small>facultatif</small><input id="mcW" maxlength="80" placeholder="Ex. : À la Vierge, Noël…" autocomplete="off"></label>
+    <label>Refrain <small>facultatif</small><textarea id="mcR" rows="4"></textarea></label>
+    <label>Couplets <small>une ligne vide entre deux couplets</small><textarea id="mcC" rows="10" required></textarea></label>
+    <p class="mcnote">Ce cantique reste seulement sur ce téléphone : il n’est envoyé nulle part.</p>
+    <div class="mcbtns"><button type="button" class="mccancel" id="mcCancel">Annuler</button><button type="submit" class="g-go">Enregistrer</button></div>
+  </form>
+</dialog>
 <dialog class="guide" id="guide" aria-labelledby="gTitle">
   <div class="g-head">
     <div><div class="g-kick">Guide pour débuter</div><h2 id="gTitle">Découvrir la messe tridentine</h2></div>

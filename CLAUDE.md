@@ -137,6 +137,7 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
 - **Chants** : `data/chants_lib.json` (29 chants), fabriqué par `tools/chants_lib.py` à partir de `tools/library_chants.py` (chants latins grégoriens) et `tools/library_cantiques.py` (cantiques français) ; le script ajoute aussi les partitions dans `data/g_*.json` et leur entrée `meta` (type `lib`) dans `data/chants.json`. Affichage par `showChants()`.
   - Chants latins : partition + audio (respectent « Partitions / Texte seul »), texte latin + traduction **française seulement** (les traductions anglaises de `library_chants.py` ne sont pas utilisées). Groupes : antiennes à la Vierge (ton simple + ton solennel), à la Vierge, Saint-Sacrement, louange, temps liturgique.
   - Cantiques français : paroles seules (refrain + couplets numérotés), textes anciens du domaine public : Venez divin Messie, Les anges dans nos campagnes, Il est né le divin Enfant, Minuit chrétiens, Ave Maria de Lourdes, Je mets ma confiance.
+  - **Mes cantiques** (en tête de la page) : cantiques ajoutés par l’utilisateur (titre, quand, refrain, couplets séparés par une ligne vide), gardés **seulement sur le téléphone** (localStorage, clé `missel-mescantiques`) : ajouter / modifier / supprimer (`openMc`, `mcDelete`, `<dialog id="mcDlg">`). Sert pour les cantiques encore protégés par le droit d’auteur (ex. *Chez nous soyez Reine*) qu’on ne peut pas publier dans l’app.
   - Badge « En ce moment » : `chantSeasons()` (antienne mariale du temps, Avent, Noël, Carême, Pâques, Pentecôte), d’après la date affichée.
   - `cleanGabc()` retire les rappels sans notes (« R/. Parce. », « Repetitur ») qui cassaient la gravure (transform NaN).
 
@@ -153,6 +154,8 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
 - Éventuellement : enregistrements réels (les audios Una Voce n'ont pas été intégrés).
 
 ## Bugs connus / limites
+
+- « Mes cantiques » est perdu si on efface les données du site / de l’app (pas de sauvegarde ni d’export pour l’instant).
 
 - **Paroles des cantiques non vérifiées en ligne** : cpdl.org, hymnary.org et gallica.bnf.fr bloquent les robots (page de vérification), même autorisés dans l’environnement `missel-1962`. Elles sont écrites de mémoire, à relire avec un recueil.
 

@@ -1497,8 +1497,16 @@
     catch (e) { S.chantLib = null; $('#view').innerHTML = '<div class="err">Les chants n’ont pas pu être chargés.</div>'; return; }
     if (S.sect !== 'chants') return;
     const now = chantSeasons(S.date || new Date());
+    const cantHTML = (it, mine) => '<section class="part cantique' + (mine ? ' mine' : '') + '" data-toc="' + esc(it.t) + '"' + (mine ? ' id="mc-' + it.id + '"' : '') + '><div class="ph"><h3>' + esc(it.t) + '</h3></div>' +
+      (it.when || badge(it) ? '<div class="libwhen">' + esc(it.when || '') + badge(it) + '</div>' : '') +
+      (it.r && it.r.length ? '<div class="refrain"><span class="rlab">Refrain</span>' + it.r.map(esc).join('<br>') + '</div>' : '') +
+      '<ol class="couplets">' + it.c.map(v => '<li>' + v.map(esc).join('<br>') + '</li>').join('') + '</ol>' +
+      (it.src ? '<p class="cantsrc">' + esc(it.src) + '</p>' : '') +
+      (mine ? '<div class="mcact"><button data-mc-edit="' + it.id + '">Modifier</button><button class="del" data-mc-del="' + it.id + '">Supprimer</button></div>' : '') + '</section>';
     const badge = it => it.season && now.has(it.season) ? '<span class="nowtag">En ce moment</span>' : '';
-    let h = '';
+    const mine = mcLoad();
+    let h = '<h2 class="libgrp">Mes cantiques</h2><p class="libnote">Ajoutez les cantiques de votre paroisse : ils restent seulement sur ce téléphone.</p>' +
+      '<button class="mcadd" data-mc-add="1">+ Ajouter un cantique</button>' + mine.map(it => cantHTML(it, true)).join('');
     for (const g of data) {
       h += '<h2 class="libgrp">' + esc(g.sec) + '</h2>';
       if (g.sec.startsWith('Antiennes')) h += '<p class="libnote">À la fin de la messe ou des complies, on chante l’antienne du temps de l’année.</p>';
@@ -1506,13 +1514,7 @@
         if (it.kind === 'greg') {
           h += '<section class="part chantlib" data-toc="' + esc(it.lt) + '"><div class="ph"><h3>' + esc(it.lt) + '</h3><span class="alt">' + esc(it.t) + '</span></div>' +
             '<div class="libwhen">' + esc(it.when) + badge(it) + '</div>' + chantBlock(it.ids, it.lt) + pair(it.la, it.fr) + '</section>';
-        } else {
-          h += '<section class="part cantique" data-toc="' + esc(it.t) + '"><div class="ph"><h3>' + esc(it.t) + '</h3></div>' +
-            '<div class="libwhen">' + esc(it.when) + badge(it) + '</div>' +
-            (it.r ? '<div class="refrain"><span class="rlab">Refrain</span>' + it.r.map(esc).join('<br>') + '</div>' : '') +
-            '<ol class="couplets">' + it.c.map(v => '<li>' + v.map(esc).join('<br>') + '</li>').join('') + '</ol>' +
-            (it.src ? '<p class="cantsrc">' + esc(it.src) + '</p>' : '') + '</section>';
-        }
+        } else h += cantHTML(it, false);
       }
     }
     Player.stop();
@@ -1520,6 +1522,43 @@
     afterView();
     if (($('#q').value || '').trim().length >= 2) runSearch(false);
     setHeadH();
+  }
+
+  // ------------------------------------------------------------------ « Mes cantiques » : gardés seulement sur ce téléphone (localStorage)
+  const MC_KEY = 'missel-mescantiques';
+  function mcLoad() { try { const v = JSON.parse(store(MC_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+  function mcSave(list) { store(MC_KEY, JSON.stringify(list)); return store(MC_KEY) === JSON.stringify(list); }
+  const mcLines = t => t.split('\n').map(l => l.trim()).filter(Boolean);
+  function openMc(id) {
+    const it = id ? mcLoad().find(x => x.id === id) : null;
+    S.mcEdit = it ? it.id : null;
+    $('#mcTtl').textContent = it ? 'Modifier le cantique' : 'Nouveau cantique';
+    $('#mcT').value = it ? it.t : '';
+    $('#mcW').value = it ? (it.when || '') : '';
+    $('#mcR').value = it && it.r ? it.r.join('\n') : '';
+    $('#mcC').value = it ? it.c.map(v => v.join('\n')).join('\n\n') : '';
+    const d = $('#mcDlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  }
+  function closeMc() { const d = $('#mcDlg'); if (d.close) d.close(); else d.removeAttribute('open'); }
+  $('#mcCancel').onclick = closeMc;
+  $('#mcForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const t = $('#mcT').value.trim();
+    const c = $('#mcC').value.replace(/\r/g, '').split(/\n\s*\n/).map(mcLines).filter(v => v.length);
+    if (!t || !c.length) return;
+    const list = mcLoad();
+    const it = { id: S.mcEdit || Date.now().toString(36), t, when: $('#mcW').value.trim(), r: mcLines($('#mcR').value), c };
+    const i = list.findIndex(x => x.id === it.id);
+    if (i >= 0) list[i] = it; else list.unshift(it);
+    if (!mcSave(list)) { alert('Le cantique n’a pas pu être enregistré sur ce téléphone (stockage bloqué ou plein).'); return; }
+    closeMc();
+    showChants().then(() => { const el = document.getElementById('mc-' + it.id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  });
+  function mcDelete(id) {
+    const list = mcLoad(), it = list.find(x => x.id === id);
+    if (!it || !confirm('Supprimer « ' + it.t + ' » de ce téléphone ?')) return;
+    mcSave(list.filter(x => x.id !== id));
+    const y = window.scrollY; showChants().then(() => window.scrollTo(0, y));
   }
 
   // ------------------------------------------------------------------ guide pour débuter (ouvert à la première visite, puis depuis les réglages)
@@ -1572,6 +1611,9 @@
     if (t.dataset.pdf) { pdfAction(t.dataset.pdf); return; }
     if (t.dataset.themeSet) { setTheme(t.dataset.themeSet); return; }
     if (t.dataset.mode) { setMode(t.dataset.mode, true); return; }
+    if (t.dataset.mcAdd) { openMc(); return; }
+    if (t.dataset.mcEdit) { openMc(t.dataset.mcEdit); return; }
+    if (t.dataset.mcDel) { mcDelete(t.dataset.mcDel); return; }
     if (t.dataset.cal) { S.calSel = fromIso(t.dataset.cal); S.calMonth = new Date(S.calSel.getFullYear(), S.calSel.getMonth(), 1); const y = window.scrollY; showView(); if (!t.closest('.cal-list')) window.scrollTo(0, y); else window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
     if (t.dataset.calnav) { S.calMonth = new Date(S.calMonth.getFullYear(), S.calMonth.getMonth() + +t.dataset.calnav, 1); { const td = new Date(); S.calSel = td.getFullYear() === S.calMonth.getFullYear() && td.getMonth() === S.calMonth.getMonth() ? td : new Date(S.calMonth); } const y = window.scrollY; showView(); window.scrollTo(0, y); return; }
     if (t.dataset.date) { S.view = 'propre'; go(fromIso(t.dataset.date)); return; }
