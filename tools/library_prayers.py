@@ -56,7 +56,9 @@ PRAYERS = [
    'fr': ['Au nom du Père, et du Fils, et du Saint-Esprit. Ainsi soit-il.'],
    'en': ['In the name of the Father, and of the Son, and of the Holy Ghost. Amen.'],
    'it': ['Nel nome del Padre, e del Figlio, e dello Spirito Santo. Amen.'], 'es': ['En el nombre del Padre, y del Hijo, y del Espíritu Santo. Amén.'], 'pt': ['Em nome do Pai, e do Filho, e do Espírito Santo. Amém.'], 'pl': ['W imię Ojca i Syna, i Ducha Świętego. Amen.'], 'nl': ['In de naam van de Vader en de Zoon en de Heilige Geest. Amen.']},
-  {'key': 'pater', 't': {'fr': 'Notre Père', 'en': 'Our Father'}, 'la_t': 'Pater noster', 'do': 'Pater noster'},
+  {'key': 'pater', 't': {'fr': 'Notre Père', 'en': 'Our Father'}, 'la_t': 'Pater noster', 'do': 'Pater noster',
+   # texte français donné par Ludwig (remplace celui de Divinum Officium)
+   'fr': ['Notre Père, qui êtes aux cieux, que votre nom soit sanctifié, que votre règne vienne, que votre volonté soit faite sur la terre comme au ciel. Donnez-nous aujourd’hui notre pain de chaque jour. Pardonnez-nous nos offenses, comme nous pardonnons aussi à ceux qui nous ont offensés. Et ne nous laissez pas succomber à la tentation, mais délivrez-nous du mal. Ainsi soit-il.']},
   {'key': 'ave', 't': {'fr': 'Je vous salue, Marie', 'en': 'Hail Mary'}, 'la_t': 'Ave Maria', 'do': 'Ave Maria'},
   {'key': 'gloria', 't': {'fr': 'Gloire au Père', 'en': 'Glory be'}, 'la_t': 'Gloria Patri', 'do': 'Gloria'},
   {'key': 'credo', 't': {'fr': 'Symbole des Apôtres', 'en': 'Apostles’ Creed'}, 'la_t': 'Credo', 'do': 'Credo'},

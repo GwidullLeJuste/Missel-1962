@@ -28,6 +28,7 @@ for sec in PRAYERS:
         if 'do' in it:
             la = do_section('Latin', it['do'])
             tr = {code: do_section(folder, it['do']) for code, folder in LANGS.items()}
+            tr.update({code: it[code] for code in LANGS if it.get(code)})  # texte fourni à la main : prioritaire
         else:
             la = it.get('la')
             tr = {code: it[code] for code in LANGS if it.get(code)}
