@@ -235,7 +235,7 @@
     svg.setAttribute('fill', col.ink);
     svg.querySelectorAll('use, text, path, rect, polygon, circle, ellipse').forEach(e => { if (!e.closest('defs') && !e.hasAttribute('fill') && !(e.getAttribute('style') || '').includes('fill')) e.setAttribute('fill', col.ink); });
   }
-  function makeCtxt(col) {
+  function makeCtxt(col, print) {
     col = col || scoreColors();
     const ctxt = new exsurge.ChantContext(exsurge.TextMeasuringStrategy.Canvas);
     try { ctxt.lineBreaking = 'optimal'; } catch (e) {}
@@ -250,6 +250,16 @@
     if (ctxt.textStyles && ctxt.textStyles.annotation) ctxt.textStyles.annotation.size = 12;
     ctxt.specialCharProperties['font-family'] = "'EB Garamond', Georgia, serif";
     ctxt.specialCharProperties['font-weight'] = '400';
+    if (print) {
+      // PDF : la police est mesurée et dessinée à l'identique (elle est intégrée dans l'image)
+      ctxt.setFont("'MisselPrint', serif", 18);
+      if (ctxt.textStyles.dropCap) ctxt.textStyles.dropCap.size = 52;
+      if (ctxt.textStyles.annotation) ctxt.textStyles.annotation.size = 12;
+      ctxt.specialCharProperties['font-family'] = "'MisselPrint', serif";
+      ctxt.rubricColor = PDF_ACC;
+      ctxt.specialCharProperties.fill = PDF_ACC;
+      try { ctxt.defIdPrefix = 'p-'; } catch (e) {}
+    }
     return ctxt;
   }
 
@@ -264,7 +274,7 @@
     const { body, hd } = cleanGabc(raw);
     try {
       const col = scoreColors(!!box.dataset.print);
-      const ctxt = makeCtxt(col);
+      const ctxt = makeCtxt(col, !!box.dataset.print);
       const mappings = exsurge.Gabc.createMappingsFromSource(ctxt, body);
       const score = new exsurge.ChantScore(ctxt, mappings, !/kyriale/i.test(hd['office-part'] || ''));
       const part = (hd['office-part'] || '').toLowerCase();
@@ -1012,7 +1022,12 @@
       if (!window.pdfMake) await loadScript('pdf/pdfmake.min.js');
       const files = { 'ebg-r.ttf': 0, 'ebg-i.ttf': 0, 'ebg-b.ttf': 0, 'ebg-bi.ttf': 0 };
       const vfs = {};
-      await Promise.all(Object.keys(files).map(async f => { const r = await fetch('pdf/' + f); if (!r.ok) throw new Error(f); vfs[f] = b64(await r.arrayBuffer()); }));
+      const bufs = {};
+      await Promise.all(Object.keys(files).map(async f => { const r = await fetch('pdf/' + f); if (!r.ok) throw new Error(f); bufs[f] = await r.arrayBuffer(); vfs[f] = b64(bufs[f]); }));
+      // même police pour mesurer les paroles des partitions et pour les dessiner dans le PDF
+      const faces = [['ebg-r.ttf', { style: 'normal', weight: '400' }], ['ebg-i.ttf', { style: 'italic', weight: '400' }], ['ebg-b.ttf', { style: 'normal', weight: '700' }]];
+      for (const [f, d] of faces) { const ff = new FontFace('MisselPrint', bufs[f].slice(0), d); await ff.load(); document.fonts.add(ff); }
+      PRINT_FONT_CSS = faces.map(([f, d]) => "@font-face{font-family:'MisselPrint';font-style:" + d.style + ';font-weight:' + d.weight + ";src:url(data:font/ttf;base64," + vfs[f] + ") format('truetype')}").join('');
       pdfMake.vfs = vfs;
       pdfMake.fonts = { Garamond: { normal: 'ebg-r.ttf', italics: 'ebg-i.ttf', bold: 'ebg-b.ttf', bolditalics: 'ebg-bi.ttf' } };
     })();
@@ -1020,7 +1035,7 @@
     return pdfReady;
   }
   // partition (SVG) -> image PNG
-  let PDF_ACC = '#b0201f';
+  let PDF_ACC = '#b0201f', PRINT_FONT_CSS = '';
   function svgToPng(svg) {
     return new Promise((ok, ko) => {
       const c = svg.cloneNode(true);
@@ -1036,6 +1051,11 @@
       const w = vb.length === 4 ? vb[2] : svg.getBoundingClientRect().width, h = vb.length === 4 ? vb[3] : svg.getBoundingClientRect().height;
       c.setAttribute('width', w); c.setAttribute('height', h);
       c.setAttribute('color', '#000'); c.style.color = '#000';
+      if (PRINT_FONT_CSS) {
+        const stl = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+        stl.textContent = PRINT_FONT_CSS;
+        c.insertBefore(stl, c.firstChild);
+      }
       let xml = new XMLSerializer().serializeToString(c).replace(/currentColor/g, '#000')
         .replace(/#d00\b|#dd0000|#b0201f|#e0675e|rgb\(221,\s*0,\s*0\)/gi, PDF_ACC);
       if (!/xmlns="http:\/\/www\.w3\.org\/2000\/svg"/.test(xml)) xml = xml.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
