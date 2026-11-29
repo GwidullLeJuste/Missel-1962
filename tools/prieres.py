@@ -1,4 +1,4 @@
-"""Fabrique data/prieres.json (onglet « Prières ») : latin + français.
+"""Fabrique data/prieres.json (onglet « Prières ») : texte dans la langue de l’application + latin.
 Textes dans tools/library_prayers.py ; Notre Père, Je vous salue Marie, Gloire au Père et Credo
 sont repris de Divinum Officium (horas/<langue>/Psalterium/Common/Prayers.txt).
 Usage : python3 tools/prieres.py <dossier www de Divinum Officium> <dossier data de sortie>
@@ -8,6 +8,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from library_prayers import PRAYERS
 
 DO, OUT = sys.argv[1], sys.argv[2]
+LANGS = {'fr': 'Francais', 'en': 'English', 'it': 'Italiano', 'es': 'Espanol', 'pt': 'Portugues', 'pl': 'Polski', 'nl': 'Nederlands'}
 
 def do_section(lang, name):
     txt = open(f'{DO}/horas/{lang}/Psalterium/Common/Prayers.txt', encoding='utf-8').read().replace('\r', '')
@@ -25,10 +26,15 @@ for sec in PRAYERS:
     items = []
     for it in sec['items']:
         if 'do' in it:
-            la, fr = do_section('Latin', it['do']), do_section('Francais', it['do'])
+            la = do_section('Latin', it['do'])
+            tr = {code: do_section(folder, it['do']) for code, folder in LANGS.items()}
         else:
-            la, fr = it.get('la'), it['fr']
-        items.append({'k': it['key'], 't': it['t']['fr'], 'lt': it.get('la_t', ''), 'la': la, 'fr': fr})
+            la = it.get('la')
+            tr = {code: it[code] for code in LANGS if it.get(code)}
+        # dans le latin, les indications (lignes « ! ») sont en français : on les retire
+        if la:
+            la = [l for l in la if not l.startswith('!')]
+        items.append({'k': it['key'], 't': it['t'], 'lt': it.get('la_t', ''), 'la': la, 'tr': tr})
     out.append({'sec': sec['sec'], 'items': items})
 json.dump(out, open(f'{OUT}/prieres.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('prieres.json :', sum(len(s['items']) for s in out), 'prières')

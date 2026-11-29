@@ -1411,23 +1411,33 @@
   }
   document.body.dataset.sect = 'messe';
 
-  // ------------------------------------------------------------------ page des prières (latin + français)
+  // ------------------------------------------------------------------ page des prières (langue de l'application, latin en option)
+  const pick = o => (o && (o[S.vl] || (S.vl !== 'fr' && o.en) || o.fr)) || '';
+  function setPrLa(on) {
+    document.body.classList.toggle('pr-la', on);
+    store('missel-prla', on ? '1' : '0');
+    const c = $('#prLa'); if (c) c.checked = on;
+  }
   async function showPrieres() {
     $('#view').innerHTML = '<div class="loading">Chargement des prières…</div>';
     let data;
     try { data = await (S.prieres || (S.prieres = getJSON('data/prieres.json'))); }
     catch (e) { S.prieres = null; $('#view').innerHTML = '<div class="err">Les prières n’ont pas pu être chargées.</div>'; return; }
     if (S.sect !== 'prieres') return;
-    let h = '';
+    const laOn = store('missel-prla') === '1';
+    document.body.classList.toggle('pr-la', laOn);
+    let h = '<label class="prtoggle"><span>Traduction latine<small>En gris, sous chaque prière.</small></span><input type="checkbox" id="prLa" role="switch"' + (laOn ? ' checked' : '') + '><i aria-hidden="true"></i></label>';
     for (const g of data) {
       h += '<h2 class="libgrp">' + esc(g.sec) + '</h2>';
       for (const it of g.items) {
-        h += '<section class="part prayer" data-toc="' + esc(it.t) + '"><div class="ph"><h3>' + esc(it.t) + '</h3>' +
-          (it.lt && it.lt !== it.t ? '<span class="alt">' + esc(it.lt) + '</span>' : '') + '</div>' +
-          (it.la ? pair(it.la, it.fr) : '<div class="vonly">' + fmt(it.fr, { lang: 'fr' }) + '</div>') + '</section>';
+        h += '<section class="part prayer" data-toc="' + esc(pick(it.t)) + '"><div class="ph"><h3>' + esc(pick(it.t)) + '</h3></div>' +
+          '<div class="prv" lang="' + vlAttr() + '">' + fmt(pick(it.tr), { lang: 'fr' }) + '</div>' +
+          (it.la ? '<div class="prl">' + (it.lt ? '<div class="prl-t">' + esc(it.lt) + '</div>' : '') + fmt(it.la, { lang: 'la' }) + '</div>' : '') +
+          '</section>';
       }
     }
     $('#view').innerHTML = h;
+    $('#prLa').onchange = e => setPrLa(e.target.checked);
     afterView();
     if (($('#q').value || '').trim().length >= 2) runSearch(false);
     setHeadH();
