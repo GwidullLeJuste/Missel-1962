@@ -4,6 +4,7 @@
 
 - **Ne jamais faire `git push` sans l'accord explicite de Ludwig, demandé à chaque fois.** Il teste d'abord sur son téléphone. Faire le commit en local, donner le moyen de tester (lien de l'artifact claude.ai, voir plus bas), puis demander « Je pousse sur GitHub ? » et attendre le oui.
 - Répondre en français, simplement.
+- **Mettre à jour ce fichier dans le même commit que chaque changement** (ce qui est fini, ce qui reste à faire, bugs connus, décisions).
 
 ## But de l'application
 
@@ -119,12 +120,18 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
 - Thème Auto/Clair/Sombre. Accent liturgique.
 - Export PDF (télécharger / partager / imprimer).
 - PWA hors ligne et mises à jour automatiques. Tablette, pliants, montre.
-- Menu déroulant des parties + barre de recherche (commit 89e3cfb).
+- Menu déroulant des parties + barre de recherche dans le texte.
 - Croix latine (SVG) dans les encadrés « Fidèles ».
-- Barre flottante en bas avec 3 sections (`S.sect`, `setSect()`, `body[data-sect]`) : à gauche **Chants** (cantiques et chants de sortie), au centre **Messe**, à droite **Prières** (prières usuelles, avant/après la communion). **Prières** est remplie : `data/prieres.json` (24 prières : texte dans la langue de l’application — fr et en complets, it/es/pt/pl/nl seulement pour signe de croix, Pater, Ave, Gloria, Credo, sinon repli sur l’anglais — et latin affiché en gris dessous si l’interrupteur « Traduction latine » est activé, clé `missel-prla`), fabriqué par `tools/prieres.py` à partir de `tools/library_prayers.py` (Notre Père, Ave, Gloria, Credo repris de Divinum Officium) ; affichage par `showPrieres()`. **Chants** est encore une page « Bientôt ». Le choix Propre / Messe entière / À venir est dans la barre du haut (`.vseg`), visible seulement dans la section Messe.
-- (Ancien) Onglets Propre / Messe / À venir en barre flottante en bas (pilule, icônes, onglet actif plein dans la couleur liturgique), placée au-dessus du lecteur audio grâce à `--pl-h`. Elle se cache quand on fait défiler vers le bas et revient vers le haut, avec l’en-tête (objet `Head`). En paysage, elle passe à la verticale sur le bord droit (le contenu garde une marge à droite).
-- Barre du haut au même style : carte flottante arrondie (rayon 26 px, fond flou translucide, ombre), boutons en pilule ; sur tablette le sommaire latéral démarre sous elle (`--head-h`).
-- Guide « Découvrir la messe tridentine » pour débutants : `<dialog id="guide">` dans la page, ouvert à la première visite (clé `missel-guide` dans localStorage), puis depuis les Réglages (`#guideOpen`). Texte en français uniquement.
+- Guide « Découvrir la messe tridentine » pour débutants : `<dialog id="guide">` dans la page, ouvert à la première visite (clé `missel-guide`), puis depuis les Réglages (`#guideOpen`). Il explique aussi que les ✠ du texte sont des gestes du prêtre seul. Texte en français uniquement.
+- **Navigation** :
+  - barre du bas flottante (pilule) avec 3 sections (`S.sect`, `setSect()`, `body[data-sect]`) : à gauche **Chants**, au centre **Messe**, à droite **Prières** ;
+  - elle se cache quand on fait défiler vers le bas et revient en remontant, avec l’en-tête (objet `Head`) ; elle reste au-dessus du lecteur audio grâce à `--pl-h` ;
+  - en paysage, elle passe à la verticale sur le bord droit (le contenu garde une marge à droite) ;
+  - barre du haut au même style (carte flottante arrondie, boutons en pilule) ; dans la section Messe, elle contient le choix Propre / Messe entière / À venir (`.vseg`) ; sur tablette, le sommaire latéral démarre sous elle (`--head-h`).
+- **Prières** : `data/prieres.json` (24 prières), fabriqué par `tools/prieres.py` à partir de `tools/library_prayers.py` (Notre Père, Ave, Gloria, Credo et leurs traductions repris de Divinum Officium) ; affichage par `showPrieres()`.
+  - Texte dans la langue de l’application : fr et en complets ; it/es/pt/pl/nl seulement pour signe de croix, Pater, Ave, Gloria, Credo, sinon repli sur l’anglais.
+  - Interrupteur « Traduction latine » : latin en gris sous chaque prière (clé `missel-prla`).
+- **Chants** : encore une page « Bientôt » (cantiques français en cours).
 
 ## Ce qui reste à faire
 
@@ -133,7 +140,8 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
   - App Store : il faut un Mac + Xcode.
 - Vraie application de montre (Apple Watch / Wear OS) : pour l'instant, il n'y a que `montre.html`.
 - Rendre les chemins de `tools/build.py` / `chants.py` / `doparse.py` configurables (ils sont en dur, vers le scratchpad de la session).
-- Remplir les sections **Chants** (chants latins grégoriens avec traduction française + cantiques français, paroles seules) (les prières sont faites). Un premier jet des textes est gardé hors du dépôt (scratchpad `plus-tard/`).
+- Remplir la section **Chants** : d’abord les cantiques français (paroles seules), plus tard les chants latins grégoriens avec traduction (un premier jet est gardé hors du dépôt, scratchpad `plus-tard/`).
+- Traduire les prières en it/es/pt/pl/nl.
 - Traduire le guide pour débutants dans les 6 autres langues (il est en français seulement).
 - Éventuellement : enregistrements réels (les audios Una Voce n'ont pas été intégrés).
 
