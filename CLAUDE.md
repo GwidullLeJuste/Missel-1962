@@ -44,7 +44,7 @@ En ligne : GitHub Pages du dépôt `GwidullLeJuste/Missel-1962` (branche `main`,
 | `confidentialite.html` | Politique de confidentialité (pour les stores). |
 | `manifest.webmanifest`, `icons/` | PWA installable. |
 | `fonts/`, `pdf/` | Polices et moteur PDF locaux (hors ligne). |
-| `tools/` | `build_standalone.py` (page autonome + sw.js) ; `sw.template.js` ; `doparse.py` (lecteur des fichiers Divinum Officium, rubriques 1960) ; `build.py` (génère `data/` depuis Divinum Officium) ; `chants.py` (génère les partitions depuis jgabc). |
+| `tools/` | `prieres.py` + `library_prayers.py` (page Prières) ; `build_standalone.py` (page autonome + sw.js) ; `sw.template.js` ; `doparse.py` (lecteur des fichiers Divinum Officium, rubriques 1960) ; `build.py` (génère `data/` depuis Divinum Officium) ; `chants.py` (génère les partitions depuis jgabc). |
 | `.well-known/` | Futur `assetlinks.json` pour le Play Store. |
 
 Dossier de développement dans la session Claude : `/home/user/missel` (page artifact `index.html` + `app.js` + `data/`). On le recopie dans ce dépôt (`app.js`, `index.html` → `src-page.html`) avant de reconstruire.
@@ -121,7 +121,7 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
 - PWA hors ligne et mises à jour automatiques. Tablette, pliants, montre.
 - Menu déroulant des parties + barre de recherche (commit 89e3cfb).
 - Croix latine (SVG) dans les encadrés « Fidèles ».
-- Barre flottante en bas avec 3 sections (`S.sect`, `setSect()`, `body[data-sect]`) : à gauche **Chants** (cantiques et chants de sortie), au centre **Messe**, à droite **Prières** (prières usuelles, avant/après la communion). Chants et Prières sont pour l’instant des pages « Bientôt » vides. Le choix Propre / Messe entière / À venir est dans la barre du haut (`.vseg`), visible seulement dans la section Messe.
+- Barre flottante en bas avec 3 sections (`S.sect`, `setSect()`, `body[data-sect]`) : à gauche **Chants** (cantiques et chants de sortie), au centre **Messe**, à droite **Prières** (prières usuelles, avant/après la communion). **Prières** est remplie : `data/prieres.json` (24 prières, latin + français), fabriqué par `tools/prieres.py` à partir de `tools/library_prayers.py` (Notre Père, Ave, Gloria, Credo repris de Divinum Officium) ; affichage par `showPrieres()`. **Chants** est encore une page « Bientôt ». Le choix Propre / Messe entière / À venir est dans la barre du haut (`.vseg`), visible seulement dans la section Messe.
 - (Ancien) Onglets Propre / Messe / À venir en barre flottante en bas (pilule, icônes, onglet actif plein dans la couleur liturgique), placée au-dessus du lecteur audio grâce à `--pl-h`. Elle se cache quand on fait défiler vers le bas et revient vers le haut, avec l’en-tête (objet `Head`). En paysage, elle passe à la verticale sur le bord droit (le contenu garde une marge à droite).
 - Barre du haut au même style : carte flottante arrondie (rayon 26 px, fond flou translucide, ombre), boutons en pilule ; sur tablette le sommaire latéral démarre sous elle (`--head-h`).
 - Guide « Découvrir la messe tridentine » pour débutants : `<dialog id="guide">` dans la page, ouvert à la première visite (clé `missel-guide` dans localStorage), puis depuis les Réglages (`#guideOpen`). Texte en français uniquement.
@@ -133,7 +133,7 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
   - App Store : il faut un Mac + Xcode.
 - Vraie application de montre (Apple Watch / Wear OS) : pour l'instant, il n'y a que `montre.html`.
 - Rendre les chemins de `tools/build.py` / `chants.py` / `doparse.py` configurables (ils sont en dur, vers le scratchpad de la session).
-- Remplir les sections **Chants** (chants latins grégoriens avec traduction française + cantiques français, paroles seules) et **Prières** (latin + français). Un premier jet des textes est gardé hors du dépôt (scratchpad `plus-tard/`).
+- Remplir les sections **Chants** (chants latins grégoriens avec traduction française + cantiques français, paroles seules) (les prières sont faites). Un premier jet des textes est gardé hors du dépôt (scratchpad `plus-tard/`).
 - Traduire le guide pour débutants dans les 6 autres langues (il est en français seulement).
 - Éventuellement : enregistrements réels (les audios Una Voce n'ont pas été intégrés).
 

@@ -1404,11 +1404,34 @@
     Player.stop();
     const d = SECTS[s];
     $('#sectTtl').textContent = d.t;
+    if (s === 'prieres') { showPrieres(); return; }
     $('#view').innerHTML = '<div class="soon"><svg viewBox="0 0 24 24" aria-hidden="true">' + d.icon + '</svg><h2>' + d.h + '</h2><p>' + d.p + '</p></div>';
     afterView();
     setHeadH();
   }
   document.body.dataset.sect = 'messe';
+
+  // ------------------------------------------------------------------ page des prières (latin + français)
+  async function showPrieres() {
+    $('#view').innerHTML = '<div class="loading">Chargement des prières…</div>';
+    let data;
+    try { data = await (S.prieres || (S.prieres = getJSON('data/prieres.json'))); }
+    catch (e) { S.prieres = null; $('#view').innerHTML = '<div class="err">Les prières n’ont pas pu être chargées.</div>'; return; }
+    if (S.sect !== 'prieres') return;
+    let h = '';
+    for (const g of data) {
+      h += '<h2 class="libgrp">' + esc(g.sec) + '</h2>';
+      for (const it of g.items) {
+        h += '<section class="part prayer" data-toc="' + esc(it.t) + '"><div class="ph"><h3>' + esc(it.t) + '</h3>' +
+          (it.lt && it.lt !== it.t ? '<span class="alt">' + esc(it.lt) + '</span>' : '') + '</div>' +
+          (it.la ? pair(it.la, it.fr) : '<div class="vonly">' + fmt(it.fr, { lang: 'fr' }) + '</div>') + '</section>';
+      }
+    }
+    $('#view').innerHTML = h;
+    afterView();
+    if (($('#q').value || '').trim().length >= 2) runSearch(false);
+    setHeadH();
+  }
 
   // ------------------------------------------------------------------ guide pour débuter (ouvert à la première visite, puis depuis les réglages)
   function openGuide(first) {
