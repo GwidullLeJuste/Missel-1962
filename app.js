@@ -1022,7 +1022,7 @@
 
   // ------------------------------------------------------------------ export PDF
   const PDF_COL = { violet: '#6a3d8f', blanc: '#9a7424', rouge: '#b0201f', vert: '#2f7a4b', rose: '#b94c78', noir: '#2b2b2b' };
-  const RED = '#b0201f';
+  let RED = '#b0201f'; // remplacé par la couleur liturgique du jour à chaque export
   function loadScript(src) { return new Promise((ok, ko) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => ko(new Error(src)); document.head.appendChild(sc); }); }
   function b64(buf) { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
   let pdfReady = null;
@@ -1040,6 +1040,7 @@
     return pdfReady;
   }
   // partition (SVG) -> image PNG
+  let PDF_ACC = '#b0201f';
   function svgToPng(svg) {
     return new Promise((ok, ko) => {
       const c = svg.cloneNode(true);
@@ -1055,7 +1056,8 @@
       const w = vb.length === 4 ? vb[2] : svg.getBoundingClientRect().width, h = vb.length === 4 ? vb[3] : svg.getBoundingClientRect().height;
       c.setAttribute('width', w); c.setAttribute('height', h);
       c.setAttribute('color', '#000'); c.style.color = '#000';
-      let xml = new XMLSerializer().serializeToString(c).replace(/currentColor/g, '#000');
+      let xml = new XMLSerializer().serializeToString(c).replace(/currentColor/g, '#000')
+        .replace(/#d00\b|#dd0000|#b0201f|#e0675e|rgb\(221,\s*0,\s*0\)/gi, PDF_ACC);
       if (!/xmlns="http:\/\/www\.w3\.org\/2000\/svg"/.test(xml)) xml = xml.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
       const img = new Image();
       img.onload = () => {
@@ -1128,7 +1130,8 @@
     try {
       say('Préparation…');
       await ensurePdf();
-      const ctx = S.ctx, day = S.day, acc = PDF_COL[day.color] || RED;
+      const ctx = S.ctx, day = S.day, acc = PDF_COL[day.color] || '#b0201f';
+      RED = acc; PDF_ACC = acc;
       // la messe entière, partitions comprises
       const html = ctx.special
         ? '<section class="part"><div class="ph"><h3>' + T('liturgy') + '</h3></div>' + pair((sec(ctx.m, 'Prelude') || {}).la, (sec(ctx.m, 'Prelude') || {}).fr) + '</section>'
