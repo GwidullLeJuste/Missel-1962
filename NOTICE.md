@@ -5,6 +5,8 @@
 - **Gravure des partitions** : Exsurge (version du projet jgabc).
 - **Export PDF** : [pdfmake](https://github.com/bpampuch/pdfmake), licence MIT.
 - **Police EB Garamond** (PDF) : Georg Duffner et Octavio Pardo, SIL Open Font License 1.1.
+- **Cantiques français** (page Chants) : textes anciens du domaine public (XVIIIe–XIXe siècle).
+- **Traductions françaises des chants et des prières non tirées de Divinum Officium** : rédigées pour l'application.
 - **Polices de l'interface** : EB Garamond, Alegreya Sans SC, Crimson Text (Google Fonts, SIL Open Font License).
 
 La lecture audio est une synthèse note par note, produite par l'application à partir des partitions.

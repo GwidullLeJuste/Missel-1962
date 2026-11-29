@@ -4,6 +4,7 @@
 
 - **Ne jamais faire `git push` sans l'accord explicite de Ludwig, demandé à chaque fois.** Il teste d'abord sur son téléphone. Faire le commit en local, donner le moyen de tester (lien de l'artifact claude.ai, voir plus bas), puis demander « Je pousse sur GitHub ? » et attendre le oui.
 - Répondre en français, simplement.
+- **But : publier l’app sur l’App Store et le Play Store, peut-être payante.** Avant d’utiliser **toute ressource extérieure** (texte, traduction, partition, MIDI, police, bibliothèque JS, outil), **vérifier sa licence** et qu’elle permet un usage **commercial** et la redistribution dans une app ; l’ajouter à `NOTICE.md` (source, auteur, licence) et dire à Ludwig ce qui a été vérifié. Refuser ou demander avant : licences « NC » (non commercial), « ND », textes ou harmonisations du XXe siècle dont les auteurs sont morts après 1955 (droit d’auteur français : 70 ans après la mort), partitions trouvées sur des sites de paroisses sans licence claire.
 - **Mettre à jour ce fichier dans le même commit que chaque changement** (ce qui est fini, ce qui reste à faire, bugs connus, décisions).
 
 ## But de l'application
@@ -159,7 +160,22 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
 - Traduire le guide pour débutants dans les 6 autres langues (il est en français seulement).
 - Éventuellement : enregistrements réels (les audios Una Voce n'ont pas été intégrés).
 
-## Bugs connus / limites
+## Licences (état vérifié)
+
+| Ressource | Licence | Usage commercial |
+|---|---|---|
+| Divinum Officium (textes, calendrier, traductions) | MIT | oui, en gardant la notice |
+| jgabc / GregoBase (GABC) | Unlicense (domaine public) | oui |
+| Exsurge (gravure grégorienne, via jgabc) | MIT | oui |
+| pdfmake | MIT | oui |
+| EB Garamond, Alegreya Sans SC, Crimson Text | SIL OFL 1.1 | oui (pas de vente de la police seule) |
+| Cantiques français de la page Chants | textes anciens, domaine public | oui |
+| Traductions et prières rédigées pour l’app | créées pour le projet | oui |
+| LilyPond (outil de gravure, **pas embarqué dans l’app**) | GPL-3 pour le programme ; polices Emmentaler en OFL 1.1 | oui : les partitions produites ne sont pas soumises à la GPL |
+| Mutopia : Tantum ergo (Haydn, id 1322), Tantum ergo (Schubert, id 1553), Adeste fideles (id 367), Minuit chrétiens (Adam, id 640) | domaine public | oui (pas encore intégrées) |
+| Mutopia CC BY / CC BY-SA | attribution / partage à l’identique | CC BY oui avec crédit ; CC BY-SA à éviter dans l’app ; NC interdit |
+| « Mes cantiques » (saisis par l’utilisateur, restent sur son téléphone) | usage privé | rien n’est publié |
+
 
 - « Mes cantiques » est perdu si on efface les données du site / de l’app (pas de sauvegarde ni d’export pour l’instant).
 
