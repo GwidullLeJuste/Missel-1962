@@ -819,7 +819,7 @@
     lastgospel: { fr: 'Debout. Petit signe de croix sur le front, les lèvres et la poitrine au début ; on fléchit le genou à « Et Verbum caro factum est ».', en: 'Stand. Small sign of the cross on the forehead, lips and breast at the beginning; genuflect at “Et Verbum caro factum est”.', it: 'In piedi. Piccolo segno della croce sulla fronte, sulle labbra e sul petto all’inizio; si genuflette a «Et Verbum caro factum est».', es: 'De pie. Pequeña señal de la cruz en la frente, los labios y el pecho al comienzo; genuflexión en «Et Verbum caro factum est».', pt: 'De pé. Pequeno sinal da cruz na fronte, nos lábios e no peito no início; genuflexão em «Et Verbum caro factum est».', pl: 'Stojąc. Mały znak krzyża na czole, ustach i piersi na początku; przyklękamy przy „Et Verbum caro factum est”.', nl: 'Staan. Klein kruisteken op voorhoofd, lippen en borst aan het begin; kniel bij “Et Verbum caro factum est”.' },
   };
   function geste(...keys) {
-    return keys.filter(k => GESTES[k]).map(k => '<div class="geste" role="note"><span class="geste-i" aria-hidden="true">✠</span><p><b>' + (GL[S.vl] || GL.fr) + '</b> · ' + esc(GESTES[k][S.vl] || GESTES[k].fr) + '</p></div>').join('');
+    return keys.filter(k => GESTES[k]).map(k => '<div class="geste" role="note"><svg class="geste-i" viewBox="0 0 14 20" aria-hidden="true"><path d="M5.6 0h2.8v5.2H14V8H8.4v12H5.6V8H0V5.2h5.6z"/></svg><p><b>' + (GL[S.vl] || GL.fr) + '</b> · ' + esc(GESTES[k][S.vl] || GESTES[k].fr) + '</p></div>').join('');
   }
   // repères dans l'ordinaire latin : geste à afficher avant le paragraphe
   const ORD_GESTES = [
