@@ -1,0 +1,12 @@
+# Crédits et licences
+
+- **Textes du missel, calendrier, traductions** : projet [Divinum Officium](https://github.com/DivinumOfficium/divinum-officium), licence MIT.
+- **Partitions grégoriennes (GABC)** : transcriptions de [GregoBase](https://gregobase.selapa.net) réunies par le projet [jgabc](https://github.com/bbloomf/jgabc) (domaine public / Unlicense). Les mélodies sont celles du Graduale Romanum et du Liber Usualis de 1961.
+- **Gravure des partitions** : Exsurge (version du projet jgabc).
+- **Export PDF** : [pdfmake](https://github.com/bpampuch/pdfmake), licence MIT.
+- **Police EB Garamond** (PDF) : Georg Duffner et Octavio Pardo, SIL Open Font License 1.1.
+- **Polices de l'interface** : EB Garamond, Alegreya Sans SC, Crimson Text (Google Fonts, SIL Open Font License).
+
+La lecture audio est une synthèse note par note, produite par l'application à partir des partitions.
+
+Avant une publication sur les stores, il est prudent de prévenir les responsables de GregoBase et de Divinum Officium.

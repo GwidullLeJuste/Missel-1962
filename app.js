@@ -1,0 +1,1331 @@
+/* Missel 1962 — application */
+(function () {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const S = { cal: null, chants: null, ordo: null, chunks: {}, vchunks: {}, gab: {}, lang: 'both', vl: 'fr', titles: {}, date: null, variant: {}, renderId: 0 };
+  const VL = { fr: 'Français', en: 'English', it: 'Italiano', es: 'Español', pt: 'Português', pl: 'Polski', nl: 'Nederlands', lb: 'العربية اللبنانية' };
+  // langue des données : l'arabe libanais est traduit à la volée depuis le français
+  const dataVl = () => S.vl === 'lb' ? 'fr' : S.vl;
+  const vlAttr = () => S.vl === 'lb' ? 'ar-LB' : S.vl;
+  // noms des parties de la messe dans chaque langue
+  const H = {
+    fr: { introit: 'Introït', collect: 'Collecte', epistle: 'Épître', gradual: 'Graduel', alleluia: 'Alléluia', tract: 'Trait', gt: 'Graduel et Trait', sequence: 'Séquence', gospel: 'Évangile', offertory: 'Offertoire', secret: 'Secrète', preface: 'Préface', communion: 'Communion', postcommunion: 'Postcommunion', comm: 'Commémoraison', lesson: 'Leçon', prayer: 'Oraison', superpop: 'Oraison sur le peuple', sp: 'v. Prions.\nV. Humiliez vos têtes devant Dieu.', aspersion: 'Aspersion', before: 'Avant la messe', liturgy: 'Liturgie du jour', communio: 'Communion des fidèles' },
+    en: { introit: 'Introit', collect: 'Collect', epistle: 'Epistle', gradual: 'Gradual', alleluia: 'Alleluia', tract: 'Tract', gt: 'Gradual and Tract', sequence: 'Sequence', gospel: 'Gospel', offertory: 'Offertory', secret: 'Secret', preface: 'Preface', communion: 'Communion', postcommunion: 'Postcommunion', comm: 'Commemoration', lesson: 'Lesson', prayer: 'Prayer', superpop: 'Prayer over the people', sp: 'v. Let us pray.\nV. Bow down your heads before God.', aspersion: 'Asperges', before: 'Before Mass', liturgy: 'Liturgy of the day', communio: 'Communion of the faithful' },
+    it: { introit: 'Introito', collect: 'Colletta', epistle: 'Epistola', gradual: 'Graduale', alleluia: 'Alleluia', tract: 'Tratto', gt: 'Graduale e Tratto', sequence: 'Sequenza', gospel: 'Vangelo', offertory: 'Offertorio', secret: 'Secreta', preface: 'Prefazio', communion: 'Communio', postcommunion: 'Postcommunio', comm: 'Commemorazione', lesson: 'Lezione', prayer: 'Orazione', superpop: 'Orazione sul popolo', sp: 'v. Preghiamo.\nV. Chinate il capo davanti a Dio.', aspersion: 'Aspersione', before: 'Prima della Messa', liturgy: 'Liturgia del giorno', communio: 'Comunione dei fedeli' },
+    es: { introit: 'Introito', collect: 'Colecta', epistle: 'Epístola', gradual: 'Gradual', alleluia: 'Aleluya', tract: 'Tracto', gt: 'Gradual y Tracto', sequence: 'Secuencia', gospel: 'Evangelio', offertory: 'Ofertorio', secret: 'Secreta', preface: 'Prefacio', communion: 'Comunión', postcommunion: 'Poscomunión', comm: 'Conmemoración', lesson: 'Lección', prayer: 'Oración', superpop: 'Oración sobre el pueblo', sp: 'v. Oremos.\nV. Inclinad vuestras cabezas ante Dios.', aspersion: 'Aspersión', before: 'Antes de la Misa', liturgy: 'Liturgia del día', communio: 'Comunión de los fieles' },
+    pt: { introit: 'Intróito', collect: 'Coleta', epistle: 'Epístola', gradual: 'Gradual', alleluia: 'Aleluia', tract: 'Trato', gt: 'Gradual e Trato', sequence: 'Sequência', gospel: 'Evangelho', offertory: 'Ofertório', secret: 'Secreta', preface: 'Prefácio', communion: 'Comunhão', postcommunion: 'Pós-comunhão', comm: 'Comemoração', lesson: 'Lição', prayer: 'Oração', superpop: 'Oração sobre o povo', sp: 'v. Oremos.\nV. Inclinai as vossas cabeças diante de Deus.', aspersion: 'Aspersão', before: 'Antes da Missa', liturgy: 'Liturgia do dia', communio: 'Comunhão dos fiéis' },
+    pl: { introit: 'Introit', collect: 'Kolekta', epistle: 'Lekcja', gradual: 'Graduał', alleluia: 'Alleluja', tract: 'Traktus', gt: 'Graduał i Traktus', sequence: 'Sekwencja', gospel: 'Ewangelia', offertory: 'Offertorium', secret: 'Sekreta', preface: 'Prefacja', communion: 'Komunia', postcommunion: 'Pokomunia', comm: 'Wspomnienie', lesson: 'Lekcja', prayer: 'Modlitwa', superpop: 'Modlitwa nad ludem', sp: 'v. Módlmy się.\nV. Pochylcie głowy przed Bogiem.', aspersion: 'Aspersja', before: 'Przed Mszą', liturgy: 'Liturgia dnia', communio: 'Komunia wiernych' },
+    lb: { introit: 'ترتيلة الدخول', collect: 'الصلاة الافتتاحيّة', epistle: 'الرسالة', gradual: 'الترتيلة بين القراءات', alleluia: 'هللويا', tract: 'الترتيلة', gt: 'ترتيلة ورتيلة', sequence: 'المتتالية', gospel: 'الإنجيل', offertory: 'ترتيلة التقدمة', secret: 'صلاة القرابين', preface: 'المقدّمة', communion: 'ترتيلة المناولة', postcommunion: 'صلاة بعد المناولة', comm: 'تذكار', lesson: 'قراية', prayer: 'صلاة', superpop: 'صلاة عالشعب', sp: 'v. خلّينا نصلّي.\nV. حنّوا روسكن قدّام الله.', aspersion: 'رشّ المي المقدّسة', before: 'قبل القدّاس', liturgy: 'ليتورجيا النهار', communio: 'مناولة المؤمنين' },
+    nl: { introit: 'Introïtus', collect: 'Collecta', epistle: 'Epistel', gradual: 'Graduale', alleluia: 'Alleluia', tract: 'Tractus', gt: 'Graduale en Tractus', sequence: 'Sequentie', gospel: 'Evangelie', offertory: 'Offertorium', secret: 'Secreta', preface: 'Prefatie', communion: 'Communio', postcommunion: 'Postcommunio', comm: 'Gedachtenis', lesson: 'Les', prayer: 'Gebed', superpop: 'Gebed over het volk', sp: 'v. Laat ons bidden.\nV. Buigt uw hoofden voor God.', aspersion: 'Besprenging', before: 'Voor de Mis', liturgy: 'Liturgie van de dag', communio: 'Communie van de gelovigen' },
+  };
+  const T = k => (H[S.vl] || H.fr)[k] || H.fr[k];
+  const FR_DATE = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const FR_SHORT = new Intl.DateTimeFormat('fr-FR', { weekday: 'short' });
+  const FR_MON = new Intl.DateTimeFormat('fr-FR', { month: 'short' });
+  const COLOR_NAME = { blanc: 'Blanc', rouge: 'Rouge', vert: 'Vert', violet: 'Violet', rose: 'Rose', noir: 'Noir' };
+  const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function fromIso(s) { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  async function getJSON(p) { const r = await fetch(p); if (!r.ok) throw new Error(p + ' : ' + r.status); return r.json(); }
+
+  // messe = textes latins + traduction dans la langue choisie
+  async function mass(rel) {
+    const c = S.cal.chunks[rel];
+    if (!c) return null;
+    const vl = dataVl();
+    if (!S.chunks[c]) S.chunks[c] = getJSON('data/m_' + c + '.json');
+    const vk = vl + '_' + c;
+    if (!S.vchunks[vk]) S.vchunks[vk] = getJSON('data/v_' + vk + '.json');
+    const [d, vd] = await Promise.all([S.chunks[c], S.vchunks[vk]]);
+    const L = d[rel];
+    if (!L) return null;
+    const V = (vd && vd[rel]) || { t: '', s: {}, fb: [] };
+    const m = Object.assign({}, L, { titleFr: V.t || '', fb: (V.fb || []).slice(), secs: {} });
+    for (const k in L.secs) m.secs[k] = { la: L.secs[k], fr: V.s[k] || '' };
+    if (L.base) {
+      const b = await mass(L.base);
+      if (b) { m.secs = Object.assign({}, b.secs, m.secs); m.fb = m.fb.concat(b.fb); }
+    }
+    return m;
+  }
+  async function gabc(id) {
+    const b = Math.floor(id / S.chants.buckets);
+    if (!S.gab[b]) S.gab[b] = getJSON('data/g_' + b + '.json');
+    return (await S.gab[b])[id];
+  }
+
+  // ------------------------------------------------------------------ formatage du texte
+  const P = () => S.ordo;
+  function prayer(lang, key) { return ((P()[lang].prayers[key]) || (P().la.prayers[key]) || []).slice(); }
+
+  function inline(t) {
+    let s = esc(t);
+    s = s.replace(/\(([^()]{2,})\)/g, '<span class="rub">($1)</span>');
+    s = s.replace(/\s\+\+?\s/g, ' <span class="cross">✠</span> ').replace(/(\S)\s\+\s?/g, '$1 <span class="cross">✠</span> ').replace(/\+(?=\w)/g, '<span class="cross">✠</span>');
+    s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+    return s;
+  }
+  // lignes Divinum Officium -> HTML
+  function fmt(lines, ctx) {
+    if (typeof lines === 'string') lines = lines.split('\n');
+    const out = [];
+    let i = 0;
+    const L = [];
+    for (let ln of lines) {
+      if (/^wait\d+/.test(ln.trim())) continue;
+      ln = ln.replace(/\s*wait\d+\s*/g, ' ').replace(/<\/?(em|i)>/g, '*').replace(/<\/?[a-z][^>]*>/gi, '');
+      if (L.length && /~\s*$/.test(L[L.length - 1])) L[L.length - 1] = L[L.length - 1].replace(/~\s*$/, ' ') + ln.replace(/^!/, '');
+      else L.push(ln);
+    }
+    for (let ln of L) {
+      ln = ln.replace(/\s+$/, '');
+      if (!ln.trim()) continue;
+      if (ln === '_' || /^_\s*$/.test(ln)) { out.push('<div class="sep"></div>'); continue; }
+      if (/^&Gloria\s*$/.test(ln)) {
+        if (ctx && ctx.noGloriaPatri) continue;
+        const g = prayer(ctx && ctx.lang || 'la', 'Gloria');
+        out.push(fmt(g, ctx));
+        continue;
+      }
+      if (/^[&$]/.test(ln)) continue;
+      let m;
+      if ((m = /^!!!(.*)/.exec(ln))) { out.push('<p class="big">' + inline(m[1]) + '</p>'); continue; }
+      if ((m = /^!!(.*)/.exec(ln))) { out.push('<p class="sub">' + inline(m[1]) + '</p>'); continue; }
+      if ((m = /^!(.*)/.exec(ln))) {
+        const t = m[1].trim();
+        if (/^\*/.test(t)) continue;
+        if (/^(Ps|Ps\.|[1-4]?\s?[A-Z][a-zæ]{1,9}\.?)\s*\d+[\s,:.]/.test(t) && t.length < 60) out.push('<span class="ref">' + esc(t) + '</span>');
+        else out.push('<p class="rub' + (t.length > 90 ? ' long' : '') + '">' + inline(t) + '</p>');
+        continue;
+      }
+      if ((m = /^#+\s*(.*)/.exec(ln))) { out.push('<p class="sub">' + esc(m[1]) + '</p>'); continue; }
+      if ((m = /^\((.*)\)\s*$/.exec(ln))) { out.push('<p class="rub">' + inline(m[1]) + '</p>'); continue; }
+      if ((m = /^v\.\s*(.*)/.exec(ln))) { out.push('<p>' + inline(m[1]) + '</p>'); continue; }
+      if ((m = /^V\.\s*(.*)/.exec(ln))) { out.push('<p><span class="vr">℣.</span>' + inline(m[1]) + '</p>'); continue; }
+      if ((m = /^r\.\s*(.*)/.exec(ln))) { out.push('<p>' + inline(m[1]) + '</p>'); continue; }
+      if ((m = /^R\.\s*(.*)/.exec(ln))) { out.push('<p><span class="vr">℟.</span>' + inline(m[1]) + '</p>'); continue; }
+      if ((m = /^([SMDOPC])\.\s+(.*)/.exec(ln))) { out.push('<p><span class="who">' + m[1] + '.</span>' + inline(m[2]) + '</p>'); continue; }
+      if ((m = /^(Ant\.|Ps\.)\s*(.*)/.exec(ln))) { out.push('<p><span class="who">' + m[1] + '</span>' + inline(m[2]) + '</p>'); continue; }
+      out.push('<p>' + inline(ln) + '</p>');
+    }
+    return out.join('');
+  }
+  function pair(la, fr, ctx) {
+    const c1 = Object.assign({}, ctx, { lang: 'la' }), c2 = Object.assign({}, ctx, { lang: 'fr' });
+    return '<div class="pair"><div class="la">' + fmt(la || '', c1) + '</div><div class="fr" lang="' + vlAttr() + '">' + fmt(fr || la || '', c2) + '</div></div>';
+  }
+
+  // ------------------------------------------------------------------ contexte liturgique du jour
+  function rule(m) { return (m && m.rule || []).join('\n'); }
+  function hasLine(m, re) { return (m && m.rule || []).some(l => re.test(l.trim())); }
+
+  function alleluiaFix(t, paschal) {
+    if (!t) return t;
+    return paschal ? t.replace(/\((\s*[Aa]ll[eé]l[uú][ij]a[^)]*)\)/g, '$1') : t.replace(/\s*\(\s*[Aa]ll[eé]l[uú][ij]a[^)]*\)/g, '');
+  }
+
+  function sec(m, name) { return m && m.secs[name]; }
+
+  // ------------------------------------------------------------------ choix de l'ordinaire chanté
+  function kyriale(day, m, ctx) {
+    const O = S.chants.ordinary;
+    if (ctx.requiem) return O[20];
+    if (ctx.paschal) return O[0];
+    if (/Commune\/C10/.test(day.winner)) return O[9];
+    if (day.sunday && /^Tempora\/(Adv|Quad)/.test(day.winner)) return O[16];
+    if (/Mari/.test(day.title) && day.classe !== 'IV') return O[8];
+    if (day.classe === 'I') return O[1];
+    if (day.classe === 'II' && !/^Tempora/.test(day.winner)) return O[3];
+    if (day.sunday) return /^(Adv|Quad)/.test(day.weekname) ? O[16] : O[10];
+    if (/^Tempora\/(Adv|Quad|093)/.test(day.winner) || /Vigil|Quattuor/i.test(day.title)) return O[17];
+    if (/^Nat/.test(day.weekname) || /^Sancti\/01-0[2-5]/.test(day.winner)) return O[14];
+    if (day.classe === 'III') return O[11];
+    return O[15];
+  }
+
+  // ------------------------------------------------------------------ partitions
+  const PLAY_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>';
+  // auto = partition affichée directement (propres) ; sinon bouton « Afficher la partition » (ordinaire)
+  function chantBlock(ids, label, auto) {
+    if (S.mode === 'texte') return '';
+    auto = true;
+    ids = (Array.isArray(ids) ? ids : [ids]).filter(Boolean);
+    return ids.map(id => {
+      const meta = S.chants.meta[id] || [];
+      const mode = meta[2] && ROMAN[+meta[2]] ? ' · mode ' + ROMAN[+meta[2]] : '';
+      return '<div class="chant" data-id="' + id + '" data-label="' + esc(label) + '"' + (auto ? ' data-auto="1"' : '') + '>' +
+        '<div class="chant-bar">' +
+        '<button class="play" data-act="play">' + PLAY_SVG + '<span>Jouer la partition</span></button>' +
+        (auto ? '' : '<button class="showsc" data-act="score" aria-expanded="false">Afficher la partition</button>') +
+        '<span class="chant-name">' + esc(meta[1] || '') + mode + '</span>' +
+        '</div><div class="score"' + (auto ? '' : ' hidden') + '></div></div>';
+    }).join('');
+  }
+
+  function cleanGabc(raw) {
+    let body = raw.includes('%%') ? raw.slice(raw.indexOf('%%') + 2) : raw;
+    body = body.replace(/^\s+/, '')
+      .replace(/\\hspace\{[^}]*\}/g, '')
+      .replace(/(?:\(Z\)\s*)?<alt>.*?<\/alt>/gi, '')
+      .replace(/<v>.*?<\/v>/g, '')
+      .replace(/\[[ou]ll:[01]?[{}][01]?\]/ig, '');
+    const hd = {};
+    raw.slice(0, raw.indexOf('%%') > 0 ? raw.indexOf('%%') : 0).split('\n').forEach(l => {
+      const i = l.indexOf(':'); if (i > 0) hd[l.slice(0, i).trim().toLowerCase()] = l.slice(i + 1).trim().replace(/;$/, '');
+    });
+    return { body, hd };
+  }
+  const ABBR = { introitus: 'Ant.', graduale: 'Resp.', alleluia: 'Alleluia', tractus: 'Tract.', offertorium: 'Off.', communio: 'Comm.', sequentia: 'Seq.', kyriale: '' };
+
+  // couleurs réelles (pas de currentColor : Safari le perd dans les glyphes)
+  function scoreColors(print) {
+    if (print) return { ink: '#000000', neg: '#ffffff' };
+    const cs = getComputedStyle(document.documentElement);
+    return { ink: cs.getPropertyValue('--ink').trim() || '#1d1b1a', neg: cs.getPropertyValue('--sheet').trim() || '#ffffff' };
+  }
+  function paintSvg(svg, col) {
+    svg.querySelectorAll('[fill]').forEach(e => { const v = e.getAttribute('fill'); if (v === 'currentColor' || /^#(000|000000)$/i.test(v)) e.setAttribute('fill', col.ink); else if (/exsurge-negative|^#fff(fff)?$/i.test(v)) e.setAttribute('fill', col.neg); });
+    svg.querySelectorAll('[stroke]').forEach(e => { if (e.getAttribute('stroke') === 'currentColor') e.setAttribute('stroke', col.ink); });
+    svg.querySelectorAll('defs .glyph, defs g').forEach(e => { if (!e.hasAttribute('fill')) e.removeAttribute('fill'); });
+    svg.setAttribute('color', col.ink); svg.style.color = col.ink;
+    svg.setAttribute('fill', col.ink);
+    svg.querySelectorAll('use, text, path, rect, polygon, circle, ellipse').forEach(e => { if (!e.closest('defs') && !e.hasAttribute('fill') && !(e.getAttribute('style') || '').includes('fill')) e.setAttribute('fill', col.ink); });
+  }
+  function makeCtxt(col) {
+    col = col || scoreColors();
+    const ctxt = new exsurge.ChantContext(exsurge.TextMeasuringStrategy.Canvas);
+    try { ctxt.lineBreaking = 'optimal'; } catch (e) {}
+    ctxt.condenseLineAmount = 1;
+    ctxt.setGlyphScaling(1 / 16);
+    ctxt.textColor = col.ink;
+    ctxt.staffLineColor = ctxt.neumeLineColor = ctxt.dividerLineColor = col.ink;
+    ctxt.negativeFillColor = col.neg;
+    ctxt.setFont("'Crimson Text', 'EB Garamond', Georgia, serif", 18);
+    ctxt.spaceBetweenSystems = 0;
+    if (ctxt.textStyles && ctxt.textStyles.dropCap) ctxt.textStyles.dropCap.size = 52;
+    if (ctxt.textStyles && ctxt.textStyles.annotation) ctxt.textStyles.annotation.size = 12;
+    ctxt.specialCharProperties['font-family'] = "'EB Garamond', Georgia, serif";
+    ctxt.specialCharProperties['font-weight'] = '400';
+    return ctxt;
+  }
+
+  async function renderScore(box) {
+    const el = box.querySelector('.score');
+    if (box._score) return box._score;
+    el.hidden = false;
+    el.innerHTML = '<div class="score-msg">Gravure de la partition…</div>';
+    const id = +box.dataset.id;
+    const raw = await gabc(id);
+    if (!raw) { el.innerHTML = '<div class="score-msg">Partition indisponible.</div>'; return null; }
+    const { body, hd } = cleanGabc(raw);
+    try {
+      const col = scoreColors(!!box.dataset.print);
+      const ctxt = makeCtxt(col);
+      const mappings = exsurge.Gabc.createMappingsFromSource(ctxt, body);
+      const score = new exsurge.ChantScore(ctxt, mappings, !/kyriale/i.test(hd['office-part'] || ''));
+      const part = (hd['office-part'] || '').toLowerCase();
+      const ab = ABBR[part] !== undefined ? ABBR[part] : '';
+      const md = ROMAN[+hd.mode] || '';
+      try {
+        if (ab && md) score.annotation = new exsurge.Annotations(ctxt, '%' + ab + '%', '%' + md + '%');
+        else if (md) score.annotation = new exsurge.Annotations(ctxt, '%' + md + '%');
+      } catch (e) {}
+      const st = { score, ctxt, width: 0, col };
+      box._score = st;
+      layoutScore(box, true);
+      return st;
+    } catch (e) {
+      console.error(e);
+      el.innerHTML = '<div class="score-msg">Cette partition n’a pas pu être gravée.</div>';
+      return null;
+    }
+  }
+  function layoutScore(box, force) {
+    const st = box._score; if (!st) return;
+    const el = box.querySelector('.score');
+    const w = Math.max(260, Math.floor(el.clientWidth || box.clientWidth || 600));
+    if (!force && Math.abs(w - st.width) < 8) return;
+    st.width = w;
+    st.ctxt.width = w;
+    st.score.performLayout(st.ctxt);
+    st.score.layoutChantLines(st.ctxt, w);
+    const svg = st.score.createSvgNode(st.ctxt);
+    paintSvg(svg, st.col);
+    el.innerHTML = '';
+    el.appendChild(svg);
+  }
+  // nouveau thème : regraver les partitions dans la bonne couleur
+  function recolorScores() {
+    document.querySelectorAll('.chant').forEach(b => {
+      if (!b._score || b.dataset.print || Player.box === b) return;
+      b._score = null;
+      renderScore(b);
+    });
+  }
+  try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => setTimeout(recolorScores, 50)); } catch (e) {}
+  let rsz;
+  window.addEventListener('resize', () => {
+    clearTimeout(rsz);
+    rsz = setTimeout(() => document.querySelectorAll('.chant').forEach(b => { if (b._score && !b.querySelector('.score').hidden && !(Player.box === b)) layoutScore(b); }), 250);
+  });
+
+  // ------------------------------------------------------------------ lecteur audio
+  // La mélodie est calculée hors ligne (OfflineAudioContext) en fichier WAV, puis jouée par un
+  // élément <audio> : il sonne même en mode silencieux sur iPhone et dans les applications.
+  const SILENT_WAV = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YQAAAAA=';
+  function wavBlob(buf) {
+    const ch = buf.getChannelData(0), n = ch.length, sr = buf.sampleRate;
+    const ab = new ArrayBuffer(44 + n * 2), v = new DataView(ab);
+    const w = (o, str) => { for (let i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); };
+    w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true);
+    v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true);
+    v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+    let peak = 0; for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(ch[i]));
+    const g = peak > 0 ? 0.89 / peak : 1;
+    for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, ch[i] * g)) * 0x7fff, true);
+    return new Blob([ab], { type: 'audio/wav' });
+  }
+  const Player = {
+    audio: null, box: null, events: [], key: 0, tempo: 160, unit: 60 / 160, offT: 0, idx: 0, raf: 0, url: null, cur: null, gen: 0,
+    unlock() {
+      // à appeler pendant le toucher : débloque le lecteur sur iPhone/Android
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+      if (!this.audio) {
+        const a = this.audio = new Audio();
+        a.setAttribute('playsinline', ''); a.preload = 'auto';
+        a.addEventListener('ended', () => this.stop());
+      }
+      if (!this.unlocked) { this.audio.src = SILENT_WAV; const pr = this.audio.play(); if (pr && pr.catch) pr.catch(() => {}); this.unlocked = true; }
+    },
+    build(score) {
+      const pitches = score.getPlaybackPitches();
+      const flat = [];
+      score.notations.forEach(n => { if (n.notes && n.notes.length) n.notes.forEach(x => flat.push(x)); else flat.push(n); });
+      const isNote = x => x instanceof exsurge.Note && pitches.has(x);
+      const vals = Array.from(pitches.values());
+      if (!vals.length) return [];
+      const lo = Math.min(...vals), hi = Math.max(...vals);
+      const base = 57 - Math.round((lo + hi) / 2); // centre de la tessiture vers la3
+      const evs = [];
+      let t = 0;
+      flat.forEach((x, i) => {
+        if (isNote(x)) {
+          let d = 1;
+          const next = flat[i + 1] && isNote(flat[i + 1]) ? flat[i + 1] : null;
+          if (x.morae && x.morae.length) d = 2;
+          else if (next && (next.morae && next.morae.length > 1 || next.shape === exsurge.NoteShape.Quilisma)) d = 1.8;
+          else if (x.episemata && x.episemata.length) d = 1.5;
+          evs.push({ t, d, midi: pitches.get(x) + base, el: x.svgNode || null });
+          t += d;
+        } else if (exsurge.FullBar && (x instanceof exsurge.FullBar || x instanceof exsurge.DoubleBar)) t += 1.6;
+        else if (exsurge.HalfBar && x instanceof exsurge.HalfBar) t += 0.8;
+        else if (exsurge.QuarterBar && x instanceof exsurge.QuarterBar) t += 0.25;
+      });
+      return evs;
+    },
+    // synthèse directe des échantillons (rapide, même pour un Credo entier)
+    async renderFrom(idx) {
+      const unit = 60 / this.tempo, off = this.events[idx].t;
+      const last = this.events[this.events.length - 1];
+      const sr = 22050;
+      const n = Math.ceil(((last.t + last.d - off) * unit + 2.5) * sr);
+      const x = new Float32Array(n);
+      const A = Math.floor(0.045 * sr), Rl = Math.floor(0.14 * sr);
+      for (let i = idx; i < this.events.length; i++) {
+        const e = this.events[i];
+        const f = 440 * Math.pow(2, (e.midi + this.key - 69) / 12), inc = f / sr;
+        const s0 = Math.floor(((e.t - off) * unit + 0.05) * sr), len = Math.floor(e.d * unit * 0.98 * sr);
+        let ph = 0;
+        for (let k = 0; k < len + Rl && s0 + k < n; k++) {
+          const env = k < A ? k / A : k < len ? 1 : Math.exp(-6 * (k - len) / Rl);
+          const tri = 4 * Math.abs(ph - Math.floor(ph + 0.5)) - 1;
+          const p2 = ph * 2;
+          x[s0 + k] += env * (0.55 * tri + 0.16 * Math.sin(2 * Math.PI * p2) + 0.12 * Math.sin(2 * Math.PI * ph));
+          ph += inc; if (ph >= 1) ph -= 1;
+        }
+        if (i % 60 === 59) await new Promise(r => setTimeout(r, 0));
+      }
+      // adoucissement (passe-bas) puis réverbération (peignes + passe-tout)
+      let lp = 0; for (let i = 0; i < n; i++) { lp += 0.35 * (x[i] - lp); x[i] = lp; }
+      const sc = sr / 44100, combs = [1116, 1188, 1277, 1356].map(d => ({ b: new Float32Array(Math.floor(d * sc)), i: 0, f: 0 }));
+      const aps = [556, 441].map(d => ({ b: new Float32Array(Math.floor(d * sc)), i: 0 }));
+      const y = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        const inp = x[i] * 0.2; let o = 0;
+        for (const c of combs) { const v = c.b[c.i]; c.f = v * 0.6 + c.f * 0.4; c.b[c.i] = inp + c.f * 0.82; if (++c.i >= c.b.length) c.i = 0; o += v; }
+        for (const a of aps) { const v = a.b[a.i]; const w = o + v * 0.5; a.b[a.i] = w; o = v - w * 0.5; if (++a.i >= a.b.length) a.i = 0; }
+        y[i] = x[i] * 0.8 + o * 0.5;
+      }
+      return { blob: wavBlob({ getChannelData: () => y, sampleRate: sr }), unit, off };
+    },
+    async startAt(idx) {
+      const gen = ++this.gen;
+      cancelAnimationFrame(this.raf);
+      $('#plTitle').textContent = 'Préparation du son…';
+      let r;
+      try { r = await this.renderFrom(idx); } catch (e) { console.error(e); this.fail('Le son n’a pas pu être préparé sur cet appareil.'); return; }
+      if (gen !== this.gen || !this.box) return;
+      if (this.url) URL.revokeObjectURL(this.url);
+      this.url = URL.createObjectURL(r.blob);
+      this.unit = r.unit; this.offT = r.off - 0.05 / r.unit; this.idx = idx;
+      const a = this.audio;
+      a.src = this.url;
+      try { await a.play(); } catch (e) { console.warn(e); this.fail('Le téléphone a bloqué le son. Touchez « Reprendre » pour lancer la lecture.'); this.paused = true; $('#plPause').textContent = 'Reprendre'; return; }
+      this.paused = false;
+      $('#plTitle').textContent = this.title;
+      $('#plPause').textContent = 'Pause';
+      this.loop();
+    },
+    loop() {
+      cancelAnimationFrame(this.raf);
+      const tick = () => {
+        if (!this.box || !this.audio) return;
+        const tt = this.audio.currentTime / this.unit + this.offT;
+        let k = this.idx;
+        while (k + 1 < this.events.length && this.events[k + 1].t <= tt) k++;
+        while (k > 0 && this.events[k].t > tt) k--;
+        this.highlight(k); this.idx = k;
+        this.raf = requestAnimationFrame(tick);
+      };
+      this.raf = requestAnimationFrame(tick);
+    },
+    fail(msg) { $('#plTitle').textContent = msg; },
+    async play(box) {
+      this.unlock();          // tout de suite, pendant le toucher
+      this.stop();
+      const st = await renderScore(box);
+      if (!st) return;
+      box.querySelector('.score').hidden = false;
+      this.box = box;
+      this.events = this.build(st.score);
+      if (!this.events.length) { this.box = null; return; }
+      this.title = box.dataset.label + (S.chants.meta[box.dataset.id] ? ' — ' + S.chants.meta[box.dataset.id][1] : '');
+      $('#player').hidden = false;
+      const pb = box.querySelector('[data-act=play]');
+      pb.classList.add('playing'); pb.lastChild.textContent = 'Arrêter';
+      pb.querySelector('path').setAttribute('d', 'M3.5 3.5h9v9h-9z');
+      this.startAt(0);
+    },
+    highlight(k) {
+      const e = this.events[k];
+      if (!e || e.el === this.cur) return;
+      if (this.cur) this.cur.classList.remove('on');
+      this.cur = e.el;
+      if (this.cur) {
+        this.cur.classList.add('on');
+        const r = this.cur.getBoundingClientRect();
+        if (r.top < 120 || r.bottom > window.innerHeight - 140) window.scrollBy({ top: r.top - window.innerHeight / 2.5, behavior: 'smooth' });
+      }
+    },
+    pause() {
+      if (!this.box || !this.audio) return;
+      this.unlock();
+      if (this.paused) {
+        const pr = this.audio.play();
+        if (pr && pr.then) pr.then(() => { this.paused = false; $('#plTitle').textContent = this.title; $('#plPause').textContent = 'Pause'; this.loop(); }, () => this.fail('Le son est bloqué : vérifiez le volume du téléphone.'));
+      } else { this.paused = true; this.audio.pause(); cancelAnimationFrame(this.raf); $('#plPause').textContent = 'Reprendre'; }
+    },
+    restart() {
+      if (!this.box) return;
+      clearTimeout(this._rt);
+      this._rt = setTimeout(() => { if (this.box) { this.audio.pause(); this.startAt(this.idx); } }, 300);
+    },
+    stop() {
+      this.gen++;
+      cancelAnimationFrame(this.raf);
+      if (this.audio) { try { this.audio.pause(); } catch (e) {} }
+      if (this.url) { URL.revokeObjectURL(this.url); this.url = null; }
+      if (this.cur) this.cur.classList.remove('on');
+      this.cur = null;
+      if (this.box) {
+        const b = this.box.querySelector('[data-act=play]');
+        b.classList.remove('playing'); b.lastChild.textContent = 'Jouer la partition';
+        b.querySelector('path').setAttribute('d', 'M4 2.5v11l9-5.5z');
+      }
+      this.box = null; this.paused = false;
+      $('#player').hidden = true;
+    }
+  };
+
+  // ------------------------------------------------------------------ construction de la messe
+  async function buildMass(day, num) {
+    let rel = day.winner;
+    const variants = [1, 2, 3].map(i => rel + 'm' + i).filter(r => S.cal.chunks[r]);
+    if (variants.length) rel = variants[Math.min(num || (/12-25|Quad6-4/.test(rel) ? variants.length : 1), variants.length) - 1];
+    const m = await mass(rel);
+    const comms = [];
+    for (const c of day.commemorations) { const cm = await mass(c); if (cm) comms.push(cm); }
+    const requiem = /Defunctorum/i.test(day.title) || /11-02/.test(rel);
+    const passio = day.season === 'Passionis';
+    const paschal = day.paschal;
+    const lent = /Septuagesimae|Quadragesimae|Passionis/.test(day.season);
+    const ferial = !day.sunday && /^Tempora\//.test(rel) && !/Quattuor/.test(m.title) && day.classe !== 'I';
+    let gloria = hasLine(m, /^Gloria$/i) && !hasLine(m, /^no Gloria/i);
+    if (/^Commune\/C10/.test(rel) || /^Tempora\/Pasc0-/.test(rel)) gloria = true;
+    const credo = hasLine(m, /^Credo$/i) || (day.sunday && !requiem);
+    let pref = '', prefParam = '';
+    const pm = (m.rule || []).map(l => /^Prefatio=([^=;]+)(?:=([^;]+))?/.exec(l.trim())).find(Boolean);
+    if (pm) { pref = pm[1]; prefParam = pm[2] || ''; }
+    if (!pref) {
+      pref = requiem ? 'Defunctorum'
+        : day.season === 'Nativitatis' ? 'Nat' : day.season === 'Epiphaniae' ? 'Epi'
+        : day.season === 'Passionis' ? 'Quad5' : day.season === 'Quadragesimae' && !day.sunday ? 'Quad'
+        : /Octava Paschae|Paschale/.test(day.season) ? 'Pasch' : day.season === 'Ascensionis' ? 'Asc'
+        : day.season === 'Octava Pentecostes' ? 'Spiritu' : /^Commune\/C10/.test(rel) ? 'Maria' : day.sunday ? 'Trinitate' : 'Communis';
+      if (/^Commune\/C10/.test(rel)) prefParam = 'Veneratióne';
+      // préface de l'Avent (préfaces propres à la France)
+      if (S.gall && /^Adv/.test(day.weekname) && (pref === 'Trinitate' || pref === 'Communis')) pref = 'Adv_';
+    }
+    return { rel, m, comms, variants, requiem, passio, paschal, lent, ferial, gloria, credo, pref, prefParam, special: /Quad6-[56]/.test(rel) };
+  }
+
+  function properHTML(ctx, name) {
+    const { m, paschal } = ctx;
+    const cm = S.chants.map[ctx.rel] || {};
+    const g = (s, lang) => alleluiaFix((sec(m, s) || {})[lang] || '', paschal);
+    const tctx = { noGloriaPatri: ctx.passio || ctx.requiem };
+    const fbTag = n => m.fb && m.fb.includes(n) && S.vl !== 'en' ? 'traduction anglaise' : '';
+    const head = (title, alt, tag) => '<div class="ph"><h3>' + title + '</h3>' + (alt ? '<span class="alt">' + alt + '</span>' : '') + (tag ? '<span class="tag">' + tag + '</span>' : '') + '</div>';
+    // chant : partition d'abord, traduction dessous, texte latin complet repliable
+    const block = (title, alt, la, fr, chants, tag) => {
+      if (!chants) return '<section class="part" data-toc="' + esc(title) + '">' + head(title, alt, tag) + pair(la, fr, tctx) + '</section>';
+      const c1 = Object.assign({}, tctx, { lang: 'la' }), c2 = Object.assign({}, tctx, { lang: 'fr' });
+      const showLa = S.lang === 'la';
+      return '<section class="part" data-toc="' + esc(title) + '">' + head(title, alt, tag) + chants +
+        '<div class="trans"' + (showLa ? '' : ' lang="' + vlAttr() + '"') + '><div class="trans-l">' + (showLa ? 'Texte latin' : 'Traduction · ' + VL[S.vl]) + '</div>' + fmt(showLa ? la : (fr || la), showLa ? c1 : c2) + '</div>' +
+        (showLa ? '' : '<details class="more"><summary>Texte latin complet</summary>' + fmt(la, c1) + '</details>') + '</section>';
+    };
+    const comms = (secName) => ctx.comms.map(c => {
+      const s = (c.secs[secName] || c.secs['Oratio' === secName ? 'Oratio' : secName]);
+      if (!s) return '';
+      return '<div class="comm-h">' + T('comm') + ' · ' + esc(c.titleFr || c.title) + '</div>' + pair(s.la, s.fr, tctx);
+    }).join('');
+    const own = (secName) => { const s = sec(m, 'Commemoratio ' + secName); return s ? '<div class="comm-h">' + T('comm') + '</div>' + pair(s.la, s.fr, tctx) : ''; };
+    switch (name) {
+      case 'introitus':
+        return block(T('introit'), 'Introitus', g('Introitus', 'la'), g('Introitus', 'fr'), chantBlock(cm.in, T('introit')), fbTag('Introitus'));
+      case 'collect': {
+        let h = '<section class="part" data-toc="' + T('collect') + '"><div class="ph"><h3>' + T('collect') + '</h3><span class="alt">Oratio</span></div>' + pair(g('Oratio', 'la'), g('Oratio', 'fr'), tctx);
+        for (let k = 1; k <= 5; k++) {
+          if (!sec(m, 'LectioL' + k)) break;
+          h += '<div class="comm-h">' + T('lesson') + ' ' + k + '</div>' + pair(g('LectioL' + k, 'la'), g('LectioL' + k, 'fr'), tctx);
+          if (sec(m, 'GradualeL' + k)) h += '<div class="comm-h">' + T('gradual') + '</div>' + pair(g('GradualeL' + k, 'la'), g('GradualeL' + k, 'fr'), tctx);
+          if (sec(m, 'OratioL' + k)) h += '<div class="comm-h">' + T('prayer') + '</div>' + pair(g('OratioL' + k, 'la'), g('OratioL' + k, 'fr'), tctx);
+        }
+        return h + own('Oratio') + comms('Oratio') + '</section>';
+      }
+      case 'lectio':
+        return block(T('epistle'), 'Lectio', g('Lectio', 'la'), g('Lectio', 'fr'), '', fbTag('Lectio'));
+      case 'graduale': {
+        let la, fr, ch = '', title = T('gradual'), alt = 'Graduale';
+        const useF = ctx.ferial && sec(m, 'GradualeF') && !paschal;
+        if (paschal && sec(m, 'GradualeP')) {
+          la = g('GradualeP', 'la'); fr = g('GradualeP', 'fr'); title = T('alleluia'); alt = 'Allelúja';
+          ch = chantBlock(cm.alP || cm.al, T('alleluia'));
+        } else if (useF) {
+          la = g('GradualeF', 'la'); fr = g('GradualeF', 'fr');
+          ch = chantBlock(cm.gr, T('gradual'));
+        } else if (ctx.lent && sec(m, 'Tractus')) {
+          const cut = t => { const ls = t.split('\n'); const i = ls.findIndex(l => /all[eé]l[uú][ij]a,\s*all[eé]l[uú][ij]a/i.test(l)); return (i >= 0 ? ls.slice(0, i + 1).map((l, j) => j === i ? l.replace(/\s*All[eé]l[uú][ij]a,\s*all[eé]l[uú][ij]a\.?/i, '') : l) : ls).join('\n'); };
+          la = cut(g('Graduale', 'la')) + '\n!Tractus\n' + g('Tractus', 'la');
+          fr = cut(g('Graduale', 'fr')) + '\n!' + T('tract') + '\n' + g('Tractus', 'fr');
+          ch = chantBlock(cm.gr, T('gradual')) + chantBlock(cm.tr, T('tract'));
+          title = T('gt');
+        } else {
+          la = g('Graduale', 'la'); fr = g('Graduale', 'fr');
+          ch = chantBlock(cm.gr, T('gradual')) + chantBlock(cm.al, T('alleluia')) + (cm.tr && /Tractus/.test(la) ? chantBlock(cm.tr, T('tract')) : '');
+        }
+        let h = block(title, alt, la, fr, ch, fbTag('Graduale'));
+        if (sec(m, 'Sequentia')) h += block(T('sequence'), 'Sequentia', g('Sequentia', 'la'), g('Sequentia', 'fr'), chantBlock(cm.seq, T('sequence')));
+        return h;
+      }
+      case 'evangelium':
+        return block(T('gospel'), 'Evangelium', g('Evangelium', 'la'), g('Evangelium', 'fr'), '', fbTag('Evangelium'));
+      case 'offertorium':
+        return block(T('offertory'), 'Offertorium', g('Offertorium', 'la'), g('Offertorium', 'fr'), chantBlock(cm.of, T('offertory')), fbTag('Offertorium'));
+      case 'secreta':
+        return '<section class="part" data-toc="' + T('secret') + '"><div class="ph"><h3>' + T('secret') + '</h3><span class="alt">Secreta</span></div>' + pair(g('Secreta', 'la'), g('Secreta', 'fr'), tctx) + own('Secreta') + comms('Secreta') + '</section>';
+      case 'prefatio': {
+        const pl = (P().la.prefaces[ctx.pref] || P().la.prefaces.Communis || []).join('\n');
+        const pf = (P().fr.prefaces[ctx.pref] || P().la.prefaces[ctx.pref] || P().fr.prefaces.Communis || []).join('\n');
+        const sub = (t, w) => w ? t.replace(/\*[^*]+\*/, w) : t.replace(/\*([^*]+)\*/, '$1');
+        const tone = (S.day && (S.day.sunday || S.day.classe === 'I' || S.day.classe === 'II')) ? S.chants.extra.prefSol : S.chants.extra.prefFer;
+        return '<section class="part" data-toc="' + T('preface') + '"><div class="ph"><h3>' + T('preface') + '</h3><span class="alt">Præfatio</span></div>' + chantBlock(tone, T('preface')) + pair(sub(pl, ctx.prefParam), sub(pf, ''), tctx) + '</section>';
+      }
+      case 'communio':
+        return block(T('communion'), 'Communio', g('Communio', 'la'), g('Communio', 'fr'), chantBlock(cm.co, T('communion')), fbTag('Communio'));
+      case 'postcommunio': {
+        let h = '<section class="part" data-toc="' + T('postcommunion') + '"><div class="ph"><h3>' + T('postcommunion') + '</h3><span class="alt">Postcommunio</span></div>' + pair(g('Postcommunio', 'la'), g('Postcommunio', 'fr'), tctx) + own('Postcommunio') + comms('Postcommunio');
+        if (sec(m, 'Super populum')) h += '<div class="comm-h">' + T('superpop') + '</div>' + pair('v. Orémus.\nV. Humiliáte cápita vestra Deo.\n' + g('Super populum', 'la'), T('sp') + '\n' + g('Super populum', 'fr'), tctx);
+        return h + '</section>';
+      }
+    }
+    return '';
+  }
+
+  function hookHTML(ctx, day, hook) {
+    switch (hook) {
+      case 'introitus': case 'collect': case 'lectio': case 'graduale': case 'evangelium':
+      case 'offertorium': case 'secreta': case 'prefatio': case 'communio': case 'postcommunio':
+        return properHTML(ctx, hook);
+      case 'DominusVobiscum':
+        return pair(prayer('la', 'Dominus vobiscum'), prayer('fr', 'Dominus vobiscum'));
+      case 'Gloria':
+        return (ctx.passio || ctx.requiem) ? '' : pair(prayer('la', 'Gloria'), prayer('fr', 'Gloria'));
+      case 'communicantes': {
+        const own = sec(ctx.m, 'Communicantes');
+        if (own) return pair(own.la, own.fr);
+        const d = day.date, md = (d.getMonth() + 1) * 100 + d.getDate();
+        const key = (md >= 1225 || md === 101) ? 'C-Nat1962' : md === 106 ? 'C-Epi1962' : /^Pasc0/.test(day.weekname) ? 'C-Pasc1962'
+          : /Pasc5-4/.test(day.winner) ? 'C-Asc1962' : /^Pasc7/.test(day.weekname) ? 'C-Pent1962' : 'C-common1962';
+        return pair(P().la.prefaces[key] || P().la.prefaces['C-common'], P().fr.prefaces[key] || P().fr.prefaces['C-common']);
+      }
+      case 'hancigitur':
+        return (/^Pasc[07]/.test(day.weekname) && P().la.prefaces['H-Pent']) ? pair(P().la.prefaces['H-Pent'], P().fr.prefaces['H-Pent']) : '';
+      case 'itemissaest': {
+        const pick = (lang) => {
+          const l = prayer(lang, 'IteMissa');
+          if (ctx.requiem) return l.slice(6, 8);
+          if (/^Pasc0/.test(day.weekname)) return l.slice(2, 4);
+          if (hasLine(ctx.m, /^Benedicamus Domino/i)) return l.slice(4, 6);
+          return l.slice(0, 2);
+        };
+        const ky = ctx.kyriale;
+        let ch = '';
+        if (!ctx.requiem && ky) {
+          const ite = (/^Pasc0/.test(day.weekname)) ? 2988 : (ky.ite || S.chants.ordinary[14].ite)[0];
+          ch = chantBlock(ite, 'Ite, missa est · Deo gratias', false);
+        }
+        return pair(pick('la'), pick('fr')) + ch;
+      }
+      case 'Ultimaev':
+        return pair(prayer('la', 'Ultima Evangelium'), prayer('fr', 'Ultima Evangelium'));
+      case 'Communio_Populi': {
+        const cut = (ls, re) => { const i = ls.findIndex(l => re.test(l)); return i > 0 ? ls.slice(i - 1) : ls; };
+        const la = cut(P().la.communio, /Ecce Agnus/), fr = (P().fr.communio || []).length ? P().fr.communio : la;
+        return '<details class="more"><summary>' + T('communio') + '</summary>' + pair(la, fr) + '</details>';
+      }
+      case 'Vidiaquam': {
+        if (!day.sunday || ctx.requiem) return '';
+        const k = ctx.paschal ? 'Vidi aquam' : 'Asperges me';
+        const ch = chantBlock(ctx.paschal ? S.chants.extra.vidi : S.chants.extra.asperges, T('aspersion'));
+        const la = prayer('la', k), fr = prayer('fr', k);
+        return '<section class="part" data-toc="' + T('aspersion') + '"><div class="ph"><h3>' + T('aspersion') + '</h3><span class="alt">' + (ctx.paschal ? 'Vidi aquam' : 'Asperges me') + '</span><span class="tag">grand-messe du dimanche</span></div>' +
+          ch + pair(la, fr) + '</section>';
+      }
+    }
+    return '';
+  }
+
+  function checkHook(ctx, name) {
+    switch (name) {
+      case 'Introibo': return !ctx.passio && !ctx.requiem;
+      case 'GloriaM': return ctx.gloria && !ctx.requiem;
+      case 'Credo': return ctx.credo;
+      case 'CheckQuiDixisti': return !ctx.requiem && !hasLine(ctx.m, /^no Qui dixisti/i);
+      case 'CheckPax': return false;
+      case 'CheckBlessing': return !ctx.requiem && !hasLine(ctx.m, /^no Benedictio/i);
+      case 'CheckUltimaEv': return !hasLine(ctx.m, /^no Ultima Evangelium/i);
+      default: return true;
+    }
+  }
+  function checkMark(ctx, mark) {
+    switch (mark) {
+      case 'D': return ctx.requiem;
+      case 'nD': return !ctx.requiem;
+      case 'S': case 'SnD': return false;
+      case 'R': return true;
+      case 'RnD': return !ctx.requiem;
+      default: return true;
+    }
+  }
+
+  // découpe un paragraphe de l'ordinaire en segments : texte / titre / crochet
+  function segments(lines) {
+    const segs = []; let buf = [];
+    const flush = () => { if (buf.length) { segs.push({ t: 'text', lines: buf }); buf = []; } };
+    for (const l of lines) {
+      let m;
+      if ((m = /^#\s*(.*)/.exec(l))) { flush(); segs.push({ t: 'head', text: m[1].trim() }); }
+      else if ((m = /^&(\w+)\s*$/.exec(l.trim()))) { flush(); segs.push({ t: 'hook', name: m[1] }); }
+      else buf.push(l);
+    }
+    flush();
+    return segs;
+  }
+
+  const ORD_CHANT = [
+    { test: (p, i, la) => /^S\. Kýrie, eléison/m.test(la), part: 'kyrie', label: 'Kyrie' },
+    { test: (p, i, la, mark) => mark === '&GloriaM', part: 'gloria', label: 'Gloria' },
+    { test: (p, i, la, mark) => mark === '&Credo', part: 'credo', label: 'Credo' },
+    { test: (p, i, la) => /Sanctus, Sanctus, Sanctus/.test(la), part: 'sanctus', label: 'Sanctus' },
+    { test: (p, i, la) => /^v\. Agnus Dei, qui tollis peccáta mundi: miserére nobis/m.test(la) || /dona eis réquiem sempitérnam/.test(la), part: 'agnus', label: 'Agnus Dei' },
+  ];
+
+  function ordoHTML(ctx, day) {
+    const LA = P().la.ordo, FR = P().fr.ordo;
+    let html = '';
+    let curHead = null;
+    for (let i = 0; i < LA.length; i++) {
+      let la = LA[i].slice(), fr = (FR[i] || []).slice();
+      let mark = null;
+      const ci = la.slice(0, 3).findIndex(l => /^!\*\s*\S+/.test(l));
+      if (ci >= 0) {
+        mark = /^!\*\s*(\S+)/.exec(la[ci])[1];
+        const ok = mark[0] === '&' ? checkHook(ctx, mark.slice(1)) : checkMark(ctx, mark);
+        if (!ok) continue;
+        la.splice(ci, 1);
+        const fi = fr.slice(0, 3).findIndex(l => /^!\*/.test(l));
+        if (fi >= 0) fr.splice(fi, 1);
+      }
+      let sl = segments(la), sf = segments(fr);
+      const PROPER = /^(introitus|collect|lectio|graduale|evangelium|offertorium|secreta|prefatio|communio|postcommunio)$/;
+      if (sl.some(s => s.t === 'hook' && PROPER.test(s.name))) { sl = sl.filter(s => s.t !== 'head'); sf = sf.filter(s => s.t !== 'head'); }
+      const aligned = sl.length === sf.length && sl.every((s, k) => s.t === sf[k].t);
+      let part = '';
+      const flushText = (a, b) => { if (a.length || b.length) part += pair(a, b); };
+      if (aligned) {
+        sl.forEach((s, k) => {
+          if (s.t === 'head') {
+            if (part) { html += wrapOrdo(curHead, part); part = ''; }
+            curHead = { la: s.text, fr: sf[k].text };
+          } else if (s.t === 'hook') {
+            if (part) { html += wrapOrdo(curHead, part); part = ''; curHead = null; }
+            const h = hookHTML(ctx, day, s.name);
+            if (/^<section/.test(h)) { html += h; curHead = null; }
+            else part += h;
+          } else flushText(s.lines, sf[k].lines);
+        });
+      } else {
+        // découpage par points d'insertion seulement (les titres peuvent différer d'une langue à l'autre)
+        const isHook = l => /^&\w+\s*$/.test(l.trim());
+        const split = ls => { const out = [[]]; const hooks = []; ls.forEach(l => { if (isHook(l)) { hooks.push(l.trim().slice(1)); out.push([]); } else if (!/^#/.test(l)) out[out.length - 1].push(l); }); return { out, hooks }; };
+        const A = split(la), B = split(fr);
+        const same = A.hooks.length === B.hooks.length;
+        const head = la.find(l => /^#/.test(l)), headF = fr.find(l => /^#/.test(l));
+        if (head && !sl.some(x => x.t === 'hook' && /^(introitus|collect|lectio|graduale|evangelium|offertorium|secreta|prefatio|communio|postcommunio)$/.test(x.name))) {
+          curHead = { la: head.replace(/^#+\s*/, ''), fr: (headF || head).replace(/^#+\s*/, '') };
+        }
+        A.out.forEach((chunk, k) => {
+          flushText(chunk, same ? B.out[k] : (k === 0 ? B.out.flat() : []));
+          if (k < A.hooks.length) {
+            const h = hookHTML(ctx, day, A.hooks[k]);
+            if (/^<section/.test(h)) { if (part) { html += wrapOrdo(curHead, part); part = ''; curHead = null; } html += h; }
+            else part += h;
+          }
+        });
+      }
+      // ordinaire chanté
+      const laTxt = la.join('\n');
+      for (const oc of ORD_CHANT) {
+        if (oc.test(null, i, laTxt, mark)) {
+          let id;
+          if (oc.part === 'credo') id = +($('#optCredo').value || 749);
+          else if (ctx.kyriale && ctx.kyriale[oc.part]) id = ctx.kyriale[oc.part][0];
+          if (oc.part === 'gloria' && !ctx.gloria) id = null;
+          if (id) part += chantBlock(id, oc.label, false);
+        }
+      }
+      if (part) { html += wrapOrdo(curHead, part); curHead = null; }
+    }
+    return html;
+  }
+  function wrapOrdo(head, inner) {
+    const h = head ? '<div class="ph"><h3>' + esc(head.fr || head.la) + '</h3>' + (head.la && head.la !== head.fr ? '<span class="alt">' + esc(head.la) + '</span>' : '') + '</div>' : '';
+    return '<section class="part ordo"' + (head ? ' data-toc="' + esc(head.fr || head.la) + '"' : '') + '>' + h + inner + '</section>';
+  }
+
+  // ------------------------------------------------------------------ rendu
+  const classLbl = c => c === 'IV' ? 'IVe classe' : c + (c === 'I' ? 're' : 'e') + ' classe';
+  function upcomingHTML() {
+    const start = new Date(S.date);
+    let h = '<section class="part" data-toc="À venir"><div class="ph"><h3>Messes à venir</h3></div><ul class="upc">';
+    for (let k = 0; k < 28; k++) {
+      const d = new Date(start); d.setDate(start.getDate() + k);
+      const r = Calendar1962.computeDay(d);
+      const tv = (S.titles[r.winner] || '').replace(/\s+/g, ' ');
+      h += '<li class="' + (r.sunday ? 'sun' : '') + '"><button data-date="' + iso(d) + '"' + (k === 0 ? ' aria-current="date"' : '') + '><span class="d">' + cap(FR_SHORT.format(d).replace('.', '')) + '<b>' + d.getDate() + '</b>' + FR_MON.format(d).replace('.', '') + '</span>' +
+        '<span class="t"><i class="dot" style="--c: var(--lit-' + r.color + ')"></i><span>' + esc(tv || r.title) + '<small>' + classLbl(r.classe) + ' · ' + COLOR_NAME[r.color].toLowerCase() + '</small></span></span></button></li>';
+    }
+    return h + '</ul></section>';
+  }
+
+  // textes de l'ordinaire tirés de l'Ordo (latin + langue choisie, même paragraphe)
+  function ordText(kind) {
+    const LA = P().la.ordo, FR = P().fr.ordo;
+    const find = test => LA.findIndex(p => test(p.join('\n')));
+    const keep = (ls, re) => ls.filter(l => re.test(l));
+    let i;
+    switch (kind) {
+      case 'kyrie': i = find(t => /^# Kyrie/m.test(t)); return i < 0 ? null : { la: keep(LA[i], /^[SM]\.\s/), fr: keep(FR[i] || [], /^[SMPO]\.\s/) };
+      case 'gloria': i = find(t => /!\*&GloriaM/.test(t)); return i < 0 ? null : { la: keep(LA[i], /^[^!#&]/), fr: keep(FR[i] || [], /^[^!#&]/) };
+      case 'credo': i = find(t => /!\*&Credo/.test(t)); return i < 0 ? null : { la: keep(LA[i], /^[^!#&]/), fr: keep(FR[i] || [], /^[^!#&]/) };
+      case 'sanctus': {
+        i = find(t => /Sanctus, Sanctus, Sanctus/.test(t)); if (i < 0) return null;
+        const vf = keep(FR[i] || [], /^v\.\s/);
+        return { la: keep(LA[i], /Sanctus, Sanctus/), fr: vf.slice(-1) };
+      }
+      case 'agnus': {
+        const req = !!(S.ctx && S.ctx.requiem);
+        i = find(t => req ? /dona eis réquiem sempitérnam/.test(t) : /^v\. Agnus Dei, qui tollis peccáta mundi: miserére nobis/m.test(t));
+        return i < 0 ? null : { la: keep(LA[i], /^v\.\s/), fr: keep(FR[i] || [], /^v\.\s/) };
+      }
+    }
+    return null;
+  }
+  function ordSection(title, alt, id, txt) {
+    const la = txt ? txt.la.join('\n') : '', fr = txt ? txt.fr.join('\n') : '';
+    const ch = chantBlock(id, title);
+    if (!ch) return '<section class="part" data-toc="' + esc(title) + '"><div class="ph"><h3>' + esc(title) + '</h3><span class="alt">' + esc(alt) + '</span></div>' + pair(la, fr) + '</section>';
+    const showLa = S.lang === 'la';
+    return '<section class="part" data-toc="' + esc(title) + '"><div class="ph"><h3>' + esc(title) + '</h3><span class="alt">' + esc(alt) + '</span></div>' + ch +
+      (la || fr ? '<div class="trans"' + (showLa ? '' : ' lang="' + vlAttr() + '"') + '><div class="trans-l">' + (showLa ? 'Texte latin' : 'Traduction · ' + VL[S.vl]) + '</div>' + fmt(showLa ? la : (fr || la), { lang: showLa ? 'la' : 'fr' }) + '</div>' +
+        (showLa ? '' : '<details class="more"><summary>Texte latin complet</summary>' + fmt(la, { lang: 'la' }) + '</details>') : '') + '</section>';
+  }
+  function propreHTML(ctx, day) {
+    let h = '';
+    const ky = ctx.kyriale || {};
+    const X = S.chants.extra;
+    if (sec(ctx.m, 'Prelude')) h += '<section class="part" data-toc="' + T('before') + '"><div class="ph"><h3>' + T('before') + '</h3></div><details class="more"><summary>Afficher la cérémonie</summary>' + pair(sec(ctx.m, 'Prelude').la, sec(ctx.m, 'Prelude').fr) + '</details></section>';
+    if (day.sunday && !ctx.requiem) {
+      const k = ctx.paschal ? 'Vidi aquam' : 'Asperges me';
+      h += ordSection(T('aspersion'), k, ctx.paschal ? X.vidi : X.asperges, { la: prayer('la', k), fr: prayer('fr', k) });
+    }
+    h += properHTML(ctx, 'introitus');
+    const kyName = ky.name ? ' · ' + ky.name : '';
+    h += ordSection('Kyrie', 'Kyrie eléison' + kyName, ky.kyrie && ky.kyrie[0], ordText('kyrie'));
+    if (ctx.gloria && ky.gloria) h += ordSection('Gloria', 'Glória in excélsis', ky.gloria[0], ordText('gloria'));
+    ['collect', 'lectio', 'graduale', 'evangelium'].forEach(k => { h += properHTML(ctx, k); });
+    if (ctx.credo) h += ordSection('Credo', 'Credo in unum Deum', +($('#optCredo').value || 749), ordText('credo'));
+    ['offertorium', 'secreta', 'prefatio'].forEach(k => { h += properHTML(ctx, k); });
+    if (ky.sanctus) h += ordSection('Sanctus', 'Sanctus, Sanctus, Sanctus', ky.sanctus[0], ordText('sanctus'));
+    if (ky.agnus) h += ordSection('Agnus Dei', 'Agnus Dei', ky.agnus[0], ordText('agnus'));
+    ['communio', 'postcommunio'].forEach(k => { h += properHTML(ctx, k); });
+    // renvoi
+    const il = prayer('la', 'IteMissa'), iv = prayer('fr', 'IteMissa');
+    const pick = l => ctx.requiem ? l.slice(6, 8) : /^Pasc0/.test(day.weekname) ? l.slice(2, 4) : hasLine(ctx.m, /^Benedicamus Domino/i) ? l.slice(4, 6) : l.slice(0, 2);
+    const iteId = ctx.requiem ? (ky.benedicamus && ky.benedicamus[0]) : (/^Pasc0/.test(day.weekname)) ? 2988 : ((ky.ite || S.chants.ordinary[14].ite) || [])[0];
+    const bene = hasLine(ctx.m, /^Benedicamus Domino/i);
+    h += ordSection(ctx.requiem ? 'Requiescant in pace' : bene ? 'Benedicamus Domino' : 'Ite, missa est', ctx.requiem ? '℟. Amen' : '℟. Deo gratias' + (/^Pasc0/.test(day.weekname) ? ', alleluia, alleluia' : ''), iteId, { la: pick(il), fr: pick(iv) });
+    return h;
+  }
+
+  let spy = null, lazy = null;
+  function afterView() {
+    // partitions gravées quand elles approchent de l'écran
+    if (lazy) lazy.disconnect();
+    lazy = new IntersectionObserver(ents => ents.forEach(en => { if (en.isIntersecting) { lazy.unobserve(en.target); renderScore(en.target); } }), { rootMargin: '600px 0px' });
+    document.querySelectorAll('.chant[data-auto]').forEach(b => lazy.observe(b));
+    // sommaire
+    const secs = [...document.querySelectorAll('#view section[data-toc]')];
+    const toc = $('#toc');
+    const seen = {};
+    toc.innerHTML = secs.map((sct, i) => {
+      sct.id = 'r' + i;
+      const lbl = sct.dataset.toc;
+      if (seen[lbl]) return '';
+      seen[lbl] = 1;
+      return '<a href="#r' + i + '" data-r="r' + i + '">' + esc(lbl) + '</a>';
+    }).join('');
+    toc.hidden = !secs.length;
+    setHeadH();
+    if (spy) spy.disconnect();
+    spy = new IntersectionObserver(ents => {
+      ents.forEach(en => {
+        if (!en.isIntersecting) return;
+        const a = toc.querySelector('[data-r="' + en.target.id + '"]');
+        if (!a) return;
+        toc.querySelectorAll('.cur').forEach(x => x.classList.remove('cur'));
+        a.classList.add('cur');
+        toc.scrollTo({ left: a.offsetLeft - 16, behavior: 'smooth' });
+      });
+    }, { rootMargin: '-60px 0px -60% 0px' });
+    secs.forEach(x => spy.observe(x));
+  }
+  function setHeadH() { document.documentElement.style.setProperty('--head-h', document.querySelector('.top').offsetHeight + 'px'); }
+
+  function showView() {
+    const v = S.view;
+    document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === v)));
+    const ctx = S.ctx, day = S.day;
+    if (!ctx) return;
+    let body = '';
+    if (v === 'avenir') body = upcomingHTML();
+    else if (ctx.special) body = '<section class="part" data-toc="' + T('liturgy') + '"><div class="ph"><h3>' + T('liturgy') + '</h3></div>' + pair((sec(ctx.m, 'Prelude') || {}).la, (sec(ctx.m, 'Prelude') || {}).fr) + '</section>';
+    else if (v === 'messe') {
+      if (sec(ctx.m, 'Prelude')) body += '<section class="part" data-toc="' + T('before') + '"><div class="ph"><h3>' + T('before') + '</h3></div><details class="more"><summary>Afficher la cérémonie</summary>' + pair(sec(ctx.m, 'Prelude').la, sec(ctx.m, 'Prelude').fr) + '</details></section>';
+      body += ordoHTML(ctx, day);
+    } else body = propreHTML(ctx, day);
+    Player.stop();
+    $('#view').innerHTML = body;
+    afterView();
+    document.body.classList.toggle('rtl-tr', S.vl === 'lb');
+    if (S.vl === 'lb') translateLB();
+  }
+
+  async function render() {
+    const id = ++S.renderId;
+    Player.stop();
+    const day = Calendar1962.computeDay(S.date);
+    $('#datePick').value = iso(S.date);
+    $('#dateLbl').textContent = cap(new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }).format(S.date).replace(/\./g, ''));
+    const rs = document.documentElement.style;
+    rs.setProperty('--lit', 'var(--lit-' + day.color + ')');
+    rs.setProperty('--acc', 'var(--lit-' + day.color + ')');
+    rs.setProperty('--acc-soft', 'var(--soft-' + day.color + ')');
+    const dIn = $('#day .day-in');
+    dIn.innerHTML = '<div class="loading">Chargement de la messe…</div>';
+    $('#view').innerHTML = '';
+    let ctx;
+    try {
+      ctx = await buildMass(day, S.variant[iso(S.date)]);
+    } catch (e) {
+      console.error(e);
+      dIn.innerHTML = '<div class="err">Impossible de charger cette messe. Vérifiez la connexion puis rechargez la page.</div>';
+      return;
+    }
+    if (id !== S.renderId) return;
+    ctx.kyriale = kyriale(day, ctx.m, ctx);
+    S.ctx = ctx; S.day = day;
+    const m = ctx.m;
+    const titleLa = m.title || day.title;
+    const titleV = m.titleFr || S.titles[day.winner] || '';
+    let h = '<div class="day-date">' + cap(FR_DATE.format(S.date)) + (iso(S.date) === iso(new Date()) ? ' · aujourd’hui' : '') + '</div>' +
+      (titleV && titleV !== titleLa ? '<h1 class="day-title" lang="' + vlAttr() + '">' + esc(titleV) + '</h1><p class="day-la">' + esc(titleLa) + '</p>' : '<h1 class="day-title">' + esc(titleLa) + '</h1>') +
+      '<div class="chips"><span class="chip"><i class="dot"></i>' + COLOR_NAME[day.color] + '</span><span class="chip">' + classLbl(day.classe) + '</span>' +
+      (ctx.gloria ? '<span class="chip">Gloria</span>' : '') + (ctx.credo ? '<span class="chip">Credo</span>' : '') +
+      '<span class="chip">Préface ' + esc(prefName(ctx.pref)) + '</span></div>';
+    if (ctx.comms.length) h += '<p class="comm"><b>' + T('comm') + '</b> ' + ctx.comms.map(c => esc(c.titleFr || c.title)).join(' · ') + '</p>';
+    if (ctx.variants.length) {
+      const names = /12-25/.test(day.winner) ? ['Messe de minuit', 'Messe de l’aurore', 'Messe du jour'] : /Quad6-4/.test(day.winner) ? ['Messe chrismale', 'Messe du soir'] : ['1re messe', '2e messe', '3e messe'];
+      h += '<div class="variants" role="group" aria-label="Choix de la messe">' + ctx.variants.map((r, k) => '<button class="btn' + (r === ctx.rel ? ' primary' : '') + '" data-variant="' + (k + 1) + '">' + names[k] + '</button>').join('') + '</div>';
+    }
+    h += '<div class="actions"><button class="pdfbtn" id="pdfBtn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 1h2v7.2l2.6-2.6 1.4 1.4L8 12 3 7l1.4-1.4L7 8.2zM2 13h12v2H2z"/></svg>Télécharger la messe en PDF</button><span class="pdfmsg" id="pdfMsg" role="status"></span></div><p class="pdfmsg" id="trMsg" role="status"></p>';
+    dIn.innerHTML = h;
+    showView();
+  }
+  function prefName(k) {
+    return ({ Communis: 'commune', Trinitate: 'de la Trinité', Adv_: 'de l’Avent', Nat: 'de Noël', Epi: 'de l’Épiphanie', Quad: 'du Carême', Quad5: 'de la Croix', Pasch: 'de Pâques', Asc: 'de l’Ascension', Spiritu: 'du Saint-Esprit', Maria: 'de la Vierge', Joseph: 'de saint Joseph', Apostolis: 'des Apôtres', Defunctorum: 'des défunts', Sacramento: 'du Saint-Sacrement', Cord: 'du Sacré-Cœur', Regis: 'du Christ-Roi', Sanctis: 'des saints', Dedicatio: 'de la Dédicace', Baptista: 'de saint Jean-Baptiste', Chrismatis: 'du saint chrême' })[k] || k;
+  }
+
+  function go(d) {
+    S.date = d;
+    const h = '#' + iso(d);
+    if (location.hash !== h) history.replaceState(null, '', h);
+    window.scrollTo({ top: 0 });
+    render();
+  }
+  async function loadVernacular(vl) {
+    const dv = vl === 'lb' ? 'fr' : vl;
+    const [o, t] = await Promise.all([getJSON('data/o_' + dv + '.json'), getJSON('data/t_' + dv + '.json')]);
+    S.ordo.fr = o; S.titles = t;
+  }
+  // langue du téléphone : première langue préférée disponible
+  function autoVl() {
+    const ls = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'fr']);
+    for (const l of ls) { const k = (l || '').slice(0, 2).toLowerCase(); if (k === 'ar' && VL.lb) return 'lb'; if (VL[k]) return k; }
+    return 'fr';
+  }
+  async function setVl(choice) {
+    if (choice !== 'auto' && !VL[choice]) choice = 'auto';
+    store('missel-vl', choice);
+    $('#vlang').value = choice;
+    const vl = choice === 'auto' ? autoVl() : choice;
+    if (vl === S.vl) return;
+    S.vl = vl;
+    if (S.ordo) { await loadVernacular(vl); render(); }
+  }
+  function setMode(m, rerender) {
+    S.mode = m === 'texte' ? 'texte' : 'chant';
+    store('missel-mode', S.mode);
+    document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === S.mode)));
+    if (rerender && S.ctx) { const y = window.scrollY; showView(); window.scrollTo(0, Math.min(y, document.body.scrollHeight)); }
+  }
+  function setLang(l, rerender) {
+    S.lang = l;
+    document.body.classList.remove('lang-la', 'lang-fr', 'lang-both');
+    document.body.classList.add('lang-' + l);
+    document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
+    store('missel-lang', l);
+    if (rerender && S.ctx) showView();
+  }
+
+
+  // ------------------------------------------------------------------ traduction en arabe libanais (Claude, à la demande)
+  const LB_KEY = 'missel-lb-v1';
+  let lbMem = null;
+  function lbStore() { if (!lbMem) { try { lbMem = JSON.parse(localStorage.getItem(LB_KEY) || '{}'); } catch (e) { lbMem = {}; } } return lbMem; }
+  function lbSave() { try { localStorage.setItem(LB_KEY, JSON.stringify(lbMem)); } catch (e) { /* stockage plein : on garde en mémoire */ } }
+  function hsh(t) { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + t.length; }
+  let lbGen = 0, sampleFn;
+  function lbUnits() {
+    const els = [...document.querySelectorAll('#view [lang="ar-LB"] p, #day h1[lang="ar-LB"]')];
+    return els.map(el => {
+      const mk = el.querySelector(':scope > .vr, :scope > .who');
+      const text = (el.textContent.slice(mk ? mk.textContent.length : 0)).replace(/\s+/g, ' ').trim();
+      return { el, mk, text, key: text ? hsh(text) : '' };
+    }).filter(u => u.text && /[A-Za-zÀ-ÿ]/.test(u.text));
+  }
+  function lbApply(u, ar) {
+    if (!u.el.isConnected || !ar) return;
+    u.el.innerHTML = (u.mk ? u.mk.outerHTML : '') + esc(ar).replace(/✠|\+/g, '<span class="cross">✠</span>');
+    u.el.dataset.lb = '1';
+  }
+  async function translateLB() {
+    if (S.vl !== 'lb') return;
+    const gen = ++lbGen;
+    const msg = $('#trMsg');
+    const say = t => { if (msg) msg.textContent = t; };
+    const mem = lbStore();
+    const units = lbUnits();
+    const todo = [];
+    units.forEach(u => { if (mem[u.key]) lbApply(u, mem[u.key]); else todo.push(u); });
+    if (!todo.length) { say(''); return; }
+    if (sampleFn === undefined) sampleFn = window.claude && window.claude.use ? await window.claude.use('sample').catch(() => null) : null;
+    if (!sampleFn) { say('La traduction en arabe libanais fonctionne dans claude.ai : le texte reste en français ici.'); return; }
+    // paquets de ~3500 caractères
+    const uniq = []; const seen = {};
+    todo.forEach(u => { if (!seen[u.key]) { seen[u.key] = 1; uniq.push(u); } });
+    const batches = []; let cur = [], len = 0;
+    uniq.forEach(u => { if (cur.length && (len + u.text.length > 3500 || cur.length >= 30)) { batches.push(cur); cur = []; len = 0; } cur.push(u); len += u.text.length; });
+    if (cur.length) batches.push(cur);
+    let done = 0, failed = false;
+    say('Traduction en arabe libanais… 0/' + batches.length);
+    const run = async (b) => {
+      if (gen !== lbGen || failed) return;
+      const prompt = 'You translate texts of the Traditional Latin Mass (Roman Missal of 1962) from French into LEBANESE ARABIC DIALECT (اللهجة اللبنانية المحكية), written in Arabic script, as a Lebanese Catholic would say it. Stay faithful to the meaning; keep a respectful, prayerful tone; use usual Lebanese Christian names (يسوع المسيح، مريم العدرا، الروح القدس). Keep Bible references, numbers and the cross sign ✠ unchanged. Rubrics (instructions for the priest) are translated too.\n\nReply with ONLY a JSON array of ' + b.length + ' strings: the translations, in the same order.\n\n' + JSON.stringify(b.map(u => u.text));
+      try {
+        const out = await sampleFn.json(prompt, { cache: { gcTime: 86400000 } });
+        if (!Array.isArray(out) || out.length !== b.length) throw { code: 'invalid_json' };
+        b.forEach((u, i) => { if (typeof out[i] === 'string' && out[i].trim()) mem[u.key] = out[i].trim(); });
+        lbSave();
+        if (gen === lbGen) lbUnits().forEach(u => { if (mem[u.key] && !u.el.dataset.lb) lbApply(u, mem[u.key]); });
+      } catch (e) {
+        const c = e && e.code;
+        if (c === 'not_granted' || c === 'sampling_disabled' || c === 'capability_disabled' || c === 'not_declared') { failed = true; say('Traduction non autorisée : acceptez la demande de Claude, ou choisissez une autre langue dans les réglages.'); return; }
+        if (c === 'rate_limited') { failed = true; say('Trop de demandes pour le moment : réessayez dans quelques minutes (rechargez la page).'); return; }
+        if (c === 'cancelled') return;
+      }
+      done++;
+      if (gen === lbGen && !failed) say(done < batches.length ? 'Traduction en arabe libanais… ' + done + '/' + batches.length : '');
+    };
+    // deux paquets à la fois
+    let i = 0;
+    const worker = async () => { while (i < batches.length && gen === lbGen && !failed) { const b = batches[i++]; await run(b); } };
+    await Promise.all([worker(), worker()]);
+    if (gen === lbGen && !failed && lbUnits().some(u => !u.el.dataset.lb)) say('Une partie du texte n’a pas pu être traduite ; elle reste en français.');
+  }
+
+  // ------------------------------------------------------------------ export PDF
+  const PDF_COL = { violet: '#6a3d8f', blanc: '#9a7424', rouge: '#b0201f', vert: '#2f7a4b', rose: '#b94c78', noir: '#2b2b2b' };
+  const RED = '#b0201f';
+  function loadScript(src) { return new Promise((ok, ko) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => ko(new Error(src)); document.head.appendChild(sc); }); }
+  function b64(buf) { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+  let pdfReady = null;
+  function ensurePdf() {
+    if (pdfReady) return pdfReady;
+    pdfReady = (async () => {
+      if (!window.pdfMake) await loadScript('pdf/pdfmake.min.js');
+      const files = { 'ebg-r.ttf': 0, 'ebg-i.ttf': 0, 'ebg-b.ttf': 0, 'ebg-bi.ttf': 0 };
+      const vfs = {};
+      await Promise.all(Object.keys(files).map(async f => { const r = await fetch('pdf/' + f); if (!r.ok) throw new Error(f); vfs[f] = b64(await r.arrayBuffer()); }));
+      pdfMake.vfs = vfs;
+      pdfMake.fonts = { Garamond: { normal: 'ebg-r.ttf', italics: 'ebg-i.ttf', bold: 'ebg-b.ttf', bolditalics: 'ebg-bi.ttf' } };
+    })();
+    pdfReady.catch(() => { pdfReady = null; });
+    return pdfReady;
+  }
+  // partition (SVG) -> image PNG
+  function svgToPng(svg) {
+    return new Promise((ok, ko) => {
+      const c = svg.cloneNode(true);
+      // glyphes référencés par <use> mais définis ailleurs dans la page
+      const ids = new Set();
+      c.querySelectorAll('use').forEach(u => { const h = (u.getAttribute('href') || u.getAttribute('xlink:href') || ''); if (h[0] === '#') ids.add(h.slice(1)); });
+      const have = new Set([...c.querySelectorAll('[id]')].map(e => e.id));
+      const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+      ids.forEach(id => { if (!have.has(id)) { const e = document.getElementById(id); if (e) defs.appendChild(e.cloneNode(true)); } });
+      if (defs.childNodes.length) c.insertBefore(defs, c.firstChild);
+      c.querySelectorAll('.on').forEach(e => e.classList.remove('on'));
+      const vb = (c.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number);
+      const w = vb.length === 4 ? vb[2] : svg.getBoundingClientRect().width, h = vb.length === 4 ? vb[3] : svg.getBoundingClientRect().height;
+      c.setAttribute('width', w); c.setAttribute('height', h);
+      c.setAttribute('color', '#000'); c.style.color = '#000';
+      let xml = new XMLSerializer().serializeToString(c).replace(/currentColor/g, '#000');
+      if (!/xmlns="http:\/\/www\.w3\.org\/2000\/svg"/.test(xml)) xml = xml.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+      const img = new Image();
+      img.onload = () => {
+        const k = 2.2, cv = document.createElement('canvas');
+        cv.width = Math.ceil(w * k); cv.height = Math.ceil(h * k);
+        const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(img, 0, 0, cv.width, cv.height);
+        ok({ data: cv.toDataURL('image/png'), w, h });
+      };
+      img.onerror = () => ko(new Error('svg'));
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+    });
+  }
+  // texte en ligne -> morceaux pdfmake
+  function runs(node, st) {
+    st = st || {};
+    const out = [];
+    node.childNodes.forEach(n => {
+      if (n.nodeType === 3) { const t = n.textContent.replace(/\s+/g, ' '); if (t) out.push(Object.assign({ text: t.replace(/✠/g, '+') }, st)); return; }
+      if (n.nodeType !== 1) return;
+      const cl = n.classList;
+      if (cl.contains('cross')) out.push(Object.assign({}, st, { text: '+', color: RED, bold: true }));
+      else if (cl.contains('vr')) out.push(Object.assign({}, st, { text: n.textContent + ' ', color: RED, bold: true }));
+      else if (cl.contains('who')) out.push(Object.assign({}, st, { text: n.textContent + ' ', color: RED, fontSize: 8.5 }));
+      else if (cl.contains('rub')) out.push(...runs(n, Object.assign({}, st, { color: RED, italics: true })));
+      else if (n.tagName === 'EM') out.push(...runs(n, Object.assign({}, st, { italics: true })));
+      else out.push(...runs(n, st));
+    });
+    return out;
+  }
+  function blocks(el, acc, imgs) {
+    const out = [];
+    el.childNodes.forEach(n => {
+      if (n.nodeType !== 1) return;
+      const cl = n.classList, tag = n.tagName;
+      if (cl.contains('ph')) {
+        const h3 = n.querySelector('h3'), alt = n.querySelector('.alt');
+        out.push({ text: [{ text: (h3 ? h3.textContent : '').toUpperCase(), color: acc, bold: true, characterSpacing: 1 }, alt ? { text: '   ' + alt.textContent, color: '#777', fontSize: 9, characterSpacing: .6 } : ''], fontSize: 11.5, margin: [0, 10, 0, 4], headlineLevel: 1 });
+      } else if (cl.contains('pair')) {
+        const la = n.querySelector(':scope > .la'), fr = n.querySelector(':scope > .fr');
+        const L = la ? blocks(la, acc, imgs) : [], F = fr ? blocks(fr, acc, imgs) : [];
+        if (S.lang === 'la') out.push({ stack: L });
+        else if (S.lang === 'fr') out.push({ stack: F.length ? F : L });
+        else out.push({ columns: [{ width: '*', stack: L }, { width: '*', stack: F, color: '#333' }], columnGap: 16, margin: [0, 0, 0, 4] });
+      } else if (cl.contains('chant')) {
+        const im = imgs.get(n);
+        if (im) out.push({ image: im.data, width: Math.min(515, im.w * 0.72), margin: [0, 4, 0, 6], unbreakable: true });
+        const nm = n.querySelector('.chant-name');
+        if (nm && nm.textContent) out.push({ text: n.dataset.label + ' · ' + nm.textContent, fontSize: 8.5, color: '#777', margin: [0, 0, 0, 4] });
+      } else if (cl.contains('comm-h')) out.push({ text: n.textContent.toUpperCase(), color: acc, fontSize: 9, characterSpacing: .6, margin: [0, 6, 0, 2], headlineLevel: 1 });
+      else if (cl.contains('sep')) out.push({ text: ' ', fontSize: 4 });
+      else if (cl.contains('ref')) out.push({ text: n.textContent, color: RED, fontSize: 8.5, margin: [0, 2, 0, 1] });
+      else if (tag === 'P' && cl.contains('big')) out.push({ text: runs(n), bold: true, alignment: 'center', margin: [0, 4, 0, 4] });
+      else if (tag === 'P' && cl.contains('sub')) out.push({ text: n.textContent, color: RED, fontSize: 9.5, characterSpacing: .5, margin: [0, 4, 0, 2] });
+      else if (tag === 'P' && cl.contains('rub')) out.push({ text: runs(n), color: RED, italics: true, fontSize: 9, margin: [0, 0, 0, 3] });
+      else if (tag === 'P') out.push({ text: runs(n), margin: [0, 0, 0, 3] });
+      else if (tag === 'SUMMARY' || cl.contains('chant-bar') || cl.contains('trans-l') || cl.contains('tag')) return;
+      else out.push(...blocks(n, acc, imgs));
+    });
+    return out;
+  }
+
+  async function exportPDF() {
+    const btn = $('#pdfBtn'), msg = $('#pdfMsg');
+    const say = t => { if (msg) msg.textContent = t; };
+    if (!S.ctx) return;
+    const downloads = window.claude && window.claude.use ? await window.claude.use('downloads').catch(() => null) : null;
+    btn.disabled = true;
+    const off = document.createElement('div');
+    off.className = 'offscreen lang-both';
+    try {
+      say('Préparation…');
+      await ensurePdf();
+      const ctx = S.ctx, day = S.day, acc = PDF_COL[day.color] || RED;
+      // la messe entière, partitions comprises
+      const html = ctx.special
+        ? '<section class="part"><div class="ph"><h3>' + T('liturgy') + '</h3></div>' + pair((sec(ctx.m, 'Prelude') || {}).la, (sec(ctx.m, 'Prelude') || {}).fr) + '</section>'
+        : (sec(ctx.m, 'Prelude') ? '<section class="part"><div class="ph"><h3>' + T('before') + '</h3></div>' + pair(sec(ctx.m, 'Prelude').la, sec(ctx.m, 'Prelude').fr) + '</section>' : '') + ordoHTML(ctx, day);
+      off.innerHTML = html;
+      document.body.appendChild(off);
+      if (S.mode === 'texte') { const keep = S.mode; S.mode = 'chant'; off.innerHTML = ctx.special ? html : ((sec(ctx.m, 'Prelude') ? '<section class="part"><div class="ph"><h3>' + T('before') + '</h3></div>' + pair(sec(ctx.m, 'Prelude').la, sec(ctx.m, 'Prelude').fr) + '</section>' : '') + ordoHTML(ctx, day)); S.mode = keep; }
+      // chant d'abord : remettre latin et traduction côte à côte
+      off.querySelectorAll('section').forEach(secEl => {
+        const tr = secEl.querySelector(':scope > .trans'), det = secEl.querySelector(':scope > details.more');
+        if (tr && det) {
+          const p = document.createElement('div'); p.className = 'pair';
+          const la = document.createElement('div'); la.className = 'la'; [...det.childNodes].forEach(x => { if (x.tagName !== 'SUMMARY') la.appendChild(x); });
+          const fr = document.createElement('div'); fr.className = 'fr'; [...tr.childNodes].forEach(x => { if (!(x.classList && x.classList.contains('trans-l'))) fr.appendChild(x); });
+          p.append(la, fr); tr.replaceWith(p); det.remove();
+        }
+      });
+      const boxes = [...off.querySelectorAll('.chant')];
+      const imgs = new Map();
+      for (let i = 0; i < boxes.length; i++) {
+        say('Gravure des partitions ' + (i + 1) + '/' + boxes.length + '…');
+        const b = boxes[i];
+        b.dataset.print = '1';
+        b.querySelector('.score').hidden = false;
+        try { const st = await renderScore(b); const svg = b.querySelector('.score svg'); if (st && svg) imgs.set(b, await svgToPng(svg)); } catch (e) { console.warn(e); }
+        await new Promise(r => setTimeout(r, 0));
+      }
+      say('Mise en page…');
+      const m = ctx.m;
+      const titleLa = m.title || day.title, titleV = m.titleFr || S.titles[day.winner] || '';
+      const dateTxt = cap(FR_DATE.format(S.date));
+      const info = [COLOR_NAME[day.color], classLbl(day.classe), ctx.gloria ? 'Gloria' : '', ctx.credo ? 'Credo' : '', 'Préface ' + prefName(ctx.pref)].filter(Boolean).join(' · ');
+      const content = [
+        { canvas: [{ type: 'rect', x: 0, y: 0, w: 515, h: 5, color: acc }] },
+        { text: dateTxt, fontSize: 10, color: '#666', characterSpacing: .6, margin: [0, 10, 0, 2] },
+        { text: titleV && titleV !== titleLa ? titleV : titleLa, fontSize: 22, bold: true, margin: [0, 0, 0, 2] },
+        titleV && titleV !== titleLa ? { text: titleLa, fontSize: 13, italics: true, color: '#555' } : '',
+        { text: info, fontSize: 9.5, color: acc, margin: [0, 6, 0, 0] },
+        ctx.comms.length ? { text: T('comm') + ' : ' + ctx.comms.map(c => c.titleFr || c.title).join(' · '), fontSize: 9.5, color: '#555', margin: [0, 2, 0, 0] } : '',
+        { canvas: [{ type: 'line', x1: 0, y1: 0, x2: 515, y2: 0, lineWidth: .5, lineColor: '#ccc' }], margin: [0, 10, 0, 4] },
+      ].filter(Boolean);
+      off.querySelectorAll(':scope > section').forEach(secEl => content.push(...blocks(secEl, acc, imgs)));
+      const doc = {
+        pageSize: 'A4', pageMargins: [40, 44, 40, 48],
+        info: { title: (titleV || titleLa) + ' — ' + dateTxt, author: 'Missel 1962' },
+        defaultStyle: { font: 'Garamond', fontSize: 10.5, lineHeight: 1.18 },
+        content,
+        footer: (cur, tot) => ({ columns: [{ text: (titleV || titleLa) + ' · ' + dateTxt, fontSize: 8, color: '#888' }, { text: cur + ' / ' + tot, alignment: 'right', fontSize: 8, color: '#888' }], margin: [40, 16, 40, 0] }),
+        pageBreakBefore: (node, after) => node.headlineLevel === 1 && after.length < 2,
+      };
+      const blob = await new Promise((ok, ko) => { try { pdfMake.createPdf(doc).getBlob(ok); } catch (e) { ko(e); } });
+      window.__lastPdf = blob;
+      const fname = 'Messe ' + iso(S.date) + ' - ' + (titleV || titleLa).replace(/[\\/:*?"<>|]/g, '').slice(0, 80) + '.pdf';
+      if (S.vl === 'lb') say('Le PDF utilise la traduction française (la police du PDF n’a pas l’arabe).');
+      if (!downloads) {
+        // application autonome : partage (téléphone) ou téléchargement direct
+        const file = typeof File === 'function' ? new File([blob], fname, { type: 'application/pdf' }) : null;
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file], title: fname }); say('PDF prêt.'); return; } catch (e) { if (e && e.name === 'AbortError') { say(''); return; } }
+        }
+        const url = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = url; a.download = fname; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        say('PDF enregistré (' + Math.round(blob.size / 1024) + ' Ko).');
+        return;
+      }
+      say('Enregistrement…');
+      try {
+        await downloads.save({ filename: fname, data: blob });
+        say('PDF enregistré.');
+      } catch (e) {
+        const c = e && e.code;
+        say(c === 'declined' ? 'Enregistrement annulé.' : c === 'host_unavailable' ? 'Cette application ne peut pas enregistrer de fichier. Ouvrez la page dans un navigateur.' : c === 'rate_limited' ? 'Une demande est déjà en cours, réessayez dans un instant.' : 'L’enregistrement a échoué.');
+      }
+    } catch (e) {
+      console.error(e);
+      say('Le PDF n’a pas pu être créé. Réessayez.');
+    } finally {
+      off.remove();
+      btn.disabled = false;
+    }
+  }
+
+  // thème : auto (celui du téléphone / de Claude), clair ou sombre
+  const hostTheme = document.documentElement.getAttribute('data-theme');
+  function setTheme(t) {
+    if (!['auto', 'light', 'dark'].includes(t)) t = 'auto';
+    store('missel-theme', t);
+    const el = document.documentElement;
+    if (t === 'auto') { if (hostTheme) el.setAttribute('data-theme', hostTheme); else el.removeAttribute('data-theme'); }
+    else el.setAttribute('data-theme', t);
+    document.querySelectorAll('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === t)));
+    if (typeof recolorScores === 'function') recolorScores();
+  }
+  setTheme(store('missel-theme') || 'auto');
+
+  // ------------------------------------------------------------------ événements
+  document.addEventListener('click', async e => {
+    const a = e.target.closest('#toc a');
+    const toc = $('#toc');
+    if (a) {
+      e.preventDefault();
+      const t = document.getElementById(a.dataset.r);
+      if (t) {
+        Head.lock(1400); Head.hide();
+        const go2 = smooth => window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - 10, behavior: smooth ? 'smooth' : 'auto' });
+        go2(true);
+        // les partitions au-dessus peuvent finir de se graver pendant le défilement : recaler à l'arrivée
+        [600, 1100].forEach(ms => setTimeout(() => { if (Math.abs(t.getBoundingClientRect().top - 10) > 6) go2(false); }, ms));
+        toc.querySelectorAll('.cur').forEach(x => x.classList.remove('cur')); a.classList.add('cur');
+      }
+      return;
+    }
+    const t = e.target.closest('button');
+    if (!t) return;
+    if (t.id === 'pdfBtn') { exportPDF(); return; }
+    if (t.dataset.themeSet) { setTheme(t.dataset.themeSet); return; }
+    if (t.dataset.mode) { setMode(t.dataset.mode, true); return; }
+    if (t.dataset.date) { S.view = 'propre'; go(fromIso(t.dataset.date)); return; }
+    if (t.dataset.lang) { setLang(t.dataset.lang, true); return; }
+    if (t.dataset.view) { S.view = t.dataset.view; store('missel-view', S.view === 'avenir' ? 'propre' : S.view); showView(); return; }
+    if (t.dataset.variant) { S.variant[iso(S.date)] = +t.dataset.variant; render(); return; }
+    const box = t.closest('.chant');
+    if (box && t.dataset.act === 'score') {
+      const el = box.querySelector('.score');
+      if (box._score && !el.hidden) { el.hidden = true; t.setAttribute('aria-expanded', 'false'); t.textContent = 'Afficher la partition'; return; }
+      t.setAttribute('aria-expanded', 'true'); t.textContent = 'Masquer la partition';
+      el.hidden = false;
+      await renderScore(box);
+      layoutScore(box);
+      return;
+    }
+    if (box && t.dataset.act === 'play') {
+      if (Player.box === box) { Player.stop(); return; }
+      Player.play(box);
+    }
+  });
+  $('#prev').onclick = () => { const d = new Date(S.date); d.setDate(d.getDate() - 1); go(d); };
+  $('#next').onclick = () => { const d = new Date(S.date); d.setDate(d.getDate() + 1); go(d); };
+  $('#today').onclick = () => go(new Date());
+  $('#datePick').onchange = e => { const d = fromIso(e.target.value); if (d) go(d); };
+  $('#dateBtn').onclick = e => { const i = $('#datePick'); if (e.target !== i && i.showPicker) { try { i.showPicker(); } catch (x) {} } };
+  $('#gear').onclick = () => { Head.show(); const sh = $('#sheet'); sh.hidden = !sh.hidden; $('#gear').setAttribute('aria-expanded', String(!sh.hidden)); setHeadH(); };
+  $('#optRub').onchange = e => { document.body.classList.toggle('no-rub', !e.target.checked); store('missel-rub', e.target.checked ? '1' : '0'); };
+  $('#optGall').onchange = e => { S.gall = e.target.checked; store('missel-gall', S.gall ? '1' : '0'); render(); };
+  $('#optCredo').onchange = e => { store('missel-credo', e.target.value); showView(); };
+  $('#vlang').onchange = e => setVl(e.target.value);
+  $('#plPause').onclick = () => Player.pause();
+  $('#plStop').onclick = () => Player.stop();
+  $('#plTempo').oninput = e => { Player.tempo = +e.target.value; Player.restart(); };
+  $('#plUp').onclick = () => { Player.key++; $('#plKey').textContent = (Player.key > 0 ? '+' : '') + Player.key; Player.restart(); };
+  $('#plDown').onclick = () => { Player.key--; $('#plKey').textContent = (Player.key > 0 ? '+' : '') + Player.key; Player.restart(); };
+  window.addEventListener('hashchange', () => { const d = fromIso(location.hash.slice(1)); if (d && iso(d) !== iso(S.date)) { S.date = d; render(); } });
+  window.addEventListener('resize', setHeadH);
+
+  // barre du haut : cachée quand on descend dans le texte, revient quand on remonte
+  const Head = {
+    el: document.querySelector('.top'), last: 0, until: 0,
+    hide() { if (!$('#sheet').hidden) return; this.el.classList.add('hide'); },
+    show() { this.el.classList.remove('hide'); },
+    lock(ms) { this.until = Date.now() + ms; },
+    onScroll() {
+      const y = window.scrollY, dy = y - this.last;
+      if (Date.now() < this.until) { this.last = y; return; }
+      if (y < 80) this.show();
+      else if (dy > 6) this.hide();
+      else if (dy < -10) this.show();
+      this.last = y;
+    },
+  };
+  window.addEventListener('scroll', () => Head.onScroll(), { passive: true });
+
+  // ------------------------------------------------------------------ démarrage
+  (async function init() {
+    setLang(store('missel-lang') || 'both');
+    setMode(store('missel-mode') || 'chant');
+    if (store('missel-rub') === '0') { $('#optRub').checked = false; document.body.classList.add('no-rub'); }
+    S.gall = store('missel-gall') !== '0'; $('#optGall').checked = S.gall;
+    S.view = store('missel-view') === 'messe' ? 'messe' : 'propre';
+    const cr = store('missel-credo'); if (cr) $('#optCredo').value = cr;
+    if (!window.claude) {
+      const o = document.querySelector('#vlang option[value="lb"]'); if (o) o.remove();
+      delete VL.lb;
+    }
+    try {
+      const choice = VL[store('missel-vl')] ? store('missel-vl') : 'auto';
+      S.vl = choice === 'auto' ? autoVl() : choice;
+      $('#vlang').value = choice;
+      const [cal, chants, ola, ov, tv] = await Promise.all([getJSON('data/calendar.json'), getJSON('data/chants.json'), getJSON('data/o_la.json'), getJSON('data/o_' + dataVl() + '.json'), getJSON('data/t_' + dataVl() + '.json')]);
+      S.cal = cal; S.chants = chants; S.ordo = { la: ola, fr: ov }; S.titles = tv;
+      Calendar1962.init(cal);
+    } catch (e) {
+      console.error(e);
+      $('#day .day-in').innerHTML = '<div class="err">Le missel n’a pas pu être chargé. Rechargez la page.</div>';
+      return;
+    }
+    S.date = fromIso(location.hash.slice(1)) || new Date();
+    render();
+  })();
+})();

@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3d2458">
+<meta name="description" content="Missel romain 1962 : la messe du jour en latin et en traduction, avec les partitions grégoriennes à écouter.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Missel 1962">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-64.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Missel 1962</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Alegreya+Sans+SC:wght@500;700&family=Crimson+Text:ital@0;1&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* Missel de poche : une colonne, rubriques en rouge, partitions en tête des chants, bande de couleur liturgique. */
+:root {
+  --paper: #fbfaf7; --sheet: #ffffff; --ink: #1d1b1a; --ink-soft: #5c5652; --line: #e6e1da;
+  --rubric: #b0201f; --rubric-soft: #f6e4e1; --gold: #9a7a2e; --exsurge-negative-fill: #ffffff;
+  --lit-violet: #6a3d8f; --lit-blanc: #9a7424; --lit-rouge: #b0201f; --lit-vert: #2f7a4b; --lit-rose: #b94c78; --lit-noir: #2b2b2b;
+  --soft-violet: #efe7f5; --soft-blanc: #f5eedc; --soft-rouge: #f6e4e1; --soft-vert: #e2f1e7; --soft-rose: #f9e6ee; --soft-noir: #ebe9e6;
+  --acc-ink: #ffffff;
+  --serif: 'EB Garamond', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --caps: 'Alegreya Sans SC', 'Gill Sans', 'Trebuchet MS', sans-serif;
+  --lit: var(--lit-blanc); --acc: var(--lit); --acc-soft: var(--soft-blanc);
+  --head-h: 104px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #15130f; --sheet: #1c1a16; --ink: #ece6dc; --ink-soft: #a89f92; --line: #322e28;
+    --rubric: #e0675e; --rubric-soft: #3a211e; --gold: #cfae62; --exsurge-negative-fill: #1c1a16;
+    --lit-violet: #b494d6; --lit-blanc: #d8b45e; --lit-rouge: #e0675e; --lit-vert: #6cc08c; --lit-rose: #eb9dbd; --lit-noir: #c9c4bc;
+    --soft-violet: #2e2338; --soft-blanc: #352c18; --soft-rouge: #3a211e; --soft-vert: #1d3326; --soft-rose: #3a2230; --soft-noir: #2a2826;
+    --acc-ink: #15130f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #15130f; --sheet: #1c1a16; --ink: #ece6dc; --ink-soft: #a89f92; --line: #322e28;
+  --rubric: #e0675e; --rubric-soft: #3a211e; --gold: #cfae62; --exsurge-negative-fill: #1c1a16;
+  --lit-violet: #b494d6; --lit-blanc: #d8b45e; --lit-rouge: #e0675e; --lit-vert: #6cc08c; --lit-rose: #eb9dbd; --lit-noir: #c9c4bc;
+  --soft-violet: #2e2338; --soft-blanc: #352c18; --soft-rouge: #3a211e; --soft-vert: #1d3326; --soft-rose: #3a2230; --soft-noir: #2a2826;
+  --acc-ink: #15130f;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: calc(var(--head-h) + env(safe-area-inset-top, 0px) + 8px); -webkit-text-size-adjust: 100%; }
+body { background: var(--paper); color: var(--ink); font-family: var(--serif); font-size: 19px; line-height: 1.55; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--sheet); }
+button, select, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.gut { max-width: 860px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* ---------- barre du haut (collante) ---------- */
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--sheet); border-bottom: 1px solid var(--line); }
+.bar { display: flex; align-items: center; gap: 6px; padding-block: 8px; }
+.brand { font-family: var(--caps); font-weight: 700; letter-spacing: .06em; color: var(--acc); font-size: 15px; margin-right: auto; white-space: nowrap; }
+.ib { border: 1px solid var(--line); background: var(--sheet); border-radius: 10px; min-width: 40px; height: 40px; padding: 0 10px; cursor: pointer; font-size: 18px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.ib:hover { border-color: var(--gold); }
+.ib.flat { border: 0; background: var(--acc-soft); color: var(--acc); border-radius: 12px; }
+.ib.flat svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.ib.flat:hover { filter: brightness(.96); }
+.ib.flat[aria-expanded="true"] { background: var(--acc); color: var(--acc-ink); }
+.datebtn { position: relative; font-family: var(--caps); font-size: 16px; letter-spacing: .03em; padding: 0 12px; }
+.datebtn input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.top { transition: transform .25s ease; will-change: transform; }
+.top.hide { transform: translateY(calc(-100% - env(safe-area-inset-top, 0px))); }
+@media (prefers-reduced-motion: reduce) { .top { transition: none; } }
+.tocwrap { position: relative; border-top: 1px solid var(--line); }
+.tocwrap::before, .tocwrap::after { content: ""; position: absolute; top: 0; bottom: 0; width: 22px; pointer-events: none; z-index: 1; }
+.tocwrap::before { left: 0; background: linear-gradient(to right, var(--sheet), transparent); }
+.tocwrap::after { right: 0; background: linear-gradient(to left, var(--sheet), transparent); }
+.toc { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-block: 8px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+.toc a { scroll-snap-align: center; padding: 6px 14px !important; font-size: 15px !important; }
+.toc:empty { display: none; }
+.modebar { display: flex; justify-content: center; margin: 8px 0 0; }
+.modebar .seg { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+.modebar .seg button { padding: 8px 6px; font-size: 14px; }
+.toc::-webkit-scrollbar { display: none; }
+.toc a { flex: none; text-decoration: none; color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 3px 11px; font-family: var(--caps); font-size: 14px; letter-spacing: .03em; white-space: nowrap; }
+.toc a.cur { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
+@media (max-width: 520px) { .brand { display: none; } .bar .grow { flex: 1; } .datebtn { flex: 1; } }
+
+/* ---------- réglages ---------- */
+.sheet { background: var(--sheet); border-bottom: 1px solid var(--line); }
+.sheet-in { display: grid; gap: 14px; padding-block: 14px 16px; font-size: 17px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.row > span:first-child { font-family: var(--caps); color: var(--ink-soft); font-size: 14px; letter-spacing: .04em; min-width: 110px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.seg button { border: 0; background: transparent; padding: 7px 12px; cursor: pointer; font-family: var(--caps); font-size: 14px; letter-spacing: .03em; }
+.seg button[aria-pressed="true"] { background: var(--acc); color: var(--acc-ink); }
+.sheet select { border: 1px solid var(--line); border-radius: 8px; background: var(--paper); padding: 5px 8px; font-size: 16px; }
+.sheet label.ck { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.sheet label.ck input { width: 20px; height: 20px; margin-top: 3px; accent-color: var(--acc); flex: none; }
+.sheet small { display: block; color: var(--ink-soft); font-size: 14px; line-height: 1.35; }
+
+/* ---------- jour ---------- */
+main { padding-block: 14px 130px; }
+.day { background: var(--sheet); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.day-band { height: 8px; background: var(--acc); }
+.day-in { padding: 14px 18px 16px; display: grid; gap: 4px; }
+.day-date { font-family: var(--caps); letter-spacing: .05em; color: var(--ink-soft); font-size: 14px; }
+.day-title { font-size: clamp(25px, 6.4vw, 34px); line-height: 1.15; font-weight: 500; margin: 0; text-wrap: balance; }
+.day-la { font-style: italic; color: var(--ink-soft); font-size: 18px; margin: 0; text-wrap: balance; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px; padding: 1px 10px; font-family: var(--caps); font-size: 13.5px; letter-spacing: .03em; }
+.dot { width: 11px; height: 11px; border-radius: 50%; background: var(--c, var(--lit)); box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); flex: none; display: inline-block; }
+.comm { font-size: 16px; color: var(--ink-soft); margin: 6px 0 0; }
+.comm b { color: var(--acc); font-weight: 500; font-family: var(--caps); letter-spacing: .03em; font-size: 14px; }
+.variants { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.btn { border: 1px solid var(--line); background: var(--sheet); border-radius: 10px; padding: 6px 12px; cursor: pointer; font-size: 16px; }
+.btn.primary { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
+
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); margin: 14px 0 4px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--sheet); }
+.tabs button { border: 0; background: transparent; padding: 10px 6px; cursor: pointer; font-family: var(--caps); font-size: 15px; letter-spacing: .04em; }
+.tabs button + button { border-left: 1px solid var(--line); }
+.tabs button[aria-selected="true"] { background: var(--acc); color: var(--acc-ink); font-weight: 700; }
+
+/* ---------- texte ---------- */
+#view { display: grid; gap: 12px; margin-top: 10px; }
+.part { background: var(--sheet); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px 16px; min-width: 0; }
+.part.ordo { background: transparent; border-color: transparent; padding: 4px 4px 0; }
+.ph { display: flex; align-items: baseline; gap: 8px 10px; flex-wrap: wrap; margin: 0 0 8px; }
+.ph h3 { margin: 0; font-family: var(--caps); font-weight: 700; letter-spacing: .07em; color: var(--acc); font-size: 18px; }
+.ph .alt { font-family: var(--caps); color: var(--ink-soft); font-size: 14px; letter-spacing: .04em; }
+.ph .tag { font-family: var(--caps); font-size: 12px; letter-spacing: .05em; color: var(--gold); border: 1px solid currentColor; border-radius: 999px; padding: 0 8px; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 26px; }
+.pair > div { min-width: 0; }
+body.lang-la .pair, body.lang-fr .pair { grid-template-columns: minmax(0, 1fr); }
+body.lang-la .pair .fr, body.lang-fr .pair .la { display: none; }
+@media (max-width: 720px) {
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  body.lang-both .pair .fr { border-left: 3px solid var(--line); padding-left: 12px; margin: 4px 0 12px; color: var(--ink-soft); }
+  .part { padding: 12px 14px 14px; }
+}
+.pair p, .trans p { margin: 0 0 8px; }
+.trans { margin-top: 12px; }
+.trans-l { font-family: var(--caps); font-size: 13px; letter-spacing: .05em; color: var(--ink-soft); margin-bottom: 2px; }
+.rub { color: var(--rubric); font-style: italic; font-size: 16px; line-height: 1.4; }
+body.no-rub .rub.long { display: none; }
+.ref { color: var(--rubric); font-size: 14px; font-family: var(--caps); letter-spacing: .03em; display: block; margin: 2px 0 1px; }
+.vr { color: var(--rubric); font-weight: 600; margin-right: 3px; }
+.who { color: var(--rubric); font-family: var(--caps); font-size: 14px; margin-right: 5px; letter-spacing: .03em; }
+.big { text-align: center; font-weight: 600; letter-spacing: .04em; font-size: 19px; margin: 8px 0; }
+.sub { font-family: var(--caps); color: var(--rubric); letter-spacing: .05em; font-size: 15px; margin: 8px 0 4px; }
+.cross { color: var(--rubric); }
+.sep { height: 6px; }
+.comm-h { font-family: var(--caps); color: var(--rubric); font-size: 14px; letter-spacing: .04em; margin: 12px 0 4px; border-top: 1px dashed var(--line); padding-top: 8px; }
+details.more { margin-top: 8px; }
+details.more summary { cursor: pointer; color: var(--acc); font-family: var(--caps); letter-spacing: .04em; font-size: 15px; padding: 4px 0; }
+details.more[open] summary { margin-bottom: 6px; }
+
+/* ---------- partitions ---------- */
+.chant { margin-top: 8px; }
+.chant + .chant { border-top: 1px solid var(--line); padding-top: 10px; }
+.chant-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chant-name { font-family: var(--caps); font-size: 13.5px; color: var(--ink-soft); letter-spacing: .03em; }
+.play { display: inline-flex; align-items: center; gap: 7px; border: 0; background: var(--acc); color: var(--acc-ink); border-radius: 999px; padding: 7px 16px 7px 12px; cursor: pointer; font-family: var(--caps); font-size: 15px; letter-spacing: .03em; }
+.play svg { width: 15px; height: 15px; fill: currentColor; }
+.play.playing { background: var(--ink); color: var(--sheet); }
+.showsc { border: 1px solid var(--line); background: var(--sheet); border-radius: 999px; padding: 5px 12px; cursor: pointer; font-family: var(--caps); font-size: 14px; letter-spacing: .03em; }
+.score { margin-top: 8px; color: var(--ink); min-height: 40px; }
+.score svg { display: block; width: 100%; height: auto; }
+.score .on { color: var(--rubric) !important; fill: var(--rubric) !important; }
+.score-msg { font-size: 15px; color: var(--ink-soft); font-style: italic; }
+
+/* ---------- à venir ---------- */
+.upc { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.upc button { width: 100%; text-align: left; border: 1px solid var(--line); background: var(--sheet); padding: 10px 12px; border-radius: 12px; cursor: pointer; display: grid; grid-template-columns: 52px 1fr; gap: 10px; align-items: center; }
+.upc button[aria-current="date"] { border-color: var(--acc); background: var(--acc-soft); }
+.upc .d { font-family: var(--caps); font-size: 13px; line-height: 1.2; color: var(--ink-soft); text-align: center; font-variant-numeric: tabular-nums; }
+.upc .d b { display: block; font-size: 22px; color: var(--ink); font-family: var(--serif); font-weight: 500; }
+.upc .t { display: flex; gap: 8px; align-items: baseline; min-width: 0; font-size: 17px; line-height: 1.3; }
+.upc .t small { display: block; color: var(--ink-soft); font-family: var(--caps); font-size: 12.5px; letter-spacing: .03em; margin-top: 2px; }
+.upc .sun .t > span { font-weight: 600; }
+
+/* ---------- lecteur ---------- */
+.player { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; background: var(--sheet); border-top: 1px solid var(--line); box-shadow: 0 -6px 24px rgba(0,0,0,.1); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.player .gut { display: grid; gap: 8px; padding-block: 10px; }
+.pl-top { display: flex; gap: 8px; align-items: center; }
+.pl-ttl { font-family: var(--caps); letter-spacing: .04em; color: var(--acc); font-size: 15px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; font-family: var(--caps); font-size: 13px; color: var(--ink-soft); }
+.pl-row label { display: inline-flex; gap: 6px; align-items: center; }
+.pl-row input[type=range] { width: 120px; accent-color: var(--acc); }
+
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+.pdfbtn { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--acc); color: var(--acc); background: var(--sheet); border-radius: 10px; padding: 7px 14px; cursor: pointer; font-family: var(--caps); font-size: 15px; letter-spacing: .03em; }
+.pdfbtn svg { width: 16px; height: 16px; fill: currentColor; }
+.pdfbtn[disabled] { opacity: .6; cursor: progress; }
+.pdfmsg { font-size: 15px; color: var(--ink-soft); }
+.offscreen { position: absolute; left: -10000px; top: 0; width: 760px; }
+@media (max-width: 360px) {
+  body { font-size: 18px; }
+  .ib { min-width: 36px; height: 38px; padding: 0 7px; }
+  #today { display: none; }
+  .tabs .lg { display: none; }
+  .tabs button { font-size: 14px; padding: 9px 2px; }
+  .part { padding: 10px 11px 12px; }
+  .day-in { padding: 12px 13px 14px; }
+}
+@media (min-width: 721px) and (max-width: 1100px) { .gut { max-width: 920px; } }
+[lang="ar-LB"] { direction: rtl; text-align: right; font-family: 'Amiri', 'Noto Naskh Arabic', 'Geeza Pro', 'Arial', serif; font-size: 1.06em; line-height: 1.8; }
+[lang="ar-LB"] .rub { font-style: normal; }
+body.lang-both .pair .fr[lang="ar-LB"] { border-left: 0; border-right: 3px solid var(--line); padding-left: 0; padding-right: 12px; }
+#trMsg:empty { display: none; }
+#trMsg { margin: 6px 0 0; }
+.loading { padding: 30px 0; text-align: center; color: var(--ink-soft); font-style: italic; }
+.err { background: var(--rubric-soft); color: var(--rubric); padding: 12px 16px; border-radius: 10px; }
+footer { font-size: 14px; color: var(--ink-soft); margin-top: 26px; line-height: 1.5; }
+footer a { color: var(--acc); }
+</style>
+</head>
+<body>
+
+
+<header class="top">
+  <div class="gut">
+    <div class="bar">
+      <div class="brand">Missale Romanum · 1962</div>
+      <button class="ib" id="prev" aria-label="Jour précédent">‹</button>
+      <button class="ib datebtn grow" id="dateBtn"><span id="dateLbl">…</span><input type="date" id="datePick" aria-label="Choisir une date"></button>
+      <button class="ib" id="next" aria-label="Jour suivant">›</button>
+      <button class="ib" id="today">Auj.</button>
+      <button class="ib flat" id="gear" aria-label="Réglages" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+    </div>
+  </div>
+  <div class="tocwrap"><nav class="toc gut" id="toc" aria-label="Parties de la messe"></nav></div>
+  <div class="sheet" id="sheet" hidden>
+    <div class="gut sheet-in">
+      <div class="row"><span>Texte</span>
+        <div class="seg" role="group" aria-label="Texte affiché">
+          <button id="lang-la" data-lang="la" aria-pressed="false">Latin</button>
+          <button id="lang-both" data-lang="both" aria-pressed="true">Les deux</button>
+          <button id="lang-fr" data-lang="fr" aria-pressed="false">Traduction</button>
+        </div>
+      </div>
+      <div class="row"><span>Thème</span>
+        <div class="seg" role="group" aria-label="Thème">
+          <button data-theme-set="auto" aria-pressed="true">Auto</button>
+          <button data-theme-set="light" aria-pressed="false">Clair</button>
+          <button data-theme-set="dark" aria-pressed="false">Sombre</button>
+        </div>
+      </div>
+      <div class="row"><span>Traduction</span>
+        <select id="vlang" aria-label="Langue de la traduction">
+          <option value="auto">Automatique (langue du téléphone)</option>
+          <option value="fr">Français</option><option value="en">English</option><option value="it">Italiano</option><option value="es">Español</option><option value="pt">Português</option><option value="pl">Polski</option><option value="nl">Nederlands</option><option value="lb">العربية اللبنانية (libanais)</option>
+        </select>
+      </div>
+      <div class="row"><span>Credo chanté</span>
+        <select id="optCredo"><option value="749">Credo III</option><option value="344">Credo I</option></select>
+      </div>
+      <label class="ck"><input type="checkbox" id="optGall" checked><span>Préfaces propres à la France<small>Préface de l’Avent aux messes de l’Avent sans préface propre, comme dans les missels français (Barroux, ICRSP). Décochée : règle romaine générale (Trinité le dimanche).</small></span></label>
+      <label class="ck"><input type="checkbox" id="optRub" checked><span>Rubriques détaillées<small>Les longues indications en rouge sur les gestes du prêtre.</small></span></label>
+    </div>
+  </div>
+</header>
+
+<main class="gut">
+  <section class="day" id="day" aria-live="polite">
+    <div class="day-band"></div>
+    <div class="day-in"><div class="loading">Chargement du missel…</div></div>
+  </section>
+  <div class="tabs" role="tablist" aria-label="Affichage">
+    <button role="tab" id="tab-propre" data-view="propre" aria-selected="true">Propre</button>
+    <button role="tab" id="tab-messe" data-view="messe" aria-selected="false">Messe<span class="lg"> entière</span></button>
+    <button role="tab" id="tab-avenir" data-view="avenir" aria-selected="false">À venir</button>
+  </div>
+  <div class="modebar">
+    <div class="seg mode" role="group" aria-label="Partitions ou texte seul">
+      <button data-mode="chant" aria-pressed="true">♪ Partitions</button>
+      <button data-mode="texte" aria-pressed="false">Texte seul</button>
+    </div>
+  </div>
+  <div id="view"></div>
+  <footer>
+    Textes : <a href="https://www.divinumofficium.com" target="_blank" rel="noopener">Divinum Officium</a> (missel de 1962, rubriques de 1960). Partitions : GregoBase, via le projet jgabc, gravées avec Exsurge.
+    La mélodie jouée est une restitution synthétique, note par note, pour apprendre le chant.
+  </footer>
+</main>
+
+<div class="player" id="player" hidden>
+  <div class="gut">
+    <div class="pl-top">
+      <div class="pl-ttl" id="plTitle">Chant</div>
+      <button class="btn" id="plPause">Pause</button>
+      <button class="btn" id="plStop">Arrêter</button>
+    </div>
+    <div class="pl-row">
+      <label for="plTempo">Tempo <input type="range" id="plTempo" min="90" max="240" value="160"></label>
+      <label>Ton <button class="ib" id="plDown" aria-label="Baisser d’un demi-ton">−</button><span id="plKey">0</span><button class="ib" id="plUp" aria-label="Monter d’un demi-ton">+</button></label>
+    </div>
+  </div>
+</div>
+
+<script src="./exsurge.min.js"></script>
+<script src="./calendar.js"></script>
+<script src="./app.js"></script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').then(reg => navigator.serviceWorker.ready).then(reg => {
+      let vl = 'fr';
+      try { vl = localStorage.getItem('missel-vl') || 'auto'; } catch (e) {}
+      const ok = ['fr', 'en', 'it', 'es', 'pt', 'pl', 'nl'];
+      if (!ok.includes(vl)) { const n = (navigator.languages || [navigator.language || 'fr']).map(l => (l || '').slice(0, 2)).find(l => ok.includes(l)); vl = n || 'fr'; }
+      if (reg.active) reg.active.postMessage({ warm: vl });
+    }).catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
