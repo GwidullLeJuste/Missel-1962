@@ -58,6 +58,25 @@ button, select, input { font: inherit; color: inherit; }
 .top { transition: transform .25s ease; will-change: transform; }
 .top.hide { transform: translateY(calc(-100% - env(safe-area-inset-top, 0px))); }
 @media (prefers-reduced-motion: reduce) { .top { transition: none; } }
+.tools { display: flex; gap: 8px; align-items: center; padding-block: 0 8px; }
+.dd { position: relative; flex: none; }
+.ddbtn { display: inline-flex; align-items: center; gap: 6px; max-width: 46vw; border: 1px solid var(--acc); background: var(--acc-soft); color: var(--acc); border-radius: 10px; height: 38px; padding: 0 10px 0 12px; cursor: pointer; font-family: var(--caps); font-size: 15px; letter-spacing: .03em; }
+.ddbtn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ddbtn svg { width: 12px; height: 12px; flex: none; transition: transform .15s; }
+.ddbtn[aria-expanded="true"] svg { transform: rotate(180deg); }
+.ddlist { position: absolute; left: 0; top: calc(100% + 6px); z-index: 40; min-width: 240px; max-width: calc(100vw - 32px); max-height: min(62vh, 520px); overflow-y: auto; background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.18); padding: 6px; display: flex; flex-direction: column; }
+.ddlist a { text-decoration: none; color: var(--ink); padding: 10px 12px; border-radius: 8px; font-family: var(--caps); font-size: 16px; letter-spacing: .03em; }
+.ddlist a:hover { background: var(--acc-soft); }
+.ddlist a.cur { background: var(--acc); color: var(--acc-ink); }
+.search { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; border: 1px solid var(--line); background: var(--paper); border-radius: 10px; height: 38px; padding: 0 6px 0 10px; }
+.search:focus-within { border-color: var(--acc); }
+.search > svg { width: 16px; height: 16px; color: var(--ink-soft); flex: none; }
+.search input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 16px; color: var(--ink); outline: none; padding: 0 4px; }
+.qn { font-family: var(--caps); font-size: 13px; color: var(--ink-soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.qb { border: 0; background: var(--acc-soft); color: var(--acc); border-radius: 8px; width: 30px; height: 28px; cursor: pointer; font-size: 15px; flex: none; }
+.ddlist[hidden] { display: none; }
+mark.hit { background: color-mix(in srgb, var(--acc) 28%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
+mark.hit.now { background: var(--acc); color: var(--acc-ink); }
 .tocwrap { position: relative; border-top: 1px solid var(--line); }
 .tocwrap::before, .tocwrap::after { content: ""; position: absolute; top: 0; bottom: 0; width: 22px; pointer-events: none; z-index: 1; }
 .tocwrap::before { left: 0; background: linear-gradient(to right, var(--sheet), transparent); }
@@ -214,7 +233,7 @@ details.more[open] summary { margin-bottom: 6px; }
   .tocside a { text-decoration: none; color: var(--ink-soft); font-family: var(--caps); font-size: 15px; letter-spacing: .03em; padding: 7px 12px; border-radius: 10px; border-left: 3px solid transparent; }
   .tocside a:hover { color: var(--ink); background: var(--acc-soft); }
   .tocside a.cur { color: var(--acc); background: var(--acc-soft); border-left-color: var(--acc); font-weight: 700; }
-  .tocwrap { display: none; }
+  .dd { display: none; }
 }
 /* ---------- téléphones pliants ---------- */
 /* mode livre : une colonne par écran, la charnière entre les deux */
@@ -251,7 +270,19 @@ footer a { color: var(--acc); }
       <button class="ib flat" id="gear" aria-label="Réglages" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
     </div>
   </div>
-  <div class="tocwrap"><nav class="toc gut" id="toc" aria-label="Parties de la messe"></nav></div>
+  <div class="tools gut">
+    <div class="dd">
+      <button class="ddbtn" id="ddBtn" aria-expanded="false" aria-controls="toc"><span id="ddLbl">Parties</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <nav class="ddlist" id="toc" aria-label="Parties de la messe" hidden></nav>
+    </div>
+    <div class="search" role="search">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.4 10.4L14 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input id="q" type="search" placeholder="Rechercher dans la messe" aria-label="Rechercher dans la messe" enterkeyhint="search" autocomplete="off">
+      <span class="qn" id="qn" aria-live="polite"></span>
+      <button class="qb" id="qPrev" aria-label="Résultat précédent" hidden>↑</button>
+      <button class="qb" id="qNext" aria-label="Résultat suivant" hidden>↓</button>
+    </div>
+  </div>
   <div class="sheet" id="sheet" hidden>
     <div class="gut sheet-in">
       <div class="row"><span>Texte</span>

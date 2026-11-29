@@ -931,7 +931,9 @@
       seen[lbl] = 1;
       return '<a href="#r' + i + '" data-r="r' + i + '">' + esc(lbl) + '</a>';
     }).join('');
-    toc.hidden = !secs.length;
+    $('#ddBtn').hidden = !secs.length;
+    $('#ddLbl').textContent = secs.length ? secs[0].dataset.toc : 'Parties';
+    closeDD();
     const side = $('#tocSide'); if (side) side.innerHTML = toc.innerHTML;
     setHeadH();
     if (spy) spy.disconnect();
@@ -943,7 +945,7 @@
         document.querySelectorAll('#toc .cur, #tocSide .cur').forEach(x => x.classList.remove('cur'));
         a.classList.add('cur');
         const sa = document.querySelector('#tocSide [data-r="' + en.target.id + '"]'); if (sa) sa.classList.add('cur');
-        toc.scrollTo({ left: a.offsetLeft - 16, behavior: 'smooth' });
+        $('#ddLbl').textContent = a.textContent;
       });
     }, { rootMargin: '-60px 0px -60% 0px' });
     secs.forEach(x => spy.observe(x));
@@ -965,6 +967,7 @@
     Player.stop();
     $('#view').innerHTML = body;
     afterView();
+    if (($('#q').value || '').trim().length >= 2) runSearch(false);
 
   }
 
@@ -1314,12 +1317,72 @@
     }
   }
 
+  // ------------------------------------------------------------------ menu déroulant des parties
+  function closeDD() { const l = $('#toc'); if (l) l.hidden = true; const b = $('#ddBtn'); if (b) b.setAttribute('aria-expanded', 'false'); }
+
+  // ------------------------------------------------------------------ recherche dans la messe
+  // sans tenir compte des accents ni des majuscules (æ = ae, œ = oe)
+  const Q = { hits: [], i: -1 };
+  function normCh(c) { return c.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace('æ', 'ae').replace('œ', 'oe').replace('ǽ', 'ae'); }
+  function clearSearch() {
+    document.querySelectorAll('#view mark.hit').forEach(m => { const t = document.createTextNode(m.textContent); m.replaceWith(t); t.parentNode && t.parentNode.normalize(); });
+    Q.hits = []; Q.i = -1;
+  }
+  function runSearch(jump) {
+    clearSearch();
+    const raw = ($('#q').value || '').trim();
+    const qn = $('#qn');
+    const show = n => { $('#qPrev').hidden = $('#qNext').hidden = n < 2; };
+    if (raw.length < 2) { qn.textContent = ''; show(0); return; }
+    const needle = [...raw].map(normCh).join('');
+    const walker = document.createTreeWalker($('#view'), NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest('svg, button, .chant-bar, summary, script, style') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+    const nodes = []; let nd; while ((nd = walker.nextNode())) nodes.push(nd);
+    for (const node of nodes) {
+      const txt = node.nodeValue; let norm = '', map = [];
+      for (let k = 0; k < txt.length; k++) { const n = normCh(txt[k]); for (let j = 0; j < n.length; j++) { norm += n[j]; map.push(k); } }
+      const found = []; let from = 0, at;
+      while ((at = norm.indexOf(needle, from)) >= 0) { found.push([map[at], map[at + needle.length - 1] + 1]); from = at + needle.length; }
+      if (!found.length) continue;
+      const frag = document.createDocumentFragment(); let last = 0;
+      for (const [a, b] of found) {
+        if (a > last) frag.appendChild(document.createTextNode(txt.slice(last, a)));
+        const m = document.createElement('mark'); m.className = 'hit'; m.textContent = txt.slice(a, b); frag.appendChild(m); Q.hits.push(m); last = b;
+      }
+      if (last < txt.length) frag.appendChild(document.createTextNode(txt.slice(last)));
+      node.replaceWith(frag);
+    }
+    show(Q.hits.length);
+    if (!Q.hits.length) { qn.textContent = 'Aucun résultat'; return; }
+    Q.i = -1;
+    if (jump) stepSearch(1); else qn.textContent = Q.hits.length + ' résultat' + (Q.hits.length > 1 ? 's' : '');
+  }
+  function stepSearch(d) {
+    if (!Q.hits.length) return;
+    if (Q.i >= 0 && Q.hits[Q.i]) Q.hits[Q.i].classList.remove('now');
+    Q.i = (Q.i + d + Q.hits.length) % Q.hits.length;
+    const m = Q.hits[Q.i];
+    m.classList.add('now');
+    const det = m.closest('details'); if (det && !det.open) det.open = true;
+    Head.lock(900);
+    const y = m.getBoundingClientRect().top + window.scrollY - window.innerHeight / 3;
+    window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    $('#qn').textContent = (Q.i + 1) + '/' + Q.hits.length;
+  }
+  let qT;
+  document.addEventListener('input', e => { if (e.target.id === 'q') { clearTimeout(qT); qT = setTimeout(() => runSearch(true), 300); } });
+  document.addEventListener('keydown', e => {
+    if (e.target.id === 'q' && e.key === 'Enter') { e.preventDefault(); clearTimeout(qT); if (Q.hits.length && ($('#q').value || '').trim()) stepSearch(e.shiftKey ? -1 : 1); else runSearch(true); }
+    if (e.key === 'Escape') closeDD();
+  });
+
   // ------------------------------------------------------------------ événements
   document.addEventListener('click', async e => {
     const a = e.target.closest('#toc a, #tocSide a');
     const toc = $('#toc');
     if (a) {
       e.preventDefault();
+      closeDD();
+      $('#ddLbl').textContent = a.textContent;
       const t = document.getElementById(a.dataset.r);
       if (t) {
         Head.lock(1400); Head.hide();
@@ -1331,8 +1394,12 @@
       }
       return;
     }
+    if (!e.target.closest('.dd')) closeDD();
     const t = e.target.closest('button');
     if (!t) return;
+    if (t.id === 'ddBtn') { const open = $('#toc').hidden; $('#toc').hidden = !open; t.setAttribute('aria-expanded', String(open)); if (open) { Head.show(); const c = $('#toc .cur'); if (c) c.scrollIntoView({ block: 'nearest' }); } return; }
+    if (t.id === 'qNext') { stepSearch(1); return; }
+    if (t.id === 'qPrev') { stepSearch(-1); return; }
     if (t.id === 'pdfBtn') { $('#pdfChoice').hidden = true; exportPDF(); return; }
     if (t.dataset.pdf) { pdfAction(t.dataset.pdf); return; }
     if (t.dataset.themeSet) { setTheme(t.dataset.themeSet); return; }
