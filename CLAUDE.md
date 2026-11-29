@@ -133,7 +133,11 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
 - **Prières** : `data/prieres.json` (24 prières), fabriqué par `tools/prieres.py` à partir de `tools/library_prayers.py` (Notre Père, Ave, Gloria, Credo et leurs traductions repris de Divinum Officium) ; affichage par `showPrieres()`.
   - Texte dans la langue de l’application : fr et en complets ; it/es/pt/pl/nl seulement pour signe de croix, Pater, Ave, Gloria, Credo, sinon repli sur l’anglais.
   - Interrupteur « Traduction latine » : latin en gris sous chaque prière (clé `missel-prla`).
-- **Chants** : encore une page « Bientôt » (cantiques français en cours).
+- **Chants** : `data/chants_lib.json` (29 chants), fabriqué par `tools/chants_lib.py` à partir de `tools/library_chants.py` (chants latins grégoriens) et `tools/library_cantiques.py` (cantiques français) ; le script ajoute aussi les partitions dans `data/g_*.json` et leur entrée `meta` (type `lib`) dans `data/chants.json`. Affichage par `showChants()`.
+  - Chants latins : partition + audio (respectent « Partitions / Texte seul »), texte latin + traduction **française seulement** (les traductions anglaises de `library_chants.py` ne sont pas utilisées). Groupes : antiennes à la Vierge (ton simple + ton solennel), à la Vierge, Saint-Sacrement, louange, temps liturgique.
+  - Cantiques français : paroles seules (refrain + couplets numérotés), textes anciens du domaine public : Venez divin Messie, Les anges dans nos campagnes, Il est né le divin Enfant, Minuit chrétiens, Ave Maria de Lourdes, Je mets ma confiance.
+  - Badge « En ce moment » : `chantSeasons()` (antienne mariale du temps, Avent, Noël, Carême, Pâques, Pentecôte), d’après la date affichée.
+  - `cleanGabc()` retire les rappels sans notes (« R/. Parce. », « Repetitur ») qui cassaient la gravure (transform NaN).
 
 ## Ce qui reste à faire
 
@@ -142,12 +146,14 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
   - App Store : il faut un Mac + Xcode.
 - Vraie application de montre (Apple Watch / Wear OS) : pour l'instant, il n'y a que `montre.html`.
 - Rendre les chemins de `tools/build.py` / `chants.py` / `doparse.py` configurables (ils sont en dur, vers le scratchpad de la session).
-- Remplir la section **Chants** : d’abord les cantiques français (paroles seules), plus tard les chants latins grégoriens avec traduction (un premier jet est gardé hors du dépôt, scratchpad `plus-tard/`).
+- **Cantiques** : ajouter d’autres cantiques (Nous voulons Dieu, J’irai la voir un jour, Chez nous soyez Reine…) à partir des paroles fournies par Ludwig (photo d’un recueil) : leurs textes n’ont pas pu être vérifiés en ligne. Attention aux droits d’auteur pour les cantiques du XXe siècle.
 - Traduire les prières en it/es/pt/pl/nl.
 - Traduire le guide pour débutants dans les 6 autres langues (il est en français seulement).
 - Éventuellement : enregistrements réels (les audios Una Voce n'ont pas été intégrés).
 
 ## Bugs connus / limites
+
+- **Paroles des cantiques non vérifiées en ligne** : cpdl.org, hymnary.org et gallica.bnf.fr bloquent les robots (page de vérification), même autorisés dans l’environnement `missel-1962`. Elles sont écrites de mémoire, à relire avec un recueil.
 
 - **Recherche en mode Partitions** : le latin chanté sous les notes fait partie du SVG et n'est pas trouvé. Les traductions le sont. En « Texte seul », tout est trouvé.
 - L'audio est une synthèse (pas une voix), avec un tempo et un rythme simplifiés.

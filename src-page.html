@@ -92,10 +92,19 @@ body:not([data-sect="messe"]) main > footer { display: none; }
 .vseg button { border: 0; background: transparent; color: var(--ink); border-radius: 999px; height: 34px; font-family: var(--caps); font-size: 15px; letter-spacing: .03em; cursor: pointer; white-space: nowrap; }
 .vseg button[aria-selected="true"] { background: var(--acc); color: var(--acc-ink); font-weight: 700; }
 .secttl { display: none; font-family: var(--caps); font-weight: 700; letter-spacing: .05em; color: var(--acc); font-size: 19px; margin-right: auto; padding-left: 8px; }
-body:not([data-sect="messe"]) .vseg, body:not([data-sect="messe"]) #prev, body:not([data-sect="messe"]) #next, body:not([data-sect="messe"]) #dateBtn, body:not([data-sect="messe"]) #today, body:not([data-sect="messe"]) .brand, body:not([data-sect="messe"]) #day, body:not([data-sect="messe"]) .modebar, body:not([data-sect="messe"]) .tocside { display: none !important; }
+body:not([data-sect="messe"]) .vseg, body:not([data-sect="messe"]) #prev, body:not([data-sect="messe"]) #next, body:not([data-sect="messe"]) #dateBtn, body:not([data-sect="messe"]) #today, body:not([data-sect="messe"]) .brand, body:not([data-sect="messe"]) #day, body[data-sect="prieres"] .modebar, body:not([data-sect="messe"]) .tocside { display: none !important; }
 body:not([data-sect="messe"]) .secttl { display: block; }
 .libgrp { font-family: var(--caps); font-weight: 700; color: var(--acc); font-size: 16px; letter-spacing: .06em; margin: 26px 6px 10px; }
 .libgrp:first-child { margin-top: 10px; }
+.libnote { color: var(--ink-soft); font-size: 16px; margin: -4px 6px 10px; }
+.libwhen { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-family: var(--caps); font-size: 14px; letter-spacing: .03em; color: var(--ink-soft); margin: -2px 0 10px; }
+.nowtag { background: var(--acc); color: var(--acc-ink); border-radius: 999px; padding: 1px 10px; font-weight: 700; }
+.refrain { border-left: 3px solid var(--acc); background: var(--acc-soft); border-radius: 0 12px 12px 0; padding: 8px 12px; margin: 0 0 12px; font-weight: 600; }
+.rlab { display: block; font-family: var(--caps); font-size: 13px; letter-spacing: .05em; color: var(--acc); font-weight: 700; }
+.couplets { margin: 0; padding-left: 26px; }
+.couplets li { margin: 0 0 12px; padding-left: 4px; }
+.couplets li::marker { color: var(--acc); font-family: var(--caps); font-weight: 700; }
+.cantsrc { font-size: 14px; color: var(--ink-soft); font-style: italic; margin: 4px 0 0; }
 .prayer .prv p, .prayer .prl p { margin: 0 0 8px; }
 .prayer .prl { display: none; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); color: var(--ink-soft); font-size: .92em; }
 body.pr-la .prayer .prl { display: block; }

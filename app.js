@@ -212,7 +212,9 @@
       .replace(/\\hspace\{[^}]*\}/g, '')
       .replace(/(?:\(Z\)\s*)?<alt>.*?<\/alt>/gi, '')
       .replace(/<v>.*?<\/v>/g, '')
-      .replace(/\[[ou]ll:[01]?[{}][01]?\]/ig, '');
+      .replace(/\[[ou]ll:[01]?[{}][01]?\]/ig, '')
+      // rappels sans notes (« R/. Parce. », « Repetitur : ») : on garde seulement le saut de ligne
+      .replace(/[^()]*\(\s+Z(-?)\)/g, ' (Z$1)').replace(/<i>Repetitur:?<\/i>\(\)/g, '');
     const hd = {};
     raw.slice(0, raw.indexOf('%%') > 0 ? raw.indexOf('%%') : 0).split('\n').forEach(l => {
       const i = l.indexOf(':'); if (i > 0) hd[l.slice(0, i).trim().toLowerCase()] = l.slice(i + 1).trim().replace(/;$/, '');
@@ -955,7 +957,8 @@
   function showView() {
     const v = S.view;
     document.querySelectorAll('.vseg button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === v)));
-    if (S.sect !== 'messe') return;
+    if (S.sect === 'chants') { showChants(); return; }
+    if (S.sect === 'prieres') { showPrieres(); return; }
     const ctx = S.ctx, day = S.day;
     if (!ctx) return;
     let body = '';
@@ -1405,6 +1408,7 @@
     const d = SECTS[s];
     $('#sectTtl').textContent = d.t;
     if (s === 'prieres') { showPrieres(); return; }
+    if (s === 'chants') { showChants(); return; }
     $('#view').innerHTML = '<div class="soon"><svg viewBox="0 0 24 24" aria-hidden="true">' + d.icon + '</svg><h2>' + d.h + '</h2><p>' + d.p + '</p></div>';
     afterView();
     setHeadH();
@@ -1438,6 +1442,62 @@
     }
     $('#view').innerHTML = h;
     $('#prLa').onchange = e => setPrLa(e.target.checked);
+    afterView();
+    if (($('#q').value || '').trim().length >= 2) runSearch(false);
+    setHeadH();
+  }
+
+  // ------------------------------------------------------------------ page des chants (chants grégoriens + cantiques français)
+  function easterOf(y) {
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3),
+      h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
+      n = h + l - 7 * m + 114;
+    return new Date(y, Math.floor(n / 31) - 1, (n % 31) + 1);
+  }
+  // temps de l'année pour signaler les chants du moment (antienne à la Vierge, Avent, Noël, Carême, Pâques, Pentecôte)
+  function chantSeasons(date) {
+    const dt = new Date(date.getFullYear(), date.getMonth(), date.getDate()), y = dt.getFullYear();
+    const dfe = Math.round((dt - easterOf(y)) / 864e5);
+    const adv = new Date(y, 10, 27); adv.setDate(27 + (7 - adv.getDay()) % 7);
+    const mo = dt.getMonth(), da = dt.getDate(), set = new Set();
+    if (dt >= adv || mo === 0 || (mo === 1 && da < 2)) set.add('alma');
+    else if (dfe < -3) set.add('avereg');
+    else if (dfe >= -1 && dfe <= 55) set.add('regina');
+    else if (dfe >= 56) set.add('salve');
+    if (dt >= adv && (mo < 11 || da < 25)) set.add('adv');
+    if ((mo === 11 && da >= 25) || (mo === 0 && da <= 13)) set.add('nat');
+    if (dfe >= -46 && dfe < 0) set.add('quad');
+    if (dfe >= 0 && dfe <= 48) set.add('pasch');
+    if (dfe >= 49 && dfe <= 55) set.add('pent');
+    return set;
+  }
+  async function showChants() {
+    $('#view').innerHTML = '<div class="loading">Chargement des chants…</div>';
+    let data;
+    try { data = await (S.chantLib || (S.chantLib = getJSON('data/chants_lib.json'))); }
+    catch (e) { S.chantLib = null; $('#view').innerHTML = '<div class="err">Les chants n’ont pas pu être chargés.</div>'; return; }
+    if (S.sect !== 'chants') return;
+    const now = chantSeasons(S.date || new Date());
+    const badge = it => it.season && now.has(it.season) ? '<span class="nowtag">En ce moment</span>' : '';
+    let h = '';
+    for (const g of data) {
+      h += '<h2 class="libgrp">' + esc(g.sec) + '</h2>';
+      if (g.sec.startsWith('Antiennes')) h += '<p class="libnote">À la fin de la messe ou des complies, on chante l’antienne du temps de l’année.</p>';
+      for (const it of g.items) {
+        if (it.kind === 'greg') {
+          h += '<section class="part chantlib" data-toc="' + esc(it.lt) + '"><div class="ph"><h3>' + esc(it.lt) + '</h3><span class="alt">' + esc(it.t) + '</span></div>' +
+            '<div class="libwhen">' + esc(it.when) + badge(it) + '</div>' + chantBlock(it.ids, it.lt) + pair(it.la, it.fr) + '</section>';
+        } else {
+          h += '<section class="part cantique" data-toc="' + esc(it.t) + '"><div class="ph"><h3>' + esc(it.t) + '</h3></div>' +
+            '<div class="libwhen">' + esc(it.when) + badge(it) + '</div>' +
+            (it.r ? '<div class="refrain"><span class="rlab">Refrain</span>' + it.r.map(esc).join('<br>') + '</div>' : '') +
+            '<ol class="couplets">' + it.c.map(v => '<li>' + v.map(esc).join('<br>') + '</li>').join('') + '</ol>' +
+            (it.src ? '<p class="cantsrc">' + esc(it.src) + '</p>' : '') + '</section>';
+        }
+      }
+    }
+    Player.stop();
+    $('#view').innerHTML = h;
     afterView();
     if (($('#q').value || '').trim().length >= 2) runSearch(false);
     setHeadH();
