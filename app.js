@@ -1891,24 +1891,61 @@
   $('#dateBtn').onclick = e => { const i = $('#datePick'); if (e.target !== i && i.showPicker) { try { i.showPicker(); } catch (x) {} } };
   // réglages : une page à part qui glisse depuis la droite ; le geste « retour » du téléphone la ferme
   function openSettings() {
-    const pg = $('#settings');
+    const pg = $('#settings'), sc = $('#setScrim');
     if (!pg.hidden && pg.classList.contains('open')) return;
     clearTimeout(pg._t);
-    pg.hidden = false; void pg.offsetWidth; pg.classList.add('open');
+    pg.style.transition = ''; pg.style.transform = '';
+    pg.hidden = false; sc.hidden = false; void pg.offsetWidth;
+    pg.classList.add('open'); sc.classList.add('show');
     $('#gear').setAttribute('aria-expanded', 'true');
     document.documentElement.classList.add('noscroll');
     try { history.pushState({ settings: 1 }, '', location.href); } catch (e) {}
   }
   function closeSettings(fromHistory) {
-    const pg = $('#settings');
+    const pg = $('#settings'), sc = $('#setScrim');
     if (pg.hidden) return;
-    pg.classList.remove('open');
+    pg.classList.remove('open'); sc.classList.remove('show');
     $('#gear').setAttribute('aria-expanded', 'false');
     document.documentElement.classList.remove('noscroll');
     clearTimeout(pg._t);
-    pg._t = setTimeout(() => { pg.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 460);
+    pg._t = setTimeout(() => { pg.hidden = true; sc.hidden = true; pg.style.transition = ''; pg.style.transform = ''; sc.style.opacity = ''; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 500);
     if (!fromHistory && history.state && history.state.settings) { try { history.back(); } catch (e) {} }
   }
+  $('#setScrim').onclick = () => closeSettings();
+  // téléphone : faire glisser la feuille des réglages vers le bas pour la fermer
+  (function () {
+    const pg = $('#settings'), sc = $('#setScrim'), phone = () => matchMedia('(max-width: 760px)').matches;
+    let dg = null;
+    pg.querySelector('.spage-head').addEventListener('pointerdown', e => {
+      if (!phone() || e.target.closest('.spage-back')) return;
+      dg = { y: e.clientY, t: performance.now(), dy: 0, id: e.pointerId, on: false };
+    });
+    window.addEventListener('pointermove', e => {
+      if (!dg || e.pointerId !== dg.id) return;
+      const dy = e.clientY - dg.y;
+      if (!dg.on) { if (Math.abs(dy) < 6) return; dg.on = true; pg.style.transition = 'none'; }
+      dg.dy = dy > 0 ? dy : dy * 0.15;
+      pg.style.transform = 'translateY(' + dg.dy + 'px)';
+      sc.style.opacity = String(Math.max(0, 1 - dg.dy / pg.offsetHeight));
+    });
+    const end = e => {
+      if (!dg || e.pointerId !== dg.id) return;
+      const g = dg; dg = null;
+      if (!g.on) return;
+      const v = g.dy / Math.max(1, performance.now() - g.t);
+      if (g.dy > pg.offsetHeight * 0.22 || (v > 0.5 && g.dy > 40)) {
+        pg.style.transition = 'transform .32s ease-out'; pg.style.transform = 'translateY(105%)';
+        sc.style.opacity = '';
+        closeSettings();
+      } else {
+        pg.style.transition = 'transform .45s var(--bounce)'; pg.style.transform = '';
+        sc.style.opacity = '';
+        setTimeout(() => { if (!dg) pg.style.transition = ''; }, 460);
+      }
+    };
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
+  })();
   window.addEventListener('popstate', () => { if (!$('#settings').hidden) closeSettings(true); });
   $('#gear').onclick = () => openSettings();
   $('#setBack').onclick = () => closeSettings();

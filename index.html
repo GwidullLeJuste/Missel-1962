@@ -115,6 +115,16 @@ button:active:not(:disabled) { transform: scale(.94); transition-duration: .08s;
 .spage-back svg { width: 11px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .spage-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-bottom: max(20px, env(safe-area-inset-bottom, 0px)); }
 .spage-body .sheet-in { max-width: 640px; }
+.spage-scrim[hidden] { display: none; }
+.spage-scrim { position: fixed; inset: 0; z-index: 59; background: rgba(0, 0, 0, .38); opacity: 0; transition: opacity .35s ease; }
+.spage-scrim.show { opacity: 1; }
+/* téléphone : les réglages montent depuis le bas (feuille iOS) et se ferment en glissant vers le bas */
+@media (max-width: 760px) {
+  .spage { top: calc(env(safe-area-inset-top, 0px) + 12px); border-radius: 20px 20px 0 0; transform: translateY(105%); transition: transform .5s var(--spring); box-shadow: 0 -12px 40px rgba(0, 0, 0, .25); overflow: hidden; }
+  .spage.open { transform: none; }
+  .spage-head { position: relative; padding-top: 20px; touch-action: none; cursor: grab; }
+  .spage-head::before { content: ""; position: absolute; top: 7px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--ink-soft); opacity: .35; }
+}
 /* changement de section : le contenu glisse depuis la gauche ou la droite */
 html, body, main { touch-action: pan-y pinch-zoom; }
 #view.vin-r, #day.vin-r, .modebar.vin-r { animation: slideInR .42s var(--spring); }
@@ -637,6 +647,7 @@ body.classic .wprow, body.classic .wpnote { opacity: .5; }
     </div>
   </div>
 </header>
+<div class="spage-scrim" id="setScrim" hidden></div>
 <section class="spage" id="settings" hidden aria-labelledby="setTtl">
   <div class="spage-head">
     <button class="spage-back" id="setBack" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button>
@@ -896,9 +907,9 @@ body.classic .wprow, body.classic .wpnote { opacity: .5; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=e39fd9c1af"></script>
-<script src="./calendar.js?v=e39fd9c1af"></script>
-<script src="./app.js?v=e39fd9c1af"></script>
+<script src="./exsurge.min.js?v=1ec7ee762e"></script>
+<script src="./calendar.js?v=1ec7ee762e"></script>
+<script src="./app.js?v=1ec7ee762e"></script>
 
 <script>
 if ('serviceWorker' in navigator) {
