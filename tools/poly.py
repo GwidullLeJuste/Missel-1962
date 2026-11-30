@@ -1,7 +1,8 @@
 """Partitions à plusieurs voix (Mutopia Project, domaine public) pour la page Chants.
 - l'image de la partition : gravée par LilyPond (largeur téléphone) puis convertie en SVG (pdftocairo) ;
 - le son : les notes de chaque voix, lues dans le fichier MIDI (secondes) -> data/poly.json.
-Usage : python3 tools/poly.py <dossier de travail Mutopia> <dossier data>
+Usage : python3 tools/poly.py tools/mutopia <dossier data>
+(un SVG déjà présent dans data/ est gardé si sa source gravée n'est pas dans le dossier)
 Le dossier de travail contient, par pièce, le .mid d'origine et le SVG déjà gravé (voir CLAUDE.md).
 """
 import json, os, shutil, sys
@@ -55,7 +56,9 @@ for key, p in PIECES.items():
         ns = sorted(x for c in chans for x in ch.get(c, []))
         if len(v) > 3: ns = split(ns, v[3])
         voices.append({'name': name, 'n': [[round(s, 3), round(d, 3), n + tr] for s, d, n in ns]})
-    shutil.copy(os.path.join(SRC, p['svg']), os.path.join(DATA, f'poly_{key}.svg'))
+    src_svg = os.path.join(SRC, p['svg'])
+    if os.path.exists(src_svg): shutil.copy(src_svg, os.path.join(DATA, f'poly_{key}.svg'))
+    elif not os.path.exists(os.path.join(DATA, f'poly_{key}.svg')): raise SystemExit('SVG manquant : ' + src_svg)
     out[key] = {'t': p['t'], 'credit': p['credit'], 'svg': f'data/poly_{key}.svg', 'voices': voices}
     print(key, [(x['name'], len(x['n'])) for x in voices])
 json.dump(out, open(os.path.join(DATA, 'poly.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))

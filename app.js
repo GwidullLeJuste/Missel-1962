@@ -156,7 +156,21 @@
     const hasV = !!fr && (Array.isArray(fr) ? fr.join('\n') : String(fr)).trim() !== (Array.isArray(la) ? la.join('\n') : String(la || '')).trim();
     if (hasV) [la, fr] = swapRubrics(la, fr);
     const c1 = Object.assign({}, ctx, { lang: 'la', dropInline: hasV && S.lang !== 'la' }), c2 = Object.assign({}, ctx, { lang: 'fr' });
+    // phrase par phrase : quand le latin et la traduction ont le même découpage, chaque verset latin
+    // est suivi de sa traduction (téléphone) ou aligné en face (deux colonnes)
+    if (hasV) {
+      const A = textUnits(la), F = textUnits(fr);
+      if (A.length > 1 && A.length === F.length)
+        return '<div class="pair ilv">' + A.map((u, i) => '<div class="il"><div class="la">' + fmt(u, c1) + '</div><div class="fr" lang="' + vlAttr() + '">' + fmt(F[i], c2) + '</div></div>').join('') + '</div>';
+    }
     return '<div class="pair"><div class="la">' + fmt(la || '', c1) + '</div><div class="fr" lang="' + vlAttr() + '">' + fmt(fr || la || '', c2) + '</div></div>';
+  }
+  // découpe un texte en versets (une ligne, ou plusieurs lignes reliées par « ~ ») ; ignore les lignes vides et les variantes « !x! »
+  function textUnits(t) {
+    const lines = (Array.isArray(t) ? t : String(t || '').split('\n')).filter(l => l.trim() && !/^(§R[VM]§)?!x!/.test(l) && !/^wait\d+\s*$/.test(l.trim()));
+    const out = [];
+    for (const l of lines) { const last = out[out.length - 1]; if (last && /~\s*$/.test(last[last.length - 1])) last.push(l); else out.push([l]); }
+    return out;
   }
 
   // ------------------------------------------------------------------ contexte liturgique du jour

@@ -126,6 +126,8 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
 - Menu déroulant des parties + barre de recherche dans le texte.
 - Croix latine (SVG) dans les encadrés « Fidèles ».
 - Guide « Découvrir la messe tridentine » pour débutants : `<dialog id="guide">` dans la page, ouvert à la première visite (clé `missel-guide`), puis depuis les Réglages (`#guideOpen`). Il explique aussi que les ✠ du texte sont des gestes du prêtre seul. Texte en français uniquement.
+- **Latin et traduction phrase par phrase** (`pair()` + `textUnits()`) : quand le latin et la traduction ont le même nombre de versets (lignes, ou lignes reliées par « ~ »), chaque verset latin est suivi de sa traduction (téléphone en portrait : plus petite, en gris, trait à gauche) ou aligné en face (tablette, paysage : une rangée par verset ; pliant en mode livre : de part et d’autre de la charnière). Sinon, bloc latin puis bloc traduction comme avant (≈ 60 % des passages sont phrase par phrase).
+- **Pas d’harmonisation écrite par Claude** : Ludwig ne veut que des partitions à plusieurs voix existantes et libres (ex. *Ave de Lourdes* : la mélodie est libre, mais l’harmonisation d’A. Lesbordes et le texte de M. Le Bas ne le sont pas → pas de version à plusieurs voix pour l’instant).
 - **Navigation** :
   - barre du bas flottante (pilule) avec 3 sections (`S.sect`, `setSect()`, `body[data-sect]`) : à gauche **Chants**, au centre **Messe**, à droite **Prières** ;
   - elle se cache quand on fait défiler vers le bas et revient en remontant, avec l’en-tête (objet `Head`) ; elle reste au-dessus du lecteur audio grâce à `--pl-h` ;

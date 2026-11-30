@@ -321,9 +321,18 @@ main { padding-block: 14px calc(130px + var(--pl-h, 0px)); }
 .pair > div { min-width: 0; }
 body.lang-la .pair, body.lang-fr .pair { grid-template-columns: minmax(0, 1fr); }
 body.lang-la .pair .fr, body.lang-fr .pair .la { display: none; }
+/* phrase par phrase : chaque verset latin et sa traduction forment une rangée */
+.pair.ilv { display: block; }
+.il { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 26px; }
+.il > div { min-width: 0; }
+body.lang-la .il, body.lang-fr .il { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 720px) {
   .pair { grid-template-columns: minmax(0, 1fr); }
   body.lang-both .pair .fr { border-left: 3px solid var(--line); padding-left: 12px; margin: 4px 0 12px; color: var(--ink-soft); }
+  .il { grid-template-columns: minmax(0, 1fr); }
+  body.lang-both .pair.ilv .fr { border-left: 2px solid var(--line); padding-left: 10px; margin: -4px 0 10px; font-size: .9em; line-height: 1.45; }
+  body.lang-both .pair.ilv .fr p { margin-bottom: 4px; }
+  body.lang-both .pair.ilv .la p { margin-bottom: 4px; }
   .part { padding: 12px 14px 14px; }
 }
 .pair p, .trans p { margin: 0 0 8px; }
@@ -449,6 +458,9 @@ body[data-sect="messe"][data-view="avenir"] .top .tools, body[data-sect="messe"]
 /* mode livre : une colonne par écran, la charnière entre les deux */
 .fold-book main.gut { max-width: none; padding-left: 0; padding-right: 0; }
 .fold-book .pair { grid-template-columns: calc(var(--seg-a-w) - 32px) calc(var(--seg-b-w) - 32px) !important; column-gap: calc(var(--hinge) + 32px); }
+.fold-book .pair.ilv { display: block !important; }
+.fold-book .il { grid-template-columns: calc(var(--seg-a-w) - 32px) calc(var(--seg-b-w) - 32px) !important; column-gap: calc(var(--hinge) + 32px); }
+.fold-book .pair.ilv .fr { font-size: 1em !important; }
 .fold-book body.lang-both .pair .fr, .fold-book .pair .fr { border-left: 0 !important; padding-left: 0 !important; margin: 0 !important; color: var(--ink) !important; }
 .fold-book .pair .la .rub-v { display: none !important; }
 .fold-book .pair .fr .rub-m { display: block !important; }
@@ -743,9 +755,9 @@ footer a { color: var(--acc); }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=1f9bf06261"></script>
-<script src="./calendar.js?v=1f9bf06261"></script>
-<script src="./app.js?v=1f9bf06261"></script>
+<script src="./exsurge.min.js?v=abca151723"></script>
+<script src="./calendar.js?v=abca151723"></script>
+<script src="./app.js?v=abca151723"></script>
 
 <script>
 if ('serviceWorker' in navigator) {
