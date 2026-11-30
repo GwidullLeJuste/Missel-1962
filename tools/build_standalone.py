@@ -60,10 +60,7 @@ if ('serviceWorker' in navigator) {{
     if (sessionStorage.getItem('missel-updated')) {{
       sessionStorage.removeItem('missel-updated');
       window.addEventListener('load', () => {{
-        const d = document.createElement('div');
-        d.textContent = 'Mise à jour installée';
-        d.style.cssText = 'position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--acc,#3d2458);color:var(--acc-ink,#fff);padding:10px 18px;border-radius:999px;font-family:var(--caps,sans-serif);z-index:50';
-        document.body.appendChild(d); setTimeout(() => d.remove(), 3500);
+        if (window.showUpdateDone) window.showUpdateDone();
       }});
     }}
   }} catch (x) {{}}

@@ -978,6 +978,23 @@
     [/&Ultimaev/, 'lastgospel'],
   ];
 
+  // ------------------------------------------------------------------ écran « Mise à jour installée »
+  // affiché après le rechargement automatique d'une nouvelle version (voir build_standalone.py)
+  window.showUpdateDone = function () {
+    if (document.querySelector('.upd-scrim')) return;
+    const d = document.createElement('div');
+    d.className = 'upd-scrim';
+    d.innerHTML = '<div class="upd-card" role="alertdialog" aria-modal="true" aria-labelledby="updT">' +
+      '<div class="upd-ic"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>' +
+      '<h2 id="updT">Mise à jour installée</h2><p>Missa est a été mis à jour avec succès.</p>' +
+      '<button type="button" class="upd-ok">Continuer</button></div>';
+    const close = () => { d.classList.add('out'); setTimeout(() => d.remove(), 220); document.removeEventListener('keydown', esc); };
+    const esc = e => { if (e.key === 'Escape' || e.key === 'Enter') close(); };
+    d.querySelector('.upd-ok').addEventListener('click', close);
+    document.addEventListener('keydown', esc);
+    document.body.appendChild(d);
+  };
+
   // ------------------------------------------------------------------ indulgences plénières liées à la messe du jour
   // Source : Enchiridion Indulgentiarum, 4e éd. 1999 (Pénitencerie apostolique) ; texte reformulé.
   // Actes liés à la messe du jour, et (choix de Ludwig) ceux hors messe : défunts, saints Pierre et Paul,
