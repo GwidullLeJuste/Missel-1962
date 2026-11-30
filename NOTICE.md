@@ -9,7 +9,7 @@
 - **Traductions françaises des chants et des prières non tirées de Divinum Officium** : rédigées pour l'application.
 - **Partitions à plusieurs voix** : [Mutopia Project](https://www.mutopiaproject.org), domaine public — Tantum ergo de F. J. Haydn (Mutopia-2008/02/19-1322, Giorgio Vicario), Adeste fideles (Mutopia-2014/08/05-367, Matt Corks), Minuit chrétiens d'A. Adam (Mutopia-2005/12/09-640, Gérard Grès). Gravées avec LilyPond (polices Emmentaler, SIL OFL 1.1).
 - **Ave Maria de Lourdes** : mélodie populaire (domaine public), relevée d'après le recueil du diocèse de Mende, gravée avec LilyPond ; paroles « Les saints et les anges » (domaine public).
-- **Indulgences plénières** (encadré de la messe du jour) : d'après l'*Enchiridion Indulgentiarum*, 4e éd. 1999 (Pénitencerie apostolique) — normes 18 à 20 et concessions 2, 3, 4, 7, 8, 11, 13, 14, 26, 28, 29, 33 ; décret *Deus cuius misericordiae* du 29 juin 2002 (dimanche de la Miséricorde). Texte reformulé en français pour l'application, rien n'est recopié ; il s'agit de règles de l'Église (des faits), sans droit d'auteur à respecter.
+- **Indulgences plénières** (encadré de la messe du jour) : d'après l'*Enchiridion Indulgentiarum*, 4e éd. 1999 (Pénitencerie apostolique) — normes 18 à 20 et concessions 2, 3, 4, 5, 7, 8, 11, 13, 14, 26, 28, 29, 33 ; décret *Deus cuius misericordiae* du 29 juin 2002 (dimanche de la Miséricorde). Texte reformulé en français pour l'application, rien n'est recopié ; il s'agit de règles de l'Église (des faits), sans droit d'auteur à respecter.
 - **Polices de l'interface** : EB Garamond, Alegreya Sans SC, Crimson Text (Google Fonts, SIL Open Font License).
 
 La lecture audio est une synthèse note par note, produite par l'application à partir des partitions.

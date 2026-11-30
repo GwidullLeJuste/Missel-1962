@@ -991,6 +991,23 @@
   const VENI = 'Assister avec piété au chant ou à la récitation du Veni Creator';
   const PC = ', et y réciter un Notre Père et le Credo.';
   const URBI = 'Recevoir avec piété la bénédiction « Urbi et Orbi » du Pape, sur place ou en direct à la télévision ou à la radio.';
+  // journées mondiales fixées par l'Église (conc. 5) ; dates du calendrier actuel de l'Église universelle
+  function journeeMondiale(dt) {
+    const y = dt.getFullYear(), m = dt.getMonth() + 1, d = dt.getDate(), sun = dt.getDay() === 0;
+    const same = (a) => a.getMonth() === dt.getMonth() && a.getDate() === d;
+    if (m === 1 && d === 1) return 'Journée mondiale de la paix';
+    if (m === 2 && d === 11) return 'Journée mondiale du malade';
+    if (!sun) return '';
+    const e = Calendar1962.easter(y), paq = new Date(y, e[1] - 1, e[0]);
+    if (same(new Date(y, paq.getMonth(), paq.getDate() + 21))) return 'Journée mondiale de prière pour les vocations';
+    if (m === 7 && d >= 22 && d <= 28) return 'Journée mondiale des grands-parents et des personnes âgées';
+    if (m === 9 && d >= 24) return 'Journée mondiale du migrant et du réfugié';
+    if (m === 10 && d >= 18 && d <= 24) return 'Journée missionnaire mondiale';
+    const av = new Date(y, 11, 3); av.setDate(3 - av.getDay()); // 1er dimanche de l'Avent
+    if (same(new Date(y, av.getMonth(), av.getDate() - 14))) return 'Journée mondiale des pauvres';
+    if (same(new Date(y, av.getMonth(), av.getDate() - 7))) return 'Journée mondiale de la jeunesse (dans les diocèses)';
+    return '';
+  }
   function indulgence(day) {
     const w = day.winner || '', dt = day.date, m = dt.getMonth() + 1, d = dt.getDate(), r = [];
     if (/Quad6-4/.test(w)) r.push('Après la messe du soir, pendant la procession au reposoir, réciter ou chanter avec piété le Tantum ergo.');
@@ -1005,7 +1022,9 @@
     if (m === 1 && d === 1) r.push(VENI + ', pour demander l’aide de Dieu pour toute l’année.');
     if (m === 12 && d === 31) r.push('Assister avec piété au chant ou à la récitation du Te Deum, pour remercier Dieu des grâces de l’année.');
     if (dt.getDay() === 5 && !/Quad6-5/.test(w) && (/Quadp3-5/.test(w) || /^(Quadragesimae|Passionis)$/.test(day.season))) r.push('Après la communion, réciter avec piété devant un crucifix la prière « En ego, o bone et dulcissime Jesu » (onglet Prières).');
-    if (m === 1 && d >= 18 && d <= 25) r.push('Semaine de prière pour l’unité des chrétiens (18–25 janvier) : participer à quelques-unes de ses célébrations et assister à sa clôture.');
+    if (m === 1 && d >= 18 && d <= 25) r.push('Semaine de prière pour l’unité des chrétiens (18–25 janvier) : participer à quelques-unes de ses célébrations pendant la semaine, puis assister à sa clôture. L’indulgence se gagne une seule fois, à la clôture.');
+    const jm = journeeMondiale(dt);
+    if (jm) r.push(jm + ' : assister avec piété à une célébration organisée pour cette journée.');
     if (m === 2 && d === 22) r.push('Chaire de saint Pierre : visiter avec piété la cathédrale' + PC);
     if (m === 6 && d === 29) {
       r.push('Se servir avec piété d’un objet de piété (chapelet, croix, médaille…) béni par le Pape ou par un évêque, et faire une profession de foi (le Credo).');
@@ -1013,7 +1032,7 @@
     }
     if (m === 8 && d === 2) r.push('Indulgence de la Portioncule : visiter avec piété son église paroissiale (ou la cathédrale, ou une basilique mineure)' + PC);
     if (m === 11 && d >= 1 && d <= 8) r.push('Visiter avec piété un cimetière et prier pour les défunts, même seulement en pensée.');
-    if (m === 11 && d === 2) r.push('Visiter avec piété une église ou un oratoire' + PC);
+    if (m === 11 && d === 2) r.push('Visiter avec piété une église ou un oratoire' + PC + ' Selon la décision de l’évêque, cette visite peut aussi se faire le dimanche d’avant ou d’après, ou à la Toussaint.');
     if (m === 11 && d === 9) r.push('Dédicace de Saint-Jean-de-Latran : visiter avec piété la cathédrale' + PC);
     return r;
   }
