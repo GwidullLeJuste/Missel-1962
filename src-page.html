@@ -619,6 +619,38 @@ body:not(.classic) .spage { background: var(--glass-strong); -webkit-backdrop-fi
 body:not(.classic) :is(.mcdlg, dialog.guide) { background: var(--glass-strong); -webkit-backdrop-filter: blur(26px) saturate(1.8); backdrop-filter: blur(26px) saturate(1.8); }
 body:not(.classic) dialog.guide .g-head, body:not(.classic) dialog.guide .g-foot { background: transparent; }
 body:not(.classic) dialog::backdrop { background: rgba(0, 0, 0, .35); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+/* interrupteurs en verre : rail translucide, bouton en verre clair (s'étire quand on appuie) */
+body:not(.classic) .prtoggle i, body:not(.classic) .sheet-in label.ck input {
+  width: 54px; height: 32px; border-radius: 999px; border: 1px solid var(--glass-edge);
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6);
+  box-shadow: inset 0 1px 3px rgba(0,0,0,.18), inset 0 -1px 0 var(--glass-hi);
+  transition: background .25s ease;
+}
+body:not(.classic) .prtoggle i::after, body:not(.classic) .sheet-in label.ck input::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 30px; height: 24px; border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255,255,255,.98), rgba(255,255,255,.78));
+  box-shadow: 0 2px 7px rgba(0,0,0,.22), inset 0 1px 0 #fff, inset 0 -1px 2px rgba(0,0,0,.08);
+  transition: transform .35s var(--bounce), width .2s ease, left .2s ease, background .2s ease;
+}
+body:not(.classic) .prtoggle input:checked + i, body:not(.classic) .sheet-in label.ck input:checked {
+  background: color-mix(in srgb, var(--acc) 82%, transparent);
+  box-shadow: inset 0 1px 3px rgba(0,0,0,.15), inset 0 -1px 0 rgba(255,255,255,.25);
+}
+body:not(.classic) .prtoggle input:checked + i::after, body:not(.classic) .sheet-in label.ck input:checked::after { transform: translateX(18px); }
+/* appui : le bouton devient une lentille de verre transparente et s'étire */
+body:not(.classic) .prtoggle:active i::after, body:not(.classic) .sheet-in label.ck:active input::after {
+  width: 36px; background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.25));
+  -webkit-backdrop-filter: blur(4px) saturate(2); backdrop-filter: blur(4px) saturate(2);
+  box-shadow: 0 3px 10px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.9), inset 0 0 0 1px rgba(255,255,255,.5);
+}
+body:not(.classic) .prtoggle:active input:checked + i::after, body:not(.classic) .sheet-in label.ck:active input:checked::after { left: -3px; }
+body:not(.classic) .sheet-in label.ck input { -webkit-appearance: none; appearance: none; position: relative; flex: none; margin: 0; cursor: pointer; }
+body:not(.classic) .sheet-in label.ck { align-items: center; justify-content: space-between; }
+body:not(.classic) .sheet-in label.ck input { order: 2; }
+/* fenêtre « Mise à jour installée » en verre dépoli */
+body:not(.classic) .upd-card { background: var(--glass-strong); border-color: var(--glass-edge); -webkit-backdrop-filter: blur(26px) saturate(1.8); backdrop-filter: blur(26px) saturate(1.8); box-shadow: inset 0 1px 0 var(--glass-hi), 0 24px 60px rgba(0,0,0,.3); }
+body:not(.classic) .upd-ic { background: color-mix(in srgb, var(--acc) 18%, transparent); box-shadow: inset 0 1px 0 var(--glass-hi); }
 /* le contenu des partitions garde un fond net pour la lisibilité */
 body:not(.classic) .poly-img { box-shadow: 0 1px 0 var(--glass-hi); }
 @media (prefers-reduced-transparency: reduce) {
