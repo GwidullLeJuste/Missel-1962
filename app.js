@@ -978,6 +978,39 @@
     [/&Ultimaev/, 'lastgospel'],
   ];
 
+  // ------------------------------------------------------------------ indulgences plénières liées à la messe du jour
+  // Source : Enchiridion Indulgentiarum, 4e éd. 1999 (Pénitencerie apostolique) ; texte reformulé.
+  // Ne figurent ici que les actes faits pendant ou juste après la liturgie du jour.
+  const IND_COND = [
+    'Se confesser, quelques jours avant ou après (une seule confession peut servir pour plusieurs indulgences).',
+    'Communier, de préférence le jour même.',
+    'Prier aux intentions du Pape : un Notre Père et un Je vous salue Marie suffisent.',
+    'Rejeter tout attachement au péché, même véniel. Sinon l’indulgence n’est que partielle.',
+  ];
+  const IND_NOTE = 'Une seule indulgence plénière par jour. On peut la gagner pour soi ou l’offrir pour un défunt.';
+  const VENI = 'Assister avec piété au chant ou à la récitation du Veni Creator';
+  function indulgence(day) {
+    const w = day.winner || '', dt = day.date, m = dt.getMonth() + 1, d = dt.getDate();
+    if (/Quad6-4/.test(w)) return 'Après la messe du soir, pendant la procession au reposoir, réciter ou chanter avec piété le Tantum ergo.';
+    if (/Quad6-5/.test(w)) return 'Assister avec piété à l’adoration de la Croix, pendant l’office solennel de l’après-midi.';
+    if (/Quad6-6/.test(w)) return 'Pendant la Vigile pascale, renouveler les promesses du baptême avec l’assemblée.';
+    if (/Pasc7-0/.test(w)) return VENI + '.';
+    if (/Pent01-4/.test(w)) return 'Participer avec piété à la procession solennelle du Saint-Sacrement, dans l’église ou dehors.';
+    if (/Pent02-5/.test(w)) return 'Réciter publiquement (à l’église, avec d’autres fidèles) l’acte de réparation au Sacré-Cœur « Jesu dulcissime ».';
+    if (/10-DU/.test(w)) return 'Réciter publiquement (à l’église, avec d’autres fidèles) l’acte de consécration du genre humain au Christ-Roi « Jesu dulcissime, Redemptor ».';
+    if (m === 1 && d === 1) return VENI + ', pour demander l’aide de Dieu pour toute l’année.';
+    if (m === 12 && d === 31) return 'Assister avec piété au chant ou à la récitation du Te Deum, pour remercier Dieu des grâces de l’année.';
+    if (dt.getDay() === 5 && (/Quadp3-5/.test(w) || /^(Quadragesimae|Passionis)$/.test(day.season))) return 'Après la communion, réciter avec piété devant un crucifix la prière « En ego, o bone et dulcissime Jesu » (onglet Prières).';
+    return '';
+  }
+  function indulgenceHTML(day) {
+    const a = indulgence(day); if (!a) return '';
+    return '<details class="indulg"><summary>Indulgence plénière aujourd’hui</summary>' +
+      '<p class="ind-a"><b>À faire :</b> ' + esc(a) + '</p>' +
+      '<p class="ind-h">Et aux conditions habituelles :</p><ul>' + IND_COND.map(c => '<li>' + esc(c) + '</li>').join('') + '</ul>' +
+      '<p class="ind-n">' + esc(IND_NOTE) + '</p></details>';
+  }
+
   // ------------------------------------------------------------------ rendu
   const classLbl = c => c === 'IV' ? 'IVe classe' : c + (c === 'I' ? 're' : 'e') + ' classe';
   // « À venir » : calendrier du mois (couleur liturgique de chaque jour), détail du jour choisi, fêtes du mois
@@ -996,17 +1029,17 @@
       const dt = new Date(y, mo, d), r = Calendar1962.computeDay(dt), id = iso(dt);
       const big = r.classe === 'I' || r.classe === 'II';
       if (r.sunday || r.classe === 'I') feasts.push([dt, r]);
-      grid += '<button class="cal-d' + (r.sunday ? ' sun' : '') + (big ? ' cbig' : '') + (id === todayIso ? ' today' : '') + (id === selIso ? ' sel' : '') + '" data-cal="' + id + '" style="--c: var(--lit-' + r.color + ')" aria-label="' + esc(cap(FR_DATE.format(dt)) + ' : ' + dayTitle(r)) + '"><b>' + d + '</b><i></i></button>';
+      grid += '<button class="cal-d' + (r.sunday ? ' sun' : '') + (big ? ' cbig' : '') + (id === todayIso ? ' today' : '') + (id === selIso ? ' sel' : '') + (indulgence(r) ? ' ind' : '') + '" data-cal="' + id + '" style="--c: var(--lit-' + r.color + ')" aria-label="' + esc(cap(FR_DATE.format(dt)) + ' : ' + dayTitle(r)) + '"><b>' + d + '</b><i></i></button>';
     }
     const rs = Calendar1962.computeDay(S.calSel);
     const sel = '<div class="cal-sel" style="--c: var(--lit-' + rs.color + ')"><div class="cal-sel-d">' + esc(cap(FR_DATE.format(S.calSel))) + (selIso === todayIso ? ' · aujourd’hui' : '') + '</div>' +
       '<div class="cal-sel-t">' + esc(dayTitle(rs)) + '</div>' + (dayTitle(rs) !== rs.title ? '<div class="cal-sel-la">' + esc(rs.title) + '</div>' : '') +
-      '<div class="cal-sel-m"><span class="chip"><i class="dot"></i>' + COLOR_NAME[rs.color] + '</span><span class="chip">' + classLbl(rs.classe) + '</span></div>' +
+      '<div class="cal-sel-m"><span class="chip"><i class="dot"></i>' + COLOR_NAME[rs.color] + '</span><span class="chip">' + classLbl(rs.classe) + '</span>' + (indulgence(rs) ? '<span class="chip ind">Indulgence plénière</span>' : '') + '</div>' +
       '<button class="btn cal-open" data-date="' + selIso + '">Voir la messe</button></div>';
     const list = feasts.map(([dt, r]) => '<li><button data-cal="' + iso(dt) + '" style="--c: var(--lit-' + r.color + ')"><span class="d">' + cap(FR_SHORT.format(dt).replace('.', '')) + '<b>' + dt.getDate() + '</b></span><span class="t">' + esc(dayTitle(r)) + '<small>' + classLbl(r.classe) + ' · ' + COLOR_NAME[r.color].toLowerCase() + '</small></span></button></li>').join('');
     return '<section class="part calendar" data-toc="Calendrier">' +
       '<div class="cal-head"><button class="ib" data-calnav="-1" aria-label="Mois précédent">‹</button><h3>' + cap(FR_MONTH.format(m0)) + '</h3><button class="ib" data-calnav="1" aria-label="Mois suivant">›</button></div>' +
-      '<div class="cal-grid"><span class="cal-w">L</span><span class="cal-w">M</span><span class="cal-w">M</span><span class="cal-w">J</span><span class="cal-w">V</span><span class="cal-w">S</span><span class="cal-w sun">D</span>' + grid + '</div>' +
+      '<div class="cal-grid"><span class="cal-w">L</span><span class="cal-w">M</span><span class="cal-w">M</span><span class="cal-w">J</span><span class="cal-w">V</span><span class="cal-w">S</span><span class="cal-w sun">D</span>' + grid + '</div>' + (grid.includes(' ind"') ? '<p class="cal-leg"><i></i>Indulgence plénière possible (voir la messe du jour)</p>' : '') +
       sel + '</section>' +
       '<section class="part"><div class="ph"><h3>Dimanches et grandes fêtes du mois</h3></div><ul class="upc cal-list">' + list + '</ul></section>';
   }
@@ -1169,6 +1202,7 @@
       const names = /12-25/.test(day.winner) ? ['Messe de minuit', 'Messe de l’aurore', 'Messe du jour'] : /Quad6-4/.test(day.winner) ? ['Messe chrismale', 'Messe du soir'] : ['1re messe', '2e messe', '3e messe'];
       h += '<div class="variants" role="group" aria-label="Choix de la messe">' + ctx.variants.map((r, k) => '<button class="btn' + (r === ctx.rel ? ' primary' : '') + '" data-variant="' + (k + 1) + '">' + names[k] + '</button>').join('') + '</div>';
     }
+    h += indulgenceHTML(day);
     h += '<div class="actions"><button class="pdfbtn" id="pdfBtn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h7l3 3v11H3zM9 2v3h3M5 8h6M5 10.5h6M5 13h4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>PDF de la messe</button><span class="pdfmsg" id="pdfMsg" role="status"></span><div class="pdfchoice" id="pdfChoice" hidden></div></div>';
     dIn.innerHTML = h;
     showView();

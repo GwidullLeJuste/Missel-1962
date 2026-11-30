@@ -343,6 +343,11 @@ main { padding-block: 14px calc(130px + var(--pl-h, 0px)); }
 .chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px; padding: 1px 10px; font-family: var(--caps); font-size: 13.5px; letter-spacing: .03em; }
 .dot { width: 11px; height: 11px; border-radius: 50%; background: var(--c, var(--lit)); box-shadow: inset 0 0 0 1px rgba(0,0,0,.18), 0 0 0 1px rgba(127,127,127,.25); flex: none; display: inline-block; }
 .comm { font-size: 16px; color: var(--ink-soft); margin: 6px 0 0; }
+.indulg { margin-top: 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--acc-soft); padding: 0 14px; }
+.indulg summary { cursor: pointer; padding: 10px 0; font-weight: 600; color: var(--acc); }
+.indulg p, .indulg li { font-size: 16px; line-height: 1.45; margin: 0 0 8px; }
+.indulg ul { margin: 0 0 8px; padding-left: 20px; }
+.indulg .ind-n { color: var(--ink-soft); }
 .comm b { color: var(--acc); font-weight: 500; font-family: var(--caps); letter-spacing: .03em; font-size: 14px; }
 .variants { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
 .btn { border: 1px solid var(--line); background: var(--sheet); border-radius: 10px; padding: 6px 12px; cursor: pointer; font-size: 16px; }
@@ -454,6 +459,9 @@ body[data-sect="messe"][data-view="avenir"] .top .tools, body[data-sect="messe"]
 .cal-d i { align-self: center; }
 .cal-d b { display: block; height: 20px; line-height: 20px; margin-bottom: 4px; overflow: hidden; font-weight: 400; font-size: 17px; font-variant-numeric: tabular-nums; }
 .cal-d i { width: 60%; max-width: 26px; height: 6px; border-radius: 3px; background: var(--c); }
+.cal-d.ind::after { content: ""; position: absolute; top: 5px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--lit-or); }
+.cal-leg { display: flex; align-items: center; gap: 8px; margin: 8px 4px 0; font-size: 15px; color: var(--ink-soft); }
+.cal-leg i { width: 6px; height: 6px; border-radius: 50%; background: var(--lit-or); flex: none; }
 .cal-d[style*="lit-blanc"] i { box-shadow: 0 0 0 1px rgba(150,120,60,.35); }
 :is(.cal-sel, .upc.cal-list button)[style*="lit-blanc"] { border-left-color: var(--lit-blanc) !important; }
 .cal-d.sun b, .cal-d.cbig b { font-weight: 700; }
