@@ -1051,7 +1051,26 @@
   const classLbl = c => c === 'IV' ? 'IVe classe' : c + (c === 'I' ? 're' : 'e') + ' classe';
   // « À venir » : calendrier du mois (couleur liturgique de chaque jour), détail du jour choisi, fêtes du mois
   const FR_MONTH = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' });
-  function dayTitle(r) { return (S.titles[r.winner] || '').replace(/\s+/g, ' ') || r.title; }
+  // titres français manquants dans Divinum Officium
+  const TITLE_FR = {
+    'Sancti/10-DUr': 'Notre-Seigneur Jésus-Christ Roi', 'Sancti/05-11r': 'Sts Philippe et Jacques, Apôtres',
+    'Sancti/12-28r': 'Sts Innocents, Martyrs', 'Sancti/12-13r': 'Ste Lucie, Vierge et Martyre',
+    'Commune/C10b': 'Bienheureuse Vierge Marie le samedi', 'Commune/C10c': 'Bienheureuse Vierge Marie le samedi', 'Commune/C10Pasc': 'Bienheureuse Vierge Marie le samedi',
+    'Tempora/Nat02': '2 janvier, férie du temps de Noël', 'Tempora/Nat03': '3 janvier, férie du temps de Noël',
+    'Tempora/Nat04': '4 janvier, férie du temps de Noël', 'Tempora/Nat05': '5 janvier, férie du temps de Noël',
+  };
+  // derniers dimanches après la Pentecôte : on donne le vrai numéro (comme les programmes de l'ICRSP)
+  function sundayAfterPentecost(day) {
+    const w = day.winner || '', mm = /^Tempora\/(PentEpi(\d)|Pent24)-0/.exec(w);
+    if (!mm || S.vl !== 'fr') return '';
+    const e = Calendar1962.easter(day.date.getFullYear()), pent = new Date(e[2], e[1] - 1, e[0] + 49);
+    const n = Math.round((day.date - pent) / 864e5 / 7);
+    return mm[2] ? n + 'e dimanche après la Pentecôte (messe du ' + mm[2] + 'e dimanche après l’Épiphanie)' : n + 'e et dernier dimanche après la Pentecôte';
+  }
+  function vTitle(day, m) {
+    return sundayAfterPentecost(day) || (m && m.titleFr) || S.titles[day.winner] || (S.vl === 'fr' && TITLE_FR[day.winner]) || '';
+  }
+  function dayTitle(r) { return vTitle(r).replace(/\s+/g, ' ') || r.title; }
   function upcomingHTML() {
     if (!S.calSel) S.calSel = new Date(S.date);
     if (!S.calMonth) S.calMonth = new Date(S.calSel.getFullYear(), S.calSel.getMonth(), 1);
@@ -1227,7 +1246,7 @@
     S.ctx = ctx; S.day = day;
     const m = ctx.m;
     const titleLa = m.title || day.title;
-    const titleV = m.titleFr || S.titles[day.winner] || '';
+    const titleV = vTitle(day, m);
     let h = '<div class="day-date">' + cap(FR_DATE.format(S.date)) + (iso(S.date) === iso(new Date()) ? ' · aujourd’hui' : '') + '</div>' +
       (titleV && titleV !== titleLa ? '<h1 class="day-title" lang="' + vlAttr() + '">' + esc(titleV) + '</h1><p class="day-la">' + esc(titleLa) + '</p>' : '<h1 class="day-title">' + esc(titleLa) + '</h1>') +
       '<div class="chips"><span class="chip"><i class="dot"></i>' + COLOR_NAME[day.color] + '</span><span class="chip">' + classLbl(day.classe) + '</span>' +
@@ -1453,7 +1472,7 @@
       }
       say('Mise en page…');
       const m = ctx.m;
-      const titleLa = m.title || day.title, titleV = m.titleFr || S.titles[day.winner] || '';
+      const titleLa = m.title || day.title, titleV = vTitle(day, m);
       const dateTxt = cap(FR_DATE.format(S.date));
       const info = [COLOR_NAME[day.color], classLbl(day.classe), ctx.gloria ? 'Gloria' : '', ctx.credo ? 'Credo' : '', 'Préface ' + prefName(ctx.pref)].filter(Boolean).join(' · ');
       const content = [
