@@ -171,7 +171,7 @@ for iso, a in sorted(app.items()):
         if re.match(r'(Epi\d|Pent\d\d|PentEpi)', w): want = 'vert'
         if w.startswith('Pasc'): want = 'blanc'
         feast = a['winner'] in ('Tempora/Epi1-0', 'Tempora/Pasc7-0') or a['winner'].startswith('Tempora/Pent01-0')
-        if want and a['color'] != want and not feast and not (want == 'blanc' and a['color'] == 'or'):
+        if want and a['color'] != want and not feast:
             bad(iso, 'couleur', f"{w} : couleur attendue {want}, l'app : {a['color']}")
 
 json.dump(issues, open(V + '/issues.json', 'w'), ensure_ascii=False, indent=1)

@@ -177,10 +177,6 @@
     return trank ? trank[2] : 0;
   }
 
-  // fêtes de Ire classe en blanc : ornements dorés (le Jeudi saint reste en blanc)
-  function goldIf(color, num, title) {
-    return color === 'blanc' && num >= 6 && !/C(œ|oe|e)na Domini/i.test(title || '') ? 'or' : color;
-  }
   function computeDay(date) {
     const d = date.getDate(), m = date.getMonth() + 1, y = date.getFullYear();
     const wd = dow(d, m, y);
@@ -310,7 +306,7 @@
       winner, commemorations,
       rank: wnum, classe: classOf(wnum, wtitle, winner, d, m),
       title: wtitle, titleFr: winfo[2] || '',
-      color: goldIf(liturgicalColor(wtitle + ' ' + (isSatBVM ? 'Beatæ Mariæ' : '')), wnum, wtitle),
+      color: liturgicalColor(wtitle + ' ' + (isSatBVM ? 'Beatæ Mariæ' : '')),
       temporal: tfile, sanctoral: sfile,
       sunday: wd === 0,
     };

@@ -12,7 +12,7 @@
 /* Écran de montre : fond noir (économie de batterie), gros caractères, marges pour les écrans ronds. */
 :root {
   --bg: #000; --ink: #f2ece2; --soft: #a39b8f; --line: #2a2723;
-  --lit-violet: #b494d6; --lit-blanc: #f4f1ea; --lit-or: #e0c06a; --lit-rouge: #ee6b62; --lit-vert: #6cc08c; --lit-rose: #eb9dbd; --lit-noir: #c9c4bc;
+  --lit-violet: #b494d6; --lit-blanc: #f4f1ea; --lit-rouge: #ee6b62; --lit-vert: #6cc08c; --lit-rose: #eb9dbd; --lit-noir: #c9c4bc;
   --acc: var(--lit-blanc);
   --caps: 'Alegreya Sans SC', 'Trebuchet MS', sans-serif; --serif: 'EB Garamond', Georgia, serif;
   color-scheme: dark;
@@ -61,7 +61,7 @@ li .d b { display: block; font-size: 16px; color: var(--ink); font-family: var(-
     const tv = titles[r.winner] || '';
     const f = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).format(date);
     document.getElementById('day').innerHTML = '<div class="ring" aria-hidden="true"></div><div class="date">' + esc(f) + '</div><h1>' + esc(tv || r.title) + '</h1>' +
-      (tv && tv !== r.title ? '<div class="la">' + esc(r.title) + '</div>' : '') + '<div class="cls">' + CLS[r.classe] + ' · ' + ({or:'doré'}[r.color]||r.color) + '</div>';
+      (tv && tv !== r.title ? '<div class="la">' + esc(r.title) + '</div>' : '') + '<div class="cls">' + CLS[r.classe] + ' · ' + r.color + '</div>';
     document.getElementById('open').href = './#' + iso(date);
     let h = '';
     for (let k = 1; k <= 7; k++) {
