@@ -237,6 +237,8 @@ body.lib-list[data-sect="chants"] .libgrp, body.lib-list[data-sect="prieres"] .l
 .couplets li::marker { color: var(--acc); font-family: var(--caps); font-weight: 700; }
 .cantsrc { font-size: 14px; color: var(--ink-soft); font-style: italic; margin: 4px 0 0; }
 .prayer .prv p, .prayer .prl p { margin: 0 0 8px; }
+/* Prières et Chants : indications et sous-titres dans la couleur normale du texte (demande de Ludwig) ; la messe garde ses rubriques rouges */
+:is(.prayer, .cantique, .chantlib) :is(.rub, .sub) { color: var(--ink); }
 .prayer .prl { display: none; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); color: var(--ink-soft); font-size: .92em; }
 body.pr-la .prayer .prl { display: block; }
 .prl-t { font-family: var(--caps); font-size: 13px; letter-spacing: .05em; margin-bottom: 4px; }
