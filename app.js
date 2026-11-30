@@ -34,7 +34,8 @@
   async function getJSON(p) { const r = await fetch(p); if (!r.ok) throw new Error(p + ' : ' + r.status); return r.json(); }
 
   // messe = textes latins + traduction dans la langue choisie
-  async function mass(rel) {
+  async function mass(rel, paschal) {
+    if (paschal && S.cal.chunks[rel + 'P']) rel = rel + 'P';
     const c = S.cal.chunks[rel];
     if (!c) return null;
     const vl = dataVl();
@@ -580,35 +581,97 @@
   };
 
   // ------------------------------------------------------------------ construction de la messe
+  // règle d'une messe : conditions « (rubrica 1960 …) » résolues, renvois « @… » suivis
+  function cond1960(c) {
+    c = c.toLowerCase();
+    if (/\bnon\b/.test(c)) return !/196|1955/.test(c);
+    if (/196|1955/.test(c)) return true;
+    return false;
+  }
+  function ruleOf(rel, depth) {
+    const rk = S.cal.ranks[rel]; if (!rk) return [];
+    const out = [];
+    for (let l of (rk[3] || [])) {
+      l = String(l).trim();
+      const mc = /^\(([^)]*)\)\s*(.*)$/.exec(l);
+      if (mc) { if (!mc[2] || !cond1960(mc[1])) continue; l = mc[2].trim(); }
+      const at = /^@([\w\/-]+)/.exec(l);
+      if (at && (depth || 0) < 3) { const ref = at[1].includes('/') ? at[1] : 'Tempora/' + at[1]; out.push(...ruleOf(ref, (depth || 0) + 1)); continue; }
+      out.push(l);
+    }
+    return out;
+  }
+  function communeRule(rel, paschal) {
+    const rk = S.cal.ranks[rel]; const c = rk && rk[4]; if (!c) return [];
+    // Divinum Officium n'utilise la règle du commun que pour « ex … » (pas « vide … »)
+    if (!/^ex\b/i.test(String((rk[0] || [])[3] || ''))) return [];
+    const cr = S.cal.crules || {};
+    const lines = (paschal && cr[c + 'p']) || cr[c] || [];
+    return lines.map(l => String(l).trim()).filter(l => !/^\(/.test(l) || cond1960(l.slice(1, l.indexOf(')'))));
+  }
+
   async function buildMass(day, num) {
     let rel = day.winner;
     const variants = [1, 2, 3].map(i => rel + 'm' + i).filter(r => S.cal.chunks[r]);
     if (variants.length) rel = variants[Math.min(num || (/12-25|Quad6-4/.test(rel) ? variants.length : 1), variants.length) - 1];
-    const m = await mass(rel);
+    let m = await mass(rel, day.paschal);
+    // du 7 au 12 janvier, après le dimanche de la Sainte Famille : messe du 1er dimanche après l'Épiphanie
+    if (/^Sancti\/01-(0[7-9]|1[0-2])$/.test(rel) && /^Epi1/.test(day.weekname) && !day.sunday && S.cal.chunks['Tempora/Epi1-0a']) {
+      const e = await mass('Tempora/Epi1-0a');
+      if (e) m = Object.assign({}, m, { secs: e.secs, fb: e.fb });
+    }
     const comms = [];
-    for (const c of day.commemorations) { const cm = await mass(c); if (cm) comms.push(cm); }
+    for (const c of day.commemorations) { const cm = await mass(c, day.paschal); if (cm) comms.push(cm); }
     const requiem = /Defunctorum/i.test(day.title) || /11-02/.test(rel);
     const passio = day.season === 'Passionis';
     const paschal = day.paschal;
     const lent = /Septuagesimae|Quadragesimae|Passionis/.test(day.season);
     const ferial = !day.sunday && /^Tempora\//.test(rel) && !/Quattuor/.test(m.title) && day.classe !== 'I';
-    let gloria = hasLine(m, /^Gloria$/i) && !hasLine(m, /^no Gloria/i);
-    if (/^Commune\/C10/.test(rel) || /^Tempora\/Pasc0-/.test(rel)) gloria = true;
-    const credo = hasLine(m, /^Credo$/i) || (day.sunday && !requiem);
-    let pref = '', prefParam = '';
-    // règle de la messe ; une préface réservée à une autre édition (« (rubrica divino) »…) est ignorée
-    const pm = (m.rule || []).map(l => l.trim()).filter(l => !/\(\s*rubrica\b/i.test(l)).map(l => /^Prefatio=([^=;(]+)(?:=([^;(]+))?/.exec(l)).find(Boolean);
-    if (pm) { pref = pm[1].trim(); prefParam = (pm[2] || '').trim(); }
-    // les 15 préfaces du missel de 1962 seulement
-    if (pref === 'Sacramento') pref = 'Nat';  // Fête-Dieu : préface de Noël
+    // Gloria, Credo, préface : mêmes règles que Divinum Officium (missa/propers.pl, rubriques de 1960)
+    const rule = ruleOf(day.winner), crule = communeRule(day.winner, paschal);
+    const has = (arr, re) => arr.some(l => re.test(l));
+    const rkw = (S.cal.ranks[day.winner] || [])[0] || [];
+    const rankTxt = [rkw[0], rkw[1]].join(' '), rankNum = +rkw[2] || 0;
+    const dn = day.weekname || '', dow = day.date.getDay(), mo = day.date.getMonth() + 1, dd = day.date.getDate();
+    const isSancti = /^Sancti\//.test(day.winner);
+    let gloria = dow === 0;
+    if (has(rule, /^no Gloria/i) || (has(crule, /^no Gloria/i) && !has(rule, /Gloria/i))) gloria = false;
+    else if (has(rule, /Gloria/) || has(crule, /Gloria/i)) gloria = true;
+    else if (requiem) gloria = false;
+    else if (isSancti) gloria = true;
+    else if (/Adv|Quad/i.test(dn)) gloria = false;
+    else if (/Pasc/.test(dn)) gloria = true;
+    if (requiem) gloria = false;
+    const rankAll = rankTxt + ' ' + (day.title || '');
+    let credo = dow === 0 || (rankNum >= 5 && isSancti && !/Vigil/i.test(rankAll)) || (/Octav/i.test(rankAll) && !/post Octavam/i.test(rankAll) && !/Simplex/i.test(rankAll));
+    if (has(rule, /no Credo/i) || (has(crule, /no Credo/i) && !has(rule, /Credo/i))) credo = false;
+    else if (has(rule, /Credo/i) || has(crule, /Credo/i)) credo = true;
+    if (has(rule, /CredoDA/i)) credo = false;
+    if (requiem) credo = false;
+    if (/Quad6-[46]/.test(day.winner)) gloria = true;  // Jeudi saint (messe du soir) et Samedi saint (Vigile pascale) : Gloria
+    // préface : règle de la messe, du commun ou d'une commémoraison ; puis le temps ; seulement les 15 préfaces de 1962
     const P1962 = ['Communis', 'Trinitate', 'Nat', 'Epi', 'Quad', 'Quad5', 'Pasch', 'Asc', 'Spiritu', 'Maria', 'Joseph', 'Apostolis', 'Defunctorum', 'Cord', 'Regis'];
+    const prefRule = arr => { const l = arr.find(x => /^Prefatio=/i.test(x)); const mm = l && /^Prefatio=([A-Za-z0-9]+)(?:=([^;]*))?/i.exec(l); return mm ? [mm[1], (mm[2] || '').trim()] : null; };
+    let pr = null;
+    const p60 = rule.find(x => /^Prefatio1960=/i.test(x));
+    if (p60) pr = [p60.split('=')[1].replace(/;.*$/, '').trim(), ''];
+    else pr = prefRule(rule) || prefRule(crule);
+    if (!pr && !has(crule, /Prefatio/i)) for (const c of day.commemorations) { const x = prefRule(ruleOf(c)); if (x) { pr = x; break; } }
+    let pref = pr ? pr[0] : '', prefParam = pr ? pr[1] : '';
+    if (pref === 'Sacramento') pref = 'Nat';  // Fête-Dieu : préface de Noël (pas de préface du Saint-Sacrement en 1962)
     if (pref && !P1962.includes(pref)) { pref = ''; prefParam = ''; }
     if (!pref) {
       pref = requiem ? 'Defunctorum'
-        : day.season === 'Nativitatis' ? 'Nat' : day.season === 'Epiphaniae' ? 'Epi'
-        : day.season === 'Passionis' ? 'Quad5' : day.season === 'Quadragesimae' && !day.sunday ? 'Quad'
-        : /Octava Paschae|Paschale/.test(day.season) ? 'Pasch' : day.season === 'Ascensionis' ? 'Asc'
-        : day.season === 'Octava Pentecostes' ? 'Spiritu' : /^Commune\/C10/.test(rel) ? 'Maria' : day.sunday ? 'Trinitate' : 'Communis';
+        : ((mo === 12 && dd > 24) || (mo === 1 && dd === 1)) ? 'Nat'
+        : (mo === 1 && dd > 5 && dd < 14) ? 'Epi'
+        : /^Quad[1-4]/.test(dn) ? 'Quad' : /^Quad[56]/.test(dn) ? 'Quad5'
+        : (/^Pasc[0-4]/.test(dn) || (/^Pasc5/.test(dn) && dow < 4)) ? 'Pasch'
+        : ((/^Pasc5/.test(dn) && dow > 3) || /^Pasc6/.test(dn)) ? 'Asc'
+        : /^Pasc7/.test(dn) ? 'Spiritu'
+        : /Beata.*?Maria.*?Virg|Beatæ.*?Mariæ.*?Virg/i.test(rankTxt + ' ' + day.title) ? 'Maria'
+        : /^Commune\/C10/.test(rel) ? 'Maria'
+        : /^Commune\/C1$/.test((S.cal.ranks[day.winner] || [])[4] || '') || /^Commune\/C[234]b/.test((S.cal.ranks[day.winner] || [])[4] || '') ? 'Apostolis'
+        : dow === 0 ? 'Trinitate' : 'Communis';
       if (/^Commune\/C10/.test(rel)) prefParam = 'Veneratióne';
     }
     return { rel, m, comms, variants, requiem, passio, paschal, lent, ferial, gloria, credo, pref, prefParam, special: /Quad6-[56]/.test(rel) };

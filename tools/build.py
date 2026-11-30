@@ -122,21 +122,23 @@ def get_rank(rel):
     return [r[0], r[1], num, r[3]]
 
 
+PASCH = False   # vrai pendant la fabrication des variantes du temps pascal (commun « …p »)
+
+
 def commune_of(rel):
     f = load_file('Latin', rel) or {}
     rank = get_rank(rel)
     src = None
-    for ln in f.get('Rule', []):
-        m = re.match(r'^(ex|vide)\s+([\w/\-]+)', ln.strip(), re.I)
-        if m:
-            src = m.group(2)
-            break
-    if not src and rank and rank[3]:
+    # comme Divinum Officium (horascommon.pl, extract_common) : le commun vient du 4e champ du rang (résolu pour 1960)
+    if rank and rank[3]:
         m = re.match(r'^(ex|vide)\s+([\w/\-]+)', rank[3].strip(), re.I)
         if m:
             src = m.group(2)
     if src and '/' not in src:
-        src = 'Commune/' + src
+        # « vide C2a » → commun ; « vide Epi1-0a » → messe du temps
+        src = ('Commune/' + src) if re.match(r'^C\d', src) else ('Tempora/' + src)
+    if src and PASCH and re.match(r'^Commune/C\d', src) and os.path.exists(f'{DO}/horas/Latin/{src}p.txt'):
+        src = src + 'p'
     return src
 
 
@@ -167,15 +169,21 @@ def file_names(lang, rel):
 
 
 def get_sec(lang, rel, sec, depth=0):
+    # ordre de Divinum Officium (propers.pl) : la messe elle-même, puis son commun (« ex / vide »),
+    # puis, pour une férie, la messe du dimanche (Epi1 et Nat → Epi1-0a, Pent01 → Pent01-0a)
     lines = resolve_section(lang, rel, sec)
-    if lines is None and depth == 0:
-        m = re.match(r'^(Tempora/[A-Za-z]+\d+)-[1-6]\w*$', rel)
-        if m and os.path.exists(f'{LAT}/{m.group(1)}-0.txt'):
-            lines = get_sec(lang, m.group(1) + '-0', sec, depth + 1)
     if lines is None and depth < 3:
         com = commune_of(rel)
         if com and com != rel:
             lines = get_sec(lang, com, sec, depth + 1)
+    if lines is None and depth == 0:
+        m = re.match(r'^Tempora/([A-Za-z]+\d+)-[1-6]\w*$', rel)
+        if m:
+            name = m.group(1) + '-0'
+            if re.match(r'^(Epi1|Nat)', name): name = 'Epi1-0a'
+            if name.startswith('Pent01'): name = 'Pent01-0a'
+            if os.path.exists(f'{LAT}/Tempora/{name}.txt'):
+                lines = get_sec(lang, 'Tempora/' + name, sec, depth + 1)
     return lines
 
 
@@ -250,6 +258,71 @@ for rel in sorted(needed):
     masses[rel] = m
 print('masses', len(masses), 'missing', len(missing), missing[:20])
 
+# Oraisons composées (« @:Oratio Petri … @:Oratio Pauli » : 25 janv., 22 févr., 30 juin) : en 1960, les deux oraisons
+# sont dites (la seconde en commémoraison), seul le « Oremus » intermédiaire est omis.
+def raw_section(rel, sec):
+    for path in lang_paths('Latin', rel):
+        if os.path.exists(path):
+            txt = open(path, encoding='utf-8').read().replace('\r', '')
+            mm = re.search(r'^\[' + re.escape(sec) + r'\]\n(.*?)(?=^\[|\Z)', txt, re.S | re.M)
+            return mm.group(1) if mm else None
+    return None
+
+for rel, m in masses.items():
+    if not rel.startswith('Sancti/'):
+        continue
+    for s in ('Oratio', 'Secreta', 'Postcommunio'):
+        raw = raw_section(rel, s)
+        if not raw:
+            continue
+        refs = re.findall(r'^@:(' + s + r' \w+)\s*$', raw, re.M)
+        if len(refs) < 2:
+            continue
+        for code, lang in [('la', 'Latin')] + list(VLANGS.items()):
+            parts = []
+            for ref in refs:
+                lines = resolve_section(lang, rel, ref) or (resolve_section('Latin', rel, ref) if code != 'la' else None)
+                if lines:
+                    parts.append('\n'.join(expand_dollar(lines, lang)).strip())
+            if len(parts) == len(refs):
+                txt = '\n_\n'.join(parts)
+                if code == 'la':
+                    m['secs'][s] = txt
+                else:
+                    m['v'][code]['s'][s] = txt
+
+
+# temps pascal : un saint pris au commun utilise le commun pascal (« C2ap »…) → variante « <rel>P »
+pasch_n = 0
+for rel in sorted(needed):
+    if not re.match(r'^Sancti/0[3-6]-', rel) or rel not in masses:
+        continue
+    PASCH = False
+    c0 = commune_of(rel)
+    PASCH = True
+    c1 = commune_of(rel)
+    if c1 and c1 != c0:
+        _file_cache.clear() if '_file_cache' in globals() else None
+        m = build_mass(rel)
+        if m:
+            m['id'] = rel + 'P'
+            masses[rel + 'P'] = m
+            pasch_n += 1
+    PASCH = False
+print('variantes pascales', pasch_n)
+
+# règles des communs (pour le Gloria, le Credo et la préface)
+crules = {}
+for rel, m in list(masses.items()):
+    for paschal in (False, True):
+        PASCH = paschal
+        c = commune_of(rel[:-1] if rel.endswith('P') and rel[:-1] in masses else rel)
+        if c and c not in crules:
+            f = load_file('Latin', c) or {}
+            crules[c] = f.get('Rule', [])
+PASCH = False
+print('communs', len(crules))
+
 # dedupe ferias against their Sunday (decided on the Latin text)
 for rel, m in masses.items():
     mm = re.match(r'^(Tempora/[A-Za-z]+\d+)-[1-6]\w*$', rel)
@@ -292,7 +365,7 @@ for code in VLANGS:
               open(f'{OUT}/t_{code}.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 ranks = {rel: [m['rank'], m['title'], '', m['rule'], m['commune']] for rel, m in masses.items()}
 with open(f'{OUT}/calendar.json', 'w', encoding='utf-8') as f:
-    json.dump({'kal': calendar, 'transfers': transfers, 'tempora': tempora_subst, 'ranks': ranks,
+    json.dump({'kal': calendar, 'transfers': transfers, 'tempora': tempora_subst, 'ranks': ranks, 'crules': crules,
                'chunks': {rel: chunk_of(rel) for rel in masses}}, f, ensure_ascii=False, separators=(',', ':'))
 
 # ---------------- Ordinary of the Mass ----------------

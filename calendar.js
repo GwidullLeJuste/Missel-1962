@@ -276,17 +276,26 @@
     if (sanctoral) {
       winner = sfile;
       if (tfile && !dropTemp && snum < 7 && tnum >= (snum >= 5 ? 2.1 : 1.5)) commemorations.push(tfile);
-      else if (commemo[0]) commemorations.push(commemo[0]);
+      // 1960 : le dimanche est toujours commémoré, même devant une fête de Ire classe
+      else if (tfile && wd === 0 && /-0$|-0r$/.test(tfile)) commemorations.push(tfile);
+      // fête de IIIe classe : jusqu'à deux commémoraisons (la férie privilégiée puis un saint)
+      if (snum < 5 && commemo[0]) commemorations.push(commemo[0]);
+      else if (!commemorations.length && commemo[0]) commemorations.push(commemo[0]);
     } else {
       winner = tfile || sfile;
       if (sfile && !dropSaint && winner !== sfile) commemorations.push(sfile);
       commemorations = commemorations.concat(commemo.filter(f => f && f !== winner));
     }
     commemorations = commemorations.filter(f => exists(f) && f !== winner);
+    // pas de commémoraison : à la Vigile de Noël, de l'octave de Noël, ni d'un simple jour de férie (« Die … Januarii »)
+    if (/12-24/.test(winner)) commemorations = [];
+    // fête du Seigneur qui prend la place du dimanche (ex. Christ-Roi) : le dimanche n'est pas commémoré
+    if (/Festum Domini/i.test(((info(winner) || [])[3] || []).join(' '))) commemorations = commemorations.filter(f => !/^Tempora\/.*-0r?$/.test(f));
+    commemorations = commemorations.filter(f => !/^Tempora\/Nat\d/.test(f) && !/^Feria$/.test((rankOf(f) || [])[1] || ''));
     const wnum = (rankOf(winner) || [0, 0, 0])[2];
     // 1960 : nombre de commémoraisons limité
-    if (wnum >= 6) commemorations = commemorations.filter(f => /Tempora\/(Adv\d|Quad\d|093-)/.test(f)).slice(0, 1);
-    else if (wnum >= 5) commemorations = commemorations.slice(0, 1);
+    if (wnum >= 6) commemorations = commemorations.filter(f => /Tempora\/(Adv\d|Quad\d|093-)/.test(f) || (wd === 0 && /^Tempora\/.*-0r?$/.test(f))).slice(0, 1);
+    else if (wnum >= 5 || /^Tempora\/093-|Quattuor/.test(winner + ' ' + ((info(winner) || [])[1] || ''))) commemorations = commemorations.slice(0, 1);
     else commemorations = commemorations.slice(0, 2);
     // une simple commémoraison (rang ≤ 1.1) d'un saint ne se fait pas aux fériés majeures privilégiées
     const winfo = info(winner) || [];
