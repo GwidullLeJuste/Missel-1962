@@ -1523,19 +1523,20 @@
     chants: { t: 'Chants', h: 'Cantiques et chants de sortie', p: 'Bientôt ici : les cantiques et les chants de sortie, avec leurs paroles.', icon: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>' },
     prieres: { t: 'Prières', h: 'Prières usuelles', p: 'Bientôt ici : les prières usuelles, et les prières avant et après la communion.', icon: '<path d="M12 2.8c1.7 2 1.7 3.6 0 4.7-1.7-1.1-1.7-2.7 0-4.7zM12 7.5V10"/><rect x="8.5" y="10" width="7" height="11" rx="1.5"/><path d="M6 21h12"/>' },
   };
-  function animView() {
+  function animView(dir) {
     const v = $('#view');
-    v.classList.remove('vin'); void v.offsetWidth; v.classList.add('vin');
+    v.classList.remove('vin', 'vin-r', 'vin-l'); void v.offsetWidth; v.classList.add(dir > 0 ? 'vin-r' : dir < 0 ? 'vin-l' : 'vin');
   }
+  const SECT_ORDER = { chants: 0, messe: 1, prieres: 2 };
   function setSect(s) {
-    const same = s === S.sect;
+    const same = s === S.sect, dir = (SECT_ORDER[s] || 0) - (SECT_ORDER[S.sect] || 0);
     S.sect = s;
     document.body.dataset.sect = s;
     document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.sect === s)));
     window.scrollTo({ top: 0, behavior: same ? 'smooth' : 'auto' });
     Head.show();
     if (same) { if (s !== 'messe' && (S.libSel[s] || S.libCat[s])) { S.libSel[s] = null; S.libCat[s] = null; $('#q').value = ''; showLib(s); animView(); } return; }
-    animView();
+    animView(dir);
     closeDD();
     clearSearch(); $('#q').value = ''; $('#qn').textContent = ''; $('#qPrev').hidden = $('#qNext').hidden = true;
     $('#q').placeholder = s === 'chants' ? 'Rechercher un chant…' : s === 'prieres' ? 'Rechercher une prière…' : 'Rechercher…';
@@ -1752,11 +1753,11 @@
     document.documentElement.classList.add('noscroll');
   }
   function closeGuide() { const d = $('#guide'); if (d.close) d.close(); else { d.removeAttribute('open'); onGuideClosed(); } }
-  function onGuideClosed() { store('missel-guide', '1'); document.documentElement.classList.remove('noscroll'); }
+  function onGuideClosed() { store('missel-guide', '1'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll'); }
   $('#guide').addEventListener('close', onGuideClosed);
   $('#guideGo').onclick = closeGuide;
   $('#guideX').onclick = closeGuide;
-  $('#guideOpen').onclick = () => { toggleSheet(false); openGuide(false); };
+  $('#guideOpen').onclick = () => openGuide(false);
   $('#guideBody').addEventListener('click', e => {
     const a = e.target.closest('a[href^="#g"]'); if (!a) return;
     e.preventDefault();
@@ -1840,25 +1841,30 @@
   $('#today').onclick = () => go(new Date());
   $('#datePick').onchange = e => { const d = fromIso(e.target.value); if (d) go(d); };
   $('#dateBtn').onclick = e => { const i = $('#datePick'); if (e.target !== i && i.showPicker) { try { i.showPicker(); } catch (x) {} } };
-  // réglages : ouverture et fermeture animées (à la manière d'iOS)
-  function toggleSheet(open) {
-    const sh = $('#sheet'), g = $('#gear');
-    if (open === undefined) open = sh.hidden || sh.classList.contains('shut');
-    clearTimeout(sh._t);
-    g.setAttribute('aria-expanded', String(open));
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (open) {
-      sh.classList.add('shut'); sh.hidden = false;
-      void sh.offsetHeight;
-      sh.classList.remove('shut');
-      sh._t = setTimeout(setHeadH, 420);
-    } else {
-      sh.classList.add('shut');
-      sh._t = setTimeout(() => { sh.hidden = true; sh.classList.remove('shut'); setHeadH(); }, reduce ? 0 : 380);
-    }
-    setHeadH();
+  // réglages : une page à part qui glisse depuis la droite ; le geste « retour » du téléphone la ferme
+  function openSettings() {
+    const pg = $('#settings');
+    if (!pg.hidden && pg.classList.contains('open')) return;
+    clearTimeout(pg._t);
+    pg.hidden = false; void pg.offsetWidth; pg.classList.add('open');
+    $('#gear').setAttribute('aria-expanded', 'true');
+    document.documentElement.classList.add('noscroll');
+    try { history.pushState({ settings: 1 }, '', location.href); } catch (e) {}
   }
-  $('#gear').onclick = () => { Head.show(); toggleSheet(); };
+  function closeSettings(fromHistory) {
+    const pg = $('#settings');
+    if (pg.hidden) return;
+    pg.classList.remove('open');
+    $('#gear').setAttribute('aria-expanded', 'false');
+    document.documentElement.classList.remove('noscroll');
+    clearTimeout(pg._t);
+    pg._t = setTimeout(() => { pg.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 460);
+    if (!fromHistory && history.state && history.state.settings) { try { history.back(); } catch (e) {} }
+  }
+  window.addEventListener('popstate', () => { if (!$('#settings').hidden) closeSettings(true); });
+  $('#gear').onclick = () => openSettings();
+  $('#setBack').onclick = () => closeSettings();
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#settings').hidden && !document.querySelector('dialog[open]')) closeSettings(); });
   $('#optRub').onchange = e => { document.body.classList.toggle('no-rub', !e.target.checked); store('missel-rub', e.target.checked ? '1' : '0'); };
   $('#optCredo').onchange = e => { store('missel-credo', e.target.value); showView(); };
   $('#vlang').onchange = e => setVl(e.target.value);
@@ -1874,7 +1880,7 @@
   const Head = {
     el: document.querySelector('.top'), last: 0, until: 0,
     nav: document.querySelector('.tabs'),
-    hide() { if (!$('#sheet').hidden) return; this.el.classList.add('hide'); if (this.nav) this.nav.classList.add('hide'); },
+    hide() { this.el.classList.add('hide'); if (this.nav) this.nav.classList.add('hide'); },
     show() { this.el.classList.remove('hide'); if (this.nav) this.nav.classList.remove('hide'); },
     lock(ms) { this.until = Date.now() + ms; },
     onScroll() {
