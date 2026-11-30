@@ -115,12 +115,20 @@ button:active:not(:disabled) { transform: scale(.94); transition-duration: .08s;
   .spage-head { position: relative; padding-top: 20px; touch-action: none; cursor: grab; }
   .spage-head::before { content: ""; position: absolute; top: 7px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--ink-soft); opacity: .35; }
 }
+/* Chants et Prières : catégories, titres et textes apparaissent l'un après l'autre (court) */
+@keyframes riseIn { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+.libcat, .librow, .libnow button { animation: riseIn .24s var(--spring) both; animation-delay: calc(var(--i, 0) * 28ms); }
+.libback, .libgrp, .mcadd, .libhint { animation: riseIn .22s var(--spring) both; }
+body:is([data-sect="chants"], [data-sect="prieres"]):not(.lib-list) #view .part { animation: riseIn .28s var(--spring) both; animation-delay: 40ms; }
+body:is([data-sect="chants"], [data-sect="prieres"]):not(.lib-list) #view .prtoggle { animation: riseIn .26s var(--spring) both; animation-delay: 110ms; }
+body:is([data-sect="chants"], [data-sect="prieres"]):not(.lib-list) #view .part :is(.poly, .chant) { animation: riseIn .3s var(--spring) both; animation-delay: 90ms; }
+@media (prefers-reduced-motion: reduce) { .libcat, .librow, .libnow button, .libback, .libgrp, .mcadd, .libhint, #view .part, #view .prtoggle, #view .poly, #view .chant { animation: none !important; } }
 /* changement de section : le contenu glisse depuis la gauche ou la droite */
 html, body, main { touch-action: pan-y pinch-zoom; }
-#view.vin-r, #day.vin-r, .modebar.vin-r { animation: slideInR .42s var(--spring); }
-#view.vin-l, #day.vin-l, .modebar.vin-l { animation: slideInL .42s var(--spring); }
-@keyframes slideInR { from { opacity: 0; transform: translateX(70px); } to { opacity: 1; transform: none; } }
-@keyframes slideInL { from { opacity: 0; transform: translateX(-70px); } to { opacity: 1; transform: none; } }
+#view.vin-r, #day.vin-r, .modebar.vin-r { animation: slideInR .3s var(--spring); }
+#view.vin-l, #day.vin-l, .modebar.vin-l { animation: slideInL .3s var(--spring); }
+@keyframes slideInR { from { opacity: 0; transform: translateX(56px); } to { opacity: 1; transform: none; } }
+@keyframes slideInL { from { opacity: 0; transform: translateX(-56px); } to { opacity: 1; transform: none; } }
 #gear svg { transition: transform .45s var(--spring); }
 #gear[aria-expanded="true"] svg { transform: rotate(90deg); }
 /* menu des parties : s'ouvre depuis le bouton */
@@ -132,7 +140,7 @@ dialog[open]::backdrop { animation: fadeIn .3s ease; }
 @keyframes dlgIn { from { opacity: 0; transform: translateY(40px) scale(.97); } to { opacity: 1; transform: none; } }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 /* changement de page : apparition douce */
-#view.vin, #day.vin, .modebar.vin { animation: viewIn .38s var(--spring); }
+#view.vin, #day.vin, .modebar.vin { animation: viewIn .26s var(--spring); }
 @keyframes viewIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 /* interrupteurs : petit ressort */
 .prtoggle i::after { transition: transform .35s var(--bounce); }

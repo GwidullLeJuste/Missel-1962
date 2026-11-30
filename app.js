@@ -1725,7 +1725,7 @@
     // sans recherche : les catégories (quelques boutons) ; dans une catégorie : ses titres ; avec recherche : les résultats
     const q = normQ(($('#q').value || '').trim());
     const cat = S.libCat[kind];
-    const rows = list => '<div class="liblist">' + list.map(x => '<button class="librow" data-lib-open="' + esc(x.key) + '"><span class="lt">' + esc(x.title) + (x.now ? '<span class="nowtag">En ce moment</span>' : '') + '</span>' + (x.sub ? '<span class="ls">' + esc(x.sub) + '</span>' : '') + '</button>').join('') + '</div>';
+    const rows = list => '<div class="liblist">' + list.map((x, n) => '<button class="librow" style="--i:' + Math.min(n, 10) + '" data-lib-open="' + esc(x.key) + '"><span class="lt">' + esc(x.title) + (x.now ? '<span class="nowtag">En ce moment</span>' : '') + '</span>' + (x.sub ? '<span class="ls">' + esc(x.sub) + '</span>' : '') + '</button>').join('') + '</div>';
     h = '';
     if (q) {
       const shown = items.filter(x => normQ(x.title + ' ' + x.sub).includes(q)).concat(items.filter(x => !normQ(x.title + ' ' + x.sub).includes(q) && normQ(x.text).includes(q)));
@@ -1738,13 +1738,13 @@
         (list.length ? rows(list) : '<p class="libempty">Aucun cantique ajouté pour l’instant.</p>');
     } else {
       const now = items.filter(x => x.now);
-      if (now.length) h += '<h2 class="libgrp">En ce moment</h2><div class="libnow">' + now.map(x => '<button data-lib-open="' + esc(x.key) + '">' + esc(x.title) + '</button>').join('') + '</div>';
+      if (now.length) h += '<h2 class="libgrp">En ce moment</h2><div class="libnow">' + now.map((x, n) => '<button style="--i:' + n + '" data-lib-open="' + esc(x.key) + '">' + esc(x.title) + '</button>').join('') + '</div>';
       const cats = [];
       for (const x of items) if (!cats.includes(x.grp)) cats.push(x.grp);
       if (isCh && !cats.includes('Mes cantiques')) cats.unshift('Mes cantiques');
-      h += '<h2 class="libgrp">' + (isCh ? 'Catégories' : 'Prières') + '</h2><div class="libcats">' + cats.map(c => {
+      h += '<h2 class="libgrp">' + (isCh ? 'Catégories' : 'Prières') + '</h2><div class="libcats">' + cats.map((c, ci) => {
         const n = items.filter(x => x.grp === c).length;
-        return '<button class="libcat" data-lib-cat="' + esc(c) + '"><span>' + esc(c) + ' <b>' + n + '</b></span></button>';
+        return '<button class="libcat" style="--i:' + (ci + 2) + '" data-lib-cat="' + esc(c) + '"><span>' + esc(c) + ' <b>' + n + '</b></span></button>';
       }).join('') + '</div><p class="libnote libhint">Ou tapez un mot dans « Rechercher » en haut.</p>';
     }
     $('#view').innerHTML = h;
