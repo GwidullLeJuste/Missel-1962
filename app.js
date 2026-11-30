@@ -3,6 +3,9 @@
   'use strict';
   const $ = s => document.querySelector(s);
   const S = { cal: null, chants: null, ordo: null, chunks: {}, vchunks: {}, gab: {}, lang: 'both', vl: 'fr', titles: {}, date: null, variant: {}, renderId: 0 };
+  // éditeur de l'application : à compléter quand le nom (entreprise, association…) sera connu
+  const EDITEUR = { nom: '', forme: '', adresse: '', immatriculation: '', directeur: '', email: '' };
+  const BUG_URL = 'https://github.com/GwidullLeJuste/Missel-1962/issues/new';
   const VL = { fr: 'Français', en: 'English', it: 'Italiano', es: 'Español', pt: 'Português', pl: 'Polski', nl: 'Nederlands' };
   const dataVl = () => S.vl;
   const vlAttr = () => S.vl;
@@ -1791,6 +1794,90 @@
     mcSave(list.filter(x => x.id !== id));
     S.libSel.chants = null; S.libCat.chants = 'Mes cantiques'; window.scrollTo(0, 0); showChants();
   }
+
+  // ------------------------------------------------------------------ signaler un bug
+  function bugInfo() {
+    const v = (document.querySelector('script[src*="app.js"]') || {}).src || '';
+    const ver = (v.match(/[?&]v=([^&]+)/) || [])[1] || 'dev';
+    return [
+      'Version : ' + ver,
+      'Section : ' + S.sect + (S.sect === 'messe' ? ' (' + S.view + ', ' + (S.date ? iso(S.date) : '') + ')' : S.libSel[S.sect] ? ' (' + S.libSel[S.sect] + ')' : ''),
+      'Langue : ' + S.vl + ' · texte : ' + S.lang + ' · thème : ' + (store('missel-theme') || 'auto') + ' · style : ' + (store('missel-style') || 'glass'),
+      'Écran : ' + window.innerWidth + '×' + window.innerHeight + (matchMedia('(display-mode: standalone)').matches ? ' · app installée' : ' · navigateur'),
+      'Appareil : ' + navigator.userAgent
+    ].join('\n');
+  }
+  function bugReport() { return ($('#bugTxt').value || '').trim() + '\n\n---\n' + bugInfo(); }
+  $('#bugOpen').onclick = () => {
+    $('#bugInfo').textContent = 'version, section et date affichées, langue, thème, taille de l’écran et modèle d’appareil';
+    $('#bugWhere').textContent = EDITEUR.email ? 'Le rapport s’ouvrira dans votre messagerie, adressé à ' + EDITEUR.email + '.' : 'Le rapport s’ouvrira sur la page GitHub du projet (un compte GitHub est nécessaire). Vous pouvez aussi le copier.';
+    const d = $('#bugDlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  };
+  $('#bugCancel').onclick = () => $('#bugDlg').close();
+  $('#bugCopy').onclick = async () => {
+    try { await navigator.clipboard.writeText(bugReport()); $('#bugCopy').textContent = 'Copié ✓'; setTimeout(() => { $('#bugCopy').textContent = 'Copier'; }, 1600); }
+    catch (e) { alert(bugReport()); }
+  };
+  $('#bugForm').addEventListener('submit', e => {
+    e.preventDefault();
+    if (!($('#bugTxt').value || '').trim()) return;
+    const title = 'Bug : ' + $('#bugTxt').value.trim().split('\n')[0].slice(0, 70);
+    const url = EDITEUR.email
+      ? 'mailto:' + EDITEUR.email + '?subject=' + encodeURIComponent('[Missa est] ' + title) + '&body=' + encodeURIComponent(bugReport())
+      : BUG_URL + '?title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(bugReport());
+    window.open(url, '_blank');
+    $('#bugDlg').close(); $('#bugTxt').value = '';
+  });
+
+  // ------------------------------------------------------------------ mentions légales
+  function legalHTML() {
+    const v = x => x ? esc(x) : '<span class="todo">[à compléter]</span>';
+    const nom = EDITEUR.nom ? esc(EDITEUR.nom) : '<span class="todo">[nom de l’éditeur à compléter]</span>';
+    return `
+    <p class="g-lead">Informations prévues par la loi pour la confiance dans l’économie numérique (LCEN, art. 6) et par le Règlement général sur la protection des données (RGPD).</p>
+    <section><h3>Éditeur de l’application</h3><dl>
+      <dt>Nom</dt><dd>${v(EDITEUR.nom)}</dd>
+      <dt>Forme juridique</dt><dd>${v(EDITEUR.forme)}</dd>
+      <dt>Adresse</dt><dd>${v(EDITEUR.adresse)}</dd>
+      <dt>Immatriculation</dt><dd>${v(EDITEUR.immatriculation)} <small>(SIREN, RCS ou n° RNA)</small></dd>
+      <dt>Directeur de la publication</dt><dd>${v(EDITEUR.directeur)}</dd>
+      <dt>Contact</dt><dd>${v(EDITEUR.email)}</dd>
+    </dl></section>
+    <section><h3>Hébergement</h3>
+      <p>La version web est hébergée par <b>GitHub, Inc.</b> (service GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis — github.com.</p>
+      <p>Les versions pour téléphone sont distribuées par l’App Store (Apple Distribution International) et Google Play (Google Ireland Limited), selon leurs propres conditions.</p></section>
+    <section><h3>Données personnelles</h3>
+      <ul class="g-ul">
+        <li><b>Aucune donnée personnelle n’est collectée</b> par ${nom} : pas de compte, pas de publicité, pas de statistiques de fréquentation, pas de traceur.</li>
+        <li>Vos réglages, vos cantiques ajoutés (« Mes cantiques ») et votre fond d’écran sont enregistrés <b>uniquement sur votre appareil</b> (stockage local du navigateur ou de l’application). Ils ne sont jamais envoyés. Vous pouvez les effacer à tout moment en supprimant les données de l’application.</li>
+        <li><b>Signaler un bug</b> : rien n’est envoyé automatiquement. Si vous choisissez d’envoyer un rapport, il contient votre message et des informations techniques (version, section et date affichées, langue, thème, taille d’écran, modèle d’appareil). Il est transmis par votre messagerie ou par GitHub, selon votre choix, et sert seulement à corriger le problème.</li>
+        <li>Lors du premier chargement de la version web, l’hébergeur (GitHub) peut enregistrer des données techniques de connexion (adresse IP, date) dans ses journaux, selon sa propre politique de confidentialité.</li>
+        <li>Conformément au RGPD, vous disposez d’un droit d’accès, de rectification et d’effacement. Pour l’exercer : ${v(EDITEUR.email)}. Vous pouvez aussi saisir la CNIL (cnil.fr).</li>
+      </ul></section>
+    <section><h3>Cookies</h3><p>L’application n’utilise aucun cookie.</p></section>
+    <section><h3>Propriété intellectuelle et licences</h3>
+      <p>L’application (code, mise en page, traductions et textes rédigés pour elle) est éditée par ${nom}. Elle s’appuie sur des œuvres libres, utilisées selon leurs licences :</p>
+      <ul class="g-ul">
+        <li><b>Textes du missel, calendrier et traductions</b> : projet Divinum Officium, licence MIT.</li>
+        <li><b>Partitions grégoriennes</b> : transcriptions GregoBase réunies par le projet jgabc, domaine public (Unlicense) ; gravure par Exsurge (licence MIT).</li>
+        <li><b>Partitions à plusieurs voix</b> : Mutopia Project, domaine public (Tantum ergo de Haydn, Adeste fideles, Minuit chrétiens d’Adam), gravées avec LilyPond (polices sous licence SIL OFL).</li>
+        <li><b>Ave Maria de Lourdes</b> : mélodie populaire, domaine public.</li>
+        <li><b>Cantiques français</b> : textes anciens du domaine public.</li>
+        <li><b>Export PDF</b> : pdfmake, licence MIT.</li>
+        <li><b>Polices</b> : EB Garamond, Alegreya Sans SC, Crimson Text — SIL Open Font License 1.1.</li>
+      </ul></section>
+    <section><h3>Responsabilité</h3>
+      <p>Les textes liturgiques et les traductions sont proposés pour la prière et l’étude personnelles. Malgré le soin apporté, des erreurs peuvent subsister : en cas de doute, le missel imprimé fait foi. Merci de signaler toute erreur avec le bouton « Signaler un bug ».</p>
+      <p>Les cantiques ajoutés dans « Mes cantiques » restent sous la responsabilité de l’utilisateur, pour son usage personnel.</p></section>
+    <section><h3>Droit applicable</h3><p>Les présentes mentions sont soumises au droit français.</p></section>`;
+  }
+  $('#legalOpen').onclick = () => {
+    $('#legalBody').innerHTML = legalHTML();
+    const d = $('#legal'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    $('#legalBody').scrollTop = 0;
+  };
+  $('#legalX').onclick = () => $('#legal').close();
+  $('#legalGo').onclick = () => $('#legal').close();
 
   // ------------------------------------------------------------------ guide pour débuter (ouvert à la première visite, puis depuis les réglages)
   function openGuide(first) {
