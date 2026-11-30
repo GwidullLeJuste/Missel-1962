@@ -177,6 +177,12 @@
     return trank ? trank[2] : 0;
   }
 
+  // fêtes blanches de Ire classe : affichées en doré (choix de Ludwig).
+  // Restent en blanc : Noël, l'octave de Noël (1er janvier), l'Épiphanie et le Jeudi saint.
+  function goldIf(color, num, title) {
+    const keepWhite = /C(œ|oe|e)na Domini|Nativitat(e|is) Domini|Octav(a|æ|ae) Nativitatis|Epiphani/i.test(title || '');
+    return color === 'blanc' && num >= 6 && !keepWhite ? 'or' : color;
+  }
   function computeDay(date) {
     const d = date.getDate(), m = date.getMonth() + 1, y = date.getFullYear();
     const wd = dow(d, m, y);
@@ -306,7 +312,7 @@
       winner, commemorations,
       rank: wnum, classe: classOf(wnum, wtitle, winner, d, m),
       title: wtitle, titleFr: winfo[2] || '',
-      color: liturgicalColor(wtitle + ' ' + (isSatBVM ? 'Beatæ Mariæ' : '')),
+      color: goldIf(liturgicalColor(wtitle + ' ' + (isSatBVM ? 'Beatæ Mariæ' : '')), wnum, wtitle),
       temporal: tfile, sanctoral: sfile,
       sunday: wd === 0,
     };

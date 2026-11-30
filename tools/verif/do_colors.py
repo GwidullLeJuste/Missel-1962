@@ -14,6 +14,6 @@ days=[dt.date(2026,11,29)+dt.timedelta(i) for i in range(364)]
 with ThreadPoolExecutor(8) as ex: R=list(ex.map(one,days))
 AP={x['date']:x for x in json.load(open(os.path.dirname(os.path.abspath(__file__))+'/app_days.json'))}
 M={'black':'blanc','blue':'blanc','red':'rouge','purple':'violet','green':'vert','deeppink':'rose','grey':'noir'}
-bad=[(r['date'],r['color'],r['title'],AP[r['date']]['color']) for r in R if M.get(r['color'])!=AP[r['date']]['color']]
+bad=[(r['date'],r['color'],r['title'],AP[r['date']]['color']) for r in R if M.get(r['color'])!=AP[r['date']]['color'].replace('or','blanc')]
 for b in bad: print(*b)
 print('jours comparés :',len(R),'· écarts de couleur :',len(bad))
