@@ -63,7 +63,7 @@ Dossier de développement dans la session Claude : `/home/user/missel` (page art
 - Interface mobile d'abord : marge latérale de 16 px, pas de défilement horizontal, `font-size` ≥ 16 px sur les champs (sinon iOS zoome).
 - Rubriques affichées dans la langue du lecteur, jamais en latin seul. Écrire « Credo », jamais « Profession de foi ».
 - Toute ressource doit être locale (hors ligne). Les scripts sont versionnés par `?v=hash` (fait par le build).
-- Après un changement de la page ou d'`app.js` : **toujours relancer** `python3 tools/build_standalone.py src-page.html`.
+- Après un changement de la page ou d'`app.js` : **toujours relancer** `python3 tools/build_standalone.py src-page.html`. Le numéro de version (`sw.js`) se calcule sur `app.js`, `calendar.js`, `exsurge.min.js` **et toute la page, styles compris** : un simple changement de CSS met donc bien l'app à jour sur les téléphones.
 - Messages de commit en français, décrivant le changement pour l'utilisateur.
 
 ## Commandes
