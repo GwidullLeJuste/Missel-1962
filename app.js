@@ -1148,7 +1148,7 @@
     S.lang = l;
     document.body.classList.remove('lang-la', 'lang-fr', 'lang-both');
     document.body.classList.add('lang-' + l);
-    document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
+    document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
     store('missel-lang', l);
     if (rerender && S.ctx) showView();
   }
@@ -1364,6 +1364,14 @@
 
   // thème : auto (celui du téléphone / de Claude), clair ou sombre
   const hostTheme = document.documentElement.getAttribute('data-theme');
+  // style « verre » (par défaut) ou « classique »
+  function setStyle(v) {
+    v = v === 'classic' ? 'classic' : 'glass';
+    store('missel-style', v);
+    document.body.classList.toggle('classic', v === 'classic');
+    document.querySelectorAll('[data-style-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.styleSet === v)));
+  }
+  setStyle(store('missel-style') || 'glass');
   function setTheme(t) {
     if (!['auto', 'light', 'dark'].includes(t)) t = 'auto';
     store('missel-theme', t);
@@ -1755,6 +1763,7 @@
     if (t.id === 'pdfBtn') { $('#pdfChoice').hidden = true; exportPDF(); return; }
     if (t.dataset.pdf) { pdfAction(t.dataset.pdf); return; }
     if (t.dataset.themeSet) { setTheme(t.dataset.themeSet); return; }
+    if (t.dataset.styleSet) { setStyle(t.dataset.styleSet); return; }
     if (t.dataset.mode) { setMode(t.dataset.mode, true); return; }
     if (t.dataset.libOpen) { openLib(t.dataset.libOpen); return; }
     if (t.dataset.libBack) { backLib(); return; }
