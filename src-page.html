@@ -357,6 +357,13 @@ main { padding-block: 14px calc(130px + var(--pl-h, 0px)); }
 .upd-scrim.out { animation: fadeOut .22s ease both; }
 @keyframes fadeOut { to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .upd-scrim, .upd-card, .upd-scrim.out { animation: none; } }
+/* style Classique (plat) : fond transparent, fenêtre unie à fin contour, sans ombre ni flou */
+body.classic .upd-scrim { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.classic .upd-card { border-radius: 12px; box-shadow: none; border: 1px solid var(--acc); background: var(--sheet); padding: 24px 22px 20px; }
+body.classic .upd-ic { width: 52px; height: 52px; background: transparent; border: 2px solid var(--acc); }
+body.classic .upd-ic svg { width: 28px; height: 28px; }
+body.classic .upd-card h2 { font-size: 20px; }
+body.classic .upd-ok { border-radius: 10px; }
 .indulg { margin-top: 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--acc-soft); padding: 0 14px; }
 .indulg summary { cursor: pointer; padding: 10px 0; font-weight: 600; color: var(--acc); }
 .indulg p, .indulg li { font-size: 16px; line-height: 1.45; margin: 0 0 8px; }
