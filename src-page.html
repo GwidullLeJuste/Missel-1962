@@ -199,7 +199,8 @@ body.lib-list[data-sect="chants"] .libgrp, body.lib-list[data-sect="prieres"] .l
 .libcat:active { background: var(--acc-soft); }
 .libhint { text-align: center; margin-top: 12px; font-size: 15px; }
 .libnow { display: flex; flex-wrap: wrap; gap: 6px; }
-.libnow button { border: 0; background: var(--acc); color: var(--acc-ink); border-radius: 999px; padding: 7px 14px; font: inherit; font-size: 16px; cursor: pointer; }
+.libnow button { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--sheet); color: var(--ink); border-radius: 999px; padding: 7px 14px; font: inherit; font-size: 16px; cursor: pointer; }
+.libnow button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--acc); flex: none; }
 .libempty { color: var(--ink-soft); text-align: center; padding: 30px 10px; }
 .poly { margin: 12px 0; padding: 10px 0 4px; border-top: 1px dashed var(--line); }
 .poly-h { font-family: var(--caps); font-size: 14px; letter-spacing: .04em; color: var(--acc); margin-bottom: 8px; }
