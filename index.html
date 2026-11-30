@@ -676,9 +676,28 @@ body:not(.classic) .prtoggle:active input:checked + i::after, body:not(.classic)
 body:not(.classic) .sheet-in label.ck input { -webkit-appearance: none; appearance: none; position: relative; flex: none; margin: 0; cursor: pointer; }
 body:not(.classic) .sheet-in label.ck { align-items: center; justify-content: space-between; }
 body:not(.classic) .sheet-in label.ck input { order: 2; }
-/* fenêtre « Mise à jour installée » en verre dépoli */
-body:not(.classic) .upd-card { background: var(--glass-strong); border-color: var(--glass-edge); -webkit-backdrop-filter: blur(26px) saturate(1.8); backdrop-filter: blur(26px) saturate(1.8); box-shadow: inset 0 1px 0 var(--glass-hi), 0 24px 60px rgba(0,0,0,.3); }
-body:not(.classic) .upd-ic { background: color-mix(in srgb, var(--acc) 18%, transparent); box-shadow: inset 0 1px 0 var(--glass-hi); }
+/* fenêtre « Mise à jour installée » en vrai verre : plaque transparente qui floute seulement ce qui est derrière elle.
+   Le voile ne doit avoir ni flou ni animation d'opacité, sinon le flou de la fenêtre ne marche pas. */
+:root { --upd-a: rgba(255,255,255,.42); --upd-b: rgba(255,255,255,.14); --upd-edge: rgba(255,255,255,.55); --upd-hi: rgba(255,255,255,.85); --upd-shine: rgba(255,255,255,.45); --upd-ic: rgba(255,255,255,.35); --upd-ic-edge: rgba(255,255,255,.6); --upd-veil: rgba(0,0,0,.14); }
+:root[data-theme="dark"] { --upd-a: rgba(255,255,255,.16); --upd-b: rgba(255,255,255,.04); --upd-edge: rgba(255,255,255,.18); --upd-hi: rgba(255,255,255,.28); --upd-shine: rgba(255,255,255,.14); --upd-ic: rgba(255,255,255,.08); --upd-ic-edge: rgba(255,255,255,.18); --upd-veil: rgba(0,0,0,.25); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --upd-a: rgba(255,255,255,.16); --upd-b: rgba(255,255,255,.04); --upd-edge: rgba(255,255,255,.18); --upd-hi: rgba(255,255,255,.28); --upd-shine: rgba(255,255,255,.14); --upd-ic: rgba(255,255,255,.08); --upd-ic-edge: rgba(255,255,255,.18); --upd-veil: rgba(0,0,0,.25); } }
+body:not(.classic) .upd-scrim { background: var(--upd-veil); -webkit-backdrop-filter: none; backdrop-filter: none; animation: scrimIn .25s ease both; }
+@keyframes scrimIn { from { background: transparent; } }
+body:not(.classic) .upd-card {
+  position: relative; overflow: hidden;
+  background: linear-gradient(160deg, var(--upd-a), var(--upd-b)); border: 1px solid var(--upd-edge);
+  -webkit-backdrop-filter: blur(28px) saturate(2) brightness(1.05); backdrop-filter: blur(28px) saturate(2) brightness(1.05);
+  box-shadow: inset 0 1px 0 var(--upd-hi), 0 20px 50px rgba(0,0,0,.25);
+}
+body:not(.classic) .upd-card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(120% 60% at 20% 0%, var(--upd-shine), transparent 60%); }
+body:not(.classic) .upd-card > * { position: relative; }
+body:not(.classic) .upd-ic { background: var(--upd-ic); border: 1px solid var(--upd-ic-edge); box-shadow: inset 0 1px 0 var(--upd-hi), 0 4px 12px rgba(0,0,0,.08); }
+body:not(.classic) .upd-ok {
+  background: color-mix(in srgb, var(--acc) 78%, transparent); border: 1px solid rgba(255,255,255,.35);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 6px 16px color-mix(in srgb, var(--acc) 35%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(1.8); backdrop-filter: blur(10px) saturate(1.8);
+}
+@media (prefers-reduced-transparency: reduce) { body:not(.classic) .upd-card { background: var(--sheet); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 /* le contenu des partitions garde un fond net pour la lisibilité */
 body:not(.classic) .poly-img { box-shadow: 0 1px 0 var(--glass-hi); }
 @media (prefers-reduced-transparency: reduce) {
@@ -1018,9 +1037,9 @@ body.classic .wprow, body.classic .wpnote { opacity: .5; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=69b253af6b"></script>
-<script src="./calendar.js?v=69b253af6b"></script>
-<script src="./app.js?v=69b253af6b"></script>
+<script src="./exsurge.min.js?v=62441d0078"></script>
+<script src="./calendar.js?v=62441d0078"></script>
+<script src="./app.js?v=62441d0078"></script>
 
 <script>
 if ('serviceWorker' in navigator) {
