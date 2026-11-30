@@ -19,6 +19,9 @@ PIECES = {
                     'mid': '367/adeste.mid', 'svg': '367/adeste-app.svg',
                     # deux portées : soprano + alto en haut, ténor + basse en bas (accords à séparer)
                     'voices': [('Soprano', [0], 0, 'haut'), ('Alto', [0], 0, 'bas'), ('Ténor', [1], 0, 'haut'), ('Basse', [1], 0, 'bas')]},
+    'lourdes-melodie': {'t': 'Ave Maria de Lourdes — mélodie', 'credit': 'Mélodie populaire (domaine public), relevée d’après le recueil du diocèse de Mende · mélodie seule',
+                        'mid': 'lourdes/ave_lourdes-app.midi', 'svg': 'lourdes/ave_lourdes-app.svg',
+                        'voices': [('Mélodie', [0], 0)]},
     'adam-minuit': {'t': 'Minuit, chrétiens — Adolphe Adam', 'credit': 'A. Adam (1803–1856), paroles de P. Cappeau · édition Mutopia n° 640, domaine public',
                     'mid': '640/minuit_chretiens.mid', 'svg': '640/minuit_chretiens-app.svg',
                     'voices': [('Chant', [1], 0), ('Piano', [2, 3], 0)]},

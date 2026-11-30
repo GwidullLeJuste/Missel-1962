@@ -96,6 +96,42 @@ button, select, input { font: inherit; color: inherit; }
 .qn { font-family: var(--caps); font-size: 13px; color: var(--ink-soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .qb { border: 0; background: var(--acc-soft); color: var(--acc); border-radius: 8px; width: 30px; height: 28px; cursor: pointer; font-size: 15px; flex: none; }
 .ddlist[hidden], .ddbtn[hidden] { display: none; }
+/* ---------- animations à la manière d'iOS (ressort doux, appui qui s'enfonce) ---------- */
+:root { --spring: cubic-bezier(.32, .72, 0, 1); --bounce: cubic-bezier(.34, 1.56, .64, 1); }
+button, .librow, .libcat, label.prtoggle { -webkit-tap-highlight-color: transparent; }
+button { transition: transform .22s var(--spring), background-color .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease; }
+button:active:not(:disabled) { transform: scale(.94); transition-duration: .08s; }
+.librow:active, .libcat:active, .mcadd:active, .guidebtn:active { transform: scale(.975); }
+.tabs button:active { transform: scale(.9); }
+.tabs button[aria-selected="true"] svg { animation: tabPop .45s var(--bounce); }
+@keyframes tabPop { 0% { transform: scale(.7); } 100% { transform: scale(1); } }
+/* réglages : la carte s'agrandit en douceur, l'icône tourne */
+.sheet[hidden] { display: none; }
+.sheet { display: grid; grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows .42s var(--spring), opacity .28s ease; }
+.sheet > .sheet-in { overflow: hidden; min-height: 0; transition: transform .42s var(--spring); }
+.sheet.shut { grid-template-rows: 0fr; opacity: 0; }
+.sheet.shut > .sheet-in { transform: translateY(-10px) scale(.985); }
+#gear svg { transition: transform .45s var(--spring); }
+#gear[aria-expanded="true"] svg { transform: rotate(90deg); }
+/* menu des parties : s'ouvre depuis le bouton */
+.ddlist:not([hidden]) { animation: popIn .32s var(--spring); transform-origin: top left; }
+@keyframes popIn { from { opacity: 0; transform: scale(.92) translateY(-6px); } to { opacity: 1; transform: none; } }
+/* fenêtres (guide, cantique) : montent depuis le bas */
+dialog[open] { animation: dlgIn .45s var(--spring); }
+dialog[open]::backdrop { animation: fadeIn .3s ease; }
+@keyframes dlgIn { from { opacity: 0; transform: translateY(40px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+/* changement de page : apparition douce */
+#view.vin { animation: viewIn .38s var(--spring); }
+@keyframes viewIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+/* interrupteurs : petit ressort */
+.prtoggle i::after { transition: transform .35s var(--bounce); }
+@media (prefers-reduced-motion: reduce) {
+  button, .sheet, .sheet > .sheet-in, #gear svg { transition: none !important; }
+  .ddlist:not([hidden]), dialog[open], dialog[open]::backdrop, #view.vin, .tabs button[aria-selected="true"] svg { animation: none !important; }
+  button:active:not(:disabled) { transform: none; }
+}
+
 body:not([data-sect="messe"]) main > footer { display: none; }
 /* sections : Chants | Messe | Prières */
 .vseg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 0 10px 8px; padding: 4px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line); }
@@ -755,9 +791,9 @@ footer a { color: var(--acc); }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=abca151723"></script>
-<script src="./calendar.js?v=abca151723"></script>
-<script src="./app.js?v=abca151723"></script>
+<script src="./exsurge.min.js?v=a55eece0e2"></script>
+<script src="./calendar.js?v=a55eece0e2"></script>
+<script src="./app.js?v=a55eece0e2"></script>
 
 <script>
 if ('serviceWorker' in navigator) {

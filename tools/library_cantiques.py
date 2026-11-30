@@ -25,7 +25,7 @@ CANTIQUES = [
   'c': [['Minuit, chrétiens, c’est l’heure solennelle', 'Où l’Homme-Dieu descendit jusqu’à nous,', 'Pour effacer la tache originelle', 'Et de son Père arrêter le courroux.', 'Le monde entier tressaille d’espérance', 'À cette nuit qui lui donne un Sauveur.', 'Peuple, à genoux, attends ta délivrance !', 'Noël ! Noël ! Voici le Rédempteur !'],
         ['De notre foi que la lumière ardente', 'Nous guide tous au berceau de l’Enfant,', 'Comme autrefois une étoile brillante', 'Y conduisit les chefs de l’Orient.', 'Le Roi des rois naît dans une humble crèche :', 'Puissants du jour, fiers de votre grandeur,', 'À votre orgueil, c’est de là qu’un Dieu prêche.', 'Courbez vos fronts devant le Rédempteur !'],
         ['Le Rédempteur a brisé toute entrave :', 'La terre est libre et le ciel est ouvert.', 'Il voit un frère où n’était qu’un esclave ;', 'L’amour unit ceux qu’enchaînait le fer.', 'Qui lui dira notre reconnaissance ?', 'C’est pour nous tous qu’il naît, qu’il souffre et meurt.', 'Peuple, debout ! Chante ta délivrance !', 'Noël ! Noël ! Chantons le Rédempteur !']]},
- {'key': 'avelourdes', 't': 'Ave Maria de Lourdes', 'when': 'À la Vierge', 'src': 'Cantique de Lourdes, XIXe siècle',
+ {'key': 'avelourdes', 'poly': ['lourdes-melodie'], 't': 'Ave Maria de Lourdes', 'when': 'À la Vierge', 'src': 'Cantique de Lourdes, XIXe siècle',
   'r': ['Ave, ave, ave Maria !', 'Ave, ave, ave Maria !'],
   'c': [['Les saints et les anges', 'En chœurs glorieux', 'Chantent vos louanges,', 'Ô Reine des cieux.'],
         ['Devant votre image,', 'Voyez vos enfants ;', 'Agréez l’hommage', 'De leurs cœurs aimants.'],

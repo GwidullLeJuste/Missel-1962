@@ -479,7 +479,7 @@
       this.unlock();
       this.stop();
       this.box = box; this.events = []; this.poly = { piece, voice };
-      this.title = piece.t + ' — ' + (voice < 0 ? 'toutes les voix' : piece.voices[voice].name);
+      this.title = piece.voices.length === 1 ? piece.t : piece.t + ' — ' + (voice < 0 ? 'toutes les voix' : piece.voices[voice].name);
       $('#player').hidden = false;
       const pb = box.querySelector('[data-act=play]');
       pb.classList.add('playing'); pb.lastChild.textContent = 'Arrêter';
@@ -1486,6 +1486,10 @@
     chants: { t: 'Chants', h: 'Cantiques et chants de sortie', p: 'Bientôt ici : les cantiques et les chants de sortie, avec leurs paroles.', icon: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>' },
     prieres: { t: 'Prières', h: 'Prières usuelles', p: 'Bientôt ici : les prières usuelles, et les prières avant et après la communion.', icon: '<path d="M12 2.8c1.7 2 1.7 3.6 0 4.7-1.7-1.1-1.7-2.7 0-4.7zM12 7.5V10"/><rect x="8.5" y="10" width="7" height="11" rx="1.5"/><path d="M6 21h12"/>' },
   };
+  function animView() {
+    const v = $('#view');
+    v.classList.remove('vin'); void v.offsetWidth; v.classList.add('vin');
+  }
   function setSect(s) {
     const same = s === S.sect;
     S.sect = s;
@@ -1493,7 +1497,8 @@
     document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.sect === s)));
     window.scrollTo({ top: 0, behavior: same ? 'smooth' : 'auto' });
     Head.show();
-    if (same) { if (s !== 'messe' && (S.libSel[s] || S.libCat[s])) { S.libSel[s] = null; S.libCat[s] = null; $('#q').value = ''; showLib(s); } return; }
+    if (same) { if (s !== 'messe' && (S.libSel[s] || S.libCat[s])) { S.libSel[s] = null; S.libCat[s] = null; $('#q').value = ''; showLib(s); animView(); } return; }
+    animView();
     closeDD();
     clearSearch(); $('#q').value = ''; $('#qn').textContent = ''; $('#qPrev').hidden = $('#qNext').hidden = true;
     $('#q').placeholder = s === 'chants' ? 'Rechercher un chant…' : s === 'prieres' ? 'Rechercher une prière…' : 'Rechercher…';
@@ -1567,9 +1572,10 @@
     return keys.map(k => {
       const pc = S.polyData[k]; if (!pc) return '';
       const sel = S.polyVoice[k] !== undefined ? S.polyVoice[k] : -1;
-      return '<div class="poly" data-poly="' + esc(k) + '"><div class="poly-h">Plusieurs voix · ' + esc(pc.t) + '</div>' +
-        '<div class="poly-v" role="group" aria-label="Voix">' + ['Toutes'].concat(pc.voices.map(v => v.name)).map((n, i) => '<button data-pvoice="' + (i - 1) + '" aria-pressed="' + (sel === i - 1) + '">' + esc(n) + '</button>').join('') + '</div>' +
-        '<div class="chant-bar"><button class="play" data-act="play">' + PLAY_SVG + '<span>Jouer la partition</span></button><span class="chant-name">' + (sel < 0 ? 'Toutes les voix' : esc(pc.voices[sel].name) + ' en avant, les autres doucement') + '</span></div>' +
+      const one = pc.voices.length === 1;
+      return '<div class="poly" data-poly="' + esc(k) + '"><div class="poly-h">' + (one ? 'Partition' : 'Plusieurs voix') + ' · ' + esc(pc.t) + '</div>' +
+        (one ? '' : '<div class="poly-v" role="group" aria-label="Voix">' + ['Toutes'].concat(pc.voices.map(v => v.name)).map((n, i) => '<button data-pvoice="' + (i - 1) + '" aria-pressed="' + (sel === i - 1) + '">' + esc(n) + '</button>').join('') + '</div>') +
+        '<div class="chant-bar"><button class="play" data-act="play">' + PLAY_SVG + '<span>Jouer la partition</span></button><span class="chant-name">' + (one ? 'Mélodie seule' : sel < 0 ? 'Toutes les voix' : esc(pc.voices[sel].name) + ' en avant, les autres doucement') + '</span></div>' +
         '<img class="poly-img" src="' + esc(pc.svg) + '" alt="Partition : ' + esc(pc.t) + '" loading="lazy">' +
         '<p class="cantsrc">' + esc(pc.credit) + '</p></div>';
     }).join('');
@@ -1659,9 +1665,9 @@
     afterView();
     setHeadH();
   }
-  function openLib(key) { S.libSel[S.sect] = key; window.scrollTo(0, 0); Head.show(); showLib(S.sect); }
-  function setLibCat(c) { S.libCat[S.sect] = c || null; S.libSel[S.sect] = null; window.scrollTo(0, 0); Head.show(); showLib(S.sect); }
-  function backLib() { S.libSel[S.sect] = null; window.scrollTo(0, 0); Head.show(); showLib(S.sect); }
+  function openLib(key) { animView(); S.libSel[S.sect] = key; window.scrollTo(0, 0); Head.show(); showLib(S.sect); }
+  function setLibCat(c) { animView(); S.libCat[S.sect] = c || null; S.libSel[S.sect] = null; window.scrollTo(0, 0); Head.show(); showLib(S.sect); }
+  function backLib() { animView(); S.libSel[S.sect] = null; window.scrollTo(0, 0); Head.show(); showLib(S.sect); }
 
   // ------------------------------------------------------------------ « Mes cantiques » : gardés seulement sur ce téléphone (localStorage)
   const MC_KEY = 'missel-mescantiques';
@@ -1713,7 +1719,7 @@
   $('#guide').addEventListener('close', onGuideClosed);
   $('#guideGo').onclick = closeGuide;
   $('#guideX').onclick = closeGuide;
-  $('#guideOpen').onclick = () => { $('#sheet').hidden = true; $('#gear').setAttribute('aria-expanded', 'false'); setHeadH(); openGuide(false); };
+  $('#guideOpen').onclick = () => { toggleSheet(false); openGuide(false); };
   $('#guideBody').addEventListener('click', e => {
     const a = e.target.closest('a[href^="#g"]'); if (!a) return;
     e.preventDefault();
@@ -1796,7 +1802,25 @@
   $('#today').onclick = () => go(new Date());
   $('#datePick').onchange = e => { const d = fromIso(e.target.value); if (d) go(d); };
   $('#dateBtn').onclick = e => { const i = $('#datePick'); if (e.target !== i && i.showPicker) { try { i.showPicker(); } catch (x) {} } };
-  $('#gear').onclick = () => { Head.show(); const sh = $('#sheet'); sh.hidden = !sh.hidden; $('#gear').setAttribute('aria-expanded', String(!sh.hidden)); setHeadH(); };
+  // réglages : ouverture et fermeture animées (à la manière d'iOS)
+  function toggleSheet(open) {
+    const sh = $('#sheet'), g = $('#gear');
+    if (open === undefined) open = sh.hidden || sh.classList.contains('shut');
+    clearTimeout(sh._t);
+    g.setAttribute('aria-expanded', String(open));
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (open) {
+      sh.classList.add('shut'); sh.hidden = false;
+      void sh.offsetHeight;
+      sh.classList.remove('shut');
+      sh._t = setTimeout(setHeadH, 420);
+    } else {
+      sh.classList.add('shut');
+      sh._t = setTimeout(() => { sh.hidden = true; sh.classList.remove('shut'); setHeadH(); }, reduce ? 0 : 380);
+    }
+    setHeadH();
+  }
+  $('#gear').onclick = () => { Head.show(); toggleSheet(); };
   $('#optRub').onchange = e => { document.body.classList.toggle('no-rub', !e.target.checked); store('missel-rub', e.target.checked ? '1' : '0'); };
   $('#optCredo').onchange = e => { store('missel-credo', e.target.value); showView(); };
   $('#vlang').onchange = e => setVl(e.target.value);
