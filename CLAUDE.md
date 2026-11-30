@@ -173,6 +173,12 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
 - Traduire le guide pour débutants dans les 6 autres langues (il est en français seulement).
 - Éventuellement : enregistrements réels (les audios Una Voce n'ont pas été intégrés).
 
+## Vérification du calendrier (Divinum Officium)
+
+- `tools/verif/` : `node app_days.js > app_days.json` puis `python3 verif_calendrier.py`. Le script **lit** (sans rien exécuter de Divinum Officium) les tables `Tabulae/Kalendaria` (chaîne 1570 → 1888 → 1906 → 1939 → 1954 → 1955 → 1960), `Tabulae/Transfer` (lettre dominicale + date de Pâques, lignes « 1960 ») et la section `[Rank]` de chaque messe, puis contrôle jour par jour : fêtes fixes connues, transferts de l’année, présence du saint du calendrier (fête ou commémoraison) sauf devant un jour plus fort, dimanches (seul un I classe, ou une fête du Seigneur de II classe, les remplace ; un saint de III/IV classe y est omis), classe affichée, couleur des dimanches.
+- **Résultat (30 nov. 2026)** : année liturgique 2026-2027 (29 nov. 2026 → 27 nov. 2027, 364 jours) : **0 écart**. Non couvert par ce contrôle : Gloria, Credo et textes de la messe (assemblés par `app.js`), car le programme Perl de Divinum Officium n’a pas pu être exécuté (refusé par la sécurité de l’environnement ; il faudrait la règle de permission `Bash(perl:*)`) et le site bloque les robots (Cloudflare).
+- Chemins des sources Divinum Officium en dur (scratchpad) dans `verif_calendrier.py` et `doparse.py`.
+
 ## Licences (état vérifié)
 
 | Ressource | Licence | Usage commercial |
