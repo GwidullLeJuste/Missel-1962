@@ -1523,11 +1523,59 @@
     chants: { t: 'Chants', h: 'Cantiques et chants de sortie', p: 'Bientôt ici : les cantiques et les chants de sortie, avec leurs paroles.', icon: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>' },
     prieres: { t: 'Prières', h: 'Prières usuelles', p: 'Bientôt ici : les prières usuelles, et les prières avant et après la communion.', icon: '<path d="M12 2.8c1.7 2 1.7 3.6 0 4.7-1.7-1.1-1.7-2.7 0-4.7zM12 7.5V10"/><rect x="8.5" y="10" width="7" height="11" rx="1.5"/><path d="M6 21h12"/>' },
   };
+  // les blocs de la page qui glissent ensemble (carte du jour, Partitions/Texte, contenu)
+  const slideEls = () => [$('#day'), document.querySelector('.modebar'), $('#view')].filter(Boolean);
   function animView(dir) {
-    const v = $('#view');
-    v.classList.remove('vin', 'vin-r', 'vin-l'); void v.offsetWidth; v.classList.add(dir > 0 ? 'vin-r' : dir < 0 ? 'vin-l' : 'vin');
+    const c = dir > 0 ? 'vin-r' : dir < 0 ? 'vin-l' : 'vin';
+    slideEls().forEach(v => { v.classList.remove('vin', 'vin-r', 'vin-l'); void v.offsetWidth; v.classList.add(c); });
   }
   const SECT_ORDER = { chants: 0, messe: 1, prieres: 2 };
+  // glisser l'écran vers la gauche ou la droite pour changer de section (le contenu suit le doigt)
+  (function () {
+    const SECTS_SEQ = ['chants', 'messe', 'prieres'];
+    const main = document.querySelector('main'), view = $('#view');
+    let sw = null;
+    const css = (k, v) => slideEls().forEach(el => { el.style[k] = v; });
+    const reset = () => { css('transition', ''); css('transform', ''); css('opacity', ''); };
+    document.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'touch') return;
+      if (e.target.closest('input, select, textarea, .poly-v, .ddlist, .player, dialog, .spage, .cal-grid, .top, .tabs, .tocside')) return;
+      sw = { x: e.clientX, y: e.clientY, t: performance.now(), dx: 0, mode: null, id: e.pointerId };
+    }, { passive: true });
+    window.addEventListener('pointermove', e => {
+      if (!sw || e.pointerId !== sw.id) return;
+      const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+      if (!sw.mode) {
+        if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          sw.mode = 'h'; slideEls().forEach(el => el.classList.remove('vin', 'vin-r', 'vin-l')); css('transition', 'none');
+          sw.x = e.clientX; // pas de saut au début du geste
+        } else if (Math.abs(dy) > 12) { sw = null; return; } else return;
+      }
+      const d = e.clientX - sw.x, i = SECT_ORDER[S.sect], target = d < 0 ? i + 1 : i - 1;
+      sw.ok = target >= 0 && target < SECTS_SEQ.length; sw.target = target;
+      sw.dx = sw.ok ? d : d * 0.22; // résistance au bout
+      css('transform', 'translateX(' + sw.dx + 'px)');
+      css('opacity', String(1 - Math.min(Math.abs(sw.dx) / window.innerWidth, 1) * 0.5));
+    }, { passive: true });
+    const end = e => {
+      if (!sw || e.pointerId !== sw.id) return;
+      const g = sw; sw = null;
+      if (g.mode !== 'h') return;
+      const dt = Math.max(1, performance.now() - g.t), v = Math.abs(g.dx) / dt, w = window.innerWidth;
+      if (e.type !== 'pointercancel' && g.ok && (Math.abs(g.dx) > w * 0.25 || (v > 0.45 && Math.abs(g.dx) > 40))) {
+        css('transition', 'transform .2s ease-in, opacity .2s ease-in');
+        css('transform', 'translateX(' + (g.dx < 0 ? -w * 0.55 : w * 0.55) + 'px)');
+        css('opacity', '0');
+        setTimeout(() => { css('transition', 'none'); reset(); setSect(SECTS_SEQ[g.target]); }, 190);
+      } else {
+        css('transition', 'transform .45s var(--bounce), opacity .3s ease');
+        css('transform', 'translateX(0)'); css('opacity', '1');
+        setTimeout(reset, 460);
+      }
+    };
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
+  })();
   function setSect(s) {
     const same = s === S.sect, dir = (SECT_ORDER[s] || 0) - (SECT_ORDER[S.sect] || 0);
     S.sect = s;
