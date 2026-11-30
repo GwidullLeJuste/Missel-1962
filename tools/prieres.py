@@ -6,6 +6,8 @@ Usage : python3 tools/prieres.py <dossier www de Divinum Officium> <dossier data
 import json, os, re, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from library_prayers import PRAYERS
+from library_chapelet import CHAPELET
+PRAYERS = [CHAPELET] + PRAYERS
 
 DO, OUT = sys.argv[1], sys.argv[2]
 LANGS = {'fr': 'Francais', 'en': 'English', 'it': 'Italiano', 'es': 'Espanol', 'pt': 'Portugues', 'pl': 'Polski', 'nl': 'Nederlands'}
@@ -35,7 +37,7 @@ for sec in PRAYERS:
         # dans le latin, les indications (lignes « ! ») sont en français : on les retire
         if la:
             la = [l for l in la if not l.startswith('!')]
-        items.append({'k': it['key'], 't': it['t'], 'lt': it.get('la_t', ''), 'la': la, 'tr': tr})
+        items.append({'k': it['key'], 't': it['t'], 'lt': it.get('la_t', ''), 'la': la, 'tr': tr, **({'days': it['days']} if it.get('days') else {})})
     out.append({'sec': sec['sec'], 'items': items})
 json.dump(out, open(f'{OUT}/prieres.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('prieres.json :', sum(len(s['items']) for s in out), 'prières')

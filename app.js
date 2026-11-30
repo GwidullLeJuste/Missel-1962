@@ -1680,7 +1680,7 @@
     const items = [];
     if (kind === 'prieres') {
       for (const g of data) for (const it of g.items)
-        items.push({ key: it.k, grp: g.sec, title: pick(it.t), sub: it.lt || '', text: flat(pick(it.tr)) + ' ' + flat(it.la), html: () => prayerHTML(it) });
+        items.push({ key: it.k, grp: g.sec, title: pick(it.t), sub: it.lt || '', now: Array.isArray(it.days) && it.days.includes(new Date().getDay()), text: flat(pick(it.tr)) + ' ' + flat(it.la), html: () => prayerHTML(it) });
       return items;
     }
     const now = chantSeasons(S.date || new Date());
