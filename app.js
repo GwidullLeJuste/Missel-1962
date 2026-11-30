@@ -1590,7 +1590,7 @@
     prieres: { t: 'Prières', h: 'Prières usuelles', p: 'Bientôt ici : les prières usuelles, et les prières avant et après la communion.', icon: '<path d="M12 2.8c1.7 2 1.7 3.6 0 4.7-1.7-1.1-1.7-2.7 0-4.7zM12 7.5V10"/><rect x="8.5" y="10" width="7" height="11" rx="1.5"/><path d="M6 21h12"/>' },
   };
   // les blocs de la page qui glissent ensemble (carte du jour, Partitions/Texte, contenu)
-  const slideEls = () => [$('#day'), document.querySelector('.modebar'), $('#view')].filter(Boolean);
+  const slideEls = () => [document.querySelector('.top'), $('#day'), document.querySelector('.modebar'), $('#view')].filter(Boolean);
   function animView(dir) {
     const c = dir > 0 ? 'vin-r' : dir < 0 ? 'vin-l' : 'vin';
     slideEls().forEach(v => { v.classList.remove('vin', 'vin-r', 'vin-l'); void v.offsetWidth; v.classList.add(c); });
