@@ -1602,7 +1602,9 @@
     const main = document.querySelector('main'), view = $('#view');
     let sw = null;
     const css = (k, v) => slideEls().forEach(el => { el.style[k] = v; });
-    const reset = () => { css('transition', ''); css('transform', ''); css('opacity', ''); };
+    // on remet la position sans transition, puis on rend la transition du CSS
+    // (sinon la barre du haut, qui a « transition: transform », revient en glissant : petit à-coup)
+    const reset = () => { css('transition', 'none'); css('transform', ''); css('opacity', ''); slideEls().forEach(el => void el.offsetWidth); css('transition', ''); };
     document.addEventListener('pointerdown', e => {
       if (e.pointerType !== 'touch') return;
       if (e.target.closest('input, select, textarea, .poly-v, .ddlist, .player, dialog, .spage, .cal-grid, .top, .tabs, .tocside')) return;
@@ -1630,7 +1632,9 @@
       const dt = Math.max(1, performance.now() - g.t), v = Math.abs(g.dx) / dt, w = window.innerWidth;
       if (e.type !== 'pointercancel' && g.ok && (Math.abs(g.dx) > w * 0.25 || (v > 0.45 && Math.abs(g.dx) > 40))) {
         css('transition', 'transform .2s ease-in, opacity .2s ease-in');
-        css('transform', 'translateX(' + (g.dx < 0 ? -w * 0.55 : w * 0.55) + 'px)');
+        // la page continue dans le sens du doigt (jamais de retour en arrière si on a glissé loin)
+        const out = Math.max(Math.abs(g.dx) + 32, w * 0.55);
+        css('transform', 'translateX(' + (g.dx < 0 ? -out : out) + 'px)');
         css('opacity', '0');
         setTimeout(() => { css('transition', 'none'); reset(); setSect(SECTS_SEQ[g.target]); }, 190);
       } else {
