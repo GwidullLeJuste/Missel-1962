@@ -1372,6 +1372,35 @@
     document.querySelectorAll('[data-style-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.styleSet === v)));
   }
   setStyle(store('missel-style') || 'glass');
+  // fond d'écran du style verre : image réduite (JPEG) gardée sur le téléphone
+  const WP_KEY = 'missel-wallpaper';
+  function applyWallpaper() {
+    const d = store(WP_KEY);
+    if (d) document.documentElement.style.setProperty('--wp', 'url("' + d + '")'); else document.documentElement.style.removeProperty('--wp');
+    document.body.classList.toggle('has-wp', !!d);
+    $('#wpDel').hidden = !d;
+    $('#wpLbl').textContent = d ? 'Changer d’image' : 'Choisir une image';
+  }
+  async function loadWallpaper(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = url; });
+      const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      let data = c.toDataURL('image/jpeg', 0.8);
+      if (data.length > 1500000) data = c.toDataURL('image/jpeg', 0.6);
+      store(WP_KEY, data);
+      if (store(WP_KEY) !== data) { alert('Cette image n’a pas pu être gardée sur le téléphone (stockage plein ou bloqué).'); return; }
+      if (document.body.classList.contains('classic')) setStyle('glass');
+      applyWallpaper();
+    } catch (e) { alert('Cette image n’a pas pu être ouverte.'); }
+    finally { URL.revokeObjectURL(url); }
+  }
+  $('#wpFile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (f) loadWallpaper(f); e.target.value = ''; });
+  $('#wpDel').addEventListener('click', () => { try { localStorage.removeItem(WP_KEY); } catch (e) {} applyWallpaper(); });
+  applyWallpaper();
   function setTheme(t) {
     if (!['auto', 'light', 'dark'].includes(t)) t = 'auto';
     store('missel-theme', t);
