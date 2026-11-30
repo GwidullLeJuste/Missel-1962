@@ -1999,29 +1999,29 @@
     if (!fromHistory && history.state && history.state.settings) { try { history.back(); } catch (e) {} }
   }
   $('#setScrim').onclick = () => closeSettings();
-  // téléphone : faire glisser la feuille des réglages vers le bas pour la fermer
+  // téléphone : la feuille des réglages descend du haut ; la remonter (poignée en bas) la ferme
   (function () {
     const pg = $('#settings'), sc = $('#setScrim'), phone = () => matchMedia('(max-width: 760px)').matches;
     let dg = null;
-    pg.querySelector('.spage-head').addEventListener('pointerdown', e => {
-      if (!phone() || e.target.closest('.spage-back')) return;
+    pg.querySelector('.spage-grip').addEventListener('pointerdown', e => {
+      if (!phone()) return;
       dg = { y: e.clientY, t: performance.now(), dy: 0, id: e.pointerId, on: false };
     });
     window.addEventListener('pointermove', e => {
       if (!dg || e.pointerId !== dg.id) return;
       const dy = e.clientY - dg.y;
       if (!dg.on) { if (Math.abs(dy) < 6) return; dg.on = true; pg.style.transition = 'none'; }
-      dg.dy = dy > 0 ? dy : dy * 0.15;
+      dg.dy = dy < 0 ? dy : dy * 0.15;
       pg.style.transform = 'translateY(' + dg.dy + 'px)';
-      sc.style.opacity = String(Math.max(0, 1 - dg.dy / pg.offsetHeight));
+      sc.style.opacity = String(Math.max(0, 1 + dg.dy / pg.offsetHeight));
     });
     const end = e => {
       if (!dg || e.pointerId !== dg.id) return;
       const g = dg; dg = null;
       if (!g.on) return;
-      const v = g.dy / Math.max(1, performance.now() - g.t);
-      if (g.dy > pg.offsetHeight * 0.22 || (v > 0.5 && g.dy > 40)) {
-        pg.style.transition = 'transform .32s ease-out'; pg.style.transform = 'translateY(105%)';
+      const v = -g.dy / Math.max(1, performance.now() - g.t);
+      if (-g.dy > pg.offsetHeight * 0.22 || (v > 0.5 && -g.dy > 40)) {
+        pg.style.transition = 'transform .3s ease-out'; pg.style.transform = 'translateY(-105%)';
         sc.style.opacity = '';
         closeSettings();
       } else {

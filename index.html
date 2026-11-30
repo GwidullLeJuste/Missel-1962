@@ -115,15 +115,17 @@ button:active:not(:disabled) { transform: scale(.94); transition-duration: .08s;
 .spage-back svg { width: 11px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .spage-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-bottom: max(20px, env(safe-area-inset-bottom, 0px)); }
 .spage-body .sheet-in { max-width: 640px; }
+.spage-grip { display: none; }
 .spage-scrim[hidden] { display: none; }
 .spage-scrim { position: fixed; inset: 0; z-index: 59; background: rgba(0, 0, 0, .38); opacity: 0; transition: opacity .35s ease; }
 .spage-scrim.show { opacity: 1; }
 /* téléphone : les réglages montent depuis le bas (feuille iOS) et se ferment en glissant vers le bas */
 @media (max-width: 760px) {
-  .spage { top: calc(env(safe-area-inset-top, 0px) + 12px); border-radius: 20px 20px 0 0; transform: translateY(105%); transition: transform .5s var(--spring); box-shadow: 0 -12px 40px rgba(0, 0, 0, .25); overflow: hidden; }
+  .spage { top: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); border-radius: 0 0 22px 22px; transform: translateY(-105%); transition: transform .45s var(--spring); box-shadow: 0 12px 40px rgba(0, 0, 0, .25); overflow: hidden; }
   .spage.open { transform: none; }
-  .spage-head { position: relative; padding-top: 20px; touch-action: none; cursor: grab; }
-  .spage-head::before { content: ""; position: absolute; top: 7px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--ink-soft); opacity: .35; }
+  .spage-body { padding-bottom: 8px; }
+  .spage-grip { display: block; flex: none; height: 30px; position: relative; touch-action: none; cursor: grab; }
+  .spage-grip::before { content: ""; position: absolute; top: 12px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--ink-soft); opacity: .4; }
 }
 /* Chants et Prières : catégories, titres et textes apparaissent l'un après l'autre (court) */
 @keyframes riseIn { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
@@ -713,6 +715,7 @@ body.classic .wprow, body.classic .wpnote { opacity: .5; }
       <button class="guidebtn" id="legalOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/></svg><span>Mentions légales<small>Éditeur, hébergement, licences, données personnelles</small></span></button>
     </div>
   </div>
+  <div class="spage-grip" aria-hidden="true"></div>
 </section>
 
 <main class="gut">
@@ -942,9 +945,9 @@ body.classic .wprow, body.classic .wpnote { opacity: .5; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=8b5c0c9145"></script>
-<script src="./calendar.js?v=8b5c0c9145"></script>
-<script src="./app.js?v=8b5c0c9145"></script>
+<script src="./exsurge.min.js?v=c1efcc3b30"></script>
+<script src="./calendar.js?v=c1efcc3b30"></script>
+<script src="./app.js?v=c1efcc3b30"></script>
 
 <script>
 if ('serviceWorker' in navigator) {
