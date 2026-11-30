@@ -1140,7 +1140,7 @@
     $('#dateLbl').textContent = cap(new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }).format(S.date).replace(/\./g, ''));
     const rs = document.documentElement.style;
     rs.setProperty('--lit', 'var(--lit-' + day.color + ')');
-    rs.setProperty('--acc', 'var(--lit-' + day.color + ')');
+    rs.setProperty('--acc', 'var(--acc-' + day.color + ', var(--lit-' + day.color + '))');
     rs.setProperty('--acc-soft', 'var(--soft-' + day.color + ')');
     const dIn = $('#day .day-in');
     dIn.innerHTML = '<div class="loading">Chargement de la messe…</div>';
@@ -1222,7 +1222,7 @@
 
   // ------------------------------------------------------------------ export PDF
   // couleurs foncées pour l'impression : contraste ≥ 7:1, gris foncé en noir et blanc
-  const PDF_COL = { violet: '#5b2c83', blanc: '#6e5210', rouge: '#9a1c1c', vert: '#1d5c35', rose: '#9c2f5a', noir: '#222222' };
+  const PDF_COL = { violet: '#5b2c83', blanc: '#55524c', rouge: '#9a1c1c', vert: '#1d5c35', rose: '#9c2f5a', noir: '#222222' };
   let RED = '#b0201f'; // remplacé par la couleur liturgique du jour à chaque export
   function loadScript(src) { return new Promise((ok, ko) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => ko(new Error(src)); document.head.appendChild(sc); }); }
   function b64(buf) { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }

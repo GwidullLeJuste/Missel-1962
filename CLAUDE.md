@@ -54,6 +54,7 @@ Dossier de développement dans la session Claude : `/home/user/missel` (page art
 ## Conventions de code
 
 - JavaScript vanilla, `const`/`let`, fonctions courtes, sélecteur `$()`. Le texte de l'interface est en français ; les titres de sections sont traduits par le dictionnaire `H` / `T()`.
+- **Couleur liturgique blanche = vrai blanc** (`--lit-blanc` : #ffffff en clair, #f4f1ea en sombre) pour la bande du jour, les pastilles et le calendrier (liseré gris pour qu’elle se voie). Les boutons et titres d’un jour blanc prennent `--acc-blanc` (gris neutre #6b665e en clair, blanc cassé en sombre), car du blanc sur fond clair serait illisible. Ne plus utiliser de doré pour le blanc (demande de Ludwig). PDF : gris foncé pour le blanc.
 - Couleurs uniquement par des variables CSS sur `:root` : `--acc`, `--acc-soft`, `--lit-<couleur>`, `--ink`, `--paper`, `--sheet`, `--line`. Elles sont redéfinies pour le mode sombre (`prefers-color-scheme` + `[data-theme]`).
 - Interface mobile d'abord : marge latérale de 16 px, pas de défilement horizontal, `font-size` ≥ 16 px sur les champs (sinon iOS zoome).
 - Rubriques affichées dans la langue du lecteur, jamais en latin seul. Écrire « Credo », jamais « Profession de foi ».
