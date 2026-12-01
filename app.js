@@ -2088,9 +2088,10 @@
         } else if (Math.abs(dy) > 10) { sw = null; return; } else return;
       }
       if (e.cancelable) e.preventDefault();
-      const d = X(t) - sw.x, i = SECT_ORDER[S.sect], target = d < 0 ? i + 1 : i - 1;
-      sw.ok = target >= 0 && target < SECTS_SEQ.length; sw.target = target;
-      sw.dx = sw.ok ? d : d * 0.22; // résistance au bout
+      // défilement en boucle (choix de Ludwig) : après Chants on revient à Aujourd'hui, et inversement
+      const n = SECTS_SEQ.length, d = X(t) - sw.x, i = SECT_ORDER[S.sect], target = ((d < 0 ? i + 1 : i - 1) + n) % n;
+      sw.ok = true; sw.target = target;
+      sw.dx = d;
       css('transform', 'translateX(' + sw.dx + 'px)');
       css('opacity', String(1 - Math.min(Math.abs(sw.dx) / window.innerWidth, 1) * 0.5));
     }, { passive: false });
@@ -2105,7 +2106,7 @@
         const out = Math.max(Math.abs(g.dx) + 32, w * 0.55);
         css('transform', 'translateX(' + (g.dx < 0 ? -out : out) + 'px)');
         css('opacity', '0');
-        setTimeout(() => { css('transition', 'none'); reset(); setSect(SECTS_SEQ[g.target]); }, 190);
+        setTimeout(() => { css('transition', 'none'); reset(); S.swipeDir = g.dx < 0 ? 1 : -1; setSect(SECTS_SEQ[g.target]); S.swipeDir = 0; }, 190);
       } else {
         css('transition', 'transform .45s var(--bounce), opacity .3s ease');
         css('transform', 'translateX(0)'); css('opacity', '1');
@@ -2116,7 +2117,7 @@
     document.addEventListener('touchcancel', end);
   })();
   function setSect(s) {
-    const same = s === S.sect, dir = (SECT_ORDER[s] || 0) - (SECT_ORDER[S.sect] || 0);
+    const same = s === S.sect, dir = S.swipeDir || (SECT_ORDER[s] || 0) - (SECT_ORDER[S.sect] || 0);
     S.sect = s;
     document.body.dataset.sect = s;
     $('#calBtn').setAttribute('aria-pressed', String(s === 'messe' && S.view === 'avenir'));
