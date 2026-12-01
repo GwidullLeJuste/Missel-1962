@@ -77,7 +77,7 @@ core = ['./', 'index.html', 'app.js?v=' + ver, 'calendar.js?v=' + ver, 'exsurge.
 core += ['data/' + f for f in data if re.match(r'^(calendar|chants|chants_lib|prieres|poly)\.json$|^(m|g|o|t)_|^poly_', f)]
 core += ['fonts/' + f for f in sorted(os.listdir(os.path.join(ROOT, 'fonts')))]
 core += ['pdf/' + f for f in sorted(os.listdir(os.path.join(ROOT, 'pdf')))]
-core += ['icons/maskable-512.png', 'confidentialite.html', 'montre.html']
+core += ['icons/maskable-512.png', 'icons/vitrail.svg', 'confidentialite.html', 'montre.html']
 vfiles = {}
 for f in data:
     m = re.match(r'^v_([a-z]+)_', f)
