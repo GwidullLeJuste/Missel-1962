@@ -11,7 +11,7 @@ Ludwig veut **voir** chaque changement. Après toute modification de l'app (`app
 2. **Lancer le serveur local** (en arrière-plan) depuis le dépôt : `python3 -m http.server 8765`.
 3. **Prendre les captures avec Playwright** (déjà installé, `require('playwright')`) :
    - largeur téléphone : `viewport {width: 400, height: 860}`, `deviceScaleFactor: 2`, `locale: 'fr-FR'`, `serviceWorkers: 'block'` ;
-   - **mode clair et mode sombre** (`colorScheme: 'light'` / `'dark'`) dès que des couleurs ou des styles changent ;
+   - **toujours le mode clair et le mode sombre** (`colorScheme: 'light'` / `'dark'`), et **le style Verre et le style Classique** (`localStorage.setItem('missel-style','classic')` puis recharger) : chaque nouvel élément doit être réussi dans ces 4 versions (règle de Ludwig) ;
    - aller au bon jour avec l'adresse `http://localhost:8765/#AAAA-MM-JJ` ;
    - fermer le guide d'accueil : `document.querySelectorAll('dialog[open]').forEach(d => d.close())` ;
    - onglets du bas : `.tabs button[data-sect="chants" | "messe" | "prieres"]` ; vues de la messe : `button[data-view="propre" | "messe" | "avenir"]` ; réglages : `#gear` ;
