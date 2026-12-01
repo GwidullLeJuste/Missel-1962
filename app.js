@@ -1132,7 +1132,7 @@
       '<button class="btn primary fm-near" type="button" data-fm-near="1"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>Autour de moi</button>' +
       '<form class="fm-form" data-fm-form="1"><input type="search" name="q" placeholder="Ville, code postal ou église…" aria-label="Ville, code postal ou église" enterkeyhint="search"><button class="btn" type="submit">Chercher</button></form>' +
       '<p class="fm-msg" role="status"></p>' +
-      '<p class="fm-src">Annuaire <b>Latin Mass Directory</b> (latinmassdir.org) : messes célébrées avec l’accord de l’évêque.</p></section>';
+      '<p class="fm-src">Annuaire <b>Latin Mass Directory</b> (latinmassdir.org) : messes célébrées avec l’accord de l’évêque. Les résultats s’ouvrent dans votre navigateur.</p></section>';
   }
   // l'annuaire s'affiche dans une fenêtre de l'app (leur site tel quel, rien n'est copié)
   // filtres de l'annuaire : un institut à la fois (valeurs de leur filtre « communities ») ; liste ou carte
@@ -1151,7 +1151,8 @@
     c.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === c)));
   });
   // view=list : la liste est fabriquée par leur serveur (marche même si leur carte ne se charge pas dans l'app)
-  function openLMD(params) { openWebView(LMD + '?' + new URLSearchParams(fmParams(params))); }
+  // résultats ouverts dans le navigateur (Safari) : leur site ne marche pas bien affiché dans l'app (constaté par Ludwig)
+  function openLMD(params) { window.open(LMD + '?' + new URLSearchParams(fmParams(params)), '_blank', 'noopener'); }
   // la recherche par position de l'annuaire exige le pays (sinon : page d'accueil) ; on le devine sans internet
   // par le fuseau horaire du téléphone, puis par la langue ; codes de l'annuaire (Royaume-Uni = « uk »)
   function guessCountry() {
@@ -1232,7 +1233,8 @@
     msg.textContent = 'Recherche de votre position…';
     navigator.geolocation.getCurrentPosition(pos => {
       const url = LMD + '?' + new URLSearchParams(fmParams({ country: guessCountry(), lat: pos.coords.latitude.toFixed(4), lng: pos.coords.longitude.toFixed(4), area: 'Autour de moi' }));
-      msg.textContent = ''; openWebView(url);
+      // sur iPhone, une page ouverte après l'attente de la position est bloquée : on affiche un vrai lien à toucher
+      msg.innerHTML = 'Position trouvée. <a class="btn primary fm-go" href="' + esc(url) + '" target="_blank" rel="noopener">Voir les messes autour de moi</a>';
     }, err => {
       msg.textContent = err && err.code === 1 ? 'Localisation refusée : autorisez-la dans les réglages du téléphone, ou tapez une ville ci-dessus.' : 'Position introuvable : tapez une ville ci-dessus.';
     }, { timeout: 15000, maximumAge: 600000 });
@@ -2165,7 +2167,7 @@
         <li><b>Aucune donnée personnelle n’est collectée</b> par ${nom} : pas de compte, pas de publicité, pas de statistiques de fréquentation, pas de traceur.</li>
         <li>Vos réglages, vos cantiques ajoutés (« Mes cantiques ») et votre fond d’écran sont enregistrés <b>uniquement sur votre appareil</b> (stockage local du navigateur ou de l’application). Ils ne sont jamais envoyés. Vous pouvez les effacer à tout moment en supprimant les données de l’application.</li>
         <li><b>Signaler un bug</b> et <b>Proposer une idée</b> : rien n’est envoyé automatiquement. Si vous choisissez d’envoyer un rapport, il contient votre message et des informations techniques (version, section et date affichées, langue, thème, taille d’écran, modèle d’appareil). Il est transmis par votre messagerie ou par GitHub, selon votre choix, et sert seulement à corriger le problème.</li>
-        <li>« Trouver une messe » : l’application n’enregistre ni n’envoie votre position. Seulement si vous appuyez sur « Autour de moi », le téléphone vous demande l’autorisation, puis votre position approximative (latitude et longitude) est placée dans l’adresse du site Latin Mass Directory (latinmassdir.org), affiché dans l’application ; si vous tapez une ville, seul ce mot est transmis. Ce site applique sa propre politique de confidentialité.</li>
+        <li>« Trouver une messe » : l’application n’enregistre ni n’envoie votre position. Seulement si vous appuyez sur « Autour de moi », le téléphone vous demande l’autorisation, puis votre position approximative (latitude et longitude) est placée dans l’adresse du site Latin Mass Directory (latinmassdir.org), qui s’ouvre dans votre navigateur ; si vous tapez une ville, seul ce mot est transmis. Ce site applique sa propre politique de confidentialité.</li>
         <li>Lors du premier chargement de la version web, l’hébergeur (GitHub) peut enregistrer des données techniques de connexion (adresse IP, date) dans ses journaux, selon sa propre politique de confidentialité.</li>
         <li>Conformément au RGPD, vous disposez d’un droit d’accès, de rectification et d’effacement. Pour l’exercer : ${v(EDITEUR.email)}. Vous pouvez aussi saisir la CNIL (cnil.fr).</li>
       </ul></section>
