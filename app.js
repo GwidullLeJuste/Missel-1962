@@ -2060,6 +2060,41 @@
     const c = dir > 0 ? 'vin-r' : dir < 0 ? 'vin-l' : 'vin';
     slideEls().forEach(v => { v.classList.remove('vin', 'vin-r', 'vin-l'); void v.offsetWidth; v.classList.add(c); });
   }
+  // ------------------------------------------------------------------ économie d'énergie
+  // Auto : activée si le téléphone semble ancien ou lent (peu de mémoire ou de processeurs — Android seulement —,
+  // images par seconde mesurées au démarrage trop basses), batterie faible qui ne charge pas (Android),
+  // mode « économie de données » ou « réduire les animations ». Oui / Non : choix de l'utilisateur.
+  const Eco = { auto: false, why: '' };
+  function ecoPref() { const v = store('missel-eco'); return v === 'on' || v === 'off' ? v : 'auto'; }
+  function applyEco() {
+    const pref = ecoPref(), on = pref === 'on' || (pref === 'auto' && Eco.auto);
+    document.body.classList.toggle('eco', on);
+    document.querySelectorAll('[data-eco-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ecoSet === pref)));
+    const n = $('#ecoNote');
+    if (n) n.textContent = pref === 'auto'
+      ? (Eco.auto ? 'Activée automatiquement : ' + Eco.why + '. Sans animations ni verre flouté, la batterie dure plus longtemps.' : 'Désactivée : ce téléphone est assez rapide. Elle s’active toute seule sur un téléphone ancien ou lent, ou si la batterie est faible.')
+      : on ? 'Activée : sans animations ni effet de verre flouté, la batterie dure plus longtemps.' : 'Désactivée : toutes les animations sont affichées.';
+  }
+  function ecoDetect() {
+    const why = [];
+    const mem = navigator.deviceMemory, cpu = navigator.hardwareConcurrency;
+    if ((mem && mem <= 2) || (cpu && cpu <= 2) || (mem && mem <= 3 && cpu && cpu <= 4)) why.push('téléphone ancien');
+    try { if (navigator.connection && navigator.connection.saveData) why.push('économie de données'); } catch (e) {}
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) why.push('animations réduites dans les réglages du téléphone');
+    const done = () => { Eco.auto = why.length > 0; Eco.why = why.join(', '); applyEco(); };
+    done();
+    // batterie faible qui ne charge pas (Android ; l'iPhone ne donne pas cette information)
+    try { if (navigator.getBattery) navigator.getBattery().then(bt => { const chk = () => { const low = bt.level <= 0.2 && !bt.charging, i = why.indexOf('batterie faible'); if (low && i < 0) why.push('batterie faible'); if (!low && i >= 0) why.splice(i, 1); done(); }; chk(); bt.addEventListener('levelchange', chk); bt.addEventListener('chargingchange', chk); }).catch(() => {}); } catch (e) {}
+    // fluidité mesurée pendant deux secondes, une fois la page dessinée : moins de 40 images par seconde = téléphone lent
+    setTimeout(() => {
+      if (document.hidden) return;
+      let n = 0; const t0 = performance.now();
+      const tick = t => { n++; if (t - t0 < 2000) requestAnimationFrame(tick); else { const fps = n * 1000 / (t - t0); if (fps < 40 && !why.includes('téléphone lent')) { why.push('téléphone lent'); done(); } } };
+      requestAnimationFrame(tick);
+    }, 2500);
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-eco-set]'); if (!b) return; store('missel-eco', b.dataset.ecoSet); applyEco(); });
+  ecoDetect();
   const SECT_ORDER = { accueil: 0, messe: 1, prieres: 2, chants: 3 };
   // copie figée de chaque page quand on la quitte : sert d'aperçu sous le doigt quand on glisse vers elle
   const SNAP = {};
@@ -2137,7 +2172,7 @@
       css('transform', 'translateX(' + sw.dx + 'px)');
       // la page d'à côté arrive déjà sous le doigt (copie gardée de la dernière visite)
       const w = window.innerWidth, ts = SECTS_SEQ[target];
-      if (sw.prevSect !== ts) {
+      if (sw.prevSect !== ts && !document.body.classList.contains('eco')) {
         if (sw.prev) sw.prev.remove();
         sw.prev = null; sw.prevSect = ts;
         if (SNAP[ts]) {
@@ -2156,6 +2191,8 @@
       if (g.mode !== 'h') return;
       const dt = Math.max(1, performance.now() - g.t), v = Math.abs(g.dx) / dt, w = window.innerWidth;
       if (e.type !== 'touchcancel' && g.ok && (Math.abs(g.dx) > w * 0.22 || (v > 0.35 && Math.abs(g.dx) > 35))) {
+        // économie d'énergie : on change de page directement, sans copie ni animation
+        if (document.body.classList.contains('eco')) { if (g.prev) g.prev.remove(); reset(); S.swipeDir = g.dx < 0 ? 1 : -1; setSect(SECTS_SEQ[g.target]); S.swipeDir = 0; return; }
         // comme un carrousel : une copie figée de la page quitte l'écran pendant que la nouvelle page arrive collée à elle
         const dir = g.dx < 0 ? 1 : -1, from = S.sect, top = main.getBoundingClientRect().top;
         takeSnap(from);
@@ -2179,7 +2216,7 @@
   })();
   // la bulle du haut n'a pas la même hauteur selon la page (Messe : plus de lignes) : elle s'agrandit ou rétrécit en douceur
   function animTopH(h0) {
-    const top = document.querySelector('.top'); if (!top || !h0) return;
+    const top = document.querySelector('.top'); if (!top || !h0 || document.body.classList.contains('eco')) return;
     if (top._hAnim) { clearTimeout(top._hAnim); top.style.height = ''; }
     const h1 = top.offsetHeight; if (Math.abs(h1 - h0) < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     top.classList.add('top-anim'); top.style.height = h0 + 'px'; void top.offsetHeight;
@@ -2601,7 +2638,7 @@
     { sel: '#findBtn', g: 'tap', t: 'Trouver une messe', p: 'La carte des lieux de messe, vos lieux habituels avec leurs horaires, et un rappel la veille au soir et le matin.' },
     { sect: 'prieres', sel: 'main #view > :first-child', t: 'Prières', p: 'Rangées par moment : pendant la messe, après la messe, à la maison. « En ce moment » propose ce qui convient à l’heure.' },
     { sect: 'chants', sel: 'main #view > :first-child', t: 'Chants', p: 'Chants grégoriens et cantiques, avec partition et mélodie. Vous pouvez aussi ajouter vos propres cantiques.' },
-    { sel: '#gear', g: 'tap', t: 'Réglages', p: 'Latin, traduction ou les deux, thème clair ou sombre, style Verre ou Classique, votre fond d’écran… Le guide de la messe et cette visite s’y trouvent aussi.' },
+    { sel: '#gear', g: 'tap', t: 'Réglages', p: 'Latin, traduction ou les deux, thème clair ou sombre, style Verre ou Classique, votre fond d’écran, l’économie d’énergie pour les téléphones anciens… Le guide de la messe et ce tutoriel s’y trouvent aussi.' },
     { sect: 'accueil', t: 'Vous êtes prêt', p: 'Bonne prière ! Cette visite reste disponible dans les réglages.', ic: 'ok', last: true },
   ];
   const TOUR_IC = {
@@ -2617,6 +2654,8 @@
     { id: '2026-12-01', steps: [
       { t: 'Nouveautés', p: 'Ce qui a changé dans cette mise à jour, en quelques bulles.', ic: 'logo' },
       { sel: '#gear', g: 'tap', t: 'Le tutoriel', p: 'Une visite guidée de toute l’application, avec les gestes. Elle se trouve tout en bas des réglages : « Voir le tutoriel ».' },
+      { sel: '#gear', g: 'tap', t: 'Économie d’énergie', p: 'Dans les réglages : sans animations ni verre flouté, pour les téléphones anciens ou lents et pour économiser la batterie. En « Auto », elle s’active toute seule quand il le faut.' },
+      { g: 'swipe', t: 'Plus fluide', p: 'En glissant, la page d’à côté arrive déjà sous le doigt, et chaque page garde l’endroit où vous en étiez.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];

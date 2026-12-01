@@ -2,6 +2,8 @@
 // et on relève les erreurs, les débordements et les boutons cachés ou impossibles à toucher.
 // Usage : node tools/test-formats.js [adresse]
 const { chromium } = require('playwright');
+// économie d'énergie forcée pendant le test (ECO=on node …) ; désactivée par défaut pour des résultats réguliers
+const ECO = process.env.ECO === 'on' ? 'on' : 'off';
 const URL = process.argv[2] || 'http://localhost:8765/';
 const R = (left, top, width, height) => ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top });
 const H2 = (w, h) => [R(0, 0, w, Math.floor(h / 2)), R(0, Math.ceil(h / 2), w, Math.floor(h / 2))];
@@ -17,11 +19,11 @@ const FORMATS = [
   const b = await chromium.launch(); let total = 0;
   for (const [name, w, h, segs, posture] of FORMATS) for (const style of ['glass', 'classic']) {
     const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, colorScheme: style === 'glass' ? 'dark' : 'light', locale: 'fr-FR', serviceWorkers: 'block' });
-    await c.addInitScript(([segs, style, posture]) => {
-      try { localStorage.setItem('missel-guide', '1'); localStorage.setItem('missel-tour', '1'); localStorage.setItem('missel-news', 'zzzz'); localStorage.setItem('missel-style', style); } catch (e) {}
+    await c.addInitScript(([segs, style, posture, ECO]) => {
+      try { localStorage.setItem('missel-guide', '1'); localStorage.setItem('missel-tour', '1'); localStorage.setItem('missel-news', 'zzzz'); localStorage.setItem('missel-eco', ECO); localStorage.setItem('missel-style', style); } catch (e) {}
       if (posture) try { Object.defineProperty(navigator, 'devicePosture', { value: { type: posture, addEventListener() {} }, configurable: true }); } catch (e) {}
       if (segs) try { Object.defineProperty(window, 'viewport', { value: { segments: segs }, configurable: true }); } catch (e) {}
-    }, [segs || null, style, posture || null]);
+    }, [segs || null, style, posture || null, ECO]);
     const p = await c.newPage(); const errs = [], probs = [];
     p.on('pageerror', e => errs.push(e.message));
     await p.goto(URL, { waitUntil: 'networkidle' }); await p.waitForTimeout(1200);

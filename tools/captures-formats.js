@@ -5,6 +5,8 @@
 // Les téléphones pliants sont imités avec window.viewport.segments (comme Chrome sur ces appareils) :
 // « livre » = deux moitiés côte à côte, « mi-plié » = posé sur la table, écran du haut et écran du bas.
 const { chromium } = require('playwright');
+// économie d'énergie forcée pendant le test (ECO=on node …) ; désactivée par défaut pour des résultats réguliers
+const ECO = process.env.ECO === 'on' ? 'on' : 'off';
 const args = process.argv.slice(2).filter(a => !a.startsWith('--'));
 const URL = args[0] || 'http://localhost:8765/', OUT = args[1] || '.', SECT = args[2] || 'messe';
 const QUICK = process.argv.includes('--rapide');
@@ -35,11 +37,11 @@ const VERSIONS = QUICK ? [['dark', 'glass'], ['light', 'classic']] : [['light', 
   const b = await chromium.launch(); let bad = 0;
   for (const [name, w, h, mob, segs, posture] of FORMATS) for (const [scheme, style] of VERSIONS) {
     const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: mob, hasTouch: true, colorScheme: scheme, locale: 'fr-FR', serviceWorkers: 'block' });
-    await c.addInitScript(([segs, style, posture]) => {
-      try { localStorage.setItem('missel-guide', '1'); localStorage.setItem('missel-tour', '1'); localStorage.setItem('missel-news', 'zzzz'); localStorage.setItem('missel-style', style); } catch (e) {}
+    await c.addInitScript(([segs, style, posture, ECO]) => {
+      try { localStorage.setItem('missel-guide', '1'); localStorage.setItem('missel-tour', '1'); localStorage.setItem('missel-news', 'zzzz'); localStorage.setItem('missel-eco', ECO); localStorage.setItem('missel-style', style); } catch (e) {}
       if (posture) try { Object.defineProperty(navigator, 'devicePosture', { value: { type: posture, addEventListener() {} }, configurable: true }); } catch (e) {}
       if (segs) try { Object.defineProperty(window, 'viewport', { value: { segments: segs }, configurable: true }); } catch (e) { window.viewport = { segments: segs }; }
-    }, [segs || null, style, posture || null]);
+    }, [segs || null, style, posture || null, ECO]);
     const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto(URL, { waitUntil: 'networkidle' }); await p.waitForTimeout(1200);
     await p.evaluate(() => { if (window.tourAbort) window.tourAbort(); }); // pas de bulles de visite sur les captures
