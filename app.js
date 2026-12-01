@@ -2059,10 +2059,10 @@
     const c = dir > 0 ? 'vin-r' : dir < 0 ? 'vin-l' : 'vin';
     slideEls().forEach(v => { v.classList.remove('vin', 'vin-r', 'vin-l'); void v.offsetWidth; v.classList.add(c); });
   }
-  const SECT_ORDER = { accueil: 0, chants: 1, messe: 2, prieres: 3 };
+  const SECT_ORDER = { accueil: 0, messe: 1, prieres: 2, chants: 3 };
   // glisser l'écran vers la gauche ou la droite pour changer de section (le contenu suit le doigt)
   (function () {
-    const SECTS_SEQ = ['accueil', 'chants', 'messe', 'prieres'];
+    const SECTS_SEQ = ['accueil', 'messe', 'prieres', 'chants'];
     const main = document.querySelector('main'), view = $('#view');
     let sw = null;
     const css = (k, v) => slideEls().forEach(el => { el.style[k] = v; });
