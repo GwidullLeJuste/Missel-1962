@@ -532,7 +532,8 @@ html, body { overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) { .tabs { transition: none; } }
 /* en paysage : la barre passe sur le côté droit, à la verticale */
 @media (orientation: landscape) and (min-width: 560px) {
-  body { padding-right: calc(92px + env(safe-area-inset-right, 0px)); }
+  /* le texte prend toute la largeur, de gauche à droite : la bulle du haut et la barre des onglets flottent par-dessus */
+  .top { width: auto; margin: 8px calc(96px + env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px)); }
   .tabs { left: auto; right: max(10px, env(safe-area-inset-right, 0px)); bottom: auto; top: calc((100dvh - var(--pl-h, 0px)) / 2); transform: translateY(-50%); width: auto; grid-template-columns: none; grid-template-rows: repeat(4, auto); border-radius: 30px; padding: 6px; }
   .tabs button { width: 74px; min-height: 0; padding: 10px 2px 9px; border-radius: 24px; font-size: 14px; }
   .tabs button svg { width: 24px; height: 24px; }
