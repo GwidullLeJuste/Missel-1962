@@ -7,8 +7,14 @@ import json, os, re, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from library_prayers import PRAYERS
 from library_chapelet import CHAPELET
-# ordre voulu par Ludwig : Avant la communion, Après la communion, puis le reste (chapelet en tête du reste)
-PRAYERS = PRAYERS[:2] + [CHAPELET] + PRAYERS[2:]
+from library_prayers2 import NEW_SECTIONS, MORE, MOMENTS, ORDER
+# trois grands moments (choix de Ludwig) : pendant la messe, après la messe, chez soi ; ordre des sections dans ORDER
+PRAYERS = [dict(sec) for sec in [CHAPELET] + PRAYERS]
+for sec in PRAYERS:
+    sec['mom'] = MOMENTS[sec['sec']]
+    sec['items'] = list(sec['items']) + MORE.get(sec['sec'], [])
+PRAYERS += NEW_SECTIONS
+PRAYERS.sort(key=lambda sec: ORDER.index(sec['sec']))
 
 DO, OUT = sys.argv[1], sys.argv[2]
 LANGS = {'fr': 'Francais', 'en': 'English', 'it': 'Italiano', 'es': 'Espanol', 'pt': 'Portugues', 'pl': 'Polski', 'nl': 'Nederlands'}
@@ -39,6 +45,6 @@ for sec in PRAYERS:
         if la:
             la = [l for l in la if not l.startswith('!')]
         items.append({'k': it['key'], 't': it['t'], 'lt': it.get('la_t', ''), 'la': la, 'tr': tr, **({'days': it['days']} if it.get('days') else {})})
-    out.append({'sec': sec['sec'], 'items': items})
+    out.append({'sec': sec['sec'], 'mom': sec['mom'], 'items': items})
 json.dump(out, open(f'{OUT}/prieres.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('prieres.json :', sum(len(s['items']) for s in out), 'prières')

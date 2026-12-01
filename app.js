@@ -2215,7 +2215,7 @@
     const items = [];
     if (kind === 'prieres') {
       for (const g of data) for (const it of g.items)
-        items.push({ key: it.k, grp: g.sec, title: pick(it.t), sub: it.lt || '', now: Array.isArray(it.days) && it.days.includes(new Date().getDay()), text: flat(pick(it.tr)) + ' ' + flat(it.la), html: () => prayerHTML(it) });
+        items.push({ key: it.k, grp: g.sec, mom: g.mom, title: pick(it.t), sub: it.lt || '', now: Array.isArray(it.days) && it.days.includes(new Date().getDay()), text: flat(pick(it.tr)) + ' ' + flat(it.la), html: () => prayerHTML(it) });
       return items;
     }
     const now = chantSeasons(S.date || new Date());
@@ -2281,10 +2281,16 @@
       const cats = [];
       for (const x of items) if (!cats.includes(x.grp)) cats.push(x.grp);
       if (isCh && !cats.includes('Mes cantiques')) cats.unshift('Mes cantiques');
-      h += '<h2 class="libgrp">' + (isCh ? 'Catégories' : 'Prières') + '</h2><div class="libcats">' + cats.map((c, ci) => {
-        const n = items.filter(x => x.grp === c).length;
-        return '<button class="libcat" style="--i:' + (ci + 2) + '" data-lib-cat="' + esc(c) + '"><span>' + esc(c) + ' <b>' + n + '</b></span></button>';
-      }).join('') + '</div><p class="libnote libhint">Ou tapez un mot dans « Rechercher » en haut.</p>';
+      const catBtn = (c, ci) => '<button class="libcat" style="--i:' + (ci + 2) + '" data-lib-cat="' + esc(c) + '"><span>' + esc(c) + ' <b>' + items.filter(x => x.grp === c).length + '</b></span></button>';
+      if (isCh) h += '<h2 class="libgrp">Catégories</h2><div class="libcats">' + cats.map(catBtn).join('') + '</div>';
+      else {
+        // trois grands moments : pendant la messe, après la messe, chez soi (choix de Ludwig)
+        const MOM = [['messe', 'Pendant la messe', 'Préparation, communion, chapelet'], ['apres', 'Après la messe', 'Action de grâces'], ['maison', 'Chez soi et hors de la messe', 'Matin, soir, Vierge Marie, litanies…']];
+        let ci = 0;
+        h += MOM.map(([m, t, sub]) => { const cs = cats.filter(c => items.some(x => x.grp === c && x.mom === m)); if (!cs.length) return '';
+          return '<section class="libmom" data-mom="' + m + '"><h2 class="libgrp libmom-h">' + t + '<small>' + sub + '</small></h2><div class="libcats">' + cs.map(c => catBtn(c, ci++)).join('') + '</div></section>'; }).join('');
+      }
+      h += '<p class="libnote libhint">Ou tapez un mot dans « Rechercher » en haut.</p>';
     }
     $('#view').innerHTML = h;
     afterView();

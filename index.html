@@ -189,6 +189,11 @@ body[data-sect="messe"] .secttl { display: block; }
 .today-card .tdc-go { border-radius: 999px; padding: 8px 14px; font-family: var(--caps); font-size: 14px; letter-spacing: .03em; }
 .libgrp { font-family: var(--caps); font-weight: 700; color: var(--acc); font-size: 16px; letter-spacing: .06em; margin: 26px 6px 10px; }
 .libgrp:first-child { margin-top: 10px; }
+.libmom { margin: 0 0 6px; }
+.libmom-h { display: flex; flex-direction: column; gap: 2px; padding-left: 10px; border-left: 4px solid var(--acc); margin-left: 4px !important; }
+.libmom-h small { font-family: var(--serif); font-weight: 400; font-size: 14px; letter-spacing: 0; text-transform: none; color: var(--ink-soft); }
+.libmom[data-mom="apres"] .libmom-h { border-left-color: color-mix(in srgb, var(--acc) 60%, var(--gold, #b8912e)); }
+.libmom[data-mom="maison"] .libmom-h { border-left-color: var(--gold, #b8912e); }
 .mcdlg { border: 0; padding: 0; border-radius: 22px; width: min(calc(100% - 24px), 560px); max-height: calc(100dvh - 24px); overflow-y: auto; background: var(--paper); color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.35); }
 .mcdlg::backdrop { background: rgba(0,0,0,.55); }
 .mcform { display: grid; gap: 12px; padding: 18px 16px 16px; }
@@ -1200,9 +1205,9 @@ body.classic .wprow, body.classic .wpnote { opacity: .5; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=3306bbbc97"></script>
-<script src="./calendar.js?v=3306bbbc97"></script>
-<script src="./app.js?v=3306bbbc97"></script>
+<script src="./exsurge.min.js?v=4d5b763d56"></script>
+<script src="./calendar.js?v=4d5b763d56"></script>
+<script src="./app.js?v=4d5b763d56"></script>
 
 <script>
 if ('serviceWorker' in navigator) {
