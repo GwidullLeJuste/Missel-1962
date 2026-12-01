@@ -1132,6 +1132,7 @@
       '<button class="btn primary fm-near" type="button" data-fm-near="1"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>Autour de moi</button>' +
       '<form class="fm-form" data-fm-form="1"><input type="search" name="q" placeholder="Ville, code postal ou église…" aria-label="Ville, code postal ou église" enterkeyhint="search"><button class="btn" type="submit">Chercher</button></form>' +
       '<p class="fm-msg" role="status"></p>' +
+      '<a class="btn fm-site" href="' + LMD + '" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Ouvrir le site de l’annuaire</a>' +
       '<p class="fm-src">Annuaire <b>Latin Mass Directory</b> (latinmassdir.org) : messes célébrées avec l’accord de l’évêque. Les résultats s’ouvrent dans votre navigateur.</p></section>';
   }
   // l'annuaire s'affiche dans une fenêtre de l'app (leur site tel quel, rien n'est copié)
