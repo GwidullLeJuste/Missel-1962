@@ -957,11 +957,15 @@ body.classic .wprow, body.classic .wpnote { opacity: .5; }
 }
 
 /* ---------- visite guidée : voile, zone mise en lumière, doigt animé, bulle (même style que la fenêtre de mise à jour) ---------- */
-.tour { position: fixed; inset: 0; z-index: 120; touch-action: none; animation: fadeIn .25s ease both; }
+.tour { position: fixed; inset: 0; z-index: 120; pointer-events: none; animation: fadeIn .25s ease both; }
+.tour-card { pointer-events: auto; }
+.tour-do { margin: 10px 0 0 !important; font-family: var(--caps); font-size: 15px !important; letter-spacing: .03em; color: var(--acc) !important; font-weight: 700; }
+.tour-do.ok { color: #3f9a5a !important; }
+.tour-do[hidden] { display: none; }
 .tour.out { animation: fadeOut .22s ease both; }
 .tour-hole { position: fixed; pointer-events: none; border-radius: 16px; box-shadow: 0 0 0 200vmax rgba(10, 8, 6, .58); transition: left .4s cubic-bezier(.2,.8,.25,1), top .4s cubic-bezier(.2,.8,.25,1), width .4s cubic-bezier(.2,.8,.25,1), height .4s cubic-bezier(.2,.8,.25,1), border-radius .4s; }
 .tour.has-hole .tour-hole { outline: 2px solid color-mix(in srgb, var(--acc) 80%, white); outline-offset: 0; }
-.tour-card.upd-card { position: fixed; z-index: 2; max-height: calc(100% - 16px); overflow-y: auto; overscroll-behavior: contain; margin: 0; text-align: center; transition: top .4s cubic-bezier(.2,.8,.25,1); padding: 22px 20px 16px; }
+.tour-card.upd-card { position: fixed; z-index: 2; max-height: calc(100% - 16px); overflow-y: auto; margin: 0; text-align: center; transition: top .4s cubic-bezier(.2,.8,.25,1); padding: 22px 20px 16px; }
 .tour-card.upd-card { visibility: hidden; animation: none; }
 .tour-card.tour-placed { visibility: visible; }
 .tour-card.tour-first { transition: none; }

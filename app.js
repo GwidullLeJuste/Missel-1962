@@ -2050,9 +2050,9 @@
   // ------------------------------------------------------------------ sections du bas : Chants | Messe | Prières
   S.sect = 'messe';
   const SECTS = {
-    accueil: { t: 'Aujourd’hui' },
-    chants: { t: 'Chants', h: 'Cantiques et chants de sortie', p: 'Bientôt ici : les cantiques et les chants de sortie, avec leurs paroles.', icon: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>' },
-    prieres: { t: 'Prières', h: 'Prières usuelles', p: 'Bientôt ici : les prières usuelles, et les prières avant et après la communion.', icon: '<path d="M12 2.8c1.7 2 1.7 3.6 0 4.7-1.7-1.1-1.7-2.7 0-4.7zM12 7.5V10"/><rect x="8.5" y="10" width="7" height="11" rx="1.5"/><path d="M6 21h12"/>' },
+    accueil: { a: 'À vous : touchez « Voir la messe du jour ».', t: 'Aujourd’hui' },
+    chants: { a: 'À vous : touchez « En ce moment » ou une catégorie.', t: 'Chants', h: 'Cantiques et chants de sortie', p: 'Bientôt ici : les cantiques et les chants de sortie, avec leurs paroles.', icon: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>' },
+    prieres: { a: 'À vous : touchez « En ce moment » ou une catégorie.', t: 'Prières', h: 'Prières usuelles', p: 'Bientôt ici : les prières usuelles, et les prières avant et après la communion.', icon: '<path d="M12 2.8c1.7 2 1.7 3.6 0 4.7-1.7-1.1-1.7-2.7 0-4.7zM12 7.5V10"/><rect x="8.5" y="10" width="7" height="11" rx="1.5"/><path d="M6 21h12"/>' },
   };
   // les blocs de la page qui glissent ensemble (carte du jour, Partitions/Texte, contenu)
   const slideEls = () => [document.querySelector('.top'), $('#day'), $('#view')].filter(Boolean);
@@ -2177,6 +2177,7 @@
     const X = t => t.clientX, Y = t => t.clientY;
     document.addEventListener('touchstart', e => {
       if (e.touches.length !== 1) { sw = null; return; }
+      if (window.tourAllowsSwipe && !window.tourAllowsSwipe()) { sw = null; return; }
       if (document.body.classList.contains('wv-open') || e.target.closest('input, select, textarea, .poly-v, .ddlist, .player, dialog, .spage, .top, .tabs, .tocside, .webview, .lmap')) { sw = null; return; }
       const t = e.touches[0];
       sw = { x: X(t), y: Y(t), t: performance.now(), dx: 0, mode: null };
@@ -2252,6 +2253,7 @@
   function setSect(s) {
     const same = s === S.sect, dir = S.swipeDir || (SECT_ORDER[s] || 0) - (SECT_ORDER[S.sect] || 0);
     if (!same && !S.swipeAnim && S.sect && $('#view') && $('#view').childElementCount) takeSnap(S.sect);
+    if (!same) { const bySwipe = !!S.swipeDir; setTimeout(() => document.dispatchEvent(new CustomEvent('missel:sect', { detail: { sect: s, swipe: bySwipe } })), 0); }
     // chaque page garde l'endroit où on en était : en y revenant (onglet ou glissement), on retrouve le même endroit
     if (!same && S.sect) { S.pos[S.sect] = window.scrollY; S.ui[S.sect] = uiState(); S.anchor[S.sect] = scrollAnchor(); }
     const back = same ? 0 : (S.pos[s] || 0), topH0 = same ? 0 : document.querySelector('.top').offsetHeight;
@@ -2652,19 +2654,19 @@
   // (ouverte à la première visite, puis depuis les réglages). Chaque étape : page à ouvrir, élément à mettre en lumière, geste montré.
   const TOUR = [
     { t: 'Bienvenue', p: 'Une courte visite pour prendre Missale Fidelium en main. Vous pouvez la passer à tout moment.', ic: 'logo', sect: 'accueil' },
-    { sel: '.tabs', g: 'tap', t: 'Quatre pages', p: 'Aujourd’hui, Messe, Prières et Chants. Touchez une icône pour changer de page.' },
-    { g: 'swipe', t: 'Glissez pour changer de page', p: 'Glissez le doigt vers la gauche ou la droite sur le texte : la page voisine arrive sous le doigt. Après Chants, on revient à Aujourd’hui.' },
-    { sect: 'accueil', sel: ['main #view .today-card', 'main #view > :first-child'], t: 'Aujourd’hui', p: 'La fête du jour et sa couleur liturgique, puis « Voir la messe du jour ». Plus bas : votre prochaine messe, le chapelet et les chants du moment.' },
-    { sect: 'messe', sel: '.vseg', g: 'tap', t: 'Propre ou messe entière', p: 'Le Propre : seulement les textes du jour. La messe entière : toute la messe, du début à la fin.' },
-    { sect: 'messe', sel: '.modebar', g: 'tap', t: 'Partitions ou texte seul', p: 'Affichez les partitions grégoriennes, ou seulement le texte pour lire plus facilement.' },
-    { sect: 'messe', sel: ['#ddBtn', '.tocside'], g: 'tap', t: 'Aller à une partie', p: 'Ce menu mène directement à l’Introït, au Kyrie, à l’Évangile… La recherche trouve un mot dans la messe.' },
-    { sect: 'messe', sel: 'main #view .play', g: 'tap', t: 'Écouter le chant', p: '« Jouer la partition » fait entendre la mélodie, note par note, pour apprendre le chant.' },
-    { sect: 'messe', g: 'scroll', t: 'Faites défiler', p: 'En descendant, les barres se cachent pour laisser toute la place au texte. Remontez un peu : elles reviennent. Chaque page garde l’endroit où vous en étiez.' },
-    { sel: '#calBtn', g: 'tap', t: 'Le calendrier', p: 'Choisissez un autre jour : toute l’application passe à cette date. « Retour à aujourd’hui » pour revenir.' },
-    { sel: '#findBtn', g: 'tap', t: 'Trouver une messe', p: 'La carte des lieux de messe, vos lieux habituels avec leurs horaires, et un rappel la veille au soir et le matin.' },
-    { sect: 'prieres', sel: 'main #view > :first-child', t: 'Prières', p: 'Rangées par moment : pendant la messe, après la messe, à la maison. « En ce moment » propose ce qui convient à l’heure.' },
-    { sect: 'chants', sel: 'main #view > :first-child', t: 'Chants', p: 'Chants grégoriens et cantiques, avec partition et mélodie. Vous pouvez aussi ajouter vos propres cantiques.' },
-    { sel: '#gear', g: 'tap', t: 'Réglages', p: 'Latin, traduction ou les deux, thème clair ou sombre, style Verre ou Classique, votre fond d’écran, l’icône de l’application, l’économie d’énergie pour les téléphones anciens… Le guide de la messe et ce tutoriel s’y trouvent aussi.' },
+    { sel: '.tabs', g: 'tap', a: 'À vous : touchez une des quatre icônes.', t: 'Quatre pages', p: 'Aujourd’hui, Messe, Prières et Chants. Touchez une icône pour changer de page.' },
+    { g: 'swipe', a: 'À vous : glissez le doigt sur le texte, vers la gauche ou la droite.', act: 'swipe', t: 'Glissez pour changer de page', p: 'Glissez le doigt vers la gauche ou la droite sur le texte : la page voisine arrive sous le doigt. Après Chants, on revient à Aujourd’hui.' },
+    { sect: 'accueil', sel: ['main #view .today-card .hm-go', 'main #view .today-card', 'main #view > :first-child'], g: 'tap', a: 'À vous : touchez « Voir la messe du jour ».', t: 'Aujourd’hui', p: 'La fête du jour et sa couleur liturgique, puis « Voir la messe du jour ». Plus bas : votre prochaine messe, le chapelet et les chants du moment.' },
+    { sect: 'messe', sel: '.vseg', g: 'tap', a: 'À vous : touchez « Propre » ou « Messe entière ».', t: 'Propre ou messe entière', p: 'Le Propre : seulement les textes du jour. La messe entière : toute la messe, du début à la fin.' },
+    { sect: 'messe', sel: '.modebar', g: 'tap', a: 'À vous : touchez la note ou les lignes.', t: 'Partitions ou texte seul', p: 'Affichez les partitions grégoriennes, ou seulement le texte pour lire plus facilement.' },
+    { sect: 'messe', sel: ['#ddBtn', '.tocside'], g: 'tap', a: 'À vous : touchez ce menu.', after: 'dd', t: 'Aller à une partie', p: 'Ce menu mène directement à l’Introït, au Kyrie, à l’Évangile… La recherche trouve un mot dans la messe.' },
+    { sect: 'messe', sel: 'main #view .play', g: 'tap', a: 'À vous : touchez « Jouer la partition ».', after: 'play', needScore: true, t: 'Écouter le chant', p: '« Jouer la partition » fait entendre la mélodie, note par note, pour apprendre le chant.' },
+    { sect: 'messe', g: 'scroll', a: 'À vous : faites défiler le texte vers le bas.', act: 'scroll', t: 'Faites défiler', p: 'En descendant, les barres se cachent pour laisser toute la place au texte. Remontez un peu : elles reviennent. Chaque page garde l’endroit où vous en étiez.' },
+    { sel: '#calBtn', g: 'tap', a: 'À vous : touchez le calendrier.', after: 'cal', t: 'Le calendrier', p: 'Choisissez un autre jour : toute l’application passe à cette date. « Retour à aujourd’hui » pour revenir.' },
+    { sel: '#findBtn', g: 'tap', a: 'À vous : touchez la carte.', after: 'find', t: 'Trouver une messe', p: 'La carte des lieux de messe, vos lieux habituels avec leurs horaires, et un rappel la veille au soir et le matin.' },
+    { sect: 'prieres', sel: 'main #view > :first-child', a: 'À vous : touchez « En ce moment » ou une catégorie.', t: 'Prières', p: 'Rangées par moment : pendant la messe, après la messe, à la maison. « En ce moment » propose ce qui convient à l’heure.' },
+    { sect: 'chants', sel: 'main #view > :first-child', a: 'À vous : touchez « En ce moment » ou une catégorie.', t: 'Chants', p: 'Chants grégoriens et cantiques, avec partition et mélodie. Vous pouvez aussi ajouter vos propres cantiques.' },
+    { sel: '#gear', g: 'tap', a: 'À vous : touchez les réglages.', after: 'settings', t: 'Réglages', p: 'Latin, traduction ou les deux, thème clair ou sombre, style Verre ou Classique, votre fond d’écran, l’icône de l’application, l’économie d’énergie pour les téléphones anciens… Le guide de la messe et ce tutoriel s’y trouvent aussi.' },
     { sect: 'accueil', t: 'Vous êtes prêt', p: 'Bonne prière ! Cette visite reste disponible dans les réglages.', ic: 'ok', last: true },
   ];
   const TOUR_IC = {
@@ -2679,10 +2681,10 @@
   const NEWS = [
     { id: '2026-12-01', steps: [
       { t: 'Nouveautés', p: 'Ce qui a changé dans cette mise à jour, en quelques bulles.', ic: 'logo' },
-      { sel: '#gear', g: 'tap', t: 'Le tutoriel', p: 'Une visite guidée de toute l’application, avec les gestes. Elle se trouve tout en bas des réglages : « Voir le tutoriel ».' },
-      { sel: '#gear', g: 'tap', t: 'Économie d’énergie', p: 'Dans les réglages : sans animations ni verre flouté, pour les téléphones anciens ou lents et pour économiser la batterie. En « Auto », elle s’active toute seule quand il le faut.' },
-      { sel: '#gear', g: 'tap', t: 'Votre icône', p: 'Dans les réglages, choisissez l’icône de l’application : Classique, Sombre, Verre, Verre teinté, ou sur un fond vert, jaune, rose, violet, bleu ou rouge.' },
-      { g: 'swipe', t: 'Plus fluide', p: 'En glissant, la page d’à côté arrive déjà sous le doigt, et chaque page garde l’endroit où vous en étiez.' },
+      { sel: '#gear', g: 'tap', a: 'À vous : touchez les réglages.', after: 'settings', t: 'Le tutoriel', p: 'Une visite guidée de toute l’application, avec les gestes. Elle se trouve tout en bas des réglages : « Voir le tutoriel ».' },
+      { sel: '#gear', g: 'tap', a: 'À vous : touchez les réglages.', after: 'settings', t: 'Économie d’énergie', p: 'Dans les réglages : sans animations ni verre flouté, pour les téléphones anciens ou lents et pour économiser la batterie. En « Auto », elle s’active toute seule quand il le faut.' },
+      { sel: '#gear', g: 'tap', a: 'À vous : touchez les réglages.', after: 'settings', t: 'Votre icône', p: 'Dans les réglages, choisissez l’icône de l’application : Classique, Sombre, Verre, Verre teinté, ou sur un fond vert, jaune, rose, violet, bleu ou rouge.' },
+      { g: 'swipe', a: 'À vous : glissez le doigt sur le texte, vers la gauche ou la droite.', act: 'swipe', t: 'Plus fluide', p: 'En glissant, la page d’à côté arrive déjà sous le doigt, et chaque page garde l’endroit où vous en étiez.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
@@ -2698,40 +2700,51 @@
     if (Tour.el) Tour.el.remove();
     const el = document.createElement('div'); el.className = 'tour'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'tourT');
     el.innerHTML = '<div class="tour-hole"></div><div class="tour-hand" aria-hidden="true"><i></i></div>' +
-      '<div class="tour-card upd-card"><div class="upd-ic" id="tourIc"></div><h2 id="tourT"></h2><p id="tourP"></p>' +
+      '<div class="tour-card upd-card"><div class="upd-ic" id="tourIc"></div><h2 id="tourT"></h2><p id="tourP"></p><p class="tour-do" id="tourDo"></p>' +
       '<div class="tour-dots" aria-hidden="true"></div>' +
       '<div class="tour-btns"><button class="tour-skip" data-tour="skip">Passer</button><button class="tour-prev" data-tour="prev" aria-label="Étape précédente">‹</button><button class="upd-ok tour-next" data-tour="next">Suivant</button></div></div>';
     el.querySelector('.tour-dots').innerHTML = Tour.steps.map(() => '<b></b>').join('');
     document.body.appendChild(el); Tour.el = el;
-    document.documentElement.classList.add('noscroll');
     el.addEventListener('click', e => { const b = e.target.closest('[data-tour]'); if (!b) return; const a = b.dataset.tour; if (a === 'next') tourGo(Tour.i + 1); else if (a === 'prev') tourGo(Tour.i - 1); else endTour(); });
-    el.addEventListener('touchmove', e => { if (!e.target.closest('.tour-card')) e.preventDefault(); }, { passive: false });
     window.scrollTo(0, 0);
     tourGo(0);
   }
   function tourGo(i) {
     if (i >= Tour.steps.length) return endTour();
     if (i < 0) return;
-    Tour.i = i; const st = Tour.steps[i], el = Tour.el;
+    tourCleanup(Tour.steps[Tour.i]);
+    Tour.i = i; Tour.done = false; const st = Tour.steps[i], el = Tour.el;
     if (st.sect && st.sect !== S.sect) { setSect(st.sect); window.scrollTo(0, 0); }
+    // l'étape « Écouter le chant » a besoin des partitions (on a pu choisir « texte seul » juste avant)
+    if (st.needScore) { const b = document.querySelector('.modebar [data-mode="chant"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); }
     Head.show();
+    // l'élément à toucher dans la page : on l'amène au milieu de l'écran (sinon il peut être caché par une barre ou hors de l'écran)
+    { const t0 = [].concat(st.sel || []).map(s => document.querySelector(s)).find(Boolean); if (t0 && !t0.closest('.top, .tabs')) { const r = t0.getBoundingClientRect(); if (r.top < innerHeight * 0.25 || r.bottom > innerHeight * 0.6) t0.scrollIntoView({ block: 'center' }); } }
     const card = el.querySelector('.tour-card');
     // première bulle : cachée jusqu'à sa place définitive (sinon elle apparaît un instant en haut à gauche), puis elle grandit
     if (card.classList.contains('tour-placed')) { card.classList.remove('tour-in', 'tour-grow'); void card.offsetWidth; card.classList.add('tour-in'); }
     $('#tourIc').innerHTML = TOUR_IC[st.ic || st.g || 'logo'];
     $('#tourT').textContent = st.t; $('#tourP').textContent = st.p;
+    $('#tourDo').textContent = st.a || ''; $('#tourDo').hidden = !st.a; $('#tourDo').classList.remove('ok');
+    Tour.scroll0 = window.scrollY;
     el.querySelectorAll('.tour-dots b').forEach((b, k) => b.classList.toggle('on', k === i));
     el.querySelector('.tour-prev').hidden = i === 0;
     el.querySelector('.tour-skip').hidden = !!st.last;
     el.querySelector('.tour-next').textContent = st.last ? 'Terminer' : i === 0 ? 'Commencer' : 'Suivant';
     // attendre la fin des animations de page (bulle du haut, glissement) avant de mesurer
-    setTimeout(() => tourPlace(st), st.sect ? 380 : 40);
+    // (la bulle du haut peut aussi être en train de revenir, cachée par le défilement) ; on se recale encore un peu après
+    setTimeout(() => tourPlace(st), 380); setTimeout(() => { if (Tour.el && Tour.steps[Tour.i] === st) tourPlace(st); }, 900);
     el.querySelector('.tour-next').focus({ preventScroll: true });
   }
   function tourPlace(st) {
     const el = Tour.el; if (!el) return;
     const hole = el.querySelector('.tour-hole'), hand = el.querySelector('.tour-hand'), card = el.querySelector('.tour-card');
-    const W = window.innerWidth, H = window.innerHeight, t = tourTarget(st);
+    let W = window.innerWidth, H = window.innerHeight, t = tourTarget(st);
+    // élément de la page caché (sous une barre ou hors de l'écran) : on l'amène au milieu, puis on se recale
+    { const t0 = [].concat(st.sel || []).map(s => document.querySelector(s)).find(e => e && !e.closest('.top, .tabs'));
+      if (t0 && Tour.fixed !== st) { const r0 = t0.getBoundingClientRect(), tb = document.querySelector('.top').getBoundingClientRect();
+        const hidden = !t || r0.bottom > H - 20 || r0.top < 0 || (r0.top < tb.bottom && r0.bottom > tb.top);
+        if (hidden) { Tour.fixed = st; t0.scrollIntoView({ block: 'center' }); setTimeout(() => { if (Tour.el && Tour.steps[Tour.i] === st) tourPlace(st); }, 350); } } }
     el.classList.toggle('has-hole', !!t);
     hand.className = 'tour-hand' + (st.g ? ' g-' + st.g : '');
     let r = null;
@@ -2767,9 +2780,43 @@
     card.style.top = Math.round(top) + 'px';
     if (!card.classList.contains('tour-placed')) { card.classList.add('tour-first'); void card.offsetWidth; card.classList.add('tour-placed', 'tour-grow'); requestAnimationFrame(() => requestAnimationFrame(() => card.classList.remove('tour-first'))); }
   }
+  // l'action montrée est faite : petite coche, puis étape suivante
+  function tourDone() {
+    if (!Tour.el || Tour.done) return; Tour.done = true;
+    const d = $('#tourDo'); if (d && d.textContent) { d.classList.add('ok'); d.textContent = '✓ Bravo !'; }
+    const i = Tour.i; setTimeout(() => { if (Tour.el && Tour.i === i) tourGo(i + 1); }, 700);
+  }
+  // remettre l'application comme avant après une étape (menu ouvert, réglages, calendrier, musique…)
+  function tourCleanup(st) {
+    if (!st || !st.after) return;
+    try {
+      if (st.after === 'dd') closeDD();
+      if (st.after === 'play') Player.stop();
+      if (st.after === 'cal' && S.view === 'avenir') { S.view = 'propre'; if (S.sect === 'messe') showView(); }
+      if (st.after === 'find' && document.body.classList.contains('wv-open')) closeWebView();
+      if (st.after === 'settings' && !$('#settings').hidden) closeSettings();
+    } catch (e) {}
+  }
+  // pendant la visite : on ne peut toucher que l'élément montré (ou la bulle) ; le toucher fait avancer la visite
+  window.addEventListener('click', e => {
+    if (!Tour.el || !e.isTrusted) return;
+    if (e.target.closest('.tour-card')) return;
+    const st = Tour.steps[Tour.i], t = tourTarget(st);
+    if (t && !st.act && (t === e.target || t.contains(e.target))) { setTimeout(tourDone, 60); return; }
+    e.preventDefault(); e.stopPropagation();
+  }, true);
+  // glisser : seulement à l'étape qui le demande ; défiler : toujours permis, la bulle suit
+  window.tourAllowsSwipe = () => !Tour.el || (Tour.steps[Tour.i] || {}).act === 'swipe';
+  document.addEventListener('missel:sect', e => { if (Tour.el && (Tour.steps[Tour.i] || {}).act === 'swipe' && e.detail && e.detail.swipe) setTimeout(tourDone, 350); });
+  addEventListener('scroll', () => {
+    if (!Tour.el) return; const st = Tour.steps[Tour.i];
+    if (st.act === 'scroll' && window.scrollY - Tour.scroll0 > 150) tourDone();
+    clearTimeout(Tour.sc); Tour.sc = setTimeout(() => { if (Tour.el) tourPlace(Tour.steps[Tour.i]); }, 120);
+  }, { passive: true });
   function endTour() {
     const el = Tour.el; if (!el) return;
     // après la visite complète, les nouveautés déjà connues ne sont pas remontrées
+    tourCleanup(Tour.steps[Tour.i]);
     store('missel-tour', '1'); store('missel-guide', '1'); store('missel-news', NEWS_ID); Tour.el = null;
     el.classList.add('out'); setTimeout(() => el.remove(), 220);
     if ($('#settings').hidden) document.documentElement.classList.remove('noscroll');
