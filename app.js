@@ -1066,7 +1066,7 @@
 
   // ------------------------------------------------------------------ rendu
   const classLbl = c => c === 'IV' ? 'IVe classe' : c + (c === 'I' ? 're' : 'e') + ' classe';
-  // « À venir » : calendrier du mois (couleur liturgique de chaque jour), détail du jour choisi, fêtes du mois
+  // « Calendrier » (vue avenir) : calendrier du mois (couleur liturgique de chaque jour), détail du jour choisi, fêtes du mois
   const FR_MONTH = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' });
   // titres français manquants dans Divinum Officium
   const TITLE_FR = {
@@ -1268,6 +1268,7 @@
     if (!ctx) return;
     let body = '';
     if (v === 'avenir') { body = upcomingHTML(); setLit(Calendar1962.computeDay(S.calSel).color); }
+    if (S.sect === 'messe') $('#sectTtl').textContent = v === 'avenir' ? 'Calendrier' : '';
     else if (ctx.special) body = '<section class="part" data-toc="' + T('liturgy') + '"><div class="ph"><h3>' + T('liturgy') + '</h3></div>' + pair((sec(ctx.m, 'Prelude') || {}).la, (sec(ctx.m, 'Prelude') || {}).fr) + '</section>';
     else if (v === 'messe') {
       if (sec(ctx.m, 'Prelude')) body += '<section class="part" data-toc="' + T('before') + '"><div class="ph"><h3>' + T('before') + '</h3></div><details class="more"><summary>Afficher la cérémonie</summary>' + pair(sec(ctx.m, 'Prelude').la, sec(ctx.m, 'Prelude').fr) + '</details></section>';
