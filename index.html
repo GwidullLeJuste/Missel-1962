@@ -138,6 +138,10 @@ body:is([data-sect="chants"], [data-sect="prieres"]):not(.lib-list) #view .part 
 body:is([data-sect="chants"], [data-sect="prieres"]):not(.lib-list) #view .prtoggle { animation: riseIn .26s var(--spring) both; animation-delay: 110ms; }
 body:is([data-sect="chants"], [data-sect="prieres"]):not(.lib-list) #view .part :is(.poly, .chant) { animation: riseIn .3s var(--spring) both; animation-delay: 90ms; }
 @media (prefers-reduced-motion: reduce) { .libcat, .librow, .libnow button, .libback, .libgrp, .mcadd, .libhint, #view .part, #view .prtoggle, #view .poly, #view .chant { animation: none !important; } }
+/* changement de page : la bulle du haut change de hauteur en douceur, les lignes qui apparaissent arrivent en fondu */
+.top.top-anim { overflow: hidden; transition: transform .25s ease, height .32s cubic-bezier(.2, .8, .25, 1) !important; }
+.top.top-anim > :not(:first-child) { animation: topRowIn .3s ease both; }
+@keyframes topRowIn { from { opacity: 0; } to { opacity: 1; } }
 /* changement de section : le contenu glisse depuis la gauche ou la droite */
 .swghost { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; }
 html, body, main { touch-action: pan-y pinch-zoom; }
@@ -1301,9 +1305,9 @@ body.classic .wprow, body.classic .wpnote { opacity: .5; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=f8858b21ea"></script>
-<script src="./calendar.js?v=f8858b21ea"></script>
-<script src="./app.js?v=f8858b21ea"></script>
+<script src="./exsurge.min.js?v=d7d9afa3e0"></script>
+<script src="./calendar.js?v=d7d9afa3e0"></script>
+<script src="./app.js?v=d7d9afa3e0"></script>
 
 <script>
 if ('serviceWorker' in navigator) {

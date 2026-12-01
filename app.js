@@ -2176,19 +2176,28 @@
     document.addEventListener('touchend', end);
     document.addEventListener('touchcancel', end);
   })();
+  // la bulle du haut n'a pas la même hauteur selon la page (Messe : plus de lignes) : elle s'agrandit ou rétrécit en douceur
+  function animTopH(h0) {
+    const top = document.querySelector('.top'); if (!top || !h0) return;
+    if (top._hAnim) { clearTimeout(top._hAnim); top.style.height = ''; }
+    const h1 = top.offsetHeight; if (Math.abs(h1 - h0) < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    top.classList.add('top-anim'); top.style.height = h0 + 'px'; void top.offsetHeight;
+    top.style.height = h1 + 'px';
+    top._hAnim = setTimeout(() => { top.style.height = ''; top.classList.remove('top-anim'); top._hAnim = 0; setHeadH(); }, 340);
+  }
   function setSect(s) {
     const same = s === S.sect, dir = S.swipeDir || (SECT_ORDER[s] || 0) - (SECT_ORDER[S.sect] || 0);
     if (!same && !S.swipeAnim && S.sect && $('#view') && $('#view').childElementCount) takeSnap(S.sect);
     // chaque page garde l'endroit où on en était : en y revenant (onglet ou glissement), on retrouve le même endroit
     if (!same && S.sect) { S.pos[S.sect] = window.scrollY; S.ui[S.sect] = uiState(); S.anchor[S.sect] = scrollAnchor(); }
-    const back = same ? 0 : (S.pos[s] || 0);
+    const back = same ? 0 : (S.pos[s] || 0), topH0 = same ? 0 : document.querySelector('.top').offsetHeight;
     S.sect = s;
     document.body.dataset.sect = s;
     $('#calBtn').setAttribute('aria-pressed', String(s === 'messe' && S.view === 'avenir'));
     document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.sect === s)));
     window.scrollTo({ top: 0, behavior: same ? 'smooth' : 'auto' });
     // une fois la page dessinée (fin de setSect) : on rouvre ce qui était ouvert, puis on revient au même endroit
-    if (!same) queueMicrotask(() => { applyUI(S.ui[s]); if (back) restoreScroll(back, S.anchor[s]); });
+    if (!same) queueMicrotask(() => { animTopH(topH0); applyUI(S.ui[s]); if (back) restoreScroll(back, S.anchor[s]); });
     Head.show();
     if (same) { if (s !== 'messe' && (S.libSel[s] || S.libCat[s])) { S.libSel[s] = null; S.libCat[s] = null; $('#q').value = ''; showLib(s); animView(); } return; }
     if (!S.swipeAnim) animView(dir);
