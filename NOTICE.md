@@ -23,3 +23,7 @@
 La lecture audio est une synthèse note par note, produite par l'application à partir des partitions.
 
 Avant une publication sur les stores, il est prudent de prévenir les responsables de GregoBase et de Divinum Officium.
+
+## Changement d'icône (application native)
+- `@capacitor-community/app-icon` — licence MIT (vérifiée sur le dépôt npm et le fichier LICENSE du projet GitHub capacitor-community/app-icon) : utilisation, modification et vente libres, en gardant la mention de licence. Utilisée seulement dans l'application emballée avec Capacitor.
+- Les variantes d'icône (Classique, Sombre, Verre, Verre teinté) sont dessinées pour l'application (`tools/icones.py`), sans élément extérieur.

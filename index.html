@@ -1016,6 +1016,18 @@ body.eco .tour-hand { display: none; }
 /* sans flou, les fenêtres translucides deviendraient transparentes : fond plein */
 body.eco :is(.spage, .spage-head, .webview, .wv-bar, .wv-src, .player, .ddlist, dialog, .sheet-in .row select) { background: var(--paper) !important; }
 body.eco :is(.top, .tabs, .ddlist, .player) { box-shadow: 0 2px 10px rgba(0,0,0,.18); }
+
+/* ---------- choix de l'icône de l'application (réglages) ---------- */
+.iconrow { display: grid; gap: 10px; padding: 10px 0 4px; }
+.iconrow > span { font-family: var(--caps); font-size: 15px; letter-spacing: .04em; color: var(--ink-soft); }
+.iconpick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.iconpick button { display: grid; justify-items: center; gap: 6px; border: 0; background: transparent; padding: 4px 0; cursor: pointer; color: var(--ink); font: inherit; -webkit-tap-highlight-color: transparent; }
+.iconpick img { width: min(64px, 100%); aspect-ratio: 1; border-radius: 22%; box-shadow: 0 2px 8px rgba(0,0,0,.18); outline: 2px solid transparent; outline-offset: 3px; transition: outline-color .2s, transform .2s; }
+.iconpick b { font-family: var(--caps); font-weight: 500; font-size: 13px; letter-spacing: .03em; color: var(--ink-soft); text-align: center; line-height: 1.15; }
+.iconpick [aria-checked="true"] img { outline-color: var(--acc); }
+.iconpick [aria-checked="true"] b { color: var(--acc); font-weight: 700; }
+.iconpick button:active img { transform: scale(.94); }
+body.classic .iconpick img { border-radius: 18%; box-shadow: none; border: 1px solid var(--line); }
 </style>
 </head>
 <body>
@@ -1090,6 +1102,15 @@ body.eco :is(.top, .tabs, .ddlist, .player) { box-shadow: 0 2px 10px rgba(0,0,0,
           <button data-style-set="classic" aria-pressed="false">Classique</button>
         </div>
       </div>
+      <div class="iconrow"><span>Icône de l’application</span>
+        <div class="iconpick" role="radiogroup" aria-label="Icône de l’application">
+          <button role="radio" data-icon-set="classique" aria-checked="true"><img src="icons/alt/classique-180.png" alt=""><b>Classique</b></button>
+          <button role="radio" data-icon-set="sombre" aria-checked="false"><img src="icons/alt/sombre-180.png" alt=""><b>Sombre</b></button>
+          <button role="radio" data-icon-set="verre" aria-checked="false"><img src="icons/alt/verre-180.png" alt=""><b>Verre</b></button>
+          <button role="radio" data-icon-set="teinte" aria-checked="false"><img src="icons/alt/teinte-180.png" alt=""><b>Verre teinté</b></button>
+        </div>
+      </div>
+      <p class="wpnote" id="iconNote"></p>
       <div class="row"><span>Économie d’énergie</span>
         <div class="seg" role="group" aria-label="Économie d’énergie">
           <button data-eco-set="auto" aria-pressed="true">Auto</button>
@@ -1377,9 +1398,9 @@ body.eco :is(.top, .tabs, .ddlist, .player) { box-shadow: 0 2px 10px rgba(0,0,0,
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=9ef74fe979"></script>
-<script src="./calendar.js?v=9ef74fe979"></script>
-<script src="./app.js?v=9ef74fe979"></script>
+<script src="./exsurge.min.js?v=f5433fd876"></script>
+<script src="./calendar.js?v=f5433fd876"></script>
+<script src="./app.js?v=f5433fd876"></script>
 
 <script>
 if ('serviceWorker' in navigator) {

@@ -11,7 +11,7 @@ head = head.replace('<meta charset="utf-8">\n', '').replace('<meta name="claude:
 head = re.sub(r'<link rel="preconnect"[^>]*>\n', '', head)
 head = re.sub(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com[^"]*">', '<link rel="stylesheet" href="fonts/fonts.css">', head)
 import hashlib
-ver = hashlib.sha1(b''.join(open(os.path.join(ROOT, f), 'rb').read() for f in ['app.js', 'calendar.js', 'exsurge.min.js'] + ['icons/' + i for i in sorted(os.listdir(os.path.join(ROOT, 'icons')))]) + src.encode()).hexdigest()[:10]  # page entière (styles compris) : un changement de CSS met aussi l'app à jour
+ver = hashlib.sha1(b''.join(open(os.path.join(ROOT, f), 'rb').read() for f in ['app.js', 'calendar.js', 'exsurge.min.js'] + ['icons/' + i for i in sorted(os.listdir(os.path.join(ROOT, 'icons'))) if os.path.isfile(os.path.join(ROOT, 'icons', i))] + ['icons/alt/' + i for i in sorted(os.listdir(os.path.join(ROOT, 'icons', 'alt'))) if i.endswith('-180.png')]) + src.encode()).hexdigest()[:10]  # page entière (styles compris) : un changement de CSS met aussi l'app à jour
 body = body.replace('src="./app.js"', f'src="./app.js?v={ver}"').replace('src="./calendar.js"', f'src="./calendar.js?v={ver}"').replace('src="./exsurge.min.js"', f'src="./exsurge.min.js?v={ver}"')
 page = f'''<!doctype html>
 <html lang="fr">
@@ -78,6 +78,7 @@ core += ['data/' + f for f in data if re.match(r'^(calendar|chants|chants_lib|pr
 core += ['fonts/' + f for f in sorted(os.listdir(os.path.join(ROOT, 'fonts')))]
 core += ['pdf/' + f for f in sorted(os.listdir(os.path.join(ROOT, 'pdf')))]
 core += ['icons/maskable-512.png', 'icons/vitrail.svg', 'confidentialite.html', 'montre.html']
+core += ['icons/alt/' + i for i in sorted(os.listdir(os.path.join(ROOT, 'icons', 'alt'))) if i.endswith('-180.png')]  # aperçus des icônes au choix (réglages), aussi hors ligne
 core += ['lib/leaflet.js', 'lib/leaflet.css']
 vfiles = {}
 for f in data:

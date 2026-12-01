@@ -72,6 +72,8 @@ const FORMATS = [
     await p.click('#gear').catch(() => probs.push('réglages : clic impossible')); await p.waitForTimeout(700);
     if (await p.evaluate(() => document.getElementById('settings').hidden)) probs.push('réglages : non ouverts');
     { const t = await p.evaluate(() => { const b = document.getElementById('tourOpen'); b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight ? 'ok' : 'bouton tutoriel hors écran'; }); if (t !== 'ok') probs.push(t); }
+    // choix de l'icône
+    { const ic = await p.evaluate(() => { const b = document.querySelector('[data-icon-set="sombre"]'); if (!b) return 'absent'; b.scrollIntoView({ block: 'center' }); b.click(); return localStorage.getItem('missel-icon') === 'sombre' && b.getAttribute('aria-checked') === 'true' ? 'ok' : 'choix non pris'; }); if (ic !== 'ok') probs.push('icône : ' + ic); }
     // visite guidée complète depuis les réglages
     await p.click('#tourOpen').catch(() => probs.push('tutoriel : clic impossible')); await p.waitForTimeout(1000);
     const n = await p.evaluate(() => document.querySelectorAll('.tour-dots b').length);

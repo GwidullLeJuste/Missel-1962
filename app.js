@@ -2095,6 +2095,30 @@
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-eco-set]'); if (!b) return; store('missel-eco', b.dataset.ecoSet); applyEco(); });
   ecoDetect();
+  // ------------------------------------------------------------------ icône de l'application (Classique, Sombre, Verre, Verre teinté)
+  // Dans l'application installée depuis l'App Store ou le Play Store : extension Capacitor « app-icon » (licence MIT).
+  // Sur le site web, l'icône d'une page installée ne peut pas changer : le choix est gardé pour l'application.
+  const ICONS = ['classique', 'sombre', 'verre', 'teinte'];
+  function iconPlugin() { try { return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AppIcon; } catch (e) { return null; } }
+  function showIcon() {
+    const cur = ICONS.includes(store('missel-icon')) ? store('missel-icon') : 'classique';
+    document.querySelectorAll('[data-icon-set]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.iconSet === cur)));
+    const n = $('#iconNote'); if (!n) return;
+    n.textContent = iconPlugin()
+      ? 'L’icône change sur l’écran d’accueil. Sur iPhone, le mode Sombre ou Teinté de l’écran d’accueil peut aussi l’adapter tout seul.'
+      : 'Le changement d’icône se fait dans l’application installée depuis l’App Store ou le Play Store ; votre choix est gardé.';
+  }
+  async function setIcon(name) {
+    if (!ICONS.includes(name)) return;
+    store('missel-icon', name); showIcon();
+    const P = iconPlugin(); if (!P) return;
+    try {
+      if (name === 'classique') await P.reset({ suppressNotification: false, disable: ICONS.filter(k => k !== 'classique') });
+      else await P.change({ name, suppressNotification: false, disable: ICONS.filter(k => k !== name && k !== 'classique') });
+    } catch (e) { const n = $('#iconNote'); if (n) n.textContent = 'L’icône n’a pas pu être changée sur ce téléphone.'; }
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-icon-set]'); if (b) setIcon(b.dataset.iconSet); });
+  showIcon();
   const SECT_ORDER = { accueil: 0, messe: 1, prieres: 2, chants: 3 };
   // copie figée de chaque page quand on la quitte : sert d'aperçu sous le doigt quand on glisse vers elle
   const SNAP = {};
@@ -2638,7 +2662,7 @@
     { sel: '#findBtn', g: 'tap', t: 'Trouver une messe', p: 'La carte des lieux de messe, vos lieux habituels avec leurs horaires, et un rappel la veille au soir et le matin.' },
     { sect: 'prieres', sel: 'main #view > :first-child', t: 'Prières', p: 'Rangées par moment : pendant la messe, après la messe, à la maison. « En ce moment » propose ce qui convient à l’heure.' },
     { sect: 'chants', sel: 'main #view > :first-child', t: 'Chants', p: 'Chants grégoriens et cantiques, avec partition et mélodie. Vous pouvez aussi ajouter vos propres cantiques.' },
-    { sel: '#gear', g: 'tap', t: 'Réglages', p: 'Latin, traduction ou les deux, thème clair ou sombre, style Verre ou Classique, votre fond d’écran, l’économie d’énergie pour les téléphones anciens… Le guide de la messe et ce tutoriel s’y trouvent aussi.' },
+    { sel: '#gear', g: 'tap', t: 'Réglages', p: 'Latin, traduction ou les deux, thème clair ou sombre, style Verre ou Classique, votre fond d’écran, l’icône de l’application, l’économie d’énergie pour les téléphones anciens… Le guide de la messe et ce tutoriel s’y trouvent aussi.' },
     { sect: 'accueil', t: 'Vous êtes prêt', p: 'Bonne prière ! Cette visite reste disponible dans les réglages.', ic: 'ok', last: true },
   ];
   const TOUR_IC = {
@@ -2655,6 +2679,7 @@
       { t: 'Nouveautés', p: 'Ce qui a changé dans cette mise à jour, en quelques bulles.', ic: 'logo' },
       { sel: '#gear', g: 'tap', t: 'Le tutoriel', p: 'Une visite guidée de toute l’application, avec les gestes. Elle se trouve tout en bas des réglages : « Voir le tutoriel ».' },
       { sel: '#gear', g: 'tap', t: 'Économie d’énergie', p: 'Dans les réglages : sans animations ni verre flouté, pour les téléphones anciens ou lents et pour économiser la batterie. En « Auto », elle s’active toute seule quand il le faut.' },
+      { sel: '#gear', g: 'tap', t: 'Votre icône', p: 'Dans les réglages, choisissez l’icône de l’application : Classique, Sombre, Verre ou Verre teinté.' },
       { g: 'swipe', t: 'Plus fluide', p: 'En glissant, la page d’à côté arrive déjà sous le doigt, et chaque page garde l’endroit où vous en étiez.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
