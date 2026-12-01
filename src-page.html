@@ -530,8 +530,8 @@ html, body { overflow-x: clip; }
 .tabs { transition: bottom .2s, transform .28s ease, opacity .2s; }
 .tabs.hide { transform: translate(-50%, calc(100% + 40px)); opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .tabs { transition: none; } }
-/* en paysage : la barre des onglets entre dans la bulle du haut, entre le titre et les boutons (icônes seules ; app.js la déplace : placeTabs) */
-@media (orientation: landscape) and (min-width: 560px) {
+/* en paysage et sur les petits écrans (clapet fermé) : la barre des onglets entre dans la bulle du haut, entre le titre et les boutons (icônes seules ; app.js la déplace : placeTabs) */
+@media (orientation: landscape) and (min-width: 560px), (max-height: 480px) and (max-width: 559px) {
   .top .bar .tabs { position: static; transform: none !important; opacity: 1 !important; pointer-events: auto !important; width: auto; margin: 0 auto !important; display: flex; gap: 2px; padding: 3px; border-radius: 999px; box-shadow: none; background: color-mix(in srgb, var(--paper) 70%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; transition: none; }
   .top .bar .tabs button, .top .bar .tabs #sect-accueil { min-height: 0; height: 34px; width: 46px; padding: 0; font-size: 0; gap: 0; }
   .top .bar .tabs button svg { width: 20px; height: 20px; }
@@ -876,22 +876,22 @@ body.classic .wprow, body.classic .wpnote { opacity: .5; }
 /* petits écrans presque carrés (écran extérieur des téléphones à clapet, ex. Motorola Razr fermé) :
    barres compactes pour laisser de la place au texte ; onglets en icônes seules (le nom reste lu par le lecteur d'écran) */
 @media (max-height: 480px) and (max-width: 559px) {
-  .top { top: max(4px, env(safe-area-inset-top, 0px)); margin-top: 4px; width: calc(100% - 12px); border-radius: 20px; }
+  .top { bottom: max(4px, env(safe-area-inset-bottom, 0px)); width: calc(100% - 12px); border-radius: 20px; }
   .top .gut { padding-left: 6px; padding-right: 6px; }
   .top .bar { padding-block: 4px 3px; gap: 4px; }
-  .brand { font-size: 13px; }
+  .brand, .secttl { font-size: 13px; }
   .top .ib { height: 30px; min-width: 30px; padding: 0 5px; }
   .top .ib.flat svg { width: 17px; height: 17px; }
   .top .bar #findBtn + #calBtn, .top .bar #calBtn + #gear { margin-left: 3px; }
+  .top .bar .tabs { padding: 2px; gap: 1px; }
+  .top .bar .tabs button, .top .bar .tabs #sect-accueil { width: 34px; height: 28px; }
+  .top .bar .tabs button svg { width: 18px; height: 18px; }
   .vrow { margin: 0 6px 5px; gap: 4px; }
   .vrow .vseg { padding: 3px; }
   .vrow .vseg button, .modebar .seg button { height: 28px; padding-block: 0; font-size: 13px; }
   .top .tools { padding-block: 0 5px; gap: 5px; }
   .top .ddbtn, .top .search { height: 30px; font-size: 13px; }
-  .tabs { width: calc(100% - 12px); bottom: calc(var(--pl-h, 0px) + max(5px, env(safe-area-inset-bottom, 0px))); padding: 3px; gap: 2px; }
-  .tabs button, .tabs #sect-accueil { min-height: 0; height: 36px; padding: 0; font-size: 0; gap: 0; }
-  .tabs button svg { width: 21px; height: 21px; }
-  main { padding-block: 8px calc(64px + var(--pl-h, 0px)); }
+  main { padding-block: 8px calc(var(--head-h, 110px) + 20px + var(--pl-h, 0px)); }
 }
 </style>
 

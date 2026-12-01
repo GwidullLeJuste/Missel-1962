@@ -2770,13 +2770,13 @@
   })();
 })();
 
-// Paysage : la barre des onglets entre dans la bulle du haut (entre le titre et les boutons carte/calendrier/réglages) ;
+// Paysage et petits écrans (clapet fermé) : la barre des onglets entre dans la bulle du haut (entre le titre et les boutons carte/calendrier/réglages) ;
 // en portrait, elle revient en bas de l'écran.
 (function placeTabs() {
   const nav = document.querySelector('.tabs'), bar = document.querySelector('.top .bar'), find = document.getElementById('findBtn');
   if (!nav || !bar || !find) return;
   const home = document.createComment('tabs'); nav.parentNode.insertBefore(home, nav);
-  const mq = matchMedia('(orientation: landscape) and (min-width: 560px)');
+  const mq = matchMedia('(orientation: landscape) and (min-width: 560px), (max-height: 480px) and (max-width: 559px)');
   const apply = () => {
     if (mq.matches) { if (nav.parentNode !== bar) bar.insertBefore(nav, find); }
     else if (nav.parentNode === bar) home.parentNode.insertBefore(nav, home);
