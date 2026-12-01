@@ -739,6 +739,10 @@ body[data-sect="messe"][data-view="avenir"] .top .tools, body[data-sect="messe"]
 @media (min-width: 1000px) {
   main.gut > .tocside { top: calc(env(safe-area-inset-top, 0px) + 20px); max-height: calc(100vh - var(--head-h) - 60px); }
 }
+@media (orientation: landscape) and (min-width: 560px), (max-height: 480px) and (max-width: 559px), (min-width: 700px) {
+  .fold-tabletop .top { bottom: calc(100vh - var(--seg-top-h) + 8px); }
+  .fold-tabletop .ddlist { max-height: calc(var(--seg-top-h) - var(--head-h, 150px) - 30px); }
+}
 /* ---------- téléphones pliants ---------- */
 /* mode livre : une colonne par écran, la charnière entre les deux */
 .fold-book main.gut { max-width: none; padding-left: 0; padding-right: 0; }
@@ -751,7 +755,11 @@ body[data-sect="messe"][data-view="avenir"] .top .tools, body[data-sect="messe"]
 .fold-book .pair .fr .rub-m { display: block !important; }
 .fold-book .part, .fold-book .day, .fold-book .tabs, .fold-book .modebar, .fold-book footer { margin-left: 16px; margin-right: 16px; }
 /* mode chevalet : le texte dans la moitié haute, le lecteur dans la moitié basse */
-.fold-tabletop main.gut { padding-bottom: calc(var(--seg-bot-h) + 20px); }
+.fold-tabletop main.gut { padding-bottom: calc(var(--seg-bot-h) + 120px); }
+/* posé à moitié plié : la barre des onglets (ou la bulle du bas) reste dans la moitié haute, au-dessus de la charnière, jamais derrière le lecteur */
+.fold-tabletop .tabs { bottom: calc(100vh - var(--seg-top-h) + 10px); }
+.fold-tabletop .tabs.hide { transform: translate(-50%, 30px); opacity: 0; }
+.fold-tabletop .top .bar .tabs { bottom: auto; }
 .fold-tabletop .player { top: var(--seg-bot-top); bottom: 0; display: flex; align-items: center; box-shadow: none; border-top: 2px solid var(--acc); }
 .fold-tabletop .player .gut { width: 100%; gap: 14px; }
 .fold-tabletop .pl-ttl { font-size: 18px; white-space: normal; }
@@ -1348,9 +1356,9 @@ body.classic .tour-hole { border-radius: 10px; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=41fa81dd4f"></script>
-<script src="./calendar.js?v=41fa81dd4f"></script>
-<script src="./app.js?v=41fa81dd4f"></script>
+<script src="./exsurge.min.js?v=fe6e740577"></script>
+<script src="./calendar.js?v=fe6e740577"></script>
+<script src="./app.js?v=fe6e740577"></script>
 
 <script>
 if ('serviceWorker' in navigator) {

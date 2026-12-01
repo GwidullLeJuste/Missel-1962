@@ -17,6 +17,8 @@ Ludwig veut **voir** chaque changement. Après toute modification de l'app (`app
    - onglets du bas : `.tabs button[data-sect="chants" | "messe" | "prieres"]` ; vues de la messe : `button[data-view="propre" | "messe" | "avenir"]` ; réglages : `#gear` ;
    - faire défiler l'élément au centre (`scrollIntoView({block: 'center'})`) pour qu'il ne soit pas caché par la barre du bas ;
    - montrer **avant / après** quand c'est utile, et chaque état d'un élément interactif (éteint, appui, allumé, ouvert…).
+   - **tous les formats d'écran** (règle de Ludwig, voir CLAUDE.md) : `node tools/captures-formats.js http://localhost:8765/ <dossier scratchpad> <accueil|messe|prieres|chants>` puis `python3 tools/planche.py <dossier>` → une planche par version (téléphone portrait/paysage, tablette portrait/paysage, clapet fermé/mi-plié/ouvert, Fold petit écran/ouvert/livre/mi-plié, passeport petit écran/ouvert/livre/mi-plié) ; corriger tout ce qui casse sur un format avant de montrer ;
+   - les bulles de la visite guidée sont fermées automatiquement par l'outil ; dans un script à soi, poser `missel-tour` et `missel-news` dans le localStorage ou appeler `window.tourAbort()`.
 4. **Regarder soi-même** les captures (outil Read) pour vérifier que c'est correct.
 5. **Envoyer les captures à Ludwig** avec `SendUserFile` (`display: 'render'`), avec une légende courte en français.
 6. Publier la page de test (artifact) puis demander « Je pousse ? ».
