@@ -2583,6 +2583,122 @@
   $('#guideGo').onclick = closeGuide;
   $('#guideX').onclick = closeGuide;
   $('#guideOpen').onclick = () => openGuide(false);
+
+  // ------------------------------------------------------------------ visite guidée : bulles qui montrent chaque partie et les gestes
+  // (ouverte à la première visite, puis depuis les réglages). Chaque étape : page à ouvrir, élément à mettre en lumière, geste montré.
+  const TOUR = [
+    { t: 'Bienvenue', p: 'Une courte visite pour prendre Missale Fidelium en main. Vous pouvez la passer à tout moment.', ic: 'logo', sect: 'accueil' },
+    { sel: '.tabs', g: 'tap', t: 'Quatre pages', p: 'Aujourd’hui, Messe, Prières et Chants. Touchez une icône pour changer de page.' },
+    { g: 'swipe', t: 'Glissez pour changer de page', p: 'Glissez le doigt vers la gauche ou la droite sur le texte : la page voisine arrive sous le doigt. Après Chants, on revient à Aujourd’hui.' },
+    { sect: 'accueil', sel: ['main #view .today-card', 'main #view > :first-child'], t: 'Aujourd’hui', p: 'La fête du jour et sa couleur liturgique, puis « Voir la messe du jour ». Plus bas : votre prochaine messe, le chapelet et les chants du moment.' },
+    { sect: 'messe', sel: '.vseg', g: 'tap', t: 'Propre ou messe entière', p: 'Le Propre : seulement les textes du jour. La messe entière : toute la messe, du début à la fin.' },
+    { sect: 'messe', sel: '.modebar', g: 'tap', t: 'Partitions ou texte seul', p: 'Affichez les partitions grégoriennes, ou seulement le texte pour lire plus facilement.' },
+    { sect: 'messe', sel: ['#ddBtn', '.tocside'], g: 'tap', t: 'Aller à une partie', p: 'Ce menu mène directement à l’Introït, au Kyrie, à l’Évangile… La recherche trouve un mot dans la messe.' },
+    { sect: 'messe', sel: 'main #view .play', g: 'tap', t: 'Écouter le chant', p: '« Jouer la partition » fait entendre la mélodie, note par note, pour apprendre le chant.' },
+    { sect: 'messe', g: 'scroll', t: 'Faites défiler', p: 'En descendant, les barres se cachent pour laisser toute la place au texte. Remontez un peu : elles reviennent. Chaque page garde l’endroit où vous en étiez.' },
+    { sel: '#calBtn', g: 'tap', t: 'Le calendrier', p: 'Choisissez un autre jour : toute l’application passe à cette date. « Retour à aujourd’hui » pour revenir.' },
+    { sel: '#findBtn', g: 'tap', t: 'Trouver une messe', p: 'La carte des lieux de messe, vos lieux habituels avec leurs horaires, et un rappel la veille au soir et le matin.' },
+    { sect: 'prieres', sel: 'main #view > :first-child', t: 'Prières', p: 'Rangées par moment : pendant la messe, après la messe, à la maison. « En ce moment » propose ce qui convient à l’heure.' },
+    { sect: 'chants', sel: 'main #view > :first-child', t: 'Chants', p: 'Chants grégoriens et cantiques, avec partition et mélodie. Vous pouvez aussi ajouter vos propres cantiques.' },
+    { sel: '#gear', g: 'tap', t: 'Réglages', p: 'Latin, traduction ou les deux, thème clair ou sombre, style Verre ou Classique, votre fond d’écran… Le guide de la messe et cette visite s’y trouvent aussi.' },
+    { sect: 'accueil', t: 'Vous êtes prêt', p: 'Bonne prière ! Cette visite reste disponible dans les réglages.', ic: 'ok', last: true },
+  ];
+  const TOUR_IC = {
+    logo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H10c1.1 0 2 .9 2 2v14c0-1.1-.9-2-2-2H4zM20 5.5c0-.8-.7-1.5-1.5-1.5H14c-1.1 0-2 .9-2 2v14c0-1.1.9-2 2-2h6z"/></svg>',
+    ok: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    tap: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a6 6 0 0 1-4.6-2.2L4.6 15.6a1.5 1.5 0 0 1 2.3-1.9L9 16"/></svg>',
+    swipe: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 8l3-3M4 8l3 3M20 16H4m16 0l-3-3m3 3l-3 3"/></svg>',
+    scroll: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M12 3l-4 4M12 3l4 4M12 21l-4-4M12 21l4-4"/></svg>',
+  };
+  const Tour = { i: 0, el: null };
+  function tourTarget(st) {
+    for (const s of [].concat(st.sel || [])) { const el = document.querySelector(s); if (el && getComputedStyle(el).visibility !== 'hidden') { const r = el.getBoundingClientRect(); if (r.width && r.height && r.bottom > 0 && r.top < window.innerHeight) return el; } }
+    return null;
+  }
+  function startTour() {
+    closeDD(); if (!$('#settings').hidden) closeSettings();
+    if (Tour.el) Tour.el.remove();
+    const el = document.createElement('div'); el.className = 'tour'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'tourT');
+    el.innerHTML = '<div class="tour-hole"></div><div class="tour-hand" aria-hidden="true"><i></i></div>' +
+      '<div class="tour-card upd-card"><div class="upd-ic" id="tourIc"></div><h2 id="tourT"></h2><p id="tourP"></p>' +
+      '<div class="tour-dots" aria-hidden="true"></div>' +
+      '<div class="tour-btns"><button class="tour-skip" data-tour="skip">Passer</button><button class="tour-prev" data-tour="prev" aria-label="Étape précédente">‹</button><button class="upd-ok tour-next" data-tour="next">Suivant</button></div></div>';
+    el.querySelector('.tour-dots').innerHTML = TOUR.map(() => '<b></b>').join('');
+    document.body.appendChild(el); Tour.el = el;
+    document.documentElement.classList.add('noscroll');
+    el.addEventListener('click', e => { const b = e.target.closest('[data-tour]'); if (!b) return; const a = b.dataset.tour; if (a === 'next') tourGo(Tour.i + 1); else if (a === 'prev') tourGo(Tour.i - 1); else endTour(); });
+    el.addEventListener('touchmove', e => { if (!e.target.closest('.tour-card')) e.preventDefault(); }, { passive: false });
+    window.scrollTo(0, 0);
+    tourGo(0);
+  }
+  function tourGo(i) {
+    if (i >= TOUR.length) return endTour();
+    if (i < 0) return;
+    Tour.i = i; const st = TOUR[i], el = Tour.el;
+    if (st.sect && st.sect !== S.sect) { setSect(st.sect); window.scrollTo(0, 0); }
+    Head.show();
+    const card = el.querySelector('.tour-card');
+    card.classList.remove('tour-in'); void card.offsetWidth; card.classList.add('tour-in');
+    $('#tourIc').innerHTML = TOUR_IC[st.ic || st.g || 'logo'];
+    $('#tourT').textContent = st.t; $('#tourP').textContent = st.p;
+    el.querySelectorAll('.tour-dots b').forEach((b, k) => b.classList.toggle('on', k === i));
+    el.querySelector('.tour-prev').hidden = i === 0;
+    el.querySelector('.tour-skip').hidden = !!st.last;
+    el.querySelector('.tour-next').textContent = st.last ? 'Terminer' : i === 0 ? 'Commencer' : 'Suivant';
+    // attendre la fin des animations de page (bulle du haut, glissement) avant de mesurer
+    setTimeout(() => tourPlace(st), st.sect ? 380 : 40);
+    el.querySelector('.tour-next').focus({ preventScroll: true });
+  }
+  function tourPlace(st) {
+    const el = Tour.el; if (!el) return;
+    const hole = el.querySelector('.tour-hole'), hand = el.querySelector('.tour-hand'), card = el.querySelector('.tour-card');
+    const W = window.innerWidth, H = window.innerHeight, t = tourTarget(st);
+    el.classList.toggle('has-hole', !!t);
+    hand.className = 'tour-hand' + (st.g ? ' g-' + st.g : '');
+    let r = null;
+    if (t) {
+      const b = t.getBoundingClientRect(), pad = 6;
+      r = { x: Math.max(4, b.left - pad), y: Math.max(4, b.top - pad), w: Math.min(W - 8, b.width + pad * 2), h: Math.min(H - 8, b.height + pad * 2) };
+      if (r.y + r.h > H - 4) r.h = H - 4 - r.y;
+      const rad = parseFloat(getComputedStyle(t).borderTopLeftRadius) || 12;
+      Object.assign(hole.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px', borderRadius: Math.min(rad + pad, r.h / 2) + 'px' });
+    } else Object.assign(hole.style, { left: W / 2 + 'px', top: H / 2 + 'px', width: '0px', height: '0px' });
+    // le doigt : sur l'élément (toucher), au milieu de l'écran (glisser, défiler)
+    const hx = r ? r.x + r.w / 2 : W / 2, hy = r ? r.y + r.h / 2 : Math.max(110, H * 0.27);
+    Object.assign(hand.style, { left: hx + 'px', top: hy + 'px' });
+    // la bulle : sous l'élément s'il est en haut de l'écran, au-dessus sinon ; au centre s'il n'y a rien à montrer
+    const cw = Math.min(360, W - 24); card.style.width = cw + 'px';
+    const ch = card.offsetHeight, gap = 12, fits = y => r ? (y + ch <= r.y - 4 || y >= r.y + r.h + 4) && y >= 8 && y + ch <= H - 8 : true;
+    let top, left = Math.round((W - cw) / 2);
+    if (!r) top = st.g ? Math.max(Math.max(110, H * 0.27) + 110, Math.min(H - ch - 12, H * 0.5)) : (H - ch) / 2;
+    else {
+      const extra = st.g === 'tap' ? 30 : 0, below = r.y + r.h + gap + extra, above = r.y - ch - gap - extra;
+      const below0 = r.y + r.h + gap, above0 = r.y - ch - gap;
+      top = [r.y + r.h / 2 < H / 2 ? below : above, r.y + r.h / 2 < H / 2 ? above : below, below0, above0].find(fits);
+      if (top === undefined) {
+        // pas de place au-dessus ni au-dessous (écran en paysage) : la bulle se met à côté de l'élément
+        const sw = Math.min(340, Math.max(r.x - 16, W - r.x - r.w - 16));
+        if (sw >= 220) { card.style.width = sw + 'px'; left = r.x + r.w / 2 < W / 2 ? Math.round(r.x + r.w + 10) : Math.round(r.x - sw - 10); top = Math.max(8, Math.min(H - card.offsetHeight - 8, r.y + r.h / 2 - card.offsetHeight / 2)); }
+        else top = r.y > H / 2 ? 8 : H - ch - 8;
+      }
+    }
+    if (!r && top + ch > H - 8) top = H - ch - 8;
+    card.style.left = left + 'px';
+    card.style.top = Math.round(top) + 'px';
+  }
+  function endTour() {
+    const el = Tour.el; if (!el) return;
+    store('missel-tour', '1'); store('missel-guide', '1'); Tour.el = null;
+    el.classList.add('out'); setTimeout(() => el.remove(), 220);
+    if ($('#settings').hidden) document.documentElement.classList.remove('noscroll');
+    Head.show();
+  }
+  addEventListener('resize', () => { if (Tour.el) tourPlace(TOUR[Tour.i]); });
+  document.addEventListener('keydown', e => {
+    if (!Tour.el) return;
+    if (e.key === 'Escape') endTour(); else if (e.key === 'ArrowRight') tourGo(Tour.i + 1); else if (e.key === 'ArrowLeft') tourGo(Tour.i - 1);
+  });
+  $('#tourOpen').onclick = () => startTour();
   $('#guideBody').addEventListener('click', e => {
     const a = e.target.closest('a[href^="#g"]'); if (!a) return;
     e.preventDefault();
@@ -2841,7 +2957,8 @@
     await render();
     if (!location.hash.slice(1)) setSect('accueil');
     Fold.detect();
-    if (!store('missel-guide')) openGuide(true);
+    // la visite guidée s'ouvre une fois, à la première ouverture (et une fois pour ceux qui avaient déjà l'application)
+    if (!store('missel-tour')) startTour();
   })();
 })();
 
