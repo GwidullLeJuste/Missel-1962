@@ -1133,7 +1133,27 @@
       '<p class="fm-src">Annuaire <b>Latin Mass Directory</b> (latinmassdir.org) : messes célébrées avec l’accord de l’évêque.</p></section>';
   }
   // l'annuaire s'affiche dans une fenêtre de l'app (leur site tel quel, rien n'est copié)
-  function openLMD(params) { openWebView(LMD + '?' + new URLSearchParams(Object.assign({ radius: '20mi' }, params))); }
+  // view=list : la liste est fabriquée par leur serveur (marche même si leur carte ne se charge pas dans l'app)
+  function openLMD(params) { openWebView(LMD + '?' + new URLSearchParams(Object.assign({ radius: '20mi', view: 'list' }, params))); }
+  // la recherche par position de l'annuaire exige le pays (sinon : page d'accueil) ; on le devine sans internet
+  // par le fuseau horaire du téléphone, puis par la langue ; codes de l'annuaire (Royaume-Uni = « uk »)
+  function guessCountry() {
+    const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || '');
+    const T = { 'Europe/Paris': 'fr', 'Europe/Monaco': 'mc', 'Europe/Brussels': 'be', 'Europe/Luxembourg': 'lu', 'Europe/Zurich': 'ch', 'Europe/London': 'uk',
+      'Europe/Dublin': 'ie', 'Europe/Madrid': 'es', 'Atlantic/Canary': 'es', 'Europe/Lisbon': 'pt', 'Europe/Rome': 'it', 'Europe/Vatican': 'it', 'Europe/Berlin': 'de',
+      'Europe/Vienna': 'at', 'Europe/Warsaw': 'pl', 'Europe/Amsterdam': 'nl', 'Europe/Prague': 'cz', 'Europe/Budapest': 'hu', 'Europe/Bratislava': 'sk',
+      'Europe/Stockholm': 'se', 'Europe/Oslo': 'no', 'Europe/Copenhagen': 'dk', 'Europe/Helsinki': 'fi', 'Europe/Zagreb': 'hr', 'Europe/Ljubljana': 'si',
+      'Europe/Malta': 'mt', 'Europe/Vilnius': 'lt', 'Europe/Riga': 'lv', 'Europe/Kiev': 'ua', 'Europe/Kyiv': 'ua',
+      'America/Toronto': 'ca', 'America/Montreal': 'ca', 'America/Vancouver': 'ca', 'America/Edmonton': 'ca', 'America/Winnipeg': 'ca', 'America/Halifax': 'ca',
+      'America/Mexico_City': 'mx', 'America/Sao_Paulo': 'br', 'America/Bogota': 'co', 'America/Lima': 'pe', 'America/Santiago': 'cl',
+      'Australia/Sydney': 'au', 'Australia/Melbourne': 'au', 'Australia/Brisbane': 'au', 'Australia/Perth': 'au', 'Australia/Adelaide': 'au',
+      'Pacific/Auckland': 'nz', 'Asia/Manila': 'ph', 'Asia/Singapore': 'sg', 'Africa/Johannesburg': 'za', 'Africa/Lagos': 'ng', 'Africa/Nairobi': 'ke' };
+    if (T[tz]) return T[tz];
+    if (/^America\/Argentina/.test(tz)) return 'ar';
+    if (/^America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Indiana|Kentucky|Boise)|^Pacific\/Honolulu/.test(tz)) return 'us';
+    const reg = ((navigator.language || '').split('-')[1] || '').toLowerCase();
+    return reg === 'gb' ? 'uk' : reg || 'fr';
+  }
   // fenêtre « Trouver une messe » : d'abord la recherche (formulaire), puis l'annuaire affiché dedans
   function ensureWV() {
     let w = $('#webview');
@@ -1194,7 +1214,7 @@
     if (!navigator.geolocation) { msg.textContent = 'Position indisponible : tapez une ville ci-dessus.'; return; }
     msg.textContent = 'Recherche de votre position…';
     navigator.geolocation.getCurrentPosition(pos => {
-      const url = LMD + '?' + new URLSearchParams({ lat: pos.coords.latitude.toFixed(4), lng: pos.coords.longitude.toFixed(4), area: 'Ma position', radius: '20mi' });
+      const url = LMD + '?' + new URLSearchParams({ country: guessCountry(), lat: pos.coords.latitude.toFixed(4), lng: pos.coords.longitude.toFixed(4), area: 'Autour de moi', radius: '20mi', view: 'list' });
       msg.textContent = ''; openWebView(url);
     }, err => {
       msg.textContent = err && err.code === 1 ? 'Localisation refusée : autorisez-la dans les réglages du téléphone, ou tapez une ville ci-dessus.' : 'Position introuvable : tapez une ville ci-dessus.';
