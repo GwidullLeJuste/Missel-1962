@@ -1160,9 +1160,28 @@
       'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + t('Aujourd’hui : messe à ' + x.n + ' à ' + x.t.replace(':', ' h ')), 'TRIGGER:-PT' + matin + 'M', 'END:VALARM',
       'END:VEVENT', 'END:VCALENDAR'].join('\r\n') + '\r\n';
   }
+  // dans l'app des stores (fabriquée avec Capacitor) : vraies notifications du téléphone, chaque semaine ;
+  // dans le navigateur : fichier agenda (.ics), car une page web ne peut pas programmer de notification.
+  const LN = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+  async function nativeReminders(x, idx) {
+    const ln = LN(); const perm = await ln.requestPermissions();
+    if (perm.display !== 'granted') { alert('Notifications refusées : autorisez-les dans les réglages du téléphone pour recevoir les rappels.'); return; }
+    const [hh, mm] = x.t.split(':').map(Number), startMin = hh * 60 + mm;
+    const matin = startMin >= 600 ? 8 * 60 : startMin - 60;
+    const base = 1000 + idx * 10;   // identifiants des 2 rappels de ce lieu
+    await ln.cancel({ notifications: [{ id: base }, { id: base + 1 }] }).catch(() => {});
+    // Capacitor : weekday 1 = dimanche … 7 = samedi
+    const wd = x.d + 1, veilleWd = x.d === 0 ? 7 : x.d;
+    await ln.schedule({ notifications: [
+      { id: base, title: 'Demain : messe', body: x.n + ' à ' + x.t.replace(':', ' h ') + ' — ' + x.a, schedule: { on: { weekday: veilleWd, hour: 20, minute: 0 }, allowWhileIdle: true } },
+      { id: base + 1, title: 'Aujourd’hui : messe', body: x.n + ' à ' + x.t.replace(':', ' h ') + ' — ' + x.a, schedule: { on: { weekday: wd, hour: Math.floor(matin / 60), minute: matin % 60 }, allowWhileIdle: true } },
+    ] });
+    alert('Rappels activés : la veille à 20 h et le matin, chaque semaine.');
+  }
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-lieu-rem]'); if (!b) return;
     const x = lieux()[+b.dataset.lieuRem]; if (!x || !x.t) return;
+    if (LN()) { nativeReminders(x, +b.dataset.lieuRem).catch(err => alert('Rappels impossibles : ' + err.message)); return; }
     const blob = new Blob([lieuICS(x)], { type: 'text/calendar;charset=utf-8' });
     const url = URL.createObjectURL(blob), a = document.createElement('a');
     a.href = url; a.download = 'messe-' + x.n.normalize('NFD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 40) + '.ics';
@@ -1186,6 +1205,7 @@
   $('#lieuDel').onclick = () => {
     if (lieuEdit < 0 || !confirm('Supprimer ce lieu de messe ?')) return;
     const l = lieux(); l.splice(lieuEdit, 1); saveLieux(l); $('#lieuDlg').close(); refreshLieux();
+    if (LN()) LN().cancel({ notifications: Array.from({ length: 2 * (l.length + 1) }, (_, k) => ({ id: 1000 + Math.floor(k / 2) * 10 + k % 2 })) }).catch(() => {});
   };
   $('#lieuForm').addEventListener('submit', e => {
     e.preventDefault();
