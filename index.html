@@ -168,8 +168,8 @@ dialog[open]::backdrop { animation: fadeIn .3s ease; }
 
 body:not([data-sect="messe"]) main > footer { display: none; }
 /* sections : Chants | Messe | Prières */
-.vseg { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; margin: 0 10px 8px; padding: 4px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line); }
-.vseg button { border: 0; background: transparent; color: var(--ink); border-radius: 999px; height: 34px; font-family: var(--caps); font-size: 15px; letter-spacing: .03em; cursor: pointer; white-space: nowrap; }
+.vseg { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3px; margin: 0 10px 6px; padding: 2px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line); }
+.vseg button { border: 0; background: transparent; color: var(--ink); border-radius: 999px; height: 26px; font-family: var(--caps); font-size: 13px; letter-spacing: .03em; cursor: pointer; white-space: nowrap; }
 .vseg button[aria-selected="true"] { background: var(--acc); color: var(--acc-ink); font-weight: 700; }
 .secttl { display: none; font-family: var(--caps); font-weight: 700; letter-spacing: .05em; color: var(--acc); font-size: 19px; margin-right: auto; padding-left: 8px; }
 body:not([data-sect="messe"]) .vseg, body:not([data-sect="messe"]) #prev, body:not([data-sect="messe"]) #next, body:not([data-sect="messe"]) #dateBtn, body:not([data-sect="messe"]) #today, body:not([data-sect="messe"]) .brand, body:not([data-sect="messe"]) #day, body[data-sect="prieres"] .modebar, body:not([data-sect="messe"]) .tocside { display: none !important; }
@@ -369,11 +369,11 @@ mark.hit.now { background: var(--acc); color: var(--acc-ink); }
 .toc { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-block: 8px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
 .toc a { scroll-snap-align: center; padding: 6px 14px !important; font-size: 15px !important; }
 .toc:empty { display: none; }
-.vrow { display: flex; gap: 6px; align-items: center; margin: 0 10px 8px; }
+.vrow { display: flex; gap: 6px; align-items: center; margin: 0 10px 6px; }
 .vrow .vseg { flex: 1; margin: 0; }
 .modebar { display: flex; justify-content: center; margin: 0; flex: none; }
 .modebar .seg { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
-.modebar .seg button { padding: 0 10px; height: 34px; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 2px; }
+.modebar .seg button { padding: 0 10px; height: 26px; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; gap: 2px; }
 .modebar .mi { font-size: 18px; line-height: 1; }
 .modebar svg.mi { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
 body[data-sect="messe"] .modebar .ml { display: none; }
@@ -897,8 +897,8 @@ body.classic .wprow, body.classic .wpnote { opacity: .5; }
   .top .bar .tabs button, .top .bar .tabs #sect-accueil { width: 34px; height: 28px; }
   .top .bar .tabs button svg { width: 18px; height: 18px; }
   .vrow { margin: 0 6px 5px; gap: 4px; }
-  .vrow .vseg { padding: 3px; }
-  .vrow .vseg button, .modebar .seg button { height: 28px; padding-block: 0; font-size: 13px; }
+  .vrow .vseg { padding: 2px; }
+  .vrow .vseg button, .modebar .seg button { height: 24px; padding-block: 0; font-size: 13px; }
   .top .tools { padding-block: 0 5px; gap: 5px; }
   .top .ddbtn, .top .search { height: 30px; font-size: 13px; }
   main { padding-block: 8px calc(var(--head-h, 110px) + 20px + var(--pl-h, 0px)); }
@@ -1254,9 +1254,9 @@ body.classic .wprow, body.classic .wpnote { opacity: .5; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=90cb6d2c8e"></script>
-<script src="./calendar.js?v=90cb6d2c8e"></script>
-<script src="./app.js?v=90cb6d2c8e"></script>
+<script src="./exsurge.min.js?v=f6e73a8258"></script>
+<script src="./calendar.js?v=f6e73a8258"></script>
+<script src="./app.js?v=f6e73a8258"></script>
 
 <script>
 if ('serviceWorker' in navigator) {
