@@ -2780,7 +2780,9 @@
   const apply = () => {
     if (mq.matches) { if (nav.parentNode !== bar) bar.insertBefore(nav, find); }
     else if (nav.parentNode === bar) home.parentNode.insertBefore(nav, home);
+    requestAnimationFrame(() => { const t = document.querySelector('.top'); if (t) document.documentElement.style.setProperty('--head-h', t.offsetHeight + 'px'); });
   };
   apply();
+  addEventListener('resize', () => setTimeout(apply, 150));
   if (mq.addEventListener) mq.addEventListener('change', apply); else mq.addListener(apply);
 })();

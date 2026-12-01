@@ -537,6 +537,13 @@ html, body { overflow-x: clip; }
   .top .bar .tabs button svg { width: 20px; height: 20px; }
   .top .bar .tabs button[aria-selected="true"] { box-shadow: none; }
   .top .bar #findBtn { margin-left: 0; }
+  /* toute la bulle (titre, onglets, boutons, Propre/Messe entière, sommaire, recherche) passe en bas de l'écran */
+  .top { position: fixed; top: auto !important; bottom: max(8px, env(safe-area-inset-bottom, 0px)); left: 0; right: 0; margin: 0 auto; box-shadow: 0 -6px 30px rgba(0,0,0,.14), 0 2px 6px rgba(0,0,0,.06); }
+  .top.hide { transform: translateY(calc(100% + 24px + env(safe-area-inset-bottom, 0px))); }
+  main { padding-block: max(14px, env(safe-area-inset-top, 0px)) calc(var(--head-h, 150px) + 30px + var(--pl-h, 0px)); }
+  html { scroll-padding-top: 20px; }
+  .ddlist { top: auto; bottom: calc(100% + 6px); max-height: calc(100dvh - var(--head-h, 150px) - 30px); }
+  .player { bottom: calc(var(--head-h, 150px) + 16px); left: 12px; right: 12px; border-radius: 18px; }
 }
 
 .tabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 58px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); padding: 6px 4px; cursor: pointer; font-family: var(--caps); font-size: 16px; letter-spacing: .03em; line-height: 1.1; -webkit-tap-highlight-color: transparent; transition: background .18s, color .18s; }
