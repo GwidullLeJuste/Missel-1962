@@ -2069,32 +2069,37 @@
     // on remet la position sans transition, puis on rend la transition du CSS
     // (sinon la barre du haut, qui a « transition: transform », revient en glissant : petit à-coup)
     const reset = () => { css('transition', 'none'); css('transform', ''); css('opacity', ''); slideEls().forEach(el => void el.offsetWidth); css('transition', ''); };
-    document.addEventListener('pointerdown', e => {
-      if (e.pointerType !== 'touch') return;
-      if (document.body.classList.contains('wv-open') || e.target.closest('input, select, textarea, .poly-v, .ddlist, .player, dialog, .spage, .top, .tabs, .tocside, .webview')) return;
-      sw = { x: e.clientX, y: e.clientY, t: performance.now(), dx: 0, mode: null, id: e.pointerId };
+    // événements tactiles (et non « pointeur ») : sur iPhone, Safari annule les événements pointeur dès qu'il croit
+    // à un défilement ; ici, une fois le geste reconnu comme horizontal, on l'empêche de défiler (preventDefault)
+    const X = t => t.clientX, Y = t => t.clientY;
+    document.addEventListener('touchstart', e => {
+      if (e.touches.length !== 1) { sw = null; return; }
+      if (document.body.classList.contains('wv-open') || e.target.closest('input, select, textarea, .poly-v, .ddlist, .player, dialog, .spage, .top, .tabs, .tocside, .webview, .lmap')) { sw = null; return; }
+      const t = e.touches[0];
+      sw = { x: X(t), y: Y(t), t: performance.now(), dx: 0, mode: null };
     }, { passive: true });
-    window.addEventListener('pointermove', e => {
-      if (!sw || e.pointerId !== sw.id) return;
-      const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+    document.addEventListener('touchmove', e => {
+      if (!sw || e.touches.length !== 1) return;
+      const t = e.touches[0], dx = X(t) - sw.x, dy = Y(t) - sw.y;
       if (!sw.mode) {
-        if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) {
           sw.mode = 'h'; slideEls().forEach(el => el.classList.remove('vin', 'vin-r', 'vin-l')); css('transition', 'none');
-          sw.x = e.clientX; // pas de saut au début du geste
-        } else if (Math.abs(dy) > 12) { sw = null; return; } else return;
+          sw.x = X(t); // pas de saut au début du geste
+        } else if (Math.abs(dy) > 10) { sw = null; return; } else return;
       }
-      const d = e.clientX - sw.x, i = SECT_ORDER[S.sect], target = d < 0 ? i + 1 : i - 1;
+      if (e.cancelable) e.preventDefault();
+      const d = X(t) - sw.x, i = SECT_ORDER[S.sect], target = d < 0 ? i + 1 : i - 1;
       sw.ok = target >= 0 && target < SECTS_SEQ.length; sw.target = target;
       sw.dx = sw.ok ? d : d * 0.22; // résistance au bout
       css('transform', 'translateX(' + sw.dx + 'px)');
       css('opacity', String(1 - Math.min(Math.abs(sw.dx) / window.innerWidth, 1) * 0.5));
-    }, { passive: true });
+    }, { passive: false });
     const end = e => {
-      if (!sw || e.pointerId !== sw.id) return;
+      if (!sw) return;
       const g = sw; sw = null;
       if (g.mode !== 'h') return;
       const dt = Math.max(1, performance.now() - g.t), v = Math.abs(g.dx) / dt, w = window.innerWidth;
-      if (e.type !== 'pointercancel' && g.ok && (Math.abs(g.dx) > w * 0.25 || (v > 0.45 && Math.abs(g.dx) > 40))) {
+      if (e.type !== 'touchcancel' && g.ok && (Math.abs(g.dx) > w * 0.22 || (v > 0.35 && Math.abs(g.dx) > 35))) {
         css('transition', 'transform .2s ease-in, opacity .2s ease-in');
         // la page continue dans le sens du doigt (jamais de retour en arrière si on a glissé loin)
         const out = Math.max(Math.abs(g.dx) + 32, w * 0.55);
@@ -2107,8 +2112,8 @@
         setTimeout(reset, 460);
       }
     };
-    window.addEventListener('pointerup', end);
-    window.addEventListener('pointercancel', end);
+    document.addEventListener('touchend', end);
+    document.addEventListener('touchcancel', end);
   })();
   function setSect(s) {
     const same = s === S.sect, dir = (SECT_ORDER[s] || 0) - (SECT_ORDER[S.sect] || 0);
