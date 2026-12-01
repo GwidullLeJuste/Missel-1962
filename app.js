@@ -1127,14 +1127,31 @@
   function findMassHTML() {
     return '<section class="part findmass" data-toc="Trouver une messe"><div class="ph"><h3>Trouver une messe</h3></div>' +
       '<p class="fm-intro">Les messes selon le missel de 1962 près de chez vous, dans le monde entier.</p>' +
+      '<div class="fm-opt"><span>Institut</span><div class="seg fm-com" role="group" aria-label="Institut">' + FM_COM.map(([v, l]) => '<button type="button" data-fm-com="' + v + '" aria-pressed="' + (fmCom() === v) + '">' + l + '</button>').join('') + '</div></div>' +
+      '<div class="fm-opt"><span>Affichage</span><div class="seg fm-view" role="group" aria-label="Affichage">' + [['list', 'Liste'], ['map', 'Carte']].map(([v, l]) => '<button type="button" data-fm-view="' + v + '" aria-pressed="' + (fmView() === v) + '">' + l + '</button>').join('') + '</div></div>' +
       '<button class="btn primary fm-near" type="button" data-fm-near="1"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>Autour de moi</button>' +
       '<form class="fm-form" data-fm-form="1"><input type="search" name="q" placeholder="Ville, code postal ou église…" aria-label="Ville, code postal ou église" enterkeyhint="search"><button class="btn" type="submit">Chercher</button></form>' +
       '<p class="fm-msg" role="status"></p>' +
       '<p class="fm-src">Annuaire <b>Latin Mass Directory</b> (latinmassdir.org) : messes célébrées avec l’accord de l’évêque.</p></section>';
   }
   // l'annuaire s'affiche dans une fenêtre de l'app (leur site tel quel, rien n'est copié)
+  // filtres de l'annuaire : un institut à la fois (valeurs de leur filtre « communities ») ; liste ou carte
+  const FM_COM = [['', 'Tous'], ['institutum-christi-regis-summi-sacerdotis', 'ICRSP'], ['fraternity-of-saint-peter', 'FSSP'], ['institutum-a-bono-pastore', 'IBP']];
+  const fmCom = () => store('missel-fm-com') || '';
+  const fmView = () => store('missel-fm-view') || 'list';
+  function fmParams(extra) {
+    const o = Object.assign({ radius: '20mi' }, extra);
+    if (fmView() === 'list') o.view = 'list';
+    if (fmCom()) { o.communities = fmCom(); o.radius = '50mi'; }
+    return o;
+  }
+  document.addEventListener('click', e => {
+    const c = e.target.closest('[data-fm-com], [data-fm-view]'); if (!c) return;
+    if (c.dataset.fmCom !== undefined) store('missel-fm-com', c.dataset.fmCom); else store('missel-fm-view', c.dataset.fmView);
+    c.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === c)));
+  });
   // view=list : la liste est fabriquée par leur serveur (marche même si leur carte ne se charge pas dans l'app)
-  function openLMD(params) { openWebView(LMD + '?' + new URLSearchParams(Object.assign({ radius: '20mi', view: 'list' }, params))); }
+  function openLMD(params) { openWebView(LMD + '?' + new URLSearchParams(fmParams(params))); }
   // la recherche par position de l'annuaire exige le pays (sinon : page d'accueil) ; on le devine sans internet
   // par le fuseau horaire du téléphone, puis par la langue ; codes de l'annuaire (Royaume-Uni = « uk »)
   function guessCountry() {
@@ -1214,7 +1231,7 @@
     if (!navigator.geolocation) { msg.textContent = 'Position indisponible : tapez une ville ci-dessus.'; return; }
     msg.textContent = 'Recherche de votre position…';
     navigator.geolocation.getCurrentPosition(pos => {
-      const url = LMD + '?' + new URLSearchParams({ country: guessCountry(), lat: pos.coords.latitude.toFixed(4), lng: pos.coords.longitude.toFixed(4), area: 'Autour de moi', radius: '20mi', view: 'list' });
+      const url = LMD + '?' + new URLSearchParams(fmParams({ country: guessCountry(), lat: pos.coords.latitude.toFixed(4), lng: pos.coords.longitude.toFixed(4), area: 'Autour de moi' }));
       msg.textContent = ''; openWebView(url);
     }, err => {
       msg.textContent = err && err.code === 1 ? 'Localisation refusée : autorisez-la dans les réglages du téléphone, ou tapez une ville ci-dessus.' : 'Position introuvable : tapez une ville ci-dessus.';
