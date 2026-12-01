@@ -52,7 +52,7 @@ for sec in PRAYERS:
         # dans le latin, les indications (lignes « ! ») sont en français : on les retire
         if la:
             la = [l for l in la if not l.startswith('!')]
-        items.append({'k': it['key'], 't': it['t'], 'lt': it.get('la_t', ''), 'la': la, 'tr': tr, **({'days': it['days']} if it.get('days') else {})})
+        items.append({'k': it['key'], 't': it['t'], 'lt': it.get('la_t', ''), 'la': la, 'tr': tr, **({'days': it['days']} if it.get('days') else {}), **({'vc': it['stations']} if it.get('stations') else {})})
     out.append({'sec': sec['sec'], 'mom': sec['mom'], 'items': items})
 json.dump(out, open(f'{OUT}/prieres.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('prieres.json :', sum(len(s['items']) for s in out), 'prières')

@@ -72,8 +72,31 @@ _STATIONS = [
   ('Jésus est descendu de la croix', 'Jesus depónitur de cruce', 'Marie reçoit son Fils dans ses bras. Mère très douce, recevez-moi aussi à l’heure de ma mort.'),
   ('Jésus est mis au tombeau', 'Jesus sepúlchro depónitur', 'Le corps du Seigneur repose dans le tombeau, en attendant la résurrection. Ensevelissez en moi le vieil homme, pour que je ressuscite avec vous.'),
 ]
+# stations détaillées pour le chemin de croix pas à pas (page Prières) ; strophe du Stabat Mater entre les stations
+_VC_INTRO = {'t': 'Prière préparatoire', 'fr': ['Au nom du Père, et du Fils, et du Saint-Esprit. Ainsi soit-il.',
+  'Seigneur Jésus, je veux vous suivre sur le chemin du Calvaire. Je vous offre ce chemin de croix pour votre gloire, pour l’Église, pour les pécheurs, et pour les âmes du purgatoire.',
+  'Donnez-moi la contrition de mes péchés, et la grâce de vous aimer davantage. Vierge Marie, Mère des douleurs, accompagnez-moi.'],
+  'note': 'Le chemin de croix, fait avec piété en passant d’une station à l’autre, permet de gagner une indulgence plénière, aux conditions habituelles (confession, communion, prière aux intentions du Pape).'}
+_VC_FIN = {'t': 'Prière finale', 'fr': ['Seigneur Jésus, par votre douloureuse Passion et par les larmes de votre Mère, ayez pitié de nous et du monde entier.',
+  'Que votre Croix soit ma force dans les épreuves, ma lumière dans le doute, et mon espérance à l’heure de ma mort.',
+  'Pour les intentions du Souverain Pontife : Notre Père, Je vous salue Marie, Gloire au Père.', 'Au nom du Père, et du Fils, et du Saint-Esprit. Ainsi soit-il.']}
+_STABAT = [('Stabat Mater dolorósa juxta Crucem lacrimósa, dum pendébat Fílius.', 'Debout, la Mère douloureuse se tenait en larmes près de la Croix où pendait son Fils.'),
+  ('Cujus ánimam geméntem, contristátam et doléntem pertransívit gládius.', 'Son âme gémissante, accablée et souffrante, un glaive l’a transpercée.'),
+  ('O quam tristis et afflícta fuit illa benedícta Mater Unigéniti !', 'Ô qu’elle fut triste et affligée, la Mère bénie du Fils unique !'),
+  ('Quæ mærébat et dolébat, pia Mater, dum vidébat Nati pœnas ínclyti.', 'Elle gémissait et souffrait, la tendre Mère, en voyant les tourments de son divin Fils.'),
+  ('Quis est homo qui non fleret, Matrem Christi si vidéret in tanto supplício ?', 'Quel homme ne pleurerait pas en voyant la Mère du Christ dans un tel supplice ?'),
+  ('Quis non posset contristári, Christi Matrem contemplári doléntem cum Fílio ?', 'Qui pourrait, sans être attristé, contempler la Mère du Christ souffrant avec son Fils ?'),
+  ('Pro peccátis suæ gentis vidit Jesum in torméntis, et flagéllis súbditum.', 'Pour les péchés de son peuple, elle vit Jésus dans les tourments, livré aux fouets.'),
+  ('Vidit suum dulcem natum moriéndo desolátum, dum emísit spíritum.', 'Elle vit son doux Fils mourir abandonné, quand il rendit l’esprit.'),
+  ('Eia, Mater, fons amóris, me sentíre vim dolóris fac, ut tecum lúgeam.', 'Ô Mère, source d’amour, faites-moi sentir la force de votre douleur, afin que je pleure avec vous.'),
+  ('Fac, ut árdeat cor meum in amándo Christum Deum, ut sibi compláceam.', 'Faites que mon cœur brûle d’amour pour le Christ mon Dieu, afin de lui plaire.'),
+  ('Sancta Mater, istud agas, Crucifíxi fige plagas cordi meo válide.', 'Sainte Mère, faites cela : gravez profondément dans mon cœur les plaies du Crucifié.'),
+  ('Tui Nati vulneráti, tam dignáti pro me pati, pœnas mecum dívide.', 'De votre Fils blessé, qui a daigné tant souffrir pour moi, partagez avec moi les souffrances.'),
+  ('Fac me tecum pie flere, Crucifíxo condolére, donec ego víxero.', 'Faites que je pleure pieusement avec vous, que je compatisse au Crucifié tant que je vivrai.'),
+  ('Juxta Crucem tecum stare, et me tibi sociáre in planctu desídero.', 'Me tenir près de la Croix avec vous, m’unir à vous dans les larmes, voilà ce que je désire.')]
+_VC_STATIONS = [{'n': i + 1, 't': t, 'la': la, 'm': m, 'stabat': _STABAT[i]} for i, (t, la, m) in enumerate(_STATIONS)]
 NEW_SECTIONS.append({'sec': 'Le chemin de croix', 'mom': 'maison', 'items': [
-  {'key': 'cheminacroix', 't': {'fr': 'Chemin de croix (les 14 stations)', 'en': 'Stations of the Cross'}, 'la_t': 'Via Crucis',
+  {'key': 'cheminacroix', 'stations': {'intro': _VC_INTRO, 'st': _VC_STATIONS, 'fin': _VC_FIN, 'adoramus': [_ADORAMUS_LA, _ADORAMUS_FR]}, 't': {'fr': 'Chemin de croix (les 14 stations)', 'en': 'Stations of the Cross'}, 'la_t': 'Via Crucis',
    'la': ['!À chaque station', _ADORAMUS_LA] + [f'{i + 1}. {la}.' for i, (_, la, _m) in enumerate(_STATIONS)] +
          ['Pater noster, Ave María, Glória Patri.', 'Sancta Mater, istud agas, Crucifíxi fige plagas cordi meo válide.'],
    'fr': ['On peut le faire à l’église, devant les quatorze croix, ou chez soi, surtout le vendredi et pendant le Carême. À chaque station, on dit :', _ADORAMUS_FR] +
@@ -123,4 +146,18 @@ _sec('Pour l’Église et le Sacré-Cœur')['items'] += [
           'Je vous prends donc, ô Sacré-Cœur, pour l’unique objet de mon amour, le protecteur de ma vie, l’assurance de mon salut, le remède de ma fragilité et de mon inconstance, le réparateur de tous les défauts de ma vie, et mon asile assuré à l’heure de ma mort.',
           'Soyez donc, ô Cœur de bonté, ma justification envers Dieu votre Père, et détournez de moi les traits de sa juste colère. Ô Cœur d’amour, je mets toute ma confiance en vous, car je crains tout de ma malice et de ma faiblesse, mais j’espère tout de votre bonté.',
           'Consumez donc en moi tout ce qui peut vous déplaire ou vous résister ; que votre pur amour s’imprime si avant dans mon cœur que jamais je ne puisse vous oublier ni être séparé de vous. Je vous conjure, par toutes vos bontés, que mon nom soit écrit en vous, puisque je veux faire consister tout mon bonheur et toute ma gloire à vivre et à mourir en qualité de votre esclave. Ainsi soit-il.']},
+]
+
+# ---------------------------------------------------------------- Examen de conscience (le soir)
+_sec('Matin, soir et repas')['items'] += [
+  {'key': 'examen', 't': {'fr': 'Examen de conscience (le soir)', 'en': 'Examination of conscience'},
+   'fr': ['!Le soir, avant la prière du soir, quelques minutes de silence.',
+          '1. Remercier. Mon Dieu, je vous remercie pour cette journée, pour tous vos bienfaits, pour les personnes que j’ai rencontrées et pour les grâces que vous m’avez données.',
+          '2. Demander la lumière. Esprit-Saint, éclairez-moi : faites-moi voir mes fautes comme vous les voyez, sans me décourager.',
+          '3. Revoir sa journée, heure par heure, devant Dieu :',
+          'Envers Dieu : ai-je fait mes prières du matin et du soir ? Ai-je pensé à Dieu dans la journée ? Ai-je manqué de respect envers son nom, ou manqué la messe le dimanche ou un jour d’obligation ? Ai-je eu honte de ma foi ?',
+          'Envers le prochain : ai-je été patient, juste, charitable ? Ai-je dit du mal des autres, menti, jugé, gardé de la rancune ? Ai-je fait mon devoir d’état (travail, famille, études) ? Ai-je aidé celui qui en avait besoin ?',
+          'Envers moi-même : ai-je été orgueilleux, paresseux, gourmand, impur en pensées, en regards ou en actes ? Ai-je perdu mon temps ? Ai-je résisté aux tentations ?',
+          '4. Demander pardon : dire un acte de contrition. « Mon Dieu, j’ai un très grand regret de vous avoir offensé, parce que vous êtes infiniment bon, infiniment aimable, et que le péché vous déplaît. Je prends la ferme résolution, avec le secours de votre sainte grâce, de ne plus vous offenser et de faire pénitence. »',
+          '5. Prendre une résolution pour demain : un seul point précis, avec l’aide de Dieu. Et, pour un péché grave, se confesser au plus tôt.']},
 ]

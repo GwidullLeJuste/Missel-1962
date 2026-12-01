@@ -2290,7 +2290,32 @@
     store('missel-prla', on ? '1' : '0');
     const c = $('#prLa'); if (c) c.checked = on;
   }
+  // ------------------------------------------------------------------ chemin de croix pas à pas : une station par écran
+  // étape 0 = prière préparatoire, 1 à 14 = stations, 15 = prière finale
+  function vcHTML(it) {
+    const v = it.vc, n = v.st.length, k = Math.max(0, Math.min(n + 1, S.vcStep || 0));
+    const lines = a => a.map(x => '<p>' + esc(x) + '</p>').join('');
+    const ador = '<div class="vc-ador"><p class="vc-la">' + esc(v.adoramus[0]) + '</p><p>' + esc(v.adoramus[1]) + '</p><p class="vc-gen">On fait la génuflexion.</p></div>';
+    let body;
+    if (k === 0) body = '<p class="vc-k">Pour commencer</p><h3 class="vc-t">' + esc(v.intro.t) + '</h3>' + lines(v.intro.fr) + '<p class="vc-note">' + esc(v.intro.note) + '</p>';
+    else if (k === n + 1) body = '<p class="vc-k">Pour finir</p><h3 class="vc-t">' + esc(v.fin.t) + '</h3>' + lines(v.fin.fr);
+    else { const s = v.st[k - 1];
+      body = '<p class="vc-k">Station ' + s.n + ' sur ' + n + '</p><h3 class="vc-t">' + esc(s.t) + '</h3><p class="vc-tla">' + esc(s.la) + '</p>' + ador +
+        '<p class="vc-m">' + esc(s.m) + '</p><p class="vc-pr">Notre Père, Je vous salue Marie, Gloire au Père.</p>' +
+        '<div class="vc-stabat"><p class="vc-la">' + esc(s.stabat[0]) + '</p><p>' + esc(s.stabat[1]) + '</p></div>'; }
+    const dots = Array.from({ length: n + 2 }, (_, i) => '<b class="' + (i === k ? 'on' : i < k ? 'done' : '') + '"></b>').join('');
+    return '<section class="part prayer vc" data-toc="Chemin de croix"><div class="ph"><h3>Chemin de croix</h3></div>' +
+      '<div class="vc-dots" aria-hidden="true">' + dots + '</div><div class="vc-body">' + body + '</div>' +
+      '<div class="vc-nav"><button class="btn" data-vc="prev"' + (k === 0 ? ' disabled' : '') + '>‹ ' + (k === 1 ? 'Prière préparatoire' : 'Précédente') + '</button>' +
+      '<button class="btn primary" data-vc="next"' + (k === n + 1 ? ' disabled' : '') + '>' + (k === 0 ? 'Première station ›' : k === n ? 'Prière finale ›' : 'Station suivante ›') + '</button></div></section>';
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-vc]'); if (!b || b.disabled) return;
+    S.vcStep = (S.vcStep || 0) + (b.dataset.vc === 'next' ? 1 : -1);
+    showLib('prieres'); window.scrollTo(0, 0); Head.show();
+  });
   function prayerHTML(it) {
+    if (it.vc) return vcHTML(it);
     return '<section class="part prayer" data-toc="' + esc(pick(it.t)) + '"><div class="ph"><h3>' + esc(pick(it.t)) + '</h3></div>' +
       '<div class="prv" lang="' + vlAttr() + '">' + fmt(pick(it.tr), { lang: 'fr' }) + '</div>' +
       (it.la ? '<div class="prl">' + (it.lt ? '<div class="prl-t">' + esc(it.lt) + '</div>' : '') + fmt(it.la, { lang: 'la' }) + '</div>' : '') + '</section>';
@@ -2321,6 +2346,9 @@
     h += '<section class="part"><p class="hm-k">Ma prochaine messe</p>' + (nm
       ? '<p class="hm-t">' + esc(cap(FR_DAY.format(nm.when))) + ' à ' + nm.x.t.replace(':', ' h ') + '</p><p class="hm-s">' + esc(nm.x.n) + ' · ' + esc(nm.x.a) + '</p><div class="hm-row">' + mapLinks(nm.x.a) + '<button data-lieu-rem="' + nm.i + '">🔔 Rappels</button></div>'
       : '<p class="hm-s">Indiquez l’église et l’heure de votre messe habituelle pour la retrouver ici et recevoir un rappel.</p><div class="hm-row"><button data-home="lieux">Choisir ma messe</button></div>') + '</section>';
+    { const mo = { matin: 'Le matin', jour: 'Au fil de la journée', repas: 'Les repas', soir: 'Le soir' }[dayMoment()];
+      h += '<section class="part"><p class="hm-k">Ma journée de prière</p><p class="hm-s">Maintenant : ' + mo.toLowerCase() + '</p><div class="hm-row"><button data-home-jour="1">Prières ' + (dayMoment() === 'repas' ? 'des repas' : 'du moment') + '</button>' + (dayMoment() === 'soir' ? '<button data-home-open="prieres|examen">Examen de conscience</button>' : '') + '</div></section>'; }
+    if (vcToday()) h += '<section class="part"><p class="hm-k">' + vcToday() + '</p><p class="hm-s">Prier le chemin de croix, station par station.</p><div class="hm-row"><button data-home-vc="1">Chemin de croix</button></div></section>';
     h += '<section class="part hm-pr" hidden><p class="hm-k">Le chapelet du jour</p><div class="hm-row"></div></section>';
     h += '<section class="part hm-ch" hidden><p class="hm-k">À chanter en ce moment</p><div class="hm-row"></div></section>';
     const next = []; for (let k = 1; k <= 7; k++) { const d = new Date(td.getFullYear(), td.getMonth(), td.getDate() + k); next.push([d, Calendar1962.computeDay(d)]); }
@@ -2408,6 +2436,28 @@
   const flat = v => Array.isArray(v) ? v.map(flat).join(' ') : String(v || '');
   // si le téléphone a encore l'ancienne liste de prières (sans « mom ») : on range quand même chaque rubrique
   const PR_MOM = { 'Le chapelet': 'messe', 'Avant la communion': 'messe', 'Après la communion': 'apres', 'Prières de chaque jour': 'maison', 'À la Vierge et aux saints': 'maison' };
+  const JOUR = 'Ma journée de prière';
+  const DAY_PLAN = [
+    ['matin', 'Le matin', 'Au lever', [['signe', 'En se levant'], ['matin', ''], ['offrande', 'Offrir sa journée à Dieu'], ['pater', ''], ['ave', ''], ['credo', ''], ['foi', 'Actes de foi, d’espérance et de charité'], ['angele', 'À son ange gardien']]],
+    ['jour', 'Au fil de la journée', 'Angélus à 6 h, à midi et à 18 h ; chapelet', [['angelus', 'À 6 h, à midi et à 18 h (Reine du ciel au temps pascal)'], ['travail', 'Avant le travail ou les études'], ['chapelet', 'Le chapelet, si possible chaque jour'], ['jesus-priere', 'À répéter dans la journée'], ['misericorde-15h', 'À 15 h, l’heure de la mort du Christ']]],
+    ['repas', 'Les repas', 'Avant et après', [['benedicite', 'Avant le repas'], ['graces', 'Après le repas']]],
+    ['soir', 'Le soir', 'Avant de dormir', [['examen', 'D’abord, quelques minutes'], ['contrition', 'Demander pardon'], ['soir', ''], ['subtuum', 'Se confier à la Vierge Marie'], ['nunc-dimittis', ''], ['visita', 'Au moment de s’endormir']]],
+  ];
+  // moment de la journée selon l'heure : matin jusqu'à 10 h, repas vers midi et vers 19 h 30, soir après 20 h 30
+  function dayMoment(d = new Date()) {
+    const m = d.getHours() * 60 + d.getMinutes();
+    if (m < 600) return 'matin'; if (m >= 690 && m < 810) return 'repas'; if (m >= 1140 && m < 1230) return 'repas'; if (m >= 1230 || m < 240) return 'soir'; return 'jour';
+  }
+  // chemin de croix : chaque vendredi, et tous les jours du Carême et du temps de la Passion
+  function vcToday(d = new Date()) {
+    let lent = false; try { lent = /Quadragesimae|Passionis/.test(Calendar1962.computeDay(d).season || ''); } catch (e) {}
+    return d.getDay() === 5 ? 'Aujourd’hui, vendredi' : lent ? 'Temps du Carême' : '';
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-vc-open], [data-home-vc], [data-home-jour]'); if (!b) return;
+    if (b.dataset.vcOpen || b.dataset.homeVc) { S.vcStep = 0; if (S.sect !== 'prieres') setSect('prieres'); setTimeout(() => { S.libCat.prieres = null; openLib('cheminacroix'); }, b.dataset.homeVc ? 60 : 0); return; }
+    if (b.dataset.homeJour) { setSect('prieres'); setTimeout(() => setLibCat(JOUR), 60); }
+  });
   function libItems(kind, data) {
     const items = [];
     if (kind === 'prieres') {
@@ -2467,6 +2517,13 @@
       const shown = items.filter(x => normQ(x.title + ' ' + x.sub).includes(q)).concat(items.filter(x => !normQ(x.title + ' ' + x.sub).includes(q) && normQ(x.text).includes(q)));
       $('#qn').textContent = shown.length + (shown.length > 1 ? ' résultats' : ' résultat');
       h = shown.length ? rows(shown) : '<p class="libempty">Aucun résultat pour « ' + esc($('#q').value.trim()) + ' ».</p>';
+    } else if (cat === JOUR && !isCh) {
+      // la journée d'un catholique : chaque moment avec ses prières, dans l'ordre
+      const by = k => items.find(x => x.key === k);
+      h = '<button class="libback" data-lib-cat="">‹ Toutes les prières</button><h2 class="libgrp">' + JOUR + '</h2>' +
+        '<p class="libnote">Les prières que fait chaque jour un catholique. Le moment de la journée est signalé.</p>' +
+        DAY_PLAN.map(([id, t, sub, keys]) => { const list = keys.map(([k, hint]) => { const x = by(k); return x ? Object.assign({}, x, { sub: hint || x.sub }) : null; }).filter(Boolean);
+          return '<section class="libday' + (id === dayMoment() ? ' now' : '') + '"><h3 class="libgrp libday-h">' + t + (id === dayMoment() ? '<span class="nowtag">Maintenant</span>' : '') + '<small>' + sub + '</small></h3>' + rows(list) + '</section>'; }).join('');
     } else if (cat) {
       const list = items.filter(x => x.grp === cat);
       h = '<button class="libback" data-lib-cat="">‹ ' + (isCh ? 'Tous les chants' : 'Toutes les prières') + '</button><h2 class="libgrp">' + esc(cat) + '</h2>' +
@@ -2481,6 +2538,10 @@
       const catBtn = (c, ci) => '<button class="libcat" style="--i:' + (ci + 2) + '" data-lib-cat="' + esc(c) + '"><span>' + esc(c) + ' <b>' + items.filter(x => x.grp === c).length + '</b></span></button>';
       if (isCh) h += '<h2 class="libgrp">Catégories</h2><div class="libcats">' + cats.map(catBtn).join('') + '</div>';
       else {
+        // en tête : la journée de prière du catholique, et le chemin de croix (signalé le vendredi et en Carême)
+        const vcNow = vcToday();
+        h += '<div class="libfeat"><button data-lib-cat="' + JOUR + '"><b>Ma journée de prière</b><span>Matin, journée, repas, soir et examen de conscience</span></button>' +
+          '<button data-vc-open="1"><b>Chemin de croix' + (vcNow ? '<span class="nowtag">' + vcNow + '</span>' : '') + '</b><span>Les 14 stations, pas à pas</span></button></div>';
         // trois grands moments : pendant la messe, après la messe, chez soi (choix de Ludwig)
         const MOM = [['messe', 'Pendant la messe', 'Préparation, communion, chapelet'], ['apres', 'Après la messe', 'Action de grâces'], ['maison', 'Chez soi et hors de la messe', 'Matin, soir, Vierge Marie, litanies…']];
         let ci = 0;
@@ -2664,7 +2725,7 @@
     { sect: 'messe', g: 'scroll', a: 'À vous : faites défiler le texte vers le bas.', act: 'scroll', t: 'Faites défiler', p: 'En descendant, les barres se cachent pour laisser toute la place au texte. Remontez un peu : elles reviennent. Chaque page garde l’endroit où vous en étiez.' },
     { sel: '#calBtn', g: 'tap', a: 'À vous : touchez le calendrier.', after: 'cal', t: 'Le calendrier', p: 'Choisissez un autre jour : toute l’application passe à cette date. « Retour à aujourd’hui » pour revenir.' },
     { sel: '#findBtn', g: 'tap', a: 'À vous : touchez la carte.', after: 'find', t: 'Trouver une messe', p: 'La carte des lieux de messe, vos lieux habituels avec leurs horaires, et un rappel la veille au soir et le matin.' },
-    { sect: 'prieres', sel: 'main #view > :first-child', a: 'À vous : touchez « En ce moment » ou une catégorie.', t: 'Prières', p: 'Rangées par moment : pendant la messe, après la messe, à la maison. « En ce moment » propose ce qui convient à l’heure.' },
+    { sect: 'prieres', sel: ['main #view .libfeat [data-lib-cat]', 'main #view > :first-child'], g: 'tap', a: 'À vous : touchez « Ma journée de prière ».', t: 'Prières', p: 'En haut : votre journée de prière (matin, repas, soir, examen de conscience) et le chemin de croix. En dessous : les prières par moment.' },
     { sect: 'chants', sel: 'main #view > :first-child', a: 'À vous : touchez « En ce moment » ou une catégorie.', t: 'Chants', p: 'Chants grégoriens et cantiques, avec partition et mélodie. Vous pouvez aussi ajouter vos propres cantiques.' },
     { sel: '#gear', g: 'tap', a: 'À vous : touchez les réglages.', after: 'settings', t: 'Réglages', p: 'Latin, traduction ou les deux, thème clair ou sombre, style Verre ou Classique, votre fond d’écran, l’icône de l’application, l’économie d’énergie pour les téléphones anciens… Le guide de la messe et ce tutoriel s’y trouvent aussi.' },
     { sect: 'accueil', t: 'Vous êtes prêt', p: 'Bonne prière ! Cette visite reste disponible dans les réglages.', ic: 'ok', last: true },
@@ -2691,6 +2752,12 @@
       { t: 'Nouveautés', p: 'De nouveaux chants et de nouvelles prières.', ic: 'logo' },
       { sel: '.tabs button[data-sect="chants"]', g: 'tap', a: 'À vous : touchez « Chants ».', t: '21 chants grégoriens de plus', p: 'Avec leur partition, la mélodie et la traduction : Veni Emmanuel, Stabat Mater, Pange lingua, Lauda Sion, Dies iræ, Te Joseph… et deux sections nouvelles : Sacré-Cœur et saints, défunts.' },
       { sel: '.tabs button[data-sect="prieres"]', g: 'tap', a: 'À vous : touchez « Prières ».', t: 'De nouvelles prières', p: 'Le chemin de croix, des psaumes (Miserere, Le Seigneur est mon berger…), les litanies du Sacré-Cœur et du saint Nom de Jésus, saint Antoine, la croix de saint Benoît…' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-01c', steps: [
+      { t: 'Nouveautés', p: 'Deux nouveautés dans les Prières.', ic: 'logo' },
+      { sel: '.tabs button[data-sect="prieres"]', g: 'tap', a: 'À vous : touchez « Prières ».', t: 'Ma journée de prière', p: 'En haut des Prières : les prières de chaque jour, dans l’ordre — le matin, l’Angélus et la journée, les repas, le soir avec l’examen de conscience. Le moment présent est signalé, et rappelé sur la page Aujourd’hui.' },
+      { sel: '.libfeat [data-vc-open]', g: 'tap', a: 'À vous : touchez « Chemin de croix ».', t: 'Le chemin de croix', p: 'Les 14 stations, une par écran, avec la prière, une courte méditation et une strophe du Stabat Mater. Il est proposé chaque vendredi et pendant le Carême.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
@@ -2777,7 +2844,12 @@
         // pas de place au-dessus ni au-dessous (écran en paysage) : la bulle se met à côté de l'élément
         const sw = Math.min(340, Math.max(r.x - 16, W - r.x - r.w - 16));
         if (sw >= 220) { card.style.width = sw + 'px'; left = r.x + r.w / 2 < W / 2 ? Math.round(r.x + r.w + 10) : Math.round(r.x - sw - 10); top = Math.max(8, Math.min(H - card.offsetHeight - 8, r.y + r.h / 2 - card.offsetHeight / 2)); }
-        else top = r.y > H / 2 ? 8 : H - ch - 8;
+        else {
+          // la bulle cacherait l'élément : s'il est dans la page, on le fait remonter juste sous la bulle du haut, puis on se recale
+          const tEl = tourTarget(st), tb = document.querySelector('.top').getBoundingClientRect();
+          if (tEl && !tEl.closest('.top, .tabs') && Tour.lifted !== st) { Tour.lifted = st; window.scrollBy(0, r.y - Math.max(8, tb.bottom + 8)); setTimeout(() => { if (Tour.el && Tour.steps[Tour.i] === st) tourPlace(st); }, 350); }
+          top = r.y > H / 2 ? 8 : H - ch - 8;
+        }
       }
     }
     // la bulle reste toujours entière dans l'écran (sur un écran très bas, elle défile à l'intérieur)
