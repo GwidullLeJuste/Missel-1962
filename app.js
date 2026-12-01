@@ -2062,11 +2062,28 @@
   const SECT_ORDER = { accueil: 0, messe: 1, prieres: 2, chants: 3 };
   // copie figée de chaque page quand on la quitte : sert d'aperçu sous le doigt quand on glisse vers elle
   const SNAP = {};
-  S.pos = {};
+  S.pos = {}; S.ui = {}; S.anchor = {};
+  // ce qui était ouvert dans la page (« Texte latin complet », etc.), pour le retrouver tel quel en revenant
+  function uiState() { const v = document.querySelector('main #view'), d = v ? [...v.querySelectorAll('details')] : []; return { n: d.length, open: d.map((x, i) => x.open ? i : -1).filter(i => i >= 0) }; }
+  function applyUI(u) { if (!u) return; const v = document.querySelector('main #view'), d = v ? [...v.querySelectorAll('details')] : []; if (d.length !== u.n) return; d.forEach((x, i) => { x.open = u.open.includes(i); }); }
   // remet la page à l'endroit voulu, une fois la page dessinée (et encore un peu après : Safari ignore parfois la demande pendant un geste)
-  function restoreScroll(y) {
-    const go = () => { const m = Math.max(0, document.documentElement.scrollHeight - window.innerHeight); const t = Math.min(y, m); if (Math.abs(window.scrollY - t) > 2) window.scrollTo(0, t); };
-    go(); requestAnimationFrame(go); setTimeout(go, 120); setTimeout(go, 400);
+  function restoreScroll(y, anchor) {
+    // si on connaît le passage qui était en haut de l'écran, on se recale sur lui (les partitions se dessinent après et changent la hauteur)
+    const go = () => {
+      let t = y;
+      if (anchor) { const v = document.querySelector('main #view'), el = v && v.querySelectorAll(ANCH)[anchor.i]; if (el) t = el.getBoundingClientRect().top + window.scrollY - anchor.off; }
+      const m = Math.max(0, document.documentElement.scrollHeight - window.innerHeight); t = Math.min(Math.max(0, t), m);
+      if (Math.abs(window.scrollY - t) > 2) window.scrollTo(0, t);
+    };
+    go(); requestAnimationFrame(go); [120, 400, 900, 1600].forEach(ms => setTimeout(go, ms));
+  }
+  // le passage affiché en haut de l'écran (et sa position) : point de repère pour revenir au même endroit
+  // repères fins (lignes de texte, titres) : les partitions se dessinent seulement près de l'écran, la hauteur des passages change
+  const ANCH = 'p, h2, h3, h4, li, summary, .il, .geste, .sub, .big';
+  function scrollAnchor() {
+    const v = document.querySelector('main #view'); if (!v || !window.scrollY) return null;
+    const els = [...v.querySelectorAll(ANCH)], i = els.findIndex(p => p.getBoundingClientRect().bottom > 80);
+    return i < 0 ? null : { i, off: els[i].getBoundingClientRect().top };
   }
   function takeSnap(sect) {
     try { SNAP[sect] = [$('#day'), $('#view')].filter(el => el && el.offsetParent !== null).map(el => { const c = el.cloneNode(true); c.dataset.disp = getComputedStyle(el).display; c.style.transform = ''; c.style.transition = 'none'; c.classList.remove('vin', 'vin-r', 'vin-l'); return c; }); } catch (e) { delete SNAP[sect]; }
@@ -2122,7 +2139,13 @@
       if (sw.prevSect !== ts) {
         if (sw.prev) sw.prev.remove();
         sw.prev = null; sw.prevSect = ts;
-        if (SNAP[ts]) sw.prev = swLayer(SNAP[ts], main.getBoundingClientRect().top + window.scrollY - (S.pos[ts] || 0), 0);
+        if (SNAP[ts]) {
+          const top0 = main.getBoundingClientRect().top + window.scrollY - (S.pos[ts] || 0);
+          sw.prev = swLayer(SNAP[ts], top0, 0);
+          // recalage sur le passage qui était en haut de l'écran quand on a quitté cette page
+          const a = S.anchor[ts], cv = sw.prev.inner.querySelector('#view'), el = a && cv && cv.querySelectorAll(ANCH)[a.i];
+          if (el) sw.prev.inner.style.top = (top0 + a.off - el.getBoundingClientRect().top) + 'px';
+        }
       }
       if (sw.prev) sw.prev.move(d < 0 ? w + d : -w + d);
     }, { passive: false });
@@ -2157,14 +2180,15 @@
     const same = s === S.sect, dir = S.swipeDir || (SECT_ORDER[s] || 0) - (SECT_ORDER[S.sect] || 0);
     if (!same && !S.swipeAnim && S.sect && $('#view') && $('#view').childElementCount) takeSnap(S.sect);
     // chaque page garde l'endroit où on en était : en y revenant (onglet ou glissement), on retrouve le même endroit
-    if (!same && S.sect) S.pos[S.sect] = window.scrollY;
+    if (!same && S.sect) { S.pos[S.sect] = window.scrollY; S.ui[S.sect] = uiState(); S.anchor[S.sect] = scrollAnchor(); }
     const back = same ? 0 : (S.pos[s] || 0);
     S.sect = s;
     document.body.dataset.sect = s;
     $('#calBtn').setAttribute('aria-pressed', String(s === 'messe' && S.view === 'avenir'));
     document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.sect === s)));
     window.scrollTo({ top: 0, behavior: same ? 'smooth' : 'auto' });
-    if (back) restoreScroll(back);
+    // une fois la page dessinée (fin de setSect) : on rouvre ce qui était ouvert, puis on revient au même endroit
+    if (!same) queueMicrotask(() => { applyUI(S.ui[s]); if (back) restoreScroll(back, S.anchor[s]); });
     Head.show();
     if (same) { if (s !== 'messe' && (S.libSel[s] || S.libCat[s])) { S.libSel[s] = null; S.libCat[s] = null; $('#q').value = ''; showLib(s); animView(); } return; }
     if (!S.swipeAnim) animView(dir);
