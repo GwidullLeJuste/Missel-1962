@@ -2060,6 +2060,21 @@
     slideEls().forEach(v => { v.classList.remove('vin', 'vin-r', 'vin-l'); void v.offsetWidth; v.classList.add(c); });
   }
   const SECT_ORDER = { accueil: 0, messe: 1, prieres: 2, chants: 3 };
+  // copie figée de chaque page quand on la quitte : sert d'aperçu sous le doigt quand on glisse vers elle
+  const SNAP = {};
+  function takeSnap(sect) {
+    try { SNAP[sect] = [$('#day'), $('#view')].filter(el => el && el.offsetParent !== null).map(el => { const c = el.cloneNode(true); c.style.transform = ''; c.style.transition = 'none'; c.classList.remove('vin', 'vin-r', 'vin-l'); return c; }); } catch (e) { delete SNAP[sect]; }
+  }
+  // calque fixe qui montre des copies de page à la position voulue (top = position du haut de la page dans l'écran)
+  function swLayer(nodes, top, x) {
+    const main = document.querySelector('main'), mr = main.getBoundingClientRect();
+    const layer = document.createElement('div'); layer.className = 'swghost'; layer.setAttribute('aria-hidden', 'true');
+    const inner = main.cloneNode(false); inner.removeAttribute('id');
+    inner.style.cssText = 'position:absolute;margin:0;left:' + mr.left + 'px;top:' + top + 'px;width:' + mr.width + 'px;transform:translateX(' + x + 'px)';
+    nodes.forEach(n => inner.appendChild(n.cloneNode(true)));
+    layer.appendChild(inner); document.body.appendChild(layer);
+    return { layer, inner, move(px, ease) { inner.style.transition = ease || 'none'; inner.style.transform = 'translateX(' + px + 'px)'; }, remove() { layer.remove(); } };
+  }
   // glisser l'écran vers la gauche ou la droite pour changer de section (le contenu suit le doigt)
   (function () {
     const SECTS_SEQ = ['accueil', 'messe', 'prieres', 'chants'];
@@ -2095,6 +2110,14 @@
       sw.ok = true; sw.target = target;
       sw.dx = d;
       css('transform', 'translateX(' + sw.dx + 'px)');
+      // la page d'à côté arrive déjà sous le doigt (copie gardée de la dernière visite)
+      const w = window.innerWidth, ts = SECTS_SEQ[target];
+      if (sw.prevSect !== ts) {
+        if (sw.prev) sw.prev.remove();
+        sw.prev = null; sw.prevSect = ts;
+        if (SNAP[ts]) sw.prev = swLayer(SNAP[ts], main.getBoundingClientRect().top + window.scrollY, 0);
+      }
+      if (sw.prev) sw.prev.move(d < 0 ? w + d : -w + d);
     }, { passive: false });
     const end = e => {
       if (!sw) return;
@@ -2103,24 +2126,20 @@
       const dt = Math.max(1, performance.now() - g.t), v = Math.abs(g.dx) / dt, w = window.innerWidth;
       if (e.type !== 'touchcancel' && g.ok && (Math.abs(g.dx) > w * 0.22 || (v > 0.35 && Math.abs(g.dx) > 35))) {
         // comme un carrousel : une copie figée de la page quitte l'écran pendant que la nouvelle page arrive collée à elle
-        const dir = g.dx < 0 ? 1 : -1, ghost = document.createElement('div'), mr = main.getBoundingClientRect();
-        ghost.className = 'swghost'; ghost.setAttribute('aria-hidden', 'true');
-        const inner = main.cloneNode(false); inner.removeAttribute('id');
-        inner.style.cssText = 'position:absolute;margin:0;left:' + mr.left + 'px;top:' + mr.top + 'px;width:' + mr.width + 'px;transform:translateX(' + g.dx + 'px)';
-        pageEls().forEach(el => { const c = el.cloneNode(true); c.style.transform = ''; c.style.transition = 'none'; c.classList.remove('vin', 'vin-r', 'vin-l'); inner.appendChild(c); });
-        ghost.appendChild(inner); document.body.appendChild(ghost);
+        const dir = g.dx < 0 ? 1 : -1, from = S.sect, top = main.getBoundingClientRect().top;
+        takeSnap(from);
+        const ghost = swLayer(SNAP[from], top, g.dx);
         reset(); S.swipeAnim = true; S.swipeDir = dir; setSect(SECTS_SEQ[g.target]); S.swipeDir = 0; S.swipeAnim = false;
         const start = dir > 0 ? w + g.dx : -w + g.dx, ms = Math.round(Math.min(320, Math.max(180, (w - Math.abs(g.dx)) / Math.max(v, 1.2))));
         css('transition', 'none'); css('transform', 'translateX(' + start + 'px)'); pageEls().forEach(el => void el.offsetWidth);
+        if (g.prev) g.prev.remove(); // la vraie page prend la place de l'aperçu, au même endroit
         const ease = 'transform ' + ms + 'ms cubic-bezier(.2,.8,.25,1)';
-        requestAnimationFrame(() => {
-          inner.style.transition = ease; inner.style.transform = 'translateX(' + (dir > 0 ? -w : w) + 'px)';
-          css('transition', ease); css('transform', 'translateX(0)');
-        });
+        requestAnimationFrame(() => { ghost.move(dir > 0 ? -w : w, ease); css('transition', ease); css('transform', 'translateX(0)'); });
         setTimeout(() => { ghost.remove(); reset(); }, ms + 60);
       } else {
         css('transition', 'transform .45s var(--bounce)');
         css('transform', 'translateX(0)');
+        if (g.prev) { const pv = g.prev; pv.move(g.dx < 0 ? w : -w, 'transform .45s var(--bounce)'); setTimeout(() => pv.remove(), 470); }
         setTimeout(reset, 460);
       }
     };
@@ -2129,6 +2148,7 @@
   })();
   function setSect(s) {
     const same = s === S.sect, dir = S.swipeDir || (SECT_ORDER[s] || 0) - (SECT_ORDER[S.sect] || 0);
+    if (!same && !S.swipeAnim && S.sect && $('#view') && $('#view').childElementCount) takeSnap(S.sect);
     S.sect = s;
     document.body.dataset.sect = s;
     $('#calBtn').setAttribute('aria-pressed', String(s === 'messe' && S.view === 'avenir'));
