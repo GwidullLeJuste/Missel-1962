@@ -171,9 +171,15 @@ body:not([data-sect="messe"]) main > footer { display: none; }
 .secttl { display: none; font-family: var(--caps); font-weight: 700; letter-spacing: .05em; color: var(--acc); font-size: 19px; margin-right: auto; padding-left: 8px; }
 body:not([data-sect="messe"]) .vseg, body:not([data-sect="messe"]) #prev, body:not([data-sect="messe"]) #next, body:not([data-sect="messe"]) #dateBtn, body:not([data-sect="messe"]) #today, body:not([data-sect="messe"]) .brand, body:not([data-sect="messe"]) #day, body[data-sect="prieres"] .modebar, body:not([data-sect="messe"]) .tocside { display: none !important; }
 body:not([data-sect="messe"]) .secttl { display: block; }
-/* vue Calendrier : pas de barre de date (le calendrier sert à choisir le jour) ; titre + réglages comme Chants et Prières */
-body[data-sect="messe"][data-view="avenir"] :is(#prev, #next, #dateBtn, #today, .brand) { display: none; }
-body[data-sect="messe"][data-view="avenir"] .secttl { display: block; }
+/* plus de barre de date (place sur téléphone) : on change de jour par le Calendrier ; titre + réglages comme Chants et Prières */
+body[data-sect="messe"] :is(#prev, #next, #dateBtn, #today, .brand) { display: none; }
+body[data-sect="messe"] .secttl { display: block; }
+/* Calendrier : la date du jour en grand et retour à la messe du jour */
+.today-card { border-left: 4px solid var(--c); }
+.today-card .tdc-l { font-family: var(--caps); font-size: 14px; letter-spacing: .06em; color: var(--ink-soft); }
+.today-card .tdc-d { font-size: 28px; line-height: 1.15; margin: 2px 0 4px; color: var(--ink); }
+.today-card .tdc-t { font-style: italic; color: var(--ink-soft); font-size: 17px; line-height: 1.35; }
+.today-card .tdc-go { margin-top: 12px; border-radius: 999px; padding: 7px 14px; font-family: var(--caps); font-size: 14px; letter-spacing: .03em; }
 .libgrp { font-family: var(--caps); font-weight: 700; color: var(--acc); font-size: 16px; letter-spacing: .06em; margin: 26px 6px 10px; }
 .libgrp:first-child { margin-top: 10px; }
 .mcdlg { border: 0; padding: 0; border-radius: 22px; width: min(calc(100% - 24px), 560px); max-height: calc(100dvh - 24px); overflow-y: auto; background: var(--paper); color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.35); }
@@ -639,7 +645,7 @@ body:not(.classic) :is(.part, .day, .librow, .libcat, .soon, .prtoggle, .upc but
 body:not(.classic) .part, body:not(.classic) .day { border-radius: 22px; }
 body:not(.classic) .librow, body:not(.classic) .libcat, body:not(.classic) .prtoggle { border-radius: 18px; }
 body:not(.classic) .mcadd { border: 1.5px dashed var(--acc); }
-body:not(.classic) .cal-sel { border-left: 4px solid var(--c); }
+body:not(.classic) .cal-sel, body:not(.classic) .today-card { border-left: 4px solid var(--c); }
 body:not(.classic) .upc.cal-list button { border-left: 4px solid var(--c); }
 /* boutons et champs dans le verre */
 body:not(.classic) :is(.ib, .search, .seg, .vseg, .poly-v button, .mcact button, .cal-sel-m .chip) { background: var(--glass); border-color: var(--glass-edge); box-shadow: inset 0 1px 0 var(--glass-hi); }
@@ -1046,7 +1052,7 @@ body.classic .wprow, body.classic .wpnote { opacity: .5; }
 
     <section id="g10"><h3>Utiliser l’application</h3>
       <ul class="g-ul">
-        <li>La <b>messe du jour</b> s’ouvre toute seule. Les flèches ‹&nbsp;› changent de jour, et <b>Auj.</b> revient à aujourd’hui.</li>
+        <li>La <b>messe du jour</b> s’ouvre toute seule. Pour une autre date, ouvrez <b>Calendrier</b> et touchez le jour voulu ; « Retour à la messe du jour » revient à aujourd’hui.</li>
         <li>Les onglets&nbsp;: <b>Propre</b> (les textes du jour), <b>Messe entière</b> (toute la messe dans l’ordre) et <b>Calendrier</b> (les prochaines messes).</li>
         <li>Le bouton des <b>parties</b> saute directement à l’Introït, au Kyrie, au Credo… La <b>loupe</b> cherche un mot dans le texte.</li>
         <li><b>♪ Partitions</b> ou <b>Texte seul</b>&nbsp;: avec ou sans les notes grégoriennes.</li>
@@ -1059,9 +1065,9 @@ body.classic .wprow, body.classic .wpnote { opacity: .5; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=47195ae656"></script>
-<script src="./calendar.js?v=47195ae656"></script>
-<script src="./app.js?v=47195ae656"></script>
+<script src="./exsurge.min.js?v=d3fdafa816"></script>
+<script src="./calendar.js?v=d3fdafa816"></script>
+<script src="./app.js?v=d3fdafa816"></script>
 
 <script>
 if ('serviceWorker' in navigator) {

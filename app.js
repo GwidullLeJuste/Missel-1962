@@ -1109,7 +1109,11 @@
       '<div class="cal-sel-m"><span class="chip"><i class="dot"></i>' + COLOR_NAME[rs.color] + '</span><span class="chip">' + classLbl(rs.classe) + '</span>' + (indulgence(rs).length ? '<span class="chip ind">Indulgence plénière</span>' : '') + '</div>' +
       '<button class="btn cal-open" data-date="' + selIso + '">Voir la messe</button></div>';
     const list = feasts.map(([dt, r]) => '<li><button data-cal="' + iso(dt) + '" style="--c: var(--lit-' + r.color + ')"><span class="d">' + cap(FR_SHORT.format(dt).replace('.', '')) + '<b>' + dt.getDate() + '</b></span><span class="t">' + esc(dayTitle(r)) + '<small>' + classLbl(r.classe) + ' · ' + COLOR_NAME[r.color].toLowerCase() + '</small></span></button></li>').join('');
-    return '<section class="part calendar" data-toc="Calendrier">' +
+    const td = new Date(), tr = Calendar1962.computeDay(td);
+    const todayCard = '<section class="part today-card" style="--c: var(--lit-' + tr.color + ')"><div class="tdc-l">Aujourd’hui</div>' +
+      '<div class="tdc-d">' + esc(cap(FR_DATE.format(td))) + '</div><div class="tdc-t">' + esc(dayTitle(tr)) + '</div>' +
+      '<button class="btn primary tdc-go" data-today-mass="1">' + (iso(S.date) === todayIso ? 'Voir la messe du jour' : 'Retour à la messe du jour') + '</button></section>';
+    return todayCard + '<section class="part calendar" data-toc="Calendrier">' +
       '<div class="cal-head"><button class="ib" data-calnav="-1" aria-label="Mois précédent">‹</button><h3>' + cap(FR_MONTH.format(m0)) + '</h3><button class="ib" data-calnav="1" aria-label="Mois suivant">›</button></div>' +
       '<div class="cal-grid"><span class="cal-w">L</span><span class="cal-w">M</span><span class="cal-w">M</span><span class="cal-w">J</span><span class="cal-w">V</span><span class="cal-w">S</span><span class="cal-w sun">D</span>' + grid + '</div>' + (grid.includes(' ind"') ? '<p class="cal-leg"><i></i>Indulgence plénière possible (voir la messe du jour)</p>' : '') +
       sel + '</section>' + findMassHTML() +
@@ -1267,8 +1271,8 @@
     const ctx = S.ctx, day = S.day;
     if (!ctx) return;
     let body = '';
+    if (S.sect === 'messe') $('#sectTtl').textContent = v === 'avenir' ? 'Calendrier' : 'Messe';
     if (v === 'avenir') { body = upcomingHTML(); setLit(Calendar1962.computeDay(S.calSel).color); }
-    if (S.sect === 'messe') $('#sectTtl').textContent = v === 'avenir' ? 'Calendrier' : '';
     else if (ctx.special) body = '<section class="part" data-toc="' + T('liturgy') + '"><div class="ph"><h3>' + T('liturgy') + '</h3></div>' + pair((sec(ctx.m, 'Prelude') || {}).la, (sec(ctx.m, 'Prelude') || {}).fr) + '</section>';
     else if (v === 'messe') {
       if (sec(ctx.m, 'Prelude')) body += '<section class="part" data-toc="' + T('before') + '"><div class="ph"><h3>' + T('before') + '</h3></div><details class="more"><summary>Afficher la cérémonie</summary>' + pair(sec(ctx.m, 'Prelude').la, sec(ctx.m, 'Prelude').fr) + '</details></section>';
@@ -1290,7 +1294,7 @@
     setLit(day.color);
     const dIn = $('#day .day-in');
     dIn.innerHTML = '<div class="loading">Chargement de la messe…</div>';
-    $('#view').innerHTML = '';
+    if (S.view !== 'avenir') $('#view').innerHTML = '';
     let ctx;
     try {
       ctx = await buildMass(day, S.variant[iso(S.date)]);
@@ -2151,7 +2155,16 @@
     if (t.dataset.mcAdd) { openMc(); return; }
     if (t.dataset.mcEdit) { openMc(t.dataset.mcEdit); return; }
     if (t.dataset.mcDel) { mcDelete(t.dataset.mcDel); return; }
-    if (t.dataset.cal) { S.calSel = fromIso(t.dataset.cal); S.calMonth = new Date(S.calSel.getFullYear(), S.calSel.getMonth(), 1); const y = window.scrollY; showView(); if (!t.closest('.cal-list')) window.scrollTo(0, y); else window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    if (t.dataset.cal) {
+      // choisir un jour dans le calendrier change la date de toute l'app (Propre et Messe entière suivent)
+      S.calSel = fromIso(t.dataset.cal); S.calMonth = new Date(S.calSel.getFullYear(), S.calSel.getMonth(), 1);
+      S.date = new Date(S.calSel); const h = '#' + iso(S.date); if (location.hash !== h) history.replaceState(null, '', h);
+      const y = window.scrollY, inList = !!t.closest('.cal-list');
+      showView(); if (!inList) window.scrollTo(0, y); else window.scrollTo({ top: 0, behavior: 'smooth' });
+      render().then(() => { if (!inList) window.scrollTo(0, y); });
+      return;
+    }
+    if (t.dataset.todayMass) { const td = new Date(); S.calSel = td; S.calMonth = null; S.view = 'propre'; go(td); return; }
     if (t.dataset.calnav) { S.calMonth = new Date(S.calMonth.getFullYear(), S.calMonth.getMonth() + +t.dataset.calnav, 1); { const td = new Date(); S.calSel = td.getFullYear() === S.calMonth.getFullYear() && td.getMonth() === S.calMonth.getMonth() ? td : new Date(S.calMonth); } const y = window.scrollY; showView(); window.scrollTo(0, y); return; }
     if (t.dataset.date) { S.view = 'propre'; go(fromIso(t.dataset.date)); return; }
     if (t.dataset.lang) { setLang(t.dataset.lang, true); return; }
