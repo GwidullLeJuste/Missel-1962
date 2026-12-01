@@ -2770,16 +2770,17 @@
   })();
 })();
 
-// Paysage : la barre des onglets se met du côté opposé à l'encoche (la marge de sécurité la plus grande est celle de l'encoche)
-(function notchSide() {
-  const probe = document.createElement('div');
-  probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)';
-  document.body.appendChild(probe);
-  const check = () => {
-    const cs = getComputedStyle(probe), l = parseFloat(cs.paddingLeft) || 0, r = parseFloat(cs.paddingRight) || 0;
-    document.body.classList.toggle('notch-right', r > l + 1);
+// Paysage : la barre des onglets entre dans la bulle du haut (entre le titre et les boutons carte/calendrier/réglages) ;
+// en portrait, elle revient en bas de l'écran.
+(function placeTabs() {
+  const nav = document.querySelector('.tabs'), bar = document.querySelector('.top .bar'), find = document.getElementById('findBtn');
+  if (!nav || !bar || !find) return;
+  const home = document.createComment('tabs'); nav.parentNode.insertBefore(home, nav);
+  const mq = matchMedia('(orientation: landscape) and (min-width: 560px)');
+  const apply = () => {
+    if (mq.matches) { if (nav.parentNode !== bar) bar.insertBefore(nav, find); }
+    else if (nav.parentNode === bar) home.parentNode.insertBefore(nav, home);
   };
-  check();
-  addEventListener('resize', () => setTimeout(check, 120));
-  addEventListener('orientationchange', () => setTimeout(check, 250));
+  apply();
+  if (mq.addEventListener) mq.addEventListener('change', apply); else mq.addListener(apply);
 })();
