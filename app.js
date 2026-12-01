@@ -2062,8 +2062,14 @@
   const SECT_ORDER = { accueil: 0, messe: 1, prieres: 2, chants: 3 };
   // copie figée de chaque page quand on la quitte : sert d'aperçu sous le doigt quand on glisse vers elle
   const SNAP = {};
+  S.pos = {};
+  // remet la page à l'endroit voulu, une fois la page dessinée (et encore un peu après : Safari ignore parfois la demande pendant un geste)
+  function restoreScroll(y) {
+    const go = () => { const m = Math.max(0, document.documentElement.scrollHeight - window.innerHeight); const t = Math.min(y, m); if (Math.abs(window.scrollY - t) > 2) window.scrollTo(0, t); };
+    go(); requestAnimationFrame(go); setTimeout(go, 120); setTimeout(go, 400);
+  }
   function takeSnap(sect) {
-    try { SNAP[sect] = [$('#day'), $('#view')].filter(el => el && el.offsetParent !== null).map(el => { const c = el.cloneNode(true); c.style.transform = ''; c.style.transition = 'none'; c.classList.remove('vin', 'vin-r', 'vin-l'); return c; }); } catch (e) { delete SNAP[sect]; }
+    try { SNAP[sect] = [$('#day'), $('#view')].filter(el => el && el.offsetParent !== null).map(el => { const c = el.cloneNode(true); c.dataset.disp = getComputedStyle(el).display; c.style.transform = ''; c.style.transition = 'none'; c.classList.remove('vin', 'vin-r', 'vin-l'); return c; }); } catch (e) { delete SNAP[sect]; }
   }
   // calque fixe qui montre des copies de page à la position voulue (top = position du haut de la page dans l'écran)
   function swLayer(nodes, top, x) {
@@ -2071,7 +2077,8 @@
     const layer = document.createElement('div'); layer.className = 'swghost'; layer.setAttribute('aria-hidden', 'true');
     const inner = main.cloneNode(false); inner.removeAttribute('id');
     inner.style.cssText = 'position:absolute;margin:0;left:' + mr.left + 'px;top:' + top + 'px;width:' + mr.width + 'px;transform:translateX(' + x + 'px)';
-    nodes.forEach(n => inner.appendChild(n.cloneNode(true)));
+    // l'affichage est forcé : la page d'origine (ex. la carte du jour de la Messe) serait sinon cachée par les règles de la page actuelle
+    nodes.forEach(n => { const c = n.cloneNode(true); if (n.dataset.disp) c.style.setProperty('display', n.dataset.disp, 'important'); inner.appendChild(c); });
     layer.appendChild(inner); document.body.appendChild(layer);
     return { layer, inner, move(px, ease) { inner.style.transition = ease || 'none'; inner.style.transform = 'translateX(' + px + 'px)'; }, remove() { layer.remove(); } };
   }
@@ -2115,7 +2122,7 @@
       if (sw.prevSect !== ts) {
         if (sw.prev) sw.prev.remove();
         sw.prev = null; sw.prevSect = ts;
-        if (SNAP[ts]) sw.prev = swLayer(SNAP[ts], main.getBoundingClientRect().top + window.scrollY, 0);
+        if (SNAP[ts]) sw.prev = swLayer(SNAP[ts], main.getBoundingClientRect().top + window.scrollY - (S.pos[ts] || 0), 0);
       }
       if (sw.prev) sw.prev.move(d < 0 ? w + d : -w + d);
     }, { passive: false });
@@ -2130,17 +2137,12 @@
         takeSnap(from);
         const ghost = swLayer(SNAP[from], top, g.dx);
         reset(); S.swipeAnim = true; S.swipeDir = dir; setSect(SECTS_SEQ[g.target]); S.swipeDir = 0; S.swipeAnim = false;
-        // la nouvelle page s'ouvre toujours en haut : Safari (iPhone) ignore parfois le retour en haut demandé pendant un geste,
-        // on le redemande donc juste après, puis à la fin de l'animation
-        const toTop = () => { if (window.scrollY || document.documentElement.scrollTop || document.body.scrollTop) { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; } };
-        toTop();
         const start = dir > 0 ? w + g.dx : -w + g.dx, ms = Math.round(Math.min(320, Math.max(180, (w - Math.abs(g.dx)) / Math.max(v, 1.2))));
         css('transition', 'none'); css('transform', 'translateX(' + start + 'px)'); pageEls().forEach(el => void el.offsetWidth);
         if (g.prev) g.prev.remove(); // la vraie page prend la place de l'aperçu, au même endroit
         const ease = 'transform ' + ms + 'ms cubic-bezier(.2,.8,.25,1)';
-        requestAnimationFrame(() => { toTop(); ghost.move(dir > 0 ? -w : w, ease); css('transition', ease); css('transform', 'translateX(0)'); });
-        setTimeout(() => { toTop(); ghost.remove(); reset(); toTop(); }, ms + 60);
-        setTimeout(toTop, ms + 300);
+        requestAnimationFrame(() => { ghost.move(dir > 0 ? -w : w, ease); css('transition', ease); css('transform', 'translateX(0)'); });
+        setTimeout(() => { ghost.remove(); reset(); }, ms + 60);
       } else {
         css('transition', 'transform .45s var(--bounce)');
         css('transform', 'translateX(0)');
@@ -2154,11 +2156,15 @@
   function setSect(s) {
     const same = s === S.sect, dir = S.swipeDir || (SECT_ORDER[s] || 0) - (SECT_ORDER[S.sect] || 0);
     if (!same && !S.swipeAnim && S.sect && $('#view') && $('#view').childElementCount) takeSnap(S.sect);
+    // chaque page garde l'endroit où on en était : en y revenant (onglet ou glissement), on retrouve le même endroit
+    if (!same && S.sect) S.pos[S.sect] = window.scrollY;
+    const back = same ? 0 : (S.pos[s] || 0);
     S.sect = s;
     document.body.dataset.sect = s;
     $('#calBtn').setAttribute('aria-pressed', String(s === 'messe' && S.view === 'avenir'));
     document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.sect === s)));
     window.scrollTo({ top: 0, behavior: same ? 'smooth' : 'auto' });
+    if (back) restoreScroll(back);
     Head.show();
     if (same) { if (s !== 'messe' && (S.libSel[s] || S.libCat[s])) { S.libSel[s] = null; S.libCat[s] = null; $('#q').value = ''; showLib(s); animView(); } return; }
     if (!S.swipeAnim) animView(dir);
