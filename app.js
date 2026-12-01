@@ -1134,15 +1134,20 @@
     const q = (e.target.q.value || '').trim(); if (!q) { e.target.q.focus(); return; }
     openLMD({ church_search: q });
   });
+  // « Autour de moi » : on demande d'abord la position, puis on affiche un vrai lien à toucher
+  // (sur iPhone, une page ouverte après l'attente de la position est bloquée).
+  // Adresse comme celle du bouton « Use my location » de l'annuaire : lat, lng, area, radius, sans church_search.
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-fm-near]'); if (!b) return;
     const msg = b.parentNode.querySelector('.fm-msg');
-    if (!navigator.geolocation) { msg.textContent = 'Position indisponible : tapez une ville.'; return; }
+    if (!navigator.geolocation) { msg.textContent = 'Position indisponible : tapez une ville ci-dessus.'; return; }
     msg.textContent = 'Recherche de votre position…';
     navigator.geolocation.getCurrentPosition(pos => {
-      msg.textContent = '';
-      openLMD({ church_search: 'Autour de moi', lat: pos.coords.latitude.toFixed(4), lng: pos.coords.longitude.toFixed(4) });
-    }, () => { msg.textContent = 'Position refusée ou introuvable : tapez une ville ci-dessous.'; }, { timeout: 10000, maximumAge: 600000 });
+      const url = LMD + '?' + new URLSearchParams({ lat: pos.coords.latitude.toFixed(4), lng: pos.coords.longitude.toFixed(4), area: 'Ma position', radius: '20mi' });
+      msg.innerHTML = 'Position trouvée. <a class="btn primary fm-go" href="' + esc(url) + '" target="_blank" rel="noopener">Voir les messes autour de moi</a>';
+    }, err => {
+      msg.textContent = err && err.code === 1 ? 'Localisation refusée : autorisez-la dans les réglages du téléphone, ou tapez une ville ci-dessus.' : 'Position introuvable : tapez une ville ci-dessus.';
+    }, { timeout: 15000, maximumAge: 600000 });
   });
 
   // textes de l'ordinaire tirés de l'Ordo (latin + langue choisie, même paragraphe)
