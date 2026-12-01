@@ -899,8 +899,11 @@ body.classic .wprow, body.classic .wpnote { opacity: .5; }
 @media (orientation: landscape) and (min-width: 560px) {
   .top { display: flex; flex-wrap: wrap; align-items: center; }
   .top > .gut:first-child { flex: 1 1 100%; }
-  .top .vrow { flex: 1 1 0; min-width: 0; margin: 0 0 6px 10px; }
-  .top .tools.gut { flex: 1 1 0; min-width: 0; max-width: none; margin: 0; padding: 0 10px 6px 6px; }
+  /* ordre sur la ligne : Introït tout à gauche, puis Propre / Messe entière et Partitions / Texte, puis Recherche */
+  .top .tools.gut { display: contents; }
+  .top .dd { order: 1; margin: 0 0 6px 10px; }
+  .top .vrow { order: 2; flex: 1 1 0; min-width: 0; margin: 0 0 6px 6px; }
+  .top .search { order: 3; flex: 1 1 0; min-width: 0; margin: 0 10px 6px 6px; }
   body[data-sect="accueil"] .top .vrow { display: none; }
 }
 /* petits écrans presque carrés (écran extérieur des téléphones à clapet, ex. Motorola Razr fermé) :
@@ -1274,9 +1277,9 @@ body.classic .wprow, body.classic .wpnote { opacity: .5; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=32c3c1a2d2"></script>
-<script src="./calendar.js?v=32c3c1a2d2"></script>
-<script src="./app.js?v=32c3c1a2d2"></script>
+<script src="./exsurge.min.js?v=98e296a9fa"></script>
+<script src="./calendar.js?v=98e296a9fa"></script>
+<script src="./app.js?v=98e296a9fa"></script>
 
 <script>
 if ('serviceWorker' in navigator) {
