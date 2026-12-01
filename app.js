@@ -1104,19 +1104,20 @@
       grid += '<button class="cal-d' + (r.sunday ? ' sun' : '') + (big ? ' cbig' : '') + (id === todayIso ? ' today' : '') + (id === selIso ? ' sel' : '') + (indulgence(r).length ? ' ind' : '') + '" data-cal="' + id + '" style="--c: var(--lit-' + r.color + ')" aria-label="' + esc(cap(FR_DATE.format(dt)) + ' : ' + dayTitle(r)) + '"><b>' + d + '</b><i></i></button>';
     }
     const rs = Calendar1962.computeDay(S.calSel);
-    const sel = '<div class="cal-sel" style="--c: var(--lit-' + rs.color + ')"><div class="cal-sel-d">' + esc(cap(FR_DATE.format(S.calSel))) + (selIso === todayIso ? ' · aujourd’hui' : '') + '</div>' +
-      '<div class="cal-sel-t">' + esc(dayTitle(rs)) + '</div>' + (dayTitle(rs) !== rs.title ? '<div class="cal-sel-la">' + esc(rs.title) + '</div>' : '') +
-      '<div class="cal-sel-m"><span class="chip"><i class="dot"></i>' + COLOR_NAME[rs.color] + '</span><span class="chip">' + classLbl(rs.classe) + '</span>' + (indulgence(rs).length ? '<span class="chip ind">Indulgence plénière</span>' : '') + '</div>' +
-      '<button class="btn cal-open" data-date="' + selIso + '">Voir la messe</button></div>';
     const list = feasts.map(([dt, r]) => '<li><button data-cal="' + iso(dt) + '" style="--c: var(--lit-' + r.color + ')"><span class="d">' + cap(FR_SHORT.format(dt).replace('.', '')) + '<b>' + dt.getDate() + '</b></span><span class="t">' + esc(dayTitle(r)) + '<small>' + classLbl(r.classe) + ' · ' + COLOR_NAME[r.color].toLowerCase() + '</small></span></button></li>').join('');
-    const td = new Date(), tr = Calendar1962.computeDay(td);
-    const todayCard = '<section class="part today-card" style="--c: var(--lit-' + tr.color + ')"><div class="tdc-l">Aujourd’hui</div>' +
-      '<div class="tdc-d">' + esc(cap(FR_DATE.format(td))) + '</div><div class="tdc-t">' + esc(dayTitle(tr)) + '</div>' +
-      '<button class="btn primary tdc-go" data-today-mass="1">' + (iso(S.date) === todayIso ? 'Voir la messe du jour' : 'Retour à la messe du jour') + '</button></section>';
-    return todayCard + '<section class="part calendar" data-toc="Calendrier">' +
+    // en haut : tout le détail du jour choisi (aujourd'hui au départ), date en grand
+    const isToday = selIso === todayIso;
+    const topCard = '<section class="part today-card" style="--c: var(--lit-' + rs.color + ')">' +
+      '<div class="tdc-l">' + (isToday ? 'Aujourd’hui' : 'Jour choisi') + '</div>' +
+      '<div class="tdc-d">' + esc(cap(FR_DATE.format(S.calSel))) + '</div>' +
+      '<div class="tdc-t">' + esc(dayTitle(rs)) + '</div>' + (dayTitle(rs) !== rs.title ? '<div class="tdc-la">' + esc(rs.title) + '</div>' : '') +
+      '<div class="cal-sel-m"><span class="chip"><i class="dot"></i>' + COLOR_NAME[rs.color] + '</span><span class="chip">' + classLbl(rs.classe) + '</span>' + (indulgence(rs).length ? '<span class="chip ind">Indulgence plénière</span>' : '') + '</div>' +
+      '<div class="tdc-btns"><button class="btn cal-open" data-date="' + selIso + '">' + (isToday ? 'Voir la messe du jour' : 'Voir la messe') + '</button>' +
+      (isToday ? '' : '<button class="btn tdc-go" data-today-mass="1">Retour à aujourd’hui</button>') + '</div></section>';
+    return topCard + '<section class="part calendar" data-toc="Calendrier">' +
       '<div class="cal-head"><button class="ib" data-calnav="-1" aria-label="Mois précédent">‹</button><h3>' + cap(FR_MONTH.format(m0)) + '</h3><button class="ib" data-calnav="1" aria-label="Mois suivant">›</button></div>' +
       '<div class="cal-grid"><span class="cal-w">L</span><span class="cal-w">M</span><span class="cal-w">M</span><span class="cal-w">J</span><span class="cal-w">V</span><span class="cal-w">S</span><span class="cal-w sun">D</span>' + grid + '</div>' + (grid.includes(' ind"') ? '<p class="cal-leg"><i></i>Indulgence plénière possible (voir la messe du jour)</p>' : '') +
-      sel + '</section>' + findMassHTML() +
+      '</section>' + findMassHTML() +
       '<section class="part"><div class="ph"><h3>Dimanches et grandes fêtes du mois</h3></div><ul class="upc cal-list">' + list + '</ul></section>';
   }
 
