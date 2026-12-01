@@ -411,6 +411,13 @@ body.classic .upd-ok { border-radius: 10px; }
 .mylieux .ml-btns a, .mylieux .ml-btns button { border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 999px; padding: 6px 12px; font-family: var(--caps); font-size: 14px; text-decoration: none; cursor: pointer; }
 body:not(.classic) .mylieux .ml-item, body:not(.classic) .mylieux .ml-btns :is(a, button) { background: var(--glass); border-color: var(--glass-edge); box-shadow: inset 0 1px 0 var(--glass-hi); }
 .lieu-del { color: #b0201f; }
+.prop-ok { display: flex !important; gap: 10px; align-items: flex-start; font-family: var(--serif) !important; font-size: 15px !important; letter-spacing: 0 !important; color: var(--ink) !important; }
+.prop-ok input { width: 20px; height: 20px; margin-top: 2px; flex: none; accent-color: var(--acc); }
+.offlieux .ol-note { color: var(--ink-soft); font-size: 15px; margin: 0 0 10px; }
+.offlieux .ol-sort { margin: 0 0 10px; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; padding: 10px 18px; font-family: var(--caps); font-size: 16px; letter-spacing: .03em; }
+.offlieux .ml-d { font-family: var(--caps); font-size: 13px; color: var(--ink-soft); white-space: nowrap; }
+.offlieux .ml-src { margin: 6px 0 0; font-size: 13px; color: var(--ink-soft); }
+.offlieux .ol-prop { width: 100%; margin-top: 4px; }
 .lieu-fav { border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px 12px; margin: 0; }
 .lieu-fav legend { font-family: var(--caps); font-size: 15px; letter-spacing: .03em; color: var(--ink-soft); padding: 0 4px; }
 .lieu-fav-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; }
@@ -438,7 +445,6 @@ body:not(.classic) .findmass .fm-near { box-shadow: inset 0 1px 0 rgba(255,255,2
 .wv-form:empty { display: none; }
 .wv-form { flex: 1; overflow: auto; padding: 16px; }
 .wv-form .findmass { margin: 0 auto; max-width: 560px; }
-.wv-form .findmass .ph { display: none; }
 .wv-src { margin: 0; padding: 6px 12px calc(6px + env(safe-area-inset-bottom, 0px)); font-size: 13px; color: var(--ink-soft); text-align: center; background: var(--sheet); border-top: 1px solid var(--line); }
 body.wv-open { overflow: hidden; }
 body:not(.classic) .wv-bar, body:not(.classic) .wv-src { background: var(--glass-strong); -webkit-backdrop-filter: blur(22px) saturate(1.8); backdrop-filter: blur(22px) saturate(1.8); border-color: var(--glass-edge); }
@@ -952,6 +958,20 @@ body.classic .wprow, body.classic .wpnote { opacity: .5; }
     <p class="mcnote">Ce lieu reste seulement sur ce téléphone : il n’est envoyé nulle part.</p>
     <div class="mcbtns"><button type="button" class="mccancel" id="lieuCancel">Annuler</button><button type="submit" class="g-go">Enregistrer</button></div>
     <button type="button" class="mccancel lieu-del" id="lieuDel" hidden>Supprimer ce lieu</button>
+  </form>
+</dialog>
+<dialog class="mcdlg" id="propDlg" aria-labelledby="propTtl">
+  <form id="propForm" class="mcform">
+    <h2 id="propTtl">Proposer un lieu de messe</h2>
+    <p class="mcnote">Une messe selon le missel de 1962 que vous connaissez ? Proposez-la : elle sera vérifiée auprès de la paroisse avant d’être ajoutée pour tous.</p>
+    <label>Nom de l’église ou de la chapelle<input id="propN" required maxlength="120" autocomplete="off"></label>
+    <label>Institut ou prêtres<select id="propI"><option value="ICRSP">ICRSP (Institut du Christ-Roi)</option><option value="FSSP">FSSP (Fraternité Saint-Pierre)</option><option value="IBP">IBP (Institut du Bon-Pasteur)</option><option value="Diocèse">Prêtre du diocèse</option><option value="Autre">Autre</option></select></label>
+    <label>Adresse<input id="propA" required maxlength="200" autocomplete="off" placeholder="Rue, code postal, ville"></label>
+    <label>Horaires des messes<textarea id="propH" rows="3" required placeholder="Ex. : dimanche 10 h 30 (grand-messe), en semaine 18 h 30"></textarea></label>
+    <label>D’où vient l’information ?<select id="propS"><option>Je vais à la messe dans ce lieu</option><option>Site internet de la paroisse ou de la chapelle</option><option>Feuille paroissiale ou affiche</option><option>Le prêtre lui-même</option><option>Autre</option></select></label>
+    <label class="ck prop-ok"><input type="checkbox" id="propOk" required><span>Je connais ce lieu moi-même ou je tiens l’information de la paroisse (je n’ai pas recopié la liste d’un autre site), et j’accepte qu’elle soit publiée dans Missale Fidelium.</span></label>
+    <p class="mcnote" id="propWhere"></p>
+    <div class="mcbtns"><button type="button" class="mccancel" id="propCancel">Annuler</button><button type="submit" class="g-go">Envoyer</button></div>
   </form>
 </dialog>
 <dialog class="mcdlg" id="bugDlg" aria-labelledby="bugTtl">

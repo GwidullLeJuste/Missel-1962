@@ -74,7 +74,7 @@ open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8').write(page)
 data = sorted(os.listdir(os.path.join(ROOT, 'data')))
 core = ['./', 'index.html', 'app.js?v=' + ver, 'calendar.js?v=' + ver, 'exsurge.min.js?v=' + ver, 'calendar.js', 'manifest.webmanifest',
         'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-64.png']
-core += ['data/' + f for f in data if re.match(r'^(calendar|chants|chants_lib|prieres|poly)\.json$|^(m|g|o|t)_|^poly_', f)]
+core += ['data/' + f for f in data if re.match(r'^(calendar|chants|chants_lib|prieres|poly|lieux)\.json$|^(m|g|o|t)_|^poly_', f)]
 core += ['fonts/' + f for f in sorted(os.listdir(os.path.join(ROOT, 'fonts')))]
 core += ['pdf/' + f for f in sorted(os.listdir(os.path.join(ROOT, 'pdf')))]
 core += ['icons/maskable-512.png', 'icons/vitrail.svg', 'confidentialite.html', 'montre.html']

@@ -1187,7 +1187,70 @@
     a.href = url; a.download = 'messe-' + x.n.normalize('NFD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 40) + '.ics';
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
   });
-  function refreshLieux() { const box = document.querySelector('.wv-form .mylieux'); if (box) box.outerHTML = lieuxHTML(); }
+  // ------------------------------------------------------------------ liste officielle des lieux de messe (data/lieux.json)
+  // saisie par l'éditeur après vérification auprès des paroisses ; tri par distance sans internet
+  let offLieux = null, myPos = null;
+  async function loadOffLieux() { if (!offLieux) { try { offLieux = await getJSON('data/lieux.json'); } catch (e) { offLieux = []; } } return offLieux; }
+  function distKm(a, b) { const R = 6371, r = Math.PI / 180, dLa = (b.lat - a.lat) * r, dLo = (b.lng - a.lng) * r;
+    const h = Math.sin(dLa / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
+  const mapLinks = a => { const q = encodeURIComponent(a); return '<a href="https://maps.apple.com/?q=' + q + '" target="_blank" rel="noopener">Plans</a><a href="https://www.google.com/maps/search/?api=1&query=' + q + '" target="_blank" rel="noopener">Google Maps</a><a href="https://waze.com/ul?q=' + q + '&navigate=yes" target="_blank" rel="noopener">Waze</a>'; };
+  function offHTML() {
+    const all = offLieux || [], f = store('missel-off-f') || '';
+    let list = all.map((x, i) => [x, i]).filter(([x]) => !f || x.i === f);
+    if (myPos) list.forEach(e => { e[2] = e[0].lat != null ? distKm(myPos, e[0]) : 1e9; });
+    list.sort((a, b) => myPos ? a[2] - b[2] : a[0].n.localeCompare(b[0].n, 'fr'));
+    const fmtD = d => d >= 1e9 ? '' : d < 10 ? d.toFixed(1).replace('.', ',') + ' km' : Math.round(d) + ' km';
+    const fmtV = v => v ? new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(v + 'T12:00')) : '';
+    return '<section class="part mylieux offlieux"><div class="ph"><h3>Lieux de messe</h3></div>' +
+      '<p class="ol-note">Messes selon le missel de 1962 vérifiées auprès des paroisses. Horaires indicatifs : vérifiez-les auprès de la paroisse avant de vous déplacer.</p>' +
+      (all.length ? '<div class="fm-opt"><span>Institut</span><div class="seg fm-com" role="group" aria-label="Filtrer les lieux">' + [['', 'Tous']].concat(LIEU_I.map(v => [v, v])).filter(([v]) => !v || all.some(x => x.i === v)).map(([v, l]) => '<button type="button" data-off-f="' + v + '" aria-pressed="' + (f === v) + '">' + l + '</button>').join('') + '</div></div>' +
+        '<button type="button" class="btn primary fm-near ol-sort" data-off-near="1">' + (myPos ? 'Trié par distance ✓' : 'Trier autour de moi') + '</button><p class="fm-msg ol-msg" role="status"></p>' : '') +
+      (list.length ? list.map(([x, i, d]) => '<div class="ml-item"><div class="ml-top"><p class="ml-n">' + esc(x.n) + '</p><span class="ml-i">' + esc(x.i) + '</span></div>' +
+        '<p class="ml-a">' + esc(x.a) + (d !== undefined && fmtD(d) ? ' · <span class="ml-d">' + fmtD(d) + '</span>' : '') + '</p>' + (x.h ? '<p class="ml-h">' + esc(x.h) + '</p>' : '') +
+        '<p class="ml-src">Source : ' + esc(x.src || 'paroisse') + (x.verif ? ' · vérifié le ' + fmtV(x.verif) : '') + '</p>' +
+        '<div class="ml-btns">' + mapLinks(x.a) + '<button type="button" data-off-mine="' + i + '">＋ Mes lieux</button><button type="button" data-off-err="' + i + '">Signaler une erreur</button></div></div>').join('')
+        : '<p class="ml-empty">' + (all.length ? 'Aucun lieu pour cet institut.' : 'La liste est en cours de constitution. Proposez les lieux que vous connaissez !') + '</p>') +
+      '<button type="button" class="ml-add ol-prop" data-prop-new="1">+ Proposer un lieu de messe</button></section>';
+  }
+  function refreshOff() { const box = document.querySelector('.wv-form .offlieux'); if (box) box.outerHTML = offHTML(); }
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-off-f], [data-off-near], [data-off-mine], [data-off-err], [data-prop-new]'); if (!t) return;
+    if (t.dataset.offF !== undefined) { store('missel-off-f', t.dataset.offF); refreshOff(); return; }
+    if (t.dataset.offNear) {
+      const msg = t.parentNode.querySelector('.ol-msg');
+      if (!navigator.geolocation) { msg.textContent = 'Position indisponible sur cet appareil.'; return; }
+      msg.textContent = 'Recherche de votre position…';
+      navigator.geolocation.getCurrentPosition(p => { myPos = { lat: p.coords.latitude, lng: p.coords.longitude }; refreshOff(); },
+        err => { msg.textContent = err && err.code === 1 ? 'Localisation refusée : autorisez-la dans les réglages du téléphone.' : 'Position introuvable.'; }, { timeout: 15000, maximumAge: 600000 });
+      return;
+    }
+    if (t.dataset.offMine !== undefined) {
+      const x = offLieux[+t.dataset.offMine], l = lieux();
+      if (!l.some(y => y.n === x.n && y.a === x.a)) { l.push({ n: x.n, i: x.i, a: x.a, h: x.h || '' }); saveLieux(l); refreshLieux(); }
+      t.textContent = 'Dans mes lieux ✓'; return;
+    }
+    if (t.dataset.offErr !== undefined) {
+      const x = offLieux[+t.dataset.offErr]; openFeedback('bug');
+      $('#bugTtl').textContent = 'Signaler une erreur'; $('#bugTxt').value = 'Erreur sur le lieu « ' + x.n + ' » (' + x.a + ') : '; return;
+    }
+    if (t.dataset.propNew) {
+      $('#propWhere').textContent = EDITEUR.email ? 'Votre proposition s’ouvrira dans votre messagerie, adressée à ' + EDITEUR.email + '.' : 'Votre proposition s’ouvrira sur la page GitHub du projet (un compte GitHub est nécessaire).';
+      const d = $('#propDlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    }
+  });
+  $('#propCancel').onclick = () => $('#propDlg').close();
+  $('#propForm').addEventListener('submit', e => {
+    e.preventDefault();
+    if (!$('#propOk').checked) return;
+    const body = ['Nom : ' + $('#propN').value.trim(), 'Institut : ' + $('#propI').value, 'Adresse : ' + $('#propA').value.trim(), 'Horaires : ' + $('#propH').value.trim(),
+      'Source : ' + $('#propS').value, 'Accord pour la publication : oui', '', '(Proposé depuis Missale Fidelium)'].join('\n');
+    const title = 'Lieu de messe : ' + $('#propN').value.trim().slice(0, 70);
+    const url = EDITEUR.email ? 'mailto:' + EDITEUR.email + '?subject=' + encodeURIComponent('[Missale Fidelium] ' + title) + '&body=' + encodeURIComponent(body)
+      : BUG_URL + '?title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
+    window.open(url, '_blank');
+    $('#propDlg').close(); $('#propForm').reset();
+  });
+  function refreshLieux() { const box = document.querySelector('.wv-form .mylieux:not(.offlieux)'); if (box) box.outerHTML = lieuxHTML(); }
   function openLieu(i) {
     lieuEdit = i; const x = i >= 0 ? lieux()[i] : { n: '', i: fmCom() === 'fraternity-of-saint-peter' ? 'FSSP' : fmCom() === 'institutum-a-bono-pastore' ? 'IBP' : 'ICRSP', a: '', h: '' };
     $('#lieuTtl').textContent = i >= 0 ? 'Modifier le lieu' : 'Nouveau lieu de messe';
@@ -1220,8 +1283,8 @@
   // Leurs conditions interdisent de recopier leurs données : on n'affiche rien d'eux dans l'app, on ouvre leur site.
   const LMD = 'https://www.latinmassdir.org/';
   function findMassHTML() {
-    return '<section class="part findmass" data-toc="Trouver une messe"><div class="ph"><h3>Trouver une messe</h3></div>' +
-      '<p class="fm-intro">Les messes selon le missel de 1962 près de chez vous, dans le monde entier.</p>' +
+    return '<section class="part findmass" data-toc="Trouver une messe"><div class="ph"><h3>Annuaire mondial (site internet)</h3></div>' +
+      '<p class="fm-intro">Toutes les messes selon le missel de 1962 dans le monde, sur le site Latin Mass Directory.</p>' +
       '<div class="fm-opt"><span>Institut</span><div class="seg fm-com" role="group" aria-label="Institut">' + FM_COM.map(([v, l]) => '<button type="button" data-fm-com="' + v + '" aria-pressed="' + (fmCom() === v) + '">' + l + '</button>').join('') + '</div></div>' +
       '<div class="fm-opt"><span>Affichage</span><div class="seg fm-view" role="group" aria-label="Affichage">' + [['list', 'Liste'], ['map', 'Carte']].map(([v, l]) => '<button type="button" data-fm-view="' + v + '" aria-pressed="' + (fmView() === v) + '">' + l + '</button>').join('') + '</div></div>' +
       '<button class="btn primary fm-near" type="button" data-fm-near="1"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>Autour de moi</button>' +
@@ -1276,7 +1339,7 @@
     w.innerHTML = '<div class="wv-bar"><button class="wv-back" type="button" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button>' +
       '<h2>Trouver une messe</h2><a class="wv-ext" target="_blank" rel="noopener" aria-label="Ouvrir dans le navigateur" title="Ouvrir dans le navigateur"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></div>' +
       '<div class="wv-form"></div><div class="wv-load" role="status">Chargement de l’annuaire…</div>' +
-      '<p class="wv-src">Annuaire Latin Mass Directory (latinmassdir.org) — site indépendant de l’application.</p>';
+      '<p class="wv-src">Horaires indicatifs : vérifiez-les auprès de la paroisse.</p>';
     document.body.appendChild(w);
     w.querySelector('.wv-back').addEventListener('click', () => closeWebView());
     return w;
@@ -1290,8 +1353,9 @@
     const w = ensureWV(); const f = w.querySelector('iframe'); if (f) f.remove();
     w.classList.add('form'); w.classList.remove('loaded');
     w.querySelector('.wv-ext').hidden = true;
-    w.querySelector('.wv-form').innerHTML = findMassHTML() + lieuxHTML();
+    w.querySelector('.wv-form').innerHTML = offHTML() + lieuxHTML() + findMassHTML();
     showWV(w);
+    loadOffLieux().then(refreshOff);
   }
   function openWebView(url) {
     const w = ensureWV();
@@ -2262,10 +2326,17 @@
       <ul class="g-ul">
         <li><b>Aucune donnée personnelle n’est collectée</b> par ${nom} : pas de compte, pas de publicité, pas de statistiques de fréquentation, pas de traceur.</li>
         <li>Vos réglages, vos cantiques ajoutés (« Mes cantiques »), vos lieux de messe (« Mes lieux de messe ») et votre fond d’écran sont enregistrés <b>uniquement sur votre appareil</b> (stockage local du navigateur ou de l’application). Ils ne sont jamais envoyés. Vous pouvez les effacer à tout moment en supprimant les données de l’application.</li>
+        <li><b>Proposer un lieu de messe</b> : aucune donnée personnelle n’est demandée ; rien n’est envoyé sans votre accord. <b>Trier autour de moi</b> : votre position sert seulement à calculer les distances sur votre téléphone.</li>
         <li><b>Signaler un bug</b> et <b>Proposer une idée</b> : rien n’est envoyé automatiquement. Si vous choisissez d’envoyer un rapport, il contient votre message et des informations techniques (version, section et date affichées, langue, thème, taille d’écran, modèle d’appareil). Il est transmis par votre messagerie ou par GitHub, selon votre choix, et sert seulement à corriger le problème.</li>
         <li>« Trouver une messe » : l’application n’enregistre ni n’envoie votre position. Seulement si vous appuyez sur « Autour de moi », le téléphone vous demande l’autorisation, puis votre position approximative (latitude et longitude) est placée dans l’adresse du site Latin Mass Directory (latinmassdir.org), qui s’ouvre dans votre navigateur ; si vous tapez une ville, seul ce mot est transmis. Ce site applique sa propre politique de confidentialité.</li>
         <li>Lors du premier chargement de la version web, l’hébergeur (GitHub) peut enregistrer des données techniques de connexion (adresse IP, date) dans ses journaux, selon sa propre politique de confidentialité.</li>
         <li>Conformément au RGPD, vous disposez d’un droit d’accès, de rectification et d’effacement. Pour l’exercer : ${v(EDITEUR.email)}. Vous pouvez aussi saisir la CNIL (cnil.fr).</li>
+      </ul></section>
+    <section><h3>Lieux de messe proposés</h3><ul class="g-ul">
+        <li>La liste des lieux de messe est constituée par l’éditeur à partir d’informations vérifiées auprès des paroisses et des propositions des utilisateurs. Elle ne reprend pas la liste d’un autre site.</li>
+        <li>En proposant un lieu, vous certifiez connaître ce lieu vous-même ou tenir l’information de la paroisse, et vous acceptez sa publication gratuite dans l’application. Aucune donnée personnelle n’est demandée.</li>
+        <li>Les horaires sont indicatifs : ils peuvent changer. Vérifiez-les auprès de la paroisse. Pour signaler une erreur : bouton « Signaler une erreur » sous chaque lieu.</li>
+        <li>Positions des adresses : Base Adresse Nationale, service de géocodage de la Géoplateforme (IGN), Licence Ouverte Etalab 2.0.</li>
       </ul></section>
     <section><h3>Cookies</h3><p>L’application n’utilise aucun cookie.</p></section>
     <section><h3>Propriété intellectuelle et licences</h3>
