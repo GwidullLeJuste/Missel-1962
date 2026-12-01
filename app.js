@@ -2770,13 +2770,15 @@
   })();
 })();
 
-// Paysage et petits écrans (clapet fermé) : la barre des onglets entre dans la bulle du haut (entre le titre et les boutons carte/calendrier/réglages) ;
+// Tous les formats sauf le téléphone en portrait (paysage, clapets fermés, tablettes, pliants ouverts) : la barre des onglets entre dans la bulle du haut (entre le titre et les boutons carte/calendrier/réglages) ;
 // en portrait, elle revient en bas de l'écran.
 (function placeTabs() {
   const nav = document.querySelector('.tabs'), bar = document.querySelector('.top .bar'), find = document.getElementById('findBtn');
   if (!nav || !bar || !find) return;
+  // le nom de chaque onglet dans un <span class="tl"> : caché quand la barre est dans la bulle, pour que l'icône soit bien centrée
+  nav.querySelectorAll('button').forEach(b => b.childNodes.forEach(n => { if (n.nodeType === 3 && n.textContent.trim()) { const sp = document.createElement('span'); sp.className = 'tl'; sp.textContent = n.textContent; b.replaceChild(sp, n); if (!b.getAttribute('aria-label')) b.setAttribute('aria-label', sp.textContent.trim()); } }));
   const home = document.createComment('tabs'); nav.parentNode.insertBefore(home, nav);
-  const mq = matchMedia('(orientation: landscape) and (min-width: 560px), (max-height: 480px) and (max-width: 559px)');
+  const mq = matchMedia('(orientation: landscape) and (min-width: 560px), (max-height: 480px) and (max-width: 559px), (min-width: 700px)');
   const apply = () => {
     if (mq.matches) { if (nav.parentNode !== bar) bar.insertBefore(nav, find); }
     else if (nav.parentNode === bar) home.parentNode.insertBefore(nav, home);

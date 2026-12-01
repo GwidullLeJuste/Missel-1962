@@ -540,13 +540,17 @@ html, body { overflow-x: clip; }
 .tabs { transition: bottom .2s, transform .28s ease, opacity .2s; }
 .tabs.hide { transform: translate(-50%, calc(100% + 40px)); opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .tabs { transition: none; } }
-/* en paysage et sur les petits écrans (clapet fermé) : la barre des onglets entre dans la bulle du haut, entre le titre et les boutons (icônes seules ; app.js la déplace : placeTabs) */
-@media (orientation: landscape) and (min-width: 560px), (max-height: 480px) and (max-width: 559px) {
-  .top .bar .tabs { position: static; transform: none !important; opacity: 1 !important; pointer-events: auto !important; width: auto; margin: 0 auto !important; display: flex; gap: 2px; padding: 3px; border-radius: 999px; box-shadow: none; background: color-mix(in srgb, var(--paper) 70%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; transition: none; }
+/* tous les formats sauf le téléphone en portrait (paysage, petits écrans des clapets fermés, tablettes et pliants ouverts) : la barre des onglets entre dans la bulle du haut, entre le titre et les boutons (icônes seules ; app.js la déplace : placeTabs) */
+@media (orientation: landscape) and (min-width: 560px), (max-height: 480px) and (max-width: 559px), (min-width: 700px) {
+  .top .bar { position: relative; }
+  .top .bar .tabs { position: absolute; left: 50%; top: 50%; bottom: auto; right: auto; height: auto; transform: translate(-50%, -50%) !important; opacity: 1 !important; pointer-events: auto !important; width: auto; margin: 0 !important; display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; box-shadow: none; background: color-mix(in srgb, var(--paper) 70%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; transition: none; }
+  .top .bar .tabs .tl { display: none; }
+  .top .bar .tabs button { justify-content: center; align-items: center; }
+  .top .bar .tabs button svg { display: block; margin: 0 auto; }
   .top .bar .tabs button, .top .bar .tabs #sect-accueil { min-height: 0; height: 34px; width: 46px; padding: 0; font-size: 0; gap: 0; }
   .top .bar .tabs button svg { width: 20px; height: 20px; }
   .top .bar .tabs button[aria-selected="true"] { box-shadow: none; }
-  .top .bar #findBtn { margin-left: 0; }
+  .top .bar #findBtn { margin-left: auto; }
   /* toute la bulle (titre, onglets, boutons, Propre/Messe entière, sommaire, recherche) passe en bas de l'écran */
   .top { position: fixed; top: auto !important; bottom: max(8px, env(safe-area-inset-bottom, 0px)); left: 0; right: 0; margin: 0 auto; box-shadow: 0 -6px 30px rgba(0,0,0,.14), 0 2px 6px rgba(0,0,0,.06); }
   .top.hide { transform: translateY(calc(100% + 24px + env(safe-area-inset-bottom, 0px))); }
@@ -723,6 +727,9 @@ body[data-sect="messe"][data-view="avenir"] .top .tools, body[data-sect="messe"]
   .tocside a.cur { color: var(--acc); background: var(--acc-soft); border-left-color: var(--acc); font-weight: 700; }
   .dd { display: none; }
 }
+@media (min-width: 1000px) {
+  main.gut > .tocside { top: calc(env(safe-area-inset-top, 0px) + 20px); max-height: calc(100vh - var(--head-h) - 60px); }
+}
 /* ---------- téléphones pliants ---------- */
 /* mode livre : une colonne par écran, la charnière entre les deux */
 .fold-book main.gut { max-width: none; padding-left: 0; padding-right: 0; }
@@ -895,10 +902,10 @@ body.has-wp:not(.classic) { --glass: rgba(255, 255, 255, .74); }
 .wpbtn[hidden] { display: none; }
 .wpnote { margin: -8px 0 0; font-size: 14px; color: var(--ink-soft); }
 body.classic .wprow, body.classic .wpnote { opacity: .5; }
-/* paysage seulement : Propre / Messe entière, Partitions / Texte, Introït et Recherche sur une seule ligne */
-@media (orientation: landscape) and (min-width: 560px) {
+/* paysage, tablettes et pliants ouverts : Introït, Recherche, Propre / Messe entière et Partitions / Texte sur une seule ligne */
+@media (orientation: landscape) and (min-width: 560px), (min-width: 700px) {
   .top { display: flex; flex-wrap: wrap; align-items: center; }
-  .top > .gut:first-child { flex: 1 1 100%; }
+  .top > .gut:first-child { flex: 1 1 100%; max-width: none; margin: 0; }
   /* ordre sur la ligne : Introït tout à gauche, Recherche au milieu, Propre / Messe entière et Partitions / Texte tout à droite */
   .top .tools.gut { display: contents; }
   .top .dd { order: 1; margin: 0 0 6px 10px; }
@@ -917,7 +924,9 @@ body.classic .wprow, body.classic .wpnote { opacity: .5; }
   .top .ib { height: 30px; min-width: 30px; padding: 0 5px; }
   .top .ib.flat svg { width: 17px; height: 17px; }
   .top .bar #findBtn + #calBtn, .top .bar #calBtn + #gear { margin-left: 3px; }
-  .top .bar .tabs { padding: 2px; gap: 1px; }
+  /* trop étroit pour centrer sur toute la bulle : la barre se place entre le titre et les boutons */
+  .top .bar .tabs { position: static; transform: none !important; margin: 0 auto !important; padding: 2px; gap: 1px; }
+  .top .bar #findBtn { margin-left: 0; }
   .top .bar .tabs button, .top .bar .tabs #sect-accueil { width: 34px; height: 28px; }
   .top .bar .tabs button svg { width: 18px; height: 18px; }
   .vrow { margin: 0 6px 5px; gap: 4px; }
@@ -926,6 +935,11 @@ body.classic .wprow, body.classic .wpnote { opacity: .5; }
   .top .tools { padding-block: 0 5px; gap: 5px; }
   .top .ddbtn, .top .search { height: 30px; font-size: 13px; }
   main { padding-block: 8px calc(var(--head-h, 110px) + 20px + var(--pl-h, 0px)); }
+  /* même ordre que les autres formats, sur deux lignes faute de place : Introït et Recherche, puis Propre / Messe entière */
+  .top { display: flex; flex-direction: column; }
+  .top > .gut { width: 100%; max-width: none; margin-left: 0; margin-right: 0; box-sizing: border-box; }
+  .top .tools.gut { order: 2; padding-bottom: 4px; }
+  .top .vrow { order: 3; }
 }
 </style>
 </head>
@@ -1278,9 +1292,9 @@ body.classic .wprow, body.classic .wpnote { opacity: .5; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=e374698da0"></script>
-<script src="./calendar.js?v=e374698da0"></script>
-<script src="./app.js?v=e374698da0"></script>
+<script src="./exsurge.min.js?v=25a1134fd7"></script>
+<script src="./calendar.js?v=25a1134fd7"></script>
+<script src="./app.js?v=25a1134fd7"></script>
 
 <script>
 if ('serviceWorker' in navigator) {
