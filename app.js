@@ -1130,9 +1130,40 @@
       '<button class="btn primary fm-near" type="button" data-fm-near="1"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>Autour de moi</button>' +
       '<form class="fm-form" data-fm-form="1"><input type="search" name="q" placeholder="Ville, code postal ou église…" aria-label="Ville, code postal ou église" enterkeyhint="search"><button class="btn" type="submit">Chercher</button></form>' +
       '<p class="fm-msg" role="status"></p>' +
-      '<p class="fm-src">Annuaire <b>Latin Mass Directory</b> (latinmassdir.org) : messes célébrées avec l’accord de l’évêque. S’ouvre dans votre navigateur.</p></section>';
+      '<p class="fm-src">Annuaire <b>Latin Mass Directory</b> (latinmassdir.org) : messes célébrées avec l’accord de l’évêque.</p></section>';
   }
-  function openLMD(params) { window.open(LMD + '?' + new URLSearchParams(Object.assign({ radius: '20mi' }, params)), '_blank', 'noopener'); }
+  // l'annuaire s'affiche dans une fenêtre de l'app (leur site tel quel, rien n'est copié)
+  function openLMD(params) { openWebView(LMD + '?' + new URLSearchParams(Object.assign({ radius: '20mi' }, params))); }
+  function openWebView(url) {
+    let w = $('#webview');
+    if (!w) {
+      w = document.createElement('section'); w.id = 'webview'; w.className = 'webview'; w.setAttribute('aria-label', 'Trouver une messe');
+      w.innerHTML = '<div class="wv-bar"><button class="wv-back" type="button" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button>' +
+        '<h2>Trouver une messe</h2><a class="wv-ext" target="_blank" rel="noopener" aria-label="Ouvrir dans le navigateur" title="Ouvrir dans le navigateur"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></div>' +
+        '<div class="wv-load" role="status">Chargement de l’annuaire…</div>' +
+        '<p class="wv-src">Annuaire Latin Mass Directory (latinmassdir.org) — site indépendant de l’application.</p>';
+      document.body.appendChild(w);
+      w.querySelector('.wv-back').addEventListener('click', () => closeWebView());
+    }
+    w.classList.remove('loaded');
+    w.querySelector('.wv-ext').href = url;
+    // nouvelle fenêtre à chaque fois : changer l'adresse d'une fenêtre existante ajouterait des pas à l'historique du téléphone
+    const old = w.querySelector('iframe'); if (old) old.remove();
+    const f = document.createElement('iframe');
+    f.title = 'Latin Mass Directory'; f.setAttribute('allow', 'geolocation'); f.referrerPolicy = 'no-referrer'; f.src = url;
+    f.addEventListener('load', () => w.classList.add('loaded'));
+    w.insertBefore(f, w.querySelector('.wv-src'));
+    w.hidden = false; document.body.classList.add('wv-open');
+    try { history.pushState({ wv: 1 }, ''); } catch (e) {}
+  }
+  function closeWebView(fromPop) {
+    const w = $('#webview'); if (!w || w.hidden) return;
+    w.hidden = true; document.body.classList.remove('wv-open'); const f = w.querySelector('iframe'); if (f) f.remove();
+    if (!fromPop) { try { history.back(); } catch (e) {} }
+  }
+  window.addEventListener('popstate', () => closeWebView(true));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeWebView(); });
+  document.addEventListener('click', e => { const g = e.target.closest('[data-fm-url]'); if (g) openWebView(g.dataset.fmUrl); });
   document.addEventListener('submit', e => {
     if (!e.target.matches('[data-fm-form]')) return;
     e.preventDefault();
@@ -1149,7 +1180,7 @@
     msg.textContent = 'Recherche de votre position…';
     navigator.geolocation.getCurrentPosition(pos => {
       const url = LMD + '?' + new URLSearchParams({ lat: pos.coords.latitude.toFixed(4), lng: pos.coords.longitude.toFixed(4), area: 'Ma position', radius: '20mi' });
-      msg.innerHTML = 'Position trouvée. <a class="btn primary fm-go" href="' + esc(url) + '" target="_blank" rel="noopener">Voir les messes autour de moi</a>';
+      msg.textContent = ''; openWebView(url);
     }, err => {
       msg.textContent = err && err.code === 1 ? 'Localisation refusée : autorisez-la dans les réglages du téléphone, ou tapez une ville ci-dessus.' : 'Position introuvable : tapez une ville ci-dessus.';
     }, { timeout: 15000, maximumAge: 600000 });
@@ -2070,7 +2101,7 @@
         <li><b>Aucune donnée personnelle n’est collectée</b> par ${nom} : pas de compte, pas de publicité, pas de statistiques de fréquentation, pas de traceur.</li>
         <li>Vos réglages, vos cantiques ajoutés (« Mes cantiques ») et votre fond d’écran sont enregistrés <b>uniquement sur votre appareil</b> (stockage local du navigateur ou de l’application). Ils ne sont jamais envoyés. Vous pouvez les effacer à tout moment en supprimant les données de l’application.</li>
         <li><b>Signaler un bug</b> : rien n’est envoyé automatiquement. Si vous choisissez d’envoyer un rapport, il contient votre message et des informations techniques (version, section et date affichées, langue, thème, taille d’écran, modèle d’appareil). Il est transmis par votre messagerie ou par GitHub, selon votre choix, et sert seulement à corriger le problème.</li>
-        <li>« Trouver une messe » : l’application n’enregistre ni n’envoie votre position. Seulement si vous appuyez sur « Autour de moi », le téléphone vous demande l’autorisation, puis votre position approximative (latitude et longitude) est placée dans l’adresse du site Latin Mass Directory (latinmassdir.org), qui s’ouvre dans votre navigateur ; si vous tapez une ville, seul ce mot est transmis. Ce site applique sa propre politique de confidentialité.</li>
+        <li>« Trouver une messe » : l’application n’enregistre ni n’envoie votre position. Seulement si vous appuyez sur « Autour de moi », le téléphone vous demande l’autorisation, puis votre position approximative (latitude et longitude) est placée dans l’adresse du site Latin Mass Directory (latinmassdir.org), affiché dans l’application ; si vous tapez une ville, seul ce mot est transmis. Ce site applique sa propre politique de confidentialité.</li>
         <li>Lors du premier chargement de la version web, l’hébergeur (GitHub) peut enregistrer des données techniques de connexion (adresse IP, date) dans ses journaux, selon sa propre politique de confidentialité.</li>
         <li>Conformément au RGPD, vous disposez d’un droit d’accès, de rectification et d’effacement. Pour l’exercer : ${v(EDITEUR.email)}. Vous pouvez aussi saisir la CNIL (cnil.fr).</li>
       </ul></section>

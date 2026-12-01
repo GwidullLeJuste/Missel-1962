@@ -384,10 +384,24 @@ body.classic .upd-ok { border-radius: 10px; }
 .findmass .fm-form .btn { border-radius: 999px; font-family: var(--caps); font-size: 15px; letter-spacing: .03em; padding: 9px 16px; }
 .findmass .fm-msg { margin: 8px 0 0; color: var(--ink-soft); font-size: 15px; min-height: 0; }
 .findmass .fm-msg:empty { display: none; }
-.findmass .fm-go { display: inline-flex; margin-top: 10px; border-radius: 999px; padding: 10px 18px; text-decoration: none; font-family: var(--caps); font-size: 16px; letter-spacing: .03em; }
 .findmass .fm-src { margin: 12px 0 0; color: var(--ink-soft); font-size: 14px; line-height: 1.4; }
 body:not(.classic) .findmass .fm-form input { background: var(--glass); border-color: var(--glass-edge); box-shadow: inset 0 1px 0 var(--glass-hi); -webkit-backdrop-filter: blur(12px) saturate(1.6); backdrop-filter: blur(12px) saturate(1.6); }
 body:not(.classic) .findmass .fm-near { box-shadow: inset 0 1px 0 rgba(255,255,255,.35); }
+/* annuaire des messes affiché dans l'app */
+.webview { position: fixed; inset: 0; z-index: 95; display: flex; flex-direction: column; background: var(--paper); padding-top: env(safe-area-inset-top, 0px); animation: wvIn .28s var(--spring) both; }
+.webview[hidden] { display: none; }
+@keyframes wvIn { from { transform: translateY(24px); opacity: 0; } }
+.wv-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--sheet); }
+.wv-bar h2 { flex: 1; margin: 0; text-align: center; font-family: var(--caps); font-size: 17px; letter-spacing: .04em; color: var(--ink); }
+.wv-back, .wv-ext { display: inline-flex; align-items: center; gap: 4px; min-width: 44px; min-height: 44px; border: 0; background: transparent; color: var(--acc); font: inherit; font-family: var(--caps); font-size: 16px; cursor: pointer; text-decoration: none; justify-content: center; }
+.wv-back svg { width: 12px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.wv-ext svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.webview iframe { flex: 1; width: 100%; border: 0; background: #fff; }
+.wv-load { position: absolute; top: calc(70px + env(safe-area-inset-top, 0px)); left: 0; right: 0; text-align: center; color: var(--ink-soft); }
+.webview.loaded .wv-load { display: none; }
+.wv-src { margin: 0; padding: 6px 12px calc(6px + env(safe-area-inset-bottom, 0px)); font-size: 13px; color: var(--ink-soft); text-align: center; background: var(--sheet); border-top: 1px solid var(--line); }
+body.wv-open { overflow: hidden; }
+body:not(.classic) .wv-bar, body:not(.classic) .wv-src { background: var(--glass-strong); -webkit-backdrop-filter: blur(22px) saturate(1.8); backdrop-filter: blur(22px) saturate(1.8); border-color: var(--glass-edge); }
 .indulg { margin-top: 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--acc-soft); padding: 0 14px; }
 .indulg summary { cursor: pointer; padding: 10px 0; font-weight: 600; color: var(--acc); }
 .indulg p, .indulg li { font-size: 16px; line-height: 1.45; margin: 0 0 8px; }
