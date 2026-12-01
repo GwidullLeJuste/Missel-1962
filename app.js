@@ -2259,11 +2259,13 @@
   S.libCat = { chants: null, prieres: null };
   const normQ = t => [...String(t || '')].map(normCh).join('');
   const flat = v => Array.isArray(v) ? v.map(flat).join(' ') : String(v || '');
+  // si le téléphone a encore l'ancienne liste de prières (sans « mom ») : on range quand même chaque rubrique
+  const PR_MOM = { 'Le chapelet': 'messe', 'Avant la communion': 'messe', 'Après la communion': 'apres', 'Prières de chaque jour': 'maison', 'À la Vierge et aux saints': 'maison' };
   function libItems(kind, data) {
     const items = [];
     if (kind === 'prieres') {
       for (const g of data) for (const it of g.items)
-        items.push({ key: it.k, grp: g.sec, mom: g.mom, title: pick(it.t), sub: it.lt || '', now: Array.isArray(it.days) && it.days.includes(new Date().getDay()), text: flat(pick(it.tr)) + ' ' + flat(it.la), html: () => prayerHTML(it) });
+        items.push({ key: it.k, grp: g.sec, mom: g.mom || PR_MOM[g.sec] || 'maison', title: pick(it.t), sub: it.lt || '', now: Array.isArray(it.days) && it.days.includes(new Date().getDay()), text: flat(pick(it.tr)) + ' ' + flat(it.la), html: () => prayerHTML(it) });
       return items;
     }
     const now = chantSeasons(S.date || new Date());
