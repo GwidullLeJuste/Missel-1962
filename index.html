@@ -877,6 +877,7 @@ body.classic .wprow, body.classic .wpnote { opacity: .5; }
       <label class="ck"><input type="checkbox" id="optRub" checked><span>Rubriques détaillées<small>Les longues indications en rouge sur les gestes du prêtre.</small></span></label>
       <button class="guidebtn" id="guideOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H10c1.1 0 2 .9 2 2v14c0-1.1-.9-2-2-2H4zM20 5.5c0-.8-.7-1.5-1.5-1.5H14c-1.1 0-2 .9-2 2v14c0-1.1.9-2 2-2h6z"/></svg><span>Découvrir la messe tridentine<small>Le guide pour débuter : déroulement, gestes, communion…</small></span></button>
       <button class="guidebtn" id="bugOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5M7 10h10v4a5 5 0 0 1-10 0v-4zM4 12h3M17 12h3M5 18l2.5-1.5M19 18l-2.5-1.5M5 6.5L7.5 9M19 6.5L16.5 9M12 10v9"/></svg><span>Signaler un bug<small>Un problème, une erreur dans un texte ? Dites-le-nous.</small></span></button>
+      <button class="guidebtn" id="ideaOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><span>Proposer une idée<small>Une fonction qui vous manque, une amélioration ? Écrivez-nous.</small></span></button>
       <button class="guidebtn" id="legalOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/></svg><span>Mentions légales<small>Éditeur, hébergement, licences, données personnelles</small></span></button>
     </div>
   </div>
@@ -929,7 +930,7 @@ body.classic .wprow, body.classic .wpnote { opacity: .5; }
 <dialog class="mcdlg" id="bugDlg" aria-labelledby="bugTtl">
   <form id="bugForm" class="mcform">
     <h2 id="bugTtl">Signaler un bug</h2>
-    <label>Que s’est-il passé ?<textarea id="bugTxt" rows="6" required placeholder="Ex. : la partition de l’Introït ne s’affiche pas le dimanche 6 décembre…"></textarea></label>
+    <label><span id="bugLbl">Que s’est-il passé ?</span><textarea id="bugTxt" rows="6" required placeholder="Ex. : la partition de l’Introït ne s’affiche pas le dimanche 6 décembre…"></textarea></label>
     <p class="mcnote">Ces informations seront jointes pour nous aider : <span id="bugInfo"></span>. Aucune donnée n’est envoyée sans votre accord.</p>
     <p class="mcnote" id="bugWhere"></p>
     <div class="mcbtns"><button type="button" class="mccancel" id="bugCopy">Copier</button><button type="submit" class="g-go" id="bugSend">Envoyer</button></div>
@@ -1104,9 +1105,9 @@ body.classic .wprow, body.classic .wpnote { opacity: .5; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=13d7624a0c"></script>
-<script src="./calendar.js?v=13d7624a0c"></script>
-<script src="./app.js?v=13d7624a0c"></script>
+<script src="./exsurge.min.js?v=c5b9b1534e"></script>
+<script src="./calendar.js?v=c5b9b1534e"></script>
+<script src="./app.js?v=c5b9b1534e"></script>
 
 <script>
 if ('serviceWorker' in navigator) {

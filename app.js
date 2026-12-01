@@ -2074,12 +2074,20 @@
       'Appareil : ' + navigator.userAgent
     ].join('\n');
   }
-  function bugReport() { return ($('#bugTxt').value || '').trim() + '\n\n---\n' + bugInfo(); }
-  $('#bugOpen').onclick = () => {
-    $('#bugInfo').textContent = 'version, section et date affichées, langue, thème, taille de l’écran et modèle d’appareil';
-    $('#bugWhere').textContent = EDITEUR.email ? 'Le rapport s’ouvrira dans votre messagerie, adressé à ' + EDITEUR.email + '.' : 'Le rapport s’ouvrira sur la page GitHub du projet (un compte GitHub est nécessaire). Vous pouvez aussi le copier.';
+  // même fenêtre pour « Signaler un bug » et « Proposer une idée »
+  let fbMode = 'bug';
+  function bugReport() { return ($('#bugTxt').value || '').trim() + '\n\n---\n' + (fbMode === 'idee' ? bugInfo().split('\n')[0] : bugInfo()); }
+  function openFeedback(mode) {
+    fbMode = mode; const idea = mode === 'idee';
+    $('#bugTtl').textContent = idea ? 'Proposer une idée' : 'Signaler un bug';
+    $('#bugLbl').textContent = idea ? 'Quelle fonction ou amélioration aimeriez-vous ?' : 'Que s’est-il passé ?';
+    $('#bugTxt').placeholder = idea ? 'Ex. : pouvoir noter mes intentions de messe, ajouter un chant, un mode gros caractères…' : 'Ex. : la partition de l’Introït ne s’affiche pas le dimanche 6 décembre…';
+    $('#bugInfo').textContent = idea ? 'la version de l’application' : 'version, section et date affichées, langue, thème, taille de l’écran et modèle d’appareil';
+    $('#bugWhere').textContent = EDITEUR.email ? 'Le message s’ouvrira dans votre messagerie, adressé à ' + EDITEUR.email + '.' : 'Le message s’ouvrira sur la page GitHub du projet (un compte GitHub est nécessaire). Vous pouvez aussi le copier.';
     const d = $('#bugDlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
-  };
+  }
+  $('#bugOpen').onclick = () => openFeedback('bug');
+  $('#ideaOpen').onclick = () => openFeedback('idee');
   $('#bugCancel').onclick = () => $('#bugDlg').close();
   $('#bugCopy').onclick = async () => {
     try { await navigator.clipboard.writeText(bugReport()); $('#bugCopy').textContent = 'Copié ✓'; setTimeout(() => { $('#bugCopy').textContent = 'Copier'; }, 1600); }
@@ -2088,7 +2096,7 @@
   $('#bugForm').addEventListener('submit', e => {
     e.preventDefault();
     if (!($('#bugTxt').value || '').trim()) return;
-    const title = 'Bug : ' + $('#bugTxt').value.trim().split('\n')[0].slice(0, 70);
+    const title = (fbMode === 'idee' ? 'Idée : ' : 'Bug : ') + $('#bugTxt').value.trim().split('\n')[0].slice(0, 70);
     const url = EDITEUR.email
       ? 'mailto:' + EDITEUR.email + '?subject=' + encodeURIComponent('[Missa est] ' + title) + '&body=' + encodeURIComponent(bugReport())
       : BUG_URL + '?title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(bugReport());
@@ -2117,7 +2125,7 @@
       <ul class="g-ul">
         <li><b>Aucune donnée personnelle n’est collectée</b> par ${nom} : pas de compte, pas de publicité, pas de statistiques de fréquentation, pas de traceur.</li>
         <li>Vos réglages, vos cantiques ajoutés (« Mes cantiques ») et votre fond d’écran sont enregistrés <b>uniquement sur votre appareil</b> (stockage local du navigateur ou de l’application). Ils ne sont jamais envoyés. Vous pouvez les effacer à tout moment en supprimant les données de l’application.</li>
-        <li><b>Signaler un bug</b> : rien n’est envoyé automatiquement. Si vous choisissez d’envoyer un rapport, il contient votre message et des informations techniques (version, section et date affichées, langue, thème, taille d’écran, modèle d’appareil). Il est transmis par votre messagerie ou par GitHub, selon votre choix, et sert seulement à corriger le problème.</li>
+        <li><b>Signaler un bug</b> et <b>Proposer une idée</b> : rien n’est envoyé automatiquement. Si vous choisissez d’envoyer un rapport, il contient votre message et des informations techniques (version, section et date affichées, langue, thème, taille d’écran, modèle d’appareil). Il est transmis par votre messagerie ou par GitHub, selon votre choix, et sert seulement à corriger le problème.</li>
         <li>« Trouver une messe » : l’application n’enregistre ni n’envoie votre position. Seulement si vous appuyez sur « Autour de moi », le téléphone vous demande l’autorisation, puis votre position approximative (latitude et longitude) est placée dans l’adresse du site Latin Mass Directory (latinmassdir.org), affiché dans l’application ; si vous tapez une ville, seul ce mot est transmis. Ce site applique sa propre politique de confidentialité.</li>
         <li>Lors du premier chargement de la version web, l’hébergeur (GitHub) peut enregistrer des données techniques de connexion (adresse IP, date) dans ses journaux, selon sa propre politique de confidentialité.</li>
         <li>Conformément au RGPD, vous disposez d’un droit d’accès, de rectification et d’effacement. Pour l’exercer : ${v(EDITEUR.email)}. Vous pouvez aussi saisir la CNIL (cnil.fr).</li>
