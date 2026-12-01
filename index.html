@@ -425,6 +425,13 @@ body:not(.classic) .mylieux .ml-item, body:not(.classic) .mylieux .ml-btns :is(a
 .prop-ok input { width: 20px; height: 20px; margin-top: 2px; flex: none; accent-color: var(--acc); }
 .lmapbox { margin: 0 0 12px; }
 .lmap { height: min(46vh, 380px); border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: #e9e4da; z-index: 0; }
+/* carte en mode sombre : les tuiles Plan IGN sont inversées en teintes sombres (les ronds des lieux gardent leurs couleurs) */
+:root[data-theme="dark"] .lmap .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.7); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lmap .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.7); } }
+:root[data-theme="dark"] .lmap, :root[data-theme="dark"] .lmap .leaflet-container { background: #1c1a17; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lmap { background: #1c1a17; } }
+:root[data-theme="dark"] .lmap .leaflet-control-attribution, :root[data-theme="dark"] .lmap .leaflet-bar a { background: #2a2622; color: #ddd; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lmap :is(.leaflet-control-attribution, .leaflet-bar a) { background: #2a2622; color: #ddd; } }
 .lmap-off { padding: 40px 16px; text-align: center; color: var(--ink-soft); }
 .lmap-search { display: flex; gap: 8px; margin-top: 10px; }
 .lmap-search input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--sheet); color: var(--ink); }
@@ -1177,9 +1184,9 @@ body.classic .wprow, body.classic .wpnote { opacity: .5; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=6306020666"></script>
-<script src="./calendar.js?v=6306020666"></script>
-<script src="./app.js?v=6306020666"></script>
+<script src="./exsurge.min.js?v=bd8db81767"></script>
+<script src="./calendar.js?v=bd8db81767"></script>
+<script src="./app.js?v=bd8db81767"></script>
 
 <script>
 if ('serviceWorker' in navigator) {
