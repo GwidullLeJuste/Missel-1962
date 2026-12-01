@@ -36,7 +36,15 @@ VARIANTS = {
                book('#c9a24a', '#8f7130', '#e8d6a6', '#8f7a46', '#1c1a17', '#f0d58c', page_op=.9)
                .replace('fill="url(#cv)"', 'fill="url(#cv)" fill-opacity=".75"')),
 }
-NAMES = {'classique': 'Classique', 'sombre': 'Sombre', 'verre': 'Verre', 'teinte': 'Verre teinté'}
+# même missel (couleurs d'origine) sur des fonds de couleur, au choix de l'utilisateur
+def fond(c1, c2):
+    return f'<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{c1}"/><stop offset="1" stop-color="{c2}"/></linearGradient></defs><rect width="512" height="512" fill="url(#bg)"/>'
+CLASSIC_BOOK = book('#8e1b1b', '#5e0f12', '#fffaf0', '#b9ab95', '#8e1b1b', '#d4a640')
+GOLD_BOOK = book('#8e1b1b', '#5e0f12', '#fffaf0', '#b9ab95', '#8e1b1b', '#f0d58c')
+for k, c1, c2, bk in [('vert', '#5f9e6e', '#2f6b45', GOLD_BOOK), ('jaune', '#f6d77a', '#e3b23c', CLASSIC_BOOK), ('rose', '#f2b8c6', '#d9839b', CLASSIC_BOOK),
+                      ('violet', '#9b7fc9', '#5d3f8f', GOLD_BOOK), ('bleu', '#7fa8d9', '#3d6aa8', GOLD_BOOK), ('rouge', '#c9503f', '#8e2a22', book('#f4ead4', '#d9c9a6', '#fffaf0', '#b9ab95', '#8e1b1b', '#d4a640'))]:
+    VARIANTS[k] = (fond(c1, c2), bk)
+NAMES = {'classique': 'Classique', 'sombre': 'Sombre', 'verre': 'Verre', 'teinte': 'Verre teinté', 'vert': 'Vert', 'jaune': 'Jaune', 'rose': 'Rose', 'violet': 'Violet', 'bleu': 'Bleu', 'rouge': 'Rouge'}
 
 os.makedirs(OUT, exist_ok=True)
 for k, (bg, fg) in VARIANTS.items():

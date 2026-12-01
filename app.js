@@ -2098,7 +2098,9 @@
   // ------------------------------------------------------------------ icône de l'application (Classique, Sombre, Verre, Verre teinté)
   // Dans l'application installée depuis l'App Store ou le Play Store : extension Capacitor « app-icon » (licence MIT).
   // Sur le site web, l'icône d'une page installée ne peut pas changer : le choix est gardé pour l'application.
-  const ICONS = ['classique', 'sombre', 'verre', 'teinte'];
+  const ICON_NAMES = { classique: 'Classique', sombre: 'Sombre', verre: 'Verre', teinte: 'Verre teinté', vert: 'Vert', jaune: 'Jaune', rose: 'Rose', violet: 'Violet', bleu: 'Bleu', rouge: 'Rouge' };
+  const ICONS = Object.keys(ICON_NAMES);
+  { const box = document.querySelector('.iconpick'); if (box) box.innerHTML = ICONS.map(k => '<button role="radio" data-icon-set="' + k + '" aria-checked="false"><img src="icons/alt/' + k + '-180.png" alt="" loading="lazy"><b>' + ICON_NAMES[k] + '</b></button>').join(''); }
   function iconPlugin() { try { return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AppIcon; } catch (e) { return null; } }
   function showIcon() {
     const cur = ICONS.includes(store('missel-icon')) ? store('missel-icon') : 'classique';
@@ -2679,7 +2681,7 @@
       { t: 'Nouveautés', p: 'Ce qui a changé dans cette mise à jour, en quelques bulles.', ic: 'logo' },
       { sel: '#gear', g: 'tap', t: 'Le tutoriel', p: 'Une visite guidée de toute l’application, avec les gestes. Elle se trouve tout en bas des réglages : « Voir le tutoriel ».' },
       { sel: '#gear', g: 'tap', t: 'Économie d’énergie', p: 'Dans les réglages : sans animations ni verre flouté, pour les téléphones anciens ou lents et pour économiser la batterie. En « Auto », elle s’active toute seule quand il le faut.' },
-      { sel: '#gear', g: 'tap', t: 'Votre icône', p: 'Dans les réglages, choisissez l’icône de l’application : Classique, Sombre, Verre ou Verre teinté.' },
+      { sel: '#gear', g: 'tap', t: 'Votre icône', p: 'Dans les réglages, choisissez l’icône de l’application : Classique, Sombre, Verre, Verre teinté, ou sur un fond vert, jaune, rose, violet, bleu ou rouge.' },
       { g: 'swipe', t: 'Plus fluide', p: 'En glissant, la page d’à côté arrive déjà sous le doigt, et chaque page garde l’endroit où vous en étiez.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
@@ -2714,7 +2716,8 @@
     if (st.sect && st.sect !== S.sect) { setSect(st.sect); window.scrollTo(0, 0); }
     Head.show();
     const card = el.querySelector('.tour-card');
-    card.classList.remove('tour-in'); void card.offsetWidth; card.classList.add('tour-in');
+    // première bulle : cachée jusqu'à sa place définitive (sinon elle apparaît un instant en haut à gauche), puis elle grandit
+    if (card.classList.contains('tour-placed')) { card.classList.remove('tour-in', 'tour-grow'); void card.offsetWidth; card.classList.add('tour-in'); }
     $('#tourIc').innerHTML = TOUR_IC[st.ic || st.g || 'logo'];
     $('#tourT').textContent = st.t; $('#tourP').textContent = st.p;
     el.querySelectorAll('.tour-dots b').forEach((b, k) => b.classList.toggle('on', k === i));
@@ -2762,6 +2765,7 @@
     const chNow = card.offsetHeight; top = Math.max(8, Math.min(top, H - chNow - 8));
     card.style.left = left + 'px';
     card.style.top = Math.round(top) + 'px';
+    if (!card.classList.contains('tour-placed')) { card.classList.add('tour-first'); void card.offsetWidth; card.classList.add('tour-placed', 'tour-grow'); requestAnimationFrame(() => requestAnimationFrame(() => card.classList.remove('tour-first'))); }
   }
   function endTour() {
     const el = Tour.el; if (!el) return;
