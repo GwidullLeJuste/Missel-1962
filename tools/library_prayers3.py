@@ -115,6 +115,10 @@ NEW_SECTIONS.append({'sec': 'Psaumes', 'mom': 'maison', 'items': [
 ]})
 ORDER.insert(ORDER.index('Pour les défunts') + 1, 'Psaumes')
 
+# les 150 psaumes (latin et français de Divinum Officium) ; titre fait par tools/prieres.py avec le début du psaume
+NEW_SECTIONS.append({'sec': 'Les 150 psaumes', 'mom': 'maison', 'items': [{'key': f'psaume-{n}', 'psalm': n, 't': None} for n in range(1, 151)]})
+ORDER.insert(ORDER.index('Psaumes') + 1, 'Les 150 psaumes')
+
 # ---------------------------------------------------------------- À la Vierge et aux saints
 MORE['À la Vierge et aux saints'] += [
   {'key': 'siquaeris', 't': {'fr': 'Prière à saint Antoine de Padoue', 'en': 'Responsory of Saint Anthony'}, 'la_t': 'Si quæris miracula',

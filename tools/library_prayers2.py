@@ -124,7 +124,7 @@ NEW_SECTIONS = [
           'Prions. Ô Dieu, qui, par une providence ineffable, avez daigné choisir le bienheureux Joseph pour être l’époux de votre très sainte Mère, accordez-nous, nous vous en prions, d’avoir pour intercesseur dans le ciel celui que nous vénérons sur la terre comme notre protecteur. Vous qui vivez et régnez dans les siècles des siècles. Ainsi soit-il.']},
  ]},
  {'sec': 'Pour les défunts', 'mom': 'maison', 'items': [
-  {'key': 'deprofundis', 't': {'fr': 'Des profondeurs (psaume 129)', 'en': 'Out of the depths (Psalm 129)'}, 'la_t': 'De profundis',
+  {'key': 'deprofundis', 't': {'fr': 'De profundis — Des profondeurs (psaume 129)', 'en': 'De profundis — Out of the depths (Psalm 129)'}, 'la_t': 'De profundis',
    'la': ['De profúndis clamávi ad te, Dómine : Dómine, exáudi vocem meam.', 'Fiant aures tuæ intendéntes in vocem deprecatiónis meæ.',
           'Si iniquitátes observáveris, Dómine : Dómine, quis sustinébit ?', 'Quia apud te propitiátio est : et propter legem tuam sustínui te, Dómine.',
           'Sustínuit ánima mea in verbo ejus : sperávit ánima mea in Dómino.', 'A custódia matutína usque ad noctem : speret Israël in Dómino.',
@@ -207,11 +207,11 @@ NEW_SECTIONS[[x['sec'] for x in NEW_SECTIONS].index('Matin, soir et repas')]['it
 ]
 
 # moment de chaque section existante
-MOMENTS = {'Le chapelet': 'messe', 'Avant la communion': 'messe', 'Après la communion': 'apres',
+MOMENTS = {'Le chapelet': 'messe', 'Avant la communion': 'messe', 'Après la communion': 'messe',  # après la communion : pendant la messe (choix de Ludwig)
            'Prières de chaque jour': 'maison', 'À la Vierge et aux saints': 'maison'}
 # ordre final des sections
-ORDER = ['Se préparer à la messe', 'Avant la communion', 'Pendant la messe', 'Le chapelet',
-         'Après la communion', 'Action de grâces', 'Prières après la messe basse',
+ORDER = ['Se préparer à la messe', 'Avant la communion', 'Après la communion', 'Pendant la messe', 'Le chapelet',
+         'Action de grâces', 'Prières après la messe basse',
          'Prières de chaque jour', 'Matin, soir et repas', 'À la Vierge et aux saints', 'Litanies', 'Pour les défunts', 'Pour l’Église et le Sacré-Cœur']
 
 # ---- prières pour toute la journée (ajout décembre 2026) : auteurs morts depuis plus de 70 ans ou textes anonymes anciens ;

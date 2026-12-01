@@ -39,9 +39,18 @@ for sec in PRAYERS:
             # psaume de Divinum Officium : latin et français (verset par ligne, sans la numérotation ni l'astérisque)
             def ps(lang):
                 lines = open(f'{DO}/horas/{lang}/Psalterium/Psalmorum/Psalm{it["psalm"]}.txt', encoding='utf-8').read().replace('\r', '').strip().split('\n')
-                return [re.sub(r'\s*\*\s*', ' ', re.sub(r'^\d+:\d+[a-z]?\s*', '', l)).strip() for l in lines if l.strip()]
+                return [re.sub(r'\s*[*†]\s*', ' ', re.sub(r'^\d+:\d+[a-z]?\s*', '', l)).strip() for l in lines if re.match(r'^\d+:\d+', l)]
             la = ps('Latin'); tr = {'fr': ps('Francais')}
-            items.append({'k': it['key'], 't': it['t'], 'lt': it.get('la_t', ''), 'la': la, 'tr': tr}); continue
+            t, lt = it['t'], it.get('la_t', '')
+            if not t:
+                # titre : « Psaume N — » et le début du psaume (jusqu'à la première ponctuation)
+                def inc(v, n):
+                    w = re.split(r'[,;:.!?]', v)[0].split()
+                    if len(w) < 3: w = re.sub(r'[,;:.!?]', '', v).split()  # début trop court (« Seigneur, ») : on prend la suite
+                    return w[:n]
+                f = ' '.join(inc(tr['fr'][0], 7)); lt = ' '.join(inc(la[0], 5)).replace('(Aleph) ', '')
+                t = {'fr': f'Psaume {it["psalm"]} — {f}', 'en': f'Psalm {it["psalm"]}'}
+            items.append({'k': it['key'], 't': t, 'lt': lt, 'la': la, 'tr': tr}); continue
         if 'do' in it:
             la = do_section('Latin', it['do'])
             tr = {code: do_section(folder, it['do']) for code, folder in LANGS.items()}

@@ -2435,7 +2435,7 @@
   const normQ = t => [...String(t || '')].map(normCh).join('');
   const flat = v => Array.isArray(v) ? v.map(flat).join(' ') : String(v || '');
   // si le téléphone a encore l'ancienne liste de prières (sans « mom ») : on range quand même chaque rubrique
-  const PR_MOM = { 'Le chapelet': 'messe', 'Avant la communion': 'messe', 'Après la communion': 'apres', 'Prières de chaque jour': 'maison', 'À la Vierge et aux saints': 'maison' };
+  const PR_MOM = { 'Le chapelet': 'messe', 'Avant la communion': 'messe', 'Après la communion': 'messe', 'Prières de chaque jour': 'maison', 'À la Vierge et aux saints': 'maison' };
   const JOUR = 'Ma journée de prière';
   const DAY_PLAN = [
     ['matin', 'Le matin', 'Au lever', [['signe', 'En se levant'], ['matin', ''], ['offrande', 'Offrir sa journée à Dieu'], ['pater', ''], ['ave', ''], ['credo', ''], ['foi', 'Actes de foi, d’espérance et de charité'], ['angele', 'À son ange gardien']]],
@@ -2543,7 +2543,7 @@
         h += '<div class="libfeat"><button data-lib-cat="' + JOUR + '"><b>Ma journée de prière</b><span>Matin, journée, repas, soir et examen de conscience</span></button>' +
           '<button data-vc-open="1"><b>Chemin de croix' + (vcNow ? '<span class="nowtag">' + vcNow + '</span>' : '') + '</b><span>Les 14 stations, pas à pas</span></button></div>';
         // trois grands moments : pendant la messe, après la messe, chez soi (choix de Ludwig)
-        const MOM = [['messe', 'Pendant la messe', 'Préparation, communion, chapelet'], ['apres', 'Après la messe', 'Action de grâces'], ['maison', 'Chez soi et hors de la messe', 'Matin, soir, Vierge Marie, litanies…']];
+        const MOM = [['messe', 'Pendant la messe', 'Préparation, avant et après la communion, chapelet'], ['apres', 'Après la messe', 'Action de grâces'], ['maison', 'Chez soi et hors de la messe', 'Matin, soir, Vierge Marie, litanies…']];
         let ci = 0;
         h += MOM.map(([m, t, sub]) => { const cs = cats.filter(c => items.some(x => x.grp === c && x.mom === m)); if (!cs.length) return '';
           return '<section class="libmom" data-mom="' + m + '"><h2 class="libgrp libmom-h">' + t + '<small>' + sub + '</small></h2><div class="libcats">' + cs.map(c => catBtn(c, ci++)).join('') + '</div></section>'; }).join('');
@@ -2758,6 +2758,11 @@
       { t: 'Nouveautés', p: 'Deux nouveautés dans les Prières.', ic: 'logo' },
       { sel: '.tabs button[data-sect="prieres"]', g: 'tap', a: 'À vous : touchez « Prières ».', t: 'Ma journée de prière', p: 'En haut des Prières : les prières de chaque jour, dans l’ordre — le matin, l’Angélus et la journée, les repas, le soir avec l’examen de conscience. Le moment présent est signalé, et rappelé sur la page Aujourd’hui.' },
       { sel: '.libfeat [data-vc-open]', g: 'tap', a: 'À vous : touchez « Chemin de croix ».', t: 'Le chemin de croix', p: 'Les 14 stations, une par écran, avec la prière, une courte méditation et une strophe du Stabat Mater. Il est proposé chaque vendredi et pendant le Carême.' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-01d', steps: [
+      { t: 'Nouveautés', p: 'Encore des prières.', ic: 'logo' },
+      { sel: '.tabs button[data-sect="prieres"]', g: 'tap', a: 'À vous : touchez « Prières ».', t: 'Les 150 psaumes', p: 'Tous les psaumes, en latin et en français, dans « Chez soi » : « Les 150 psaumes ». Les prières après la communion sont maintenant avec celles de la messe, et le De profundis est dans « Pour les défunts ».' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
