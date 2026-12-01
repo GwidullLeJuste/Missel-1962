@@ -1297,6 +1297,7 @@
     // « À venir » : la page prend la couleur du jour choisi dans le calendrier ; ailleurs, celle de la messe affichée
     if (S.day) setLit(S.sect === 'messe' && v === 'avenir' && S.calSel ? Calendar1962.computeDay(S.calSel).color : S.day.color);
     document.querySelectorAll('.vseg button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === v)));
+    $('#calBtn').setAttribute('aria-pressed', String(S.sect === 'messe' && v === 'avenir'));
     document.body.dataset.view = v;
     if (S.sect === 'chants') { showChants(); return; }
     if (S.sect === 'prieres') { showPrieres(); return; }
@@ -1833,6 +1834,7 @@
     const same = s === S.sect, dir = (SECT_ORDER[s] || 0) - (SECT_ORDER[S.sect] || 0);
     S.sect = s;
     document.body.dataset.sect = s;
+    $('#calBtn').setAttribute('aria-pressed', String(s === 'messe' && S.view === 'avenir'));
     document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.sect === s)));
     window.scrollTo({ top: 0, behavior: same ? 'smooth' : 'auto' });
     Head.show();
@@ -2295,6 +2297,12 @@
   })();
   window.addEventListener('popstate', () => { if (!$('#settings').hidden) closeSettings(true); });
   $('#gear').onclick = () => openSettings();
+  // bouton Calendrier (en haut, sur toutes les pages) : ouvre le calendrier de la messe
+  $('#calBtn').onclick = () => {
+    S.calSel = new Date(S.date); S.calMonth = null; S.view = 'avenir';
+    if (S.sect !== 'messe') setSect('messe'); else { animView(); showView(); }
+    window.scrollTo({ top: 0 });
+  };
   $('#setBack').onclick = () => closeSettings();
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#settings').hidden && !document.querySelector('dialog[open]')) closeSettings(); });
   $('#optRub').onchange = e => { document.body.classList.toggle('no-rub', !e.target.checked); store('missel-rub', e.target.checked ? '1' : '0'); };

@@ -53,6 +53,9 @@ button, select, input { font: inherit; color: inherit; }
 .ib.flat svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .ib.flat:hover { filter: brightness(.96); }
 .ib.flat[aria-expanded="true"] { background: var(--acc); color: var(--acc-ink); }
+.ib.flat[aria-pressed="true"] { background: var(--acc); color: var(--acc-ink); }
+.top .bar #calBtn { margin-left: auto; }
+.top .bar #calBtn + #gear { margin-left: 6px; }
 .datebtn { position: relative; font-family: var(--caps); font-size: 16px; letter-spacing: .03em; padding: 0 12px; }
 .datebtn input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
 .top { transition: transform .25s ease; will-change: transform; }
@@ -155,7 +158,7 @@ dialog[open]::backdrop { animation: fadeIn .3s ease; }
 
 body:not([data-sect="messe"]) main > footer { display: none; }
 /* sections : Chants | Messe | Prières */
-.vseg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 0 10px 8px; padding: 4px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line); }
+.vseg { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; margin: 0 10px 8px; padding: 4px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line); }
 .vseg button { border: 0; background: transparent; color: var(--ink); border-radius: 999px; height: 34px; font-family: var(--caps); font-size: 15px; letter-spacing: .03em; cursor: pointer; white-space: nowrap; }
 .vseg button[aria-selected="true"] { background: var(--acc); color: var(--acc-ink); font-weight: 700; }
 .secttl { display: none; font-family: var(--caps); font-weight: 700; letter-spacing: .05em; color: var(--acc); font-size: 19px; margin-right: auto; padding-left: 8px; }
@@ -658,6 +661,7 @@ body:not(.classic) .upc.cal-list button { border-left: 4px solid var(--c); }
 /* boutons et champs dans le verre */
 body:not(.classic) :is(.ib, .search, .seg, .vseg, .poly-v button, .mcact button, .cal-sel-m .chip) { background: var(--glass); border-color: var(--glass-edge); box-shadow: inset 0 1px 0 var(--glass-hi); }
 body:not(.classic) .ib.flat { background: var(--acc-soft); }
+body:not(.classic) .ib.flat[aria-pressed="true"], body:not(.classic) .ib.flat[aria-expanded="true"] { background: var(--acc); color: var(--acc-ink); }
 body:not(.classic) .modebar .seg { border-radius: 999px; padding: 3px; gap: 3px; }
 body:not(.classic) .modebar .seg button { border-radius: 999px; }
 /* barres flottantes, menus, lecteur, fenêtres : verre dépoli */
@@ -767,13 +771,13 @@ body.classic .wprow, body.classic .wpnote { opacity: .5; }
       <button class="ib datebtn grow" id="dateBtn"><span id="dateLbl">…</span><input type="date" id="datePick" aria-label="Choisir une date"></button>
       <button class="ib" id="next" aria-label="Jour suivant">›</button>
       <button class="ib" id="today">Auj.</button>
+      <button class="ib flat" id="calBtn" aria-label="Calendrier" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M12 14h2M16 14h0M8 17h2M12 17h2"/></svg></button>
       <button class="ib flat" id="gear" aria-label="Réglages" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
     </div>
   </div>
   <div class="vseg" role="tablist" aria-label="Affichage de la messe">
     <button role="tab" data-view="propre" aria-selected="true">Propre</button>
     <button role="tab" data-view="messe" aria-selected="false">Messe entière</button>
-    <button role="tab" data-view="avenir" aria-selected="false">Calendrier</button>
   </div>
   <div class="tools gut">
     <div class="dd">
@@ -1057,8 +1061,8 @@ body.classic .wprow, body.classic .wpnote { opacity: .5; }
 
     <section id="g10"><h3>Utiliser l’application</h3>
       <ul class="g-ul">
-        <li>La <b>messe du jour</b> s’ouvre toute seule. Pour une autre date, ouvrez <b>Calendrier</b> et touchez le jour voulu ; « Retour à la messe du jour » revient à aujourd’hui.</li>
-        <li>Les onglets&nbsp;: <b>Propre</b> (les textes du jour), <b>Messe entière</b> (toute la messe dans l’ordre) et <b>Calendrier</b> (les prochaines messes).</li>
+        <li>La <b>messe du jour</b> s’ouvre toute seule. Pour une autre date, touchez le bouton <b>Calendrier</b> (en haut, à côté des réglages) et le jour voulu ; « Retour à la messe du jour » revient à aujourd’hui.</li>
+        <li>Les onglets&nbsp;: <b>Propre</b> (les textes du jour), <b>Messe entière</b> (toute la messe dans l’ordre) ; le bouton <b>Calendrier</b> en haut (les prochaines messes).</li>
         <li>Le bouton des <b>parties</b> saute directement à l’Introït, au Kyrie, au Credo… La <b>loupe</b> cherche un mot dans le texte.</li>
         <li><b>♪ Partitions</b> ou <b>Texte seul</b>&nbsp;: avec ou sans les notes grégoriennes.</li>
         <li><b>Jouer la partition</b>&nbsp;: écoutez la mélodie pour apprendre le chant, la note en cours s’allume.</li>
