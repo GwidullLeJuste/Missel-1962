@@ -2687,6 +2687,12 @@
       { g: 'swipe', a: 'À vous : glissez le doigt sur le texte, vers la gauche ou la droite.', act: 'swipe', t: 'Plus fluide', p: 'En glissant, la page d’à côté arrive déjà sous le doigt, et chaque page garde l’endroit où vous en étiez.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
+    { id: '2026-12-01b', steps: [
+      { t: 'Nouveautés', p: 'De nouveaux chants et de nouvelles prières.', ic: 'logo' },
+      { sel: '.tabs button[data-sect="chants"]', g: 'tap', a: 'À vous : touchez « Chants ».', t: '21 chants grégoriens de plus', p: 'Avec leur partition, la mélodie et la traduction : Veni Emmanuel, Stabat Mater, Pange lingua, Lauda Sion, Dies iræ, Te Joseph… et deux sections nouvelles : Sacré-Cœur et saints, défunts.' },
+      { sel: '.tabs button[data-sect="prieres"]', g: 'tap', a: 'À vous : touchez « Prières ».', t: 'De nouvelles prières', p: 'Le chemin de croix, des psaumes (Miserere, Le Seigneur est mon berger…), les litanies du Sacré-Cœur et du saint Nom de Jésus, saint Antoine, la croix de saint Benoît…' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
   ];
   const NEWS_ID = NEWS.length ? NEWS[NEWS.length - 1].id : '';
   const Tour = { i: 0, el: null, steps: TOUR };

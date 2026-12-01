@@ -27,3 +27,9 @@ Avant une publication sur les stores, il est prudent de prévenir les responsabl
 ## Changement d'icône (application native)
 - `@capacitor-community/app-icon` — licence MIT (vérifiée sur le dépôt npm et le fichier LICENSE du projet GitHub capacitor-community/app-icon) : utilisation, modification et vente libres, en gardant la mention de licence. Utilisée seulement dans l'application emballée avec Capacitor.
 - Les variantes d'icône (Classique, Sombre, Verre, Verre teinté) sont dessinées pour l'application (`tools/icones.py`), sans élément extérieur.
+
+## Chants et prières ajoutés (décembre 2026, 2e série)
+- **21 chants grégoriens** (Veni Emmanuel, Creator alme siderum, Jesu Redemptor, Audi benigne, Stabat Mater, Vexilla Regis, Crux fidelis, Gloria laus, Pange lingua, Lauda Sion, Sacris solemniis, Verbum supernum, O quam suavis, Ave Maria, O gloriosa virginum, Cor arca, Jesu dulcis memoria, Te Joseph, Dies iræ, In paradisum) : partitions GregoBase réunies par le projet jgabc (Unlicense, domaine public, usage commercial libre), d'après le Liber Usualis 1961, le Graduale Romanum 1961, Chants of the Church 1956 et Cantus selecti 1957. Texte latin tiré des partitions ; traductions françaises rédigées pour l'application.
+- **Psaumes 22, 50, 90, 116, 120** (page Prières) : latin et français de Divinum Officium (licence MIT).
+- **Litanies du Sacré-Cœur et du saint Nom de Jésus, Si quæris (saint Antoine), Crux sancta (saint Benoît), chemin de croix** : textes latins traditionnels (domaine public), traductions et méditations rédigées pour l'application. **Prière du curé d'Ars** (mort en 1859) et **consécration de sainte Marguerite-Marie** (morte en 1690) : textes français anciens, domaine public.
+- Cantiques français avec partition : aucune partition libre trouvée en ligne (Mutopia n'en a pas) ; à relever d'après un recueil ancien du domaine public.

@@ -1,0 +1,126 @@
+# Prières ajoutées (décembre 2026, 2e série) : textes latins traditionnels et textes français anciens (domaine public) ;
+# psaumes : latin et français de Divinum Officium (MIT), lus par tools/prieres.py (clé « psalm ») ;
+# les autres traductions françaises sont rédigées pour l'application.
+# Ce fichier complète library_prayers2 (sections existantes et deux sections nouvelles).
+from library_prayers2 import NEW_SECTIONS, MORE, ORDER, MOMENTS
+
+def _sec(name):
+    return NEW_SECTIONS[[x['sec'] for x in NEW_SECTIONS].index(name)]
+
+# ---------------------------------------------------------------- Litanies
+_sec('Litanies')['items'] += [
+  {'key': 'lit-sacrecoeur', 't': {'fr': 'Litanies du Sacré-Cœur', 'en': 'Litany of the Sacred Heart'}, 'la_t': 'Litaniæ Sacratissimi Cordis Jesu',
+   'la': ['Kýrie, eléison. Christe, eléison. Kýrie, eléison. Christe, audi nos. Christe, exáudi nos.',
+          'Pater de cælis, Deus, miserére nobis. Fili, Redémptor mundi, Deus, miserére nobis. Spíritus Sancte, Deus, miserére nobis. Sancta Trínitas, unus Deus, miserére nobis.',
+          'Cor Jesu, Fílii Patris ætérni, miserére nobis. Cor Jesu, in sinu Vírginis Matris a Spíritu Sancto formátum, Cor Jesu, Verbo Dei substantiáliter unítum, Cor Jesu, majestátis infinítæ, Cor Jesu, templum Dei sanctum, Cor Jesu, tabernáculum Altíssimi, Cor Jesu, domus Dei et porta cæli, Cor Jesu, fornax ardens caritátis, miserére nobis.',
+          'Cor Jesu, justítiæ et amóris receptáculum, Cor Jesu, bonitáte et amóre plenum, Cor Jesu, virtútum ómnium abýssus, Cor Jesu, omni laude digníssimum, Cor Jesu, rex et centrum ómnium córdium, Cor Jesu, in quo sunt omnes thesáuri sapiéntiæ et sciéntiæ, Cor Jesu, in quo hábitat omnis plenitúdo divinitátis, Cor Jesu, in quo Pater sibi bene complácuit, Cor Jesu, de cujus plenitúdine omnes nos accépimus, miserére nobis.',
+          'Cor Jesu, desidérium cóllium æternórum, Cor Jesu, pátiens et multæ misericórdiæ, Cor Jesu, dives in omnes qui ínvocant te, Cor Jesu, fons vitæ et sanctitátis, Cor Jesu, propitiátio pro peccátis nostris, Cor Jesu, saturátum oppróbriis, Cor Jesu, attrítum propter scélera nostra, Cor Jesu, usque ad mortem obédiens factum, Cor Jesu, láncea perforátum, miserére nobis.',
+          'Cor Jesu, fons totíus consolatiónis, Cor Jesu, vita et resurréctio nostra, Cor Jesu, pax et reconciliátio nostra, Cor Jesu, víctima peccatórum, Cor Jesu, salus in te sperántium, Cor Jesu, spes in te moriéntium, Cor Jesu, delíciæ Sanctórum ómnium, miserére nobis.',
+          'Agnus Dei, qui tollis peccáta mundi, parce nobis, Dómine. Agnus Dei, qui tollis peccáta mundi, exáudi nos, Dómine. Agnus Dei, qui tollis peccáta mundi, miserére nobis.',
+          'V. Jesu, mitis et húmilis Corde. R. Fac cor nostrum secúndum Cor tuum.',
+          'Orémus. Omnípotens sempitérne Deus, réspice in Cor dilectíssimi Fílii tui, et in laudes et satisfactiónes quas in nómine peccatórum tibi persólvit, iísque misericórdiam tuam peténtibus tu véniam concéde placátus, in nómine ejúsdem Fílii tui Jesu Christi : qui tecum vivit et regnat in sǽcula sæculórum. Amen.'],
+   'fr': ['Seigneur, ayez pitié de nous. Ô Christ, ayez pitié de nous. Seigneur, ayez pitié de nous. Ô Christ, écoutez-nous. Ô Christ, exaucez-nous.',
+          'Père céleste, qui êtes Dieu, ayez pitié de nous. Fils, Rédempteur du monde, qui êtes Dieu, ayez pitié de nous. Esprit-Saint, qui êtes Dieu, ayez pitié de nous. Trinité sainte, qui êtes un seul Dieu, ayez pitié de nous.',
+          'Cœur de Jésus, Fils du Père éternel, ayez pitié de nous. Cœur de Jésus, formé par l’Esprit-Saint dans le sein de la Vierge Mère, Cœur de Jésus, uni substantiellement au Verbe de Dieu, Cœur de Jésus, d’une majesté infinie, Cœur de Jésus, temple saint de Dieu, Cœur de Jésus, tabernacle du Très-Haut, Cœur de Jésus, maison de Dieu et porte du ciel, Cœur de Jésus, fournaise ardente de charité, ayez pitié de nous.',
+          'Cœur de Jésus, sanctuaire de la justice et de l’amour, Cœur de Jésus, plein de bonté et d’amour, Cœur de Jésus, abîme de toutes les vertus, Cœur de Jésus, très digne de toute louange, Cœur de Jésus, roi et centre de tous les cœurs, Cœur de Jésus, en qui sont tous les trésors de la sagesse et de la science, Cœur de Jésus, en qui habite toute la plénitude de la divinité, Cœur de Jésus, en qui le Père a mis toutes ses complaisances, Cœur de Jésus, de la plénitude duquel nous avons tous reçu, ayez pitié de nous.',
+          'Cœur de Jésus, désiré des collines éternelles, Cœur de Jésus, patient et très miséricordieux, Cœur de Jésus, riche pour tous ceux qui vous invoquent, Cœur de Jésus, source de vie et de sainteté, Cœur de Jésus, propitiation pour nos péchés, Cœur de Jésus, rassasié d’opprobres, Cœur de Jésus, broyé à cause de nos crimes, Cœur de Jésus, obéissant jusqu’à la mort, Cœur de Jésus, percé par la lance, ayez pitié de nous.',
+          'Cœur de Jésus, source de toute consolation, Cœur de Jésus, notre vie et notre résurrection, Cœur de Jésus, notre paix et notre réconciliation, Cœur de Jésus, victime des pécheurs, Cœur de Jésus, salut de ceux qui espèrent en vous, Cœur de Jésus, espérance de ceux qui meurent en vous, Cœur de Jésus, délices de tous les saints, ayez pitié de nous.',
+          'Agneau de Dieu, qui effacez les péchés du monde, pardonnez-nous, Seigneur. Agneau de Dieu, qui effacez les péchés du monde, exaucez-nous, Seigneur. Agneau de Dieu, qui effacez les péchés du monde, ayez pitié de nous.',
+          'V. Jésus, doux et humble de cœur. R. Rendez notre cœur semblable au vôtre.',
+          'Prions. Dieu tout-puissant et éternel, regardez le Cœur de votre Fils bien-aimé, et les louanges et les satisfactions qu’il vous a offertes au nom des pécheurs ; apaisé, accordez le pardon à ceux qui implorent votre miséricorde, au nom de ce même Jésus-Christ, votre Fils, qui vit et règne avec vous dans les siècles des siècles. Ainsi soit-il.']},
+  {'key': 'lit-nomjesus', 't': {'fr': 'Litanies du saint Nom de Jésus', 'en': 'Litany of the Holy Name of Jesus'}, 'la_t': 'Litaniæ Sanctissimi Nominis Jesu',
+   'la': ['Kýrie, eléison. Christe, eléison. Kýrie, eléison. Jesu, audi nos. Jesu, exáudi nos.',
+          'Pater de cælis, Deus, miserére nobis. Fili, Redémptor mundi, Deus, miserére nobis. Spíritus Sancte, Deus, miserére nobis. Sancta Trínitas, unus Deus, miserére nobis.',
+          'Jesu, Fili Dei vivi, miserére nobis. Jesu, splendor Patris, Jesu, candor lucis ætérnæ, Jesu, rex glóriæ, Jesu, sol justítiæ, Jesu, Fili Maríæ Vírginis, Jesu amábilis, Jesu admirábilis, Jesu, Deus fortis, Jesu, pater futúri sǽculi, Jesu, magni consílii Angele, miserére nobis.',
+          'Jesu potentíssime, Jesu patientíssime, Jesu obedientíssime, Jesu, mitis et húmilis corde, Jesu, amátor castitátis, Jesu, amátor noster, Jesu, Deus pacis, Jesu, auctor vitæ, Jesu, exémplar virtútum, Jesu, zelátor animárum, Jesu, Deus noster, Jesu, refúgium nostrum, miserére nobis.',
+          'Jesu, pater páuperum, Jesu, thesáure fidélium, Jesu, bone pastor, Jesu, lux vera, Jesu, sapiéntia ætérna, Jesu, bónitas infiníta, Jesu, via et vita nostra, Jesu, gáudium Angelórum, Jesu, rex Patriarchárum, Jesu, magíster Apostolórum, Jesu, doctor Evangelistárum, Jesu, fortitúdo Mártyrum, Jesu, lumen Confessórum, Jesu, púritas Vírginum, Jesu, coróna Sanctórum ómnium, miserére nobis.',
+          'Propítius esto, parce nobis, Jesu. Propítius esto, exáudi nos, Jesu.',
+          'Ab omni malo, líbera nos, Jesu. Ab omni peccáto, Ab ira tua, Ab insídiis diáboli, A spíritu fornicatiónis, A morte perpétua, A neglectu inspiratiónum tuárum, líbera nos, Jesu.',
+          'Per mystérium sanctæ incarnatiónis tuæ, Per nativitátem tuam, Per infántiam tuam, Per diviníssimam vitam tuam, Per labóres tuos, Per agóniam et passiónem tuam, Per crucem et derelictiónem tuam, Per languóres tuos, Per mortem et sepultúram tuam, Per resurrectiónem tuam, Per ascensiónem tuam, Per sanctíssimæ Eucharístiæ institutiónem tuam, Per gáudia tua, Per glóriam tuam, líbera nos, Jesu.',
+          'Agnus Dei, qui tollis peccáta mundi, parce nobis, Jesu. Agnus Dei, qui tollis peccáta mundi, exáudi nos, Jesu. Agnus Dei, qui tollis peccáta mundi, miserére nobis, Jesu.',
+          'Jesu, audi nos. Jesu, exáudi nos.',
+          'Orémus. Dómine Jesu Christe, qui dixísti : Pétite, et accipiétis ; quǽrite, et inveniétis ; pulsáte, et aperiétur vobis : quǽsumus, da nobis peténtibus diviníssimi tui amóris afféctum, ut te toto corde, ore et ópere diligámus, et a tua numquam laude cessémus. Sancti nóminis tui, Dómine, timórem páriter et amórem fac nos habére perpétuum : quia numquam tua gubernatióne destítuis, quos in soliditáte tuæ dilectiónis instítuis. Qui vivis et regnas in sǽcula sæculórum. Amen.'],
+   'fr': ['Seigneur, ayez pitié de nous. Ô Christ, ayez pitié de nous. Seigneur, ayez pitié de nous. Jésus, écoutez-nous. Jésus, exaucez-nous.',
+          'Père céleste, qui êtes Dieu, ayez pitié de nous. Fils, Rédempteur du monde, qui êtes Dieu, ayez pitié de nous. Esprit-Saint, qui êtes Dieu, ayez pitié de nous. Trinité sainte, qui êtes un seul Dieu, ayez pitié de nous.',
+          'Jésus, Fils du Dieu vivant, ayez pitié de nous. Jésus, splendeur du Père, Jésus, éclat de la lumière éternelle, Jésus, roi de gloire, Jésus, soleil de justice, Jésus, Fils de la Vierge Marie, Jésus aimable, Jésus admirable, Jésus, Dieu fort, Jésus, père du siècle à venir, Jésus, ange du grand conseil, ayez pitié de nous.',
+          'Jésus très puissant, Jésus très patient, Jésus très obéissant, Jésus, doux et humble de cœur, Jésus, ami de la chasteté, Jésus qui nous aimez, Jésus, Dieu de paix, Jésus, auteur de la vie, Jésus, modèle des vertus, Jésus, zélateur des âmes, Jésus, notre Dieu, Jésus, notre refuge, ayez pitié de nous.',
+          'Jésus, père des pauvres, Jésus, trésor des fidèles, Jésus, bon pasteur, Jésus, vraie lumière, Jésus, sagesse éternelle, Jésus, bonté infinie, Jésus, notre voie et notre vie, Jésus, joie des Anges, Jésus, roi des Patriarches, Jésus, maître des Apôtres, Jésus, docteur des Évangélistes, Jésus, force des Martyrs, Jésus, lumière des Confesseurs, Jésus, pureté des Vierges, Jésus, couronne de tous les saints, ayez pitié de nous.',
+          'Soyez-nous propice, pardonnez-nous, Jésus. Soyez-nous propice, exaucez-nous, Jésus.',
+          'De tout mal, délivrez-nous, Jésus. De tout péché, De votre colère, Des embûches du démon, De l’esprit d’impureté, De la mort éternelle, De la négligence de vos inspirations, délivrez-nous, Jésus.',
+          'Par le mystère de votre sainte Incarnation, Par votre naissance, Par votre enfance, Par votre vie toute divine, Par vos travaux, Par votre agonie et votre Passion, Par votre Croix et votre abandon, Par vos souffrances, Par votre mort et votre sépulture, Par votre résurrection, Par votre ascension, Par l’institution de la très sainte Eucharistie, Par vos joies, Par votre gloire, délivrez-nous, Jésus.',
+          'Agneau de Dieu, qui effacez les péchés du monde, pardonnez-nous, Jésus. Agneau de Dieu, qui effacez les péchés du monde, exaucez-nous, Jésus. Agneau de Dieu, qui effacez les péchés du monde, ayez pitié de nous, Jésus.',
+          'Jésus, écoutez-nous. Jésus, exaucez-nous.',
+          'Prions. Seigneur Jésus-Christ, qui avez dit : Demandez et vous recevrez, cherchez et vous trouverez, frappez et l’on vous ouvrira ; nous vous en prions, donnez-nous, à nous qui vous le demandons, l’ardeur de votre amour tout divin, afin que nous vous aimions de tout notre cœur, en paroles et en actes, et que nous ne cessions jamais de vous louer. Faites, Seigneur, que nous ayons toujours la crainte et l’amour de votre saint Nom, car vous ne cessez jamais de gouverner ceux que vous établissez dans la solidité de votre amour. Vous qui vivez et régnez dans les siècles des siècles. Ainsi soit-il.']},
+]
+
+# ---------------------------------------------------------------- Le chemin de croix (nouvelle section)
+_ADORAMUS_LA = 'V. Adorámus te, Christe, et benedícimus tibi. R. Quia per sanctam Crucem tuam redemísti mundum.'
+_ADORAMUS_FR = 'V. Nous vous adorons, ô Christ, et nous vous bénissons. R. Parce que vous avez racheté le monde par votre sainte Croix.'
+_STATIONS = [
+  ('Jésus est condamné à mort', 'Jesus morti adjudicátur', 'Innocent, il accepte la sentence injuste pour nous sauver. Seigneur, donnez-moi de supporter avec patience les jugements des hommes.'),
+  ('Jésus est chargé de sa croix', 'Jesus bájulat crucem suam', 'Il embrasse la croix que nos péchés lui ont préparée. Apprenez-moi à porter chaque jour ma croix à votre suite.'),
+  ('Jésus tombe pour la première fois', 'Jesus primo cadit sub cruce', 'Écrasé sous le poids, il tombe et se relève. Relevez-moi quand je tombe dans le péché.'),
+  ('Jésus rencontre sa très sainte Mère', 'Jesus óbviat Matri suæ', 'Le glaive de douleur transperce le cœur de Marie. Mère des douleurs, gardez-moi près de votre Fils.'),
+  ('Simon de Cyrène aide Jésus à porter sa croix', 'Simon Cyrenǽus ádjuvat Jesum crucem bajuláre', 'Un passant est contraint de porter la croix avec lui. Que je sache aider ceux qui souffrent.'),
+  ('Véronique essuie la face de Jésus', 'Verónica facem Jesu linteo abstérgit', 'Une femme courageuse ose s’approcher de lui. Imprimez votre sainte Face dans mon cœur.'),
+  ('Jésus tombe pour la deuxième fois', 'Jesus íterum cadit', 'Il tombe encore, plus faible. Donnez-moi de ne jamais me décourager.'),
+  ('Jésus console les femmes de Jérusalem', 'Jesus consolátur fílias Jerúsalem', '« Ne pleurez pas sur moi, mais sur vous et sur vos enfants. » Donnez-moi les larmes d’une vraie contrition.'),
+  ('Jésus tombe pour la troisième fois', 'Jesus tértio cadit', 'Près du sommet, il tombe une dernière fois. Soutenez-moi jusqu’au bout du chemin.'),
+  ('Jésus est dépouillé de ses vêtements', 'Jesus véstibus spoliátur', 'On lui arrache ses vêtements. Dépouillez-moi de mon orgueil et de mes attaches.'),
+  ('Jésus est cloué sur la croix', 'Jesus crucífigitur', 'Ses mains et ses pieds sont percés. Clouez mes péchés à votre croix, Seigneur.'),
+  ('Jésus meurt sur la croix', 'Jesus moritur in cruce', '« Père, entre vos mains je remets mon esprit. » (On s’agenouille un instant.) Que je vive et meure dans votre amour.'),
+  ('Jésus est descendu de la croix', 'Jesus depónitur de cruce', 'Marie reçoit son Fils dans ses bras. Mère très douce, recevez-moi aussi à l’heure de ma mort.'),
+  ('Jésus est mis au tombeau', 'Jesus sepúlchro depónitur', 'Le corps du Seigneur repose dans le tombeau, en attendant la résurrection. Ensevelissez en moi le vieil homme, pour que je ressuscite avec vous.'),
+]
+NEW_SECTIONS.append({'sec': 'Le chemin de croix', 'mom': 'maison', 'items': [
+  {'key': 'cheminacroix', 't': {'fr': 'Chemin de croix (les 14 stations)', 'en': 'Stations of the Cross'}, 'la_t': 'Via Crucis',
+   'la': ['!À chaque station', _ADORAMUS_LA] + [f'{i + 1}. {la}.' for i, (_, la, _m) in enumerate(_STATIONS)] +
+         ['Pater noster, Ave María, Glória Patri.', 'Sancta Mater, istud agas, Crucifíxi fige plagas cordi meo válide.'],
+   'fr': ['On peut le faire à l’église, devant les quatorze croix, ou chez soi, surtout le vendredi et pendant le Carême. À chaque station, on dit :', _ADORAMUS_FR] +
+         [f'{i + 1}. {t}. {m}' for i, (t, _la, m) in enumerate(_STATIONS)] +
+         ['Après chaque station : Notre Père, Je vous salue Marie, Gloire au Père.', 'Entre les stations, on peut chanter une strophe du Stabat Mater : « Sainte Mère, daignez imprimer les plaies du Crucifié profondément dans mon cœur. »']},
+]})
+ORDER.insert(ORDER.index('Litanies') + 1, 'Le chemin de croix')
+
+# ---------------------------------------------------------------- Psaumes (nouvelle section ; texte de Divinum Officium)
+NEW_SECTIONS.append({'sec': 'Psaumes', 'mom': 'maison', 'items': [
+  {'key': 'ps22', 'psalm': 22, 't': {'fr': 'Le Seigneur est mon berger (psaume 22)', 'en': 'The Lord is my shepherd (Psalm 22)'}, 'la_t': 'Dominus regit me'},
+  {'key': 'ps50', 'psalm': 50, 't': {'fr': 'Ayez pitié de moi, ô Dieu (psaume 50, Miserere)', 'en': 'Have mercy on me, O God (Psalm 50)'}, 'la_t': 'Miserere mei, Deus'},
+  {'key': 'ps90', 'psalm': 90, 't': {'fr': 'Sous la protection du Très-Haut (psaume 90, le soir)', 'en': 'He that dwelleth (Psalm 90)'}, 'la_t': 'Qui habitat'},
+  {'key': 'ps120', 'psalm': 120, 't': {'fr': 'J’ai levé les yeux vers les montagnes (psaume 120)', 'en': 'I have lifted up my eyes (Psalm 120)'}, 'la_t': 'Levavi oculos meos'},
+  {'key': 'ps116', 'psalm': 116, 't': {'fr': 'Louez le Seigneur, toutes les nations (psaume 116)', 'en': 'O praise the Lord, all ye nations (Psalm 116)'}, 'la_t': 'Laudate Dominum, omnes gentes'},
+]})
+ORDER.insert(ORDER.index('Pour les défunts') + 1, 'Psaumes')
+
+# ---------------------------------------------------------------- À la Vierge et aux saints
+MORE['À la Vierge et aux saints'] += [
+  {'key': 'siquaeris', 't': {'fr': 'Prière à saint Antoine de Padoue', 'en': 'Responsory of Saint Anthony'}, 'la_t': 'Si quæris miracula',
+   'la': ['Si quæris mirácula, mors, error, calámitas, dæmon, lepra fúgiunt, ægri surgunt sani.', 'Cedunt mare, víncula ; membra resque pérditas petunt et accípiunt júvenes et cani.',
+          'Pereunt perícula, cessat et necéssitas : narrent hi qui séntiunt, dicant Paduáni.', 'Glória Patri, et Fílio, et Spirítui Sancto.',
+          'V. Ora pro nobis, beáte Antóni. R. Ut digni efficiámur promissiónibus Christi.'],
+   'fr': ['Si tu cherches des miracles : la mort, l’erreur, les malheurs, le démon et la lèpre s’enfuient, les malades se lèvent guéris.', 'La mer s’apaise, les chaînes tombent ; jeunes et vieux demandent et retrouvent la santé et les objets perdus.',
+          'Les dangers disparaissent, le besoin cesse : qu’ils le racontent, ceux qui l’ont éprouvé ; que les habitants de Padoue le disent.', 'Gloire au Père, et au Fils, et au Saint-Esprit.',
+          'V. Priez pour nous, saint Antoine. R. Afin que nous devenions dignes des promesses du Christ.']},
+  {'key': 'croixbenoit', 't': {'fr': 'Croix de saint Benoît (contre le mal)', 'en': 'Saint Benedict medal prayer'}, 'la_t': 'Crux sancta sit mihi lux',
+   'la': ['Crux sancta sit mihi lux, non draco sit mihi dux.', 'Vade retro, Sátana, numquam suáde mihi vana : sunt mala quæ libas, ipse venéna bibas.'],
+   'fr': ['Que la sainte Croix soit ma lumière, que le dragon ne soit pas mon guide.', 'Arrière, Satan, ne me conseille jamais tes vanités : ce que tu offres est mauvais, bois toi-même ton poison.']},
+]
+
+# ---------------------------------------------------------------- Au fil de la journée
+_sec('Au fil de la journée')['items'] += [
+  {'key': 'curedars', 't': {'fr': '« Je vous aime, ô mon Dieu » (saint Jean-Marie Vianney, curé d’Ars)', 'en': 'Prayer of the Curé of Ars'},
+   'fr': ['Je vous aime, ô mon Dieu, et mon seul désir est de vous aimer jusqu’au dernier soupir de ma vie.',
+          'Je vous aime, ô Dieu infiniment aimable, et j’aime mieux mourir en vous aimant que de vivre un seul instant sans vous aimer.',
+          'Je vous aime, Seigneur, et la seule grâce que je vous demande, c’est de vous aimer éternellement.',
+          'Mon Dieu, si ma langue ne peut dire à tout moment que je vous aime, je veux que mon cœur vous le répète autant de fois que je respire.']},
+]
+
+# ---------------------------------------------------------------- Pour l’Église et le Sacré-Cœur
+_sec('Pour l’Église et le Sacré-Cœur')['items'] += [
+  {'key': 'consecr-mm', 't': {'fr': 'Consécration au Sacré-Cœur (sainte Marguerite-Marie)', 'en': 'Consecration to the Sacred Heart (St Margaret Mary)'},
+   'fr': ['Je me donne et consacre au Sacré-Cœur de Notre-Seigneur Jésus-Christ ma personne et ma vie, mes actions, peines et souffrances, pour ne plus vouloir me servir d’aucune partie de mon être que pour l’honorer, l’aimer et le glorifier.',
+          'C’est ici ma volonté irrévocable : d’être tout à lui et de faire tout pour son amour, en renonçant de tout mon cœur à tout ce qui pourrait lui déplaire.',
+          'Je vous prends donc, ô Sacré-Cœur, pour l’unique objet de mon amour, le protecteur de ma vie, l’assurance de mon salut, le remède de ma fragilité et de mon inconstance, le réparateur de tous les défauts de ma vie, et mon asile assuré à l’heure de ma mort.',
+          'Soyez donc, ô Cœur de bonté, ma justification envers Dieu votre Père, et détournez de moi les traits de sa juste colère. Ô Cœur d’amour, je mets toute ma confiance en vous, car je crains tout de ma malice et de ma faiblesse, mais j’espère tout de votre bonté.',
+          'Consumez donc en moi tout ce qui peut vous déplaire ou vous résister ; que votre pur amour s’imprime si avant dans mon cœur que jamais je ne puisse vous oublier ni être séparé de vous. Je vous conjure, par toutes vos bontés, que mon nom soit écrit en vous, puisque je veux faire consister tout mon bonheur et toute ma gloire à vivre et à mourir en qualité de votre esclave. Ainsi soit-il.']},
+]

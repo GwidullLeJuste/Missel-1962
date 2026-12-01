@@ -8,6 +8,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from library_prayers import PRAYERS
 from library_chapelet import CHAPELET
 from library_prayers2 import NEW_SECTIONS, MORE, MOMENTS, ORDER
+import library_prayers3  # 2e série : complète les listes ci-dessus (litanies, chemin de croix, psaumes, saints…)
 # trois grands moments (choix de Ludwig) : pendant la messe, après la messe, chez soi ; ordre des sections dans ORDER
 PRAYERS = [dict(sec) for sec in [CHAPELET] + PRAYERS]
 for sec in PRAYERS:
@@ -34,6 +35,13 @@ out = []
 for sec in PRAYERS:
     items = []
     for it in sec['items']:
+        if 'psalm' in it:
+            # psaume de Divinum Officium : latin et français (verset par ligne, sans la numérotation ni l'astérisque)
+            def ps(lang):
+                lines = open(f'{DO}/horas/{lang}/Psalterium/Psalmorum/Psalm{it["psalm"]}.txt', encoding='utf-8').read().replace('\r', '').strip().split('\n')
+                return [re.sub(r'\s*\*\s*', ' ', re.sub(r'^\d+:\d+[a-z]?\s*', '', l)).strip() for l in lines if l.strip()]
+            la = ps('Latin'); tr = {'fr': ps('Francais')}
+            items.append({'k': it['key'], 't': it['t'], 'lt': it.get('la_t', ''), 'la': la, 'tr': tr}); continue
         if 'do' in it:
             la = do_section('Latin', it['do'])
             tr = {code: do_section(folder, it['do']) for code, folder in LANGS.items()}
