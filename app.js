@@ -2769,3 +2769,17 @@
     if (!store('missel-guide')) openGuide(true);
   })();
 })();
+
+// Paysage : la barre des onglets se met du côté opposé à l'encoche (la marge de sécurité la plus grande est celle de l'encoche)
+(function notchSide() {
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)';
+  document.body.appendChild(probe);
+  const check = () => {
+    const cs = getComputedStyle(probe), l = parseFloat(cs.paddingLeft) || 0, r = parseFloat(cs.paddingRight) || 0;
+    document.body.classList.toggle('notch-right', r > l + 1);
+  };
+  check();
+  addEventListener('resize', () => setTimeout(check, 120));
+  addEventListener('orientationchange', () => setTimeout(check, 250));
+})();

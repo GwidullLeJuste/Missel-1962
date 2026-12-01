@@ -549,6 +549,11 @@ html, body { overflow-x: clip; }
   .tabs button svg { width: 24px; height: 24px; }
   .tabs.hide { transform: translate(calc(100% + 40px), -50%); }
   .player { right: calc(92px + env(safe-area-inset-right, 0px)); }
+  /* encoche à droite (téléphone tourné dans l'autre sens) : la barre passe à gauche, loin de l'encoche */
+  body.notch-right .tabs { right: auto; left: max(10px, env(safe-area-inset-left, 0px)); }
+  body.notch-right .tabs.hide { transform: translate(calc(-100% - 40px), -50%); }
+  body.notch-right .top { margin: 8px max(12px, env(safe-area-inset-right, 0px)) 0 calc(96px + env(safe-area-inset-left, 0px)); }
+  body.notch-right .player { right: 0; left: calc(92px + env(safe-area-inset-left, 0px)); }
 }
 @media (orientation: landscape) and (min-width: 560px) and (max-height: 430px) {
   .tabs button { padding: 7px 2px 6px; gap: 1px; }
@@ -881,6 +886,26 @@ body.has-wp:not(.classic) { --glass: rgba(255, 255, 255, .74); }
 .wpbtn[hidden] { display: none; }
 .wpnote { margin: -8px 0 0; font-size: 14px; color: var(--ink-soft); }
 body.classic .wprow, body.classic .wpnote { opacity: .5; }
+/* petits écrans presque carrés (écran extérieur des téléphones à clapet, ex. Motorola Razr fermé) :
+   barres compactes pour laisser de la place au texte ; onglets en icônes seules (le nom reste lu par le lecteur d'écran) */
+@media (max-height: 480px) and (max-width: 559px) {
+  .top { top: max(4px, env(safe-area-inset-top, 0px)); margin-top: 4px; width: calc(100% - 12px); border-radius: 20px; }
+  .top .gut { padding-left: 6px; padding-right: 6px; }
+  .top .bar { padding-block: 4px 3px; gap: 4px; }
+  .brand { font-size: 13px; }
+  .top .ib { height: 30px; min-width: 30px; padding: 0 5px; }
+  .top .ib.flat svg { width: 17px; height: 17px; }
+  .top .bar #findBtn + #calBtn, .top .bar #calBtn + #gear { margin-left: 3px; }
+  .vrow { margin: 0 6px 5px; gap: 4px; }
+  .vrow .vseg { padding: 3px; }
+  .vrow .vseg button, .modebar .seg button { height: 28px; padding-block: 0; font-size: 13px; }
+  .top .tools { padding-block: 0 5px; gap: 5px; }
+  .top .ddbtn, .top .search { height: 30px; font-size: 13px; }
+  .tabs { width: calc(100% - 12px); bottom: calc(var(--pl-h, 0px) + max(5px, env(safe-area-inset-bottom, 0px))); padding: 3px; gap: 2px; }
+  .tabs button, .tabs #sect-accueil { min-height: 0; height: 36px; padding: 0; font-size: 0; gap: 0; }
+  .tabs button svg { width: 21px; height: 21px; }
+  main { padding-block: 8px calc(64px + var(--pl-h, 0px)); }
+}
 </style>
 </head>
 <body>
@@ -1232,9 +1257,9 @@ body.classic .wprow, body.classic .wpnote { opacity: .5; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=ffaa7f66de"></script>
-<script src="./calendar.js?v=ffaa7f66de"></script>
-<script src="./app.js?v=ffaa7f66de"></script>
+<script src="./exsurge.min.js?v=a827220e1a"></script>
+<script src="./calendar.js?v=a827220e1a"></script>
+<script src="./app.js?v=a827220e1a"></script>
 
 <script>
 if ('serviceWorker' in navigator) {
