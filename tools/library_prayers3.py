@@ -53,6 +53,36 @@ _sec('Litanies')['items'] += [
           'Prions. Seigneur Jésus-Christ, qui avez dit : Demandez et vous recevrez, cherchez et vous trouverez, frappez et l’on vous ouvrira ; nous vous en prions, donnez-nous, à nous qui vous le demandons, l’ardeur de votre amour tout divin, afin que nous vous aimions de tout notre cœur, en paroles et en actes, et que nous ne cessions jamais de vous louer. Faites, Seigneur, que nous ayons toujours la crainte et l’amour de votre saint Nom, car vous ne cessez jamais de gouverner ceux que vous établissez dans la solidité de votre amour. Vous qui vivez et régnez dans les siècles des siècles. Ainsi soit-il.']},
 ]
 
+# litanies des saints : latin et français de Divinum Officium (Psalterium/Special/Preces.txt, [Litania]), lues par prieres.py
+_sec('Litanies')['items'] += [
+  {'key': 'lit-saints', 'do_litany': 'Litania', 't': {'fr': 'Litanies des saints', 'en': 'Litany of the Saints'}, 'la_t': 'Litaniæ Sanctorum'},
+  {'key': 'lit-douleurs', 't': {'fr': 'Litanies de Notre-Dame des Douleurs', 'en': 'Litany of Our Lady of Sorrows'}, 'la_t': 'Litaniæ Beatæ Mariæ Virginis Perdolentis',
+   'la': ['Kýrie, eléison. Christe, eléison. Kýrie, eléison. Christe, audi nos. Christe, exáudi nos.',
+          'Pater de cælis, Deus, miserére nobis. Fili, Redémptor mundi, Deus, miserére nobis. Spíritus Sancte, Deus, miserére nobis. Sancta Trínitas, unus Deus, miserére nobis.',
+          'Sancta María, ora pro nobis. Sancta Dei Génitrix, ora pro nobis. Sancta Virgo vírginum, ora pro nobis.',
+          'Mater crucifíxa, Mater dolorósa, Mater lacrimósa, Mater afflícta, Mater derelícta, Mater desoláta, Mater fílio orbáta, Mater gládio transverberáta, Mater ærúmnis conféta, Mater angústiis repléta, Mater cruci corde affíxa, Mater mæstíssima, ora pro nobis.',
+          'Fons lacrimárum, Cúmulus passiónum, Spéculum patiéntiæ, Rupes constántiæ, Ánchora confidéntiæ, Refúgium derelictórum, Clýpeus oppressórum, Debellátrix incredulórum, Solátium miserórum, Medicína languéntium, Fortitúdo débilium, Portus naufragántium, Sedátio procellárum, Recúrsus mæréntium, Terror insidiántium, ora pro nobis.',
+          'Thesáurus fidélium, Óculus prophetárum, Báculus apostolórum, Coróna mártyrum, Lumen confessórum, Margaríta vírginum, Consolátio viduárum, Lætítia ómnium sanctórum, ora pro nobis.',
+          'Agnus Dei, qui tollis peccáta mundi, parce nobis, Dómine. Agnus Dei, qui tollis peccáta mundi, exáudi nos, Dómine. Agnus Dei, qui tollis peccáta mundi, miserére nobis.',
+          'V. Ora pro nobis, Virgo dolorosíssima. R. Ut digni efficiámur promissiónibus Christi.',
+          'Orémus. Intervéniat pro nobis, quǽsumus, Dómine Jesu Christe, nunc et in hora mortis nostræ, apud tuam cleméntiam beáta Virgo María Mater tua, cujus sacratíssimam ánimam in hora tuæ passiónis dolóris gládius pertransívit. Per te, Jesu Christe, Salvátor mundi, qui cum Patre et Spíritu Sancto vivis et regnas in sǽcula sæculórum. Amen.'],
+   'fr': ['Seigneur, ayez pitié de nous. Ô Christ, ayez pitié de nous. Seigneur, ayez pitié de nous. Ô Christ, écoutez-nous. Ô Christ, exaucez-nous.',
+          'Père céleste, qui êtes Dieu, ayez pitié de nous. Fils, Rédempteur du monde, qui êtes Dieu, ayez pitié de nous. Esprit-Saint, qui êtes Dieu, ayez pitié de nous. Trinité sainte, qui êtes un seul Dieu, ayez pitié de nous.',
+          'Sainte Marie, priez pour nous. Sainte Mère de Dieu, priez pour nous. Sainte Vierge des vierges, priez pour nous.',
+          'Mère crucifiée, Mère douloureuse, Mère éplorée, Mère affligée, Mère délaissée, Mère désolée, Mère privée de son Fils, Mère transpercée du glaive, Mère accablée de peines, Mère remplie d’angoisses, Mère attachée de cœur à la croix, Mère très triste, priez pour nous.',
+          'Source de larmes, Comble des souffrances, Miroir de patience, Rocher de constance, Ancre de confiance, Refuge des délaissés, Bouclier des opprimés, Vainqueur de l’incrédulité, Consolation des malheureux, Remède de ceux qui languissent, Force des faibles, Port des naufragés, Apaisement des tempêtes, Recours des affligés, Terreur de ceux qui tendent des pièges, priez pour nous.',
+          'Trésor des fidèles, Œil des prophètes, Bâton des apôtres, Couronne des martyrs, Lumière des confesseurs, Perle des vierges, Consolation des veuves, Joie de tous les saints, priez pour nous.',
+          'Agneau de Dieu, qui effacez les péchés du monde, pardonnez-nous, Seigneur. Agneau de Dieu, qui effacez les péchés du monde, exaucez-nous, Seigneur. Agneau de Dieu, qui effacez les péchés du monde, ayez pitié de nous.',
+          'V. Priez pour nous, Vierge très douloureuse. R. Afin que nous devenions dignes des promesses du Christ.',
+          'Prions. Seigneur Jésus-Christ, que la bienheureuse Vierge Marie, votre Mère, dont l’âme très sainte fut transpercée d’un glaive de douleur à l’heure de votre Passion, intercède pour nous auprès de votre clémence, maintenant et à l’heure de notre mort. Par vous, Jésus-Christ, Sauveur du monde, qui vivez et régnez avec le Père et le Saint-Esprit dans les siècles des siècles. Ainsi soit-il.']},
+  {'key': 'lit-humilite', 't': {'fr': 'Litanies de l’humilité (cardinal Merry del Val)', 'en': 'Litany of Humility'},
+   'fr': ['Ô Jésus, doux et humble de cœur, exaucez-moi.',
+          'Du désir d’être estimé, délivrez-moi, Jésus. Du désir d’être aimé, Du désir d’être exalté, Du désir d’être honoré, Du désir d’être loué, Du désir d’être préféré aux autres, Du désir d’être consulté, Du désir d’être approuvé, délivrez-moi, Jésus.',
+          'De la crainte d’être humilié, délivrez-moi, Jésus. De la crainte d’être méprisé, De la crainte d’être rebuté, De la crainte d’être calomnié, De la crainte d’être oublié, De la crainte d’être tourné en ridicule, De la crainte d’être injurié, De la crainte d’être soupçonné, délivrez-moi, Jésus.',
+          'Que d’autres soient plus aimés que moi, Jésus, donnez-moi la grâce de le désirer. Que d’autres soient plus estimés que moi, Que d’autres grandissent dans l’opinion du monde et que je diminue, Que d’autres soient choisis et moi laissé de côté, Que d’autres soient loués et moi oublié, Que d’autres me soient préférés en toute chose, Que d’autres deviennent plus saints que moi, pourvu que je devienne aussi saint que je le dois, Jésus, donnez-moi la grâce de le désirer.']},
+]
+_RESP_HUM = None
+
 # ---------------------------------------------------------------- Le chemin de croix (nouvelle section)
 _ADORAMUS_LA = 'V. Adorámus te, Christe, et benedícimus tibi. R. Quia per sanctam Crucem tuam redemísti mundum.'
 _ADORAMUS_FR = 'V. Nous vous adorons, ô Christ, et nous vous bénissons. R. Parce que vous avez racheté le monde par votre sainte Croix.'

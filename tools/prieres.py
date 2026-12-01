@@ -8,6 +8,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from library_prayers import PRAYERS
 from library_chapelet import CHAPELET
 from library_prayers2 import NEW_SECTIONS, MORE, MOMENTS, ORDER
+from litanies import litany
 import library_prayers3  # 2e série : complète les listes ci-dessus (litanies, chemin de croix, psaumes, saints…)
 # trois grands moments (choix de Ludwig) : pendant la messe, après la messe, chez soi ; ordre des sections dans ORDER
 PRAYERS = [dict(sec) for sec in [CHAPELET] + PRAYERS]
@@ -51,6 +52,22 @@ for sec in PRAYERS:
                 f = ' '.join(inc(tr['fr'][0], 7)); lt = ' '.join(inc(la[0], 5)).replace('(Aleph) ', '')
                 t = {'fr': f'Psaume {it["psalm"]} — {f}', 'en': f'Psalm {it["psalm"]}'}
             items.append({'k': it['key'], 't': t, 'lt': lt, 'la': la, 'tr': tr}); continue
+        if 'do_litany' in it:
+            # litanie de Divinum Officium : lignes jusqu'au Notre Père ; « _ » sépare les groupes
+            def dl(lang):
+                txt = open(f'{DO}/horas/{lang}/Psalterium/Special/Preces.txt', encoding='utf-8').read().replace('\r', '')
+                m = re.search(r'^\[' + re.escape(it['do_litany']) + r'\]\n(.*?)(?=^\$|^\[)', txt, re.S | re.M)
+                paras, cur = [], []
+                for ln in m.group(1).split('\n'):
+                    ln = re.sub(r'^v\.\s*', '', ln.strip())
+                    if not ln or ln.startswith('#'): continue
+                    if ln == '_':
+                        if cur: paras.append(' '.join(cur)); cur = []
+                    else: cur.append(ln if re.search(r'[.!?]$', ln) else ln + '.')
+                if cur: paras.append(' '.join(cur))
+                return paras
+            la = dl('Latin'); tr = {'fr': dl('Francais')}
+            items.append({'k': it['key'], 't': it['t'], 'lt': it.get('la_t', ''), 'la': la, 'tr': tr, 'lit': {'la': litany(la), 'fr': litany(tr['fr'])}}); continue
         if 'do' in it:
             la = do_section('Latin', it['do'])
             tr = {code: do_section(folder, it['do']) for code, folder in LANGS.items()}
@@ -61,7 +78,8 @@ for sec in PRAYERS:
         # dans le latin, les indications (lignes « ! ») sont en français : on les retire
         if la:
             la = [l for l in la if not l.startswith('!')]
-        items.append({'k': it['key'], 't': it['t'], 'lt': it.get('la_t', ''), 'la': la, 'tr': tr, **({'days': it['days']} if it.get('days') else {}), **({'vc': it['stations']} if it.get('stations') else {})})
+        lit = {'lit': {'la': litany(la) if la else [], 'fr': litany(tr.get('fr', []))}} if it['key'].startswith('lit-') else {}
+        items.append({'k': it['key'], 't': it['t'], 'lt': it.get('la_t', ''), 'la': la, 'tr': tr, **({'days': it['days']} if it.get('days') else {}), **({'vc': it['stations']} if it.get('stations') else {}), **lit})
     out.append({'sec': sec['sec'], 'mom': sec['mom'], 'items': items})
 json.dump(out, open(f'{OUT}/prieres.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('prieres.json :', sum(len(s['items']) for s in out), 'prières')

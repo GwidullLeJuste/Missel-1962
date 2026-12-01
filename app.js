@@ -2314,8 +2314,18 @@
     S.vcStep = (S.vcStep || 0) + (b.dataset.vc === 'next' ? 1 : -1);
     showLib('prieres'); window.scrollTo(0, 0); Head.show();
   });
+  // litanies : chaque invocation sur sa ligne, la réponse à la ligne en dessous (règle de Ludwig)
+  function litHTML(blocks) {
+    return blocks.map(b => b.p != null ? fmt([b.p], {}) : '<div class="lit-g">' + b.l.map(([inv, r]) =>
+      '<p class="lit-l"><span class="lit-i">' + esc(inv) + (r ? ',' : '.') + '</span>' + (r ? '<span class="lit-r">' + esc(r) + '.</span>' : '') + '</p>').join('') + '</div>').join('');
+  }
   function prayerHTML(it) {
     if (it.vc) return vcHTML(it);
+    if (it.lit && it.lit.fr && it.lit.fr.length && S.vl === 'fr') {
+      return '<section class="part prayer lit" data-toc="' + esc(pick(it.t)) + '"><div class="ph"><h3>' + esc(pick(it.t)) + '</h3></div>' +
+        '<div class="prv" lang="fr">' + litHTML(it.lit.fr) + '</div>' +
+        (it.lit.la && it.lit.la.length ? '<div class="prl">' + (it.lt ? '<div class="prl-t">' + esc(it.lt) + '</div>' : '') + litHTML(it.lit.la) + '</div>' : '') + '</section>';
+    }
     return '<section class="part prayer" data-toc="' + esc(pick(it.t)) + '"><div class="ph"><h3>' + esc(pick(it.t)) + '</h3></div>' +
       '<div class="prv" lang="' + vlAttr() + '">' + fmt(pick(it.tr), { lang: 'fr' }) + '</div>' +
       (it.la ? '<div class="prl">' + (it.lt ? '<div class="prl-t">' + esc(it.lt) + '</div>' : '') + fmt(it.la, { lang: 'la' }) + '</div>' : '') + '</section>';
