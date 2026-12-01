@@ -763,8 +763,10 @@ footer a { color: var(--acc); }
   }
 }
 /* fond : lueurs douces de la couleur liturgique du jour, fixes derrière le contenu */
-body:not(.classic)::after {
-  content: ""; position: fixed; top: -10vh; left: -10vw; width: 120vw; height: 120vh; z-index: -1; pointer-events: none;
+/* calque fixe (#bgfix, avant la bulle du haut) : le fond ne bouge jamais, le texte défile par-dessus.
+   Pas de background-attachment: fixed, que Safari sur iPhone ignore. Hauteur 100lvh : pas de saut quand la barre de Safari se replie. */
+#bgfix { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none; transform: translateZ(0); }
+body:not(.classic) #bgfix {
   background:
     radial-gradient(70vmax 60vmax at 8% 6%, color-mix(in srgb, var(--acc) var(--glass-tint1), transparent), transparent 75%),
     radial-gradient(60vmax 55vmax at 100% 45%, color-mix(in srgb, var(--acc) var(--glass-tint2), transparent), transparent 75%),
@@ -777,7 +779,8 @@ body:not(.classic)::after {
 :root { --vit-a: color-mix(in srgb, var(--paper) 52%, transparent); --vit-b: color-mix(in srgb, var(--paper) 90%, transparent); }
 :root[data-theme="dark"] { --vit-a: color-mix(in srgb, var(--paper) 58%, transparent); --vit-b: color-mix(in srgb, var(--paper) 92%, transparent); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --vit-a: color-mix(in srgb, var(--paper) 58%, transparent); --vit-b: color-mix(in srgb, var(--paper) 92%, transparent); } }
-html:has(body.classic) { background: linear-gradient(color-mix(in srgb, var(--paper) 78%, transparent), var(--paper) 80%) fixed, url("icons/vitrail.svg") center top / min(100vw, 520px) auto no-repeat fixed, var(--paper); }
+html:has(body.classic) { background: var(--paper); }
+body.classic #bgfix { background: linear-gradient(color-mix(in srgb, var(--paper) 78%, transparent), var(--paper) 80%), url("icons/vitrail.svg") center top / min(100vw, 520px) auto no-repeat, var(--paper); }
 body.classic { background: transparent; }
 body:not(.classic) { background: transparent; }
 html { background: var(--paper); }
@@ -881,7 +884,7 @@ body:not(.classic) .poly-img { box-shadow: 0 1px 0 var(--glass-hi); }
 :root { --wp-veil: rgba(251, 250, 247, .38); }
 :root[data-theme="dark"] { --wp-veil: rgba(12, 10, 8, .52); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --wp-veil: rgba(12, 10, 8, .52); } }
-body.has-wp:not(.classic)::after { background: linear-gradient(var(--wp-veil), var(--wp-veil)), var(--wp) center / cover no-repeat, var(--paper); }
+body.has-wp:not(.classic) #bgfix { background: linear-gradient(var(--wp-veil), var(--wp-veil)), var(--wp) center / cover no-repeat, var(--paper); }
 body.has-wp:not(.classic) { --glass: rgba(255, 255, 255, .74); }
 :root[data-theme="dark"] body.has-wp:not(.classic) { --glass: rgba(30, 27, 23, .74); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body.has-wp:not(.classic) { --glass: rgba(30, 27, 23, .74); } }
@@ -933,6 +936,7 @@ body.classic .wprow, body.classic .wpnote { opacity: .5; }
 }
 </style>
 
+<div id="bgfix" aria-hidden="true"></div>
 <header class="top">
   <div class="gut">
     <div class="bar">

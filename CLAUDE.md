@@ -234,3 +234,4 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
 - Le mode pliant ne s'active que si le navigateur expose `viewport.segments` / `devicePosture` (Chrome Android). Ailleurs, la mise en page est normale.
 - Le premier lancement doit se faire avec du réseau (environ 30 Mo mis en cache) avant de marcher hors ligne.
 - `montre.html` affiche la date en français quelle que soit la langue choisie.
+- **Fond figé** : le vitrail (style Verre et Classique) et l'image choisie par l'utilisateur sont sur un calque fixe `#bgfix` (premier élément de la page, `position: fixed`, hauteur `100lvh`) ; le texte défile par-dessus. Ne pas utiliser `background-attachment: fixed` (Safari iPhone l'ignore).
