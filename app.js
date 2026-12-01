@@ -2780,11 +2780,20 @@
   const home = document.createComment('tabs'); nav.parentNode.insertBefore(home, nav);
   const mq = matchMedia('(orientation: landscape) and (min-width: 560px), (max-height: 480px) and (max-width: 559px), (min-width: 700px)');
   const apply = () => {
-    if (mq.matches) { if (nav.parentNode !== bar) bar.insertBefore(nav, find); }
+    if (mq.matches) { if (nav.parentNode !== bar) bar.insertBefore(nav, find); requestAnimationFrame(side); }
     else if (nav.parentNode === bar) home.parentNode.insertBefore(nav, home);
     requestAnimationFrame(() => { const t = document.querySelector('.top'); if (t) document.documentElement.style.setProperty('--head-h', t.offsetHeight + 'px'); });
   };
-  apply();
-  addEventListener('resize', () => setTimeout(apply, 150));
+  // marge égale des deux côtés de la petite bulle des onglets = la plus large des deux zones (titre à gauche, boutons à droite)
+  const side = () => {
+    if (nav.parentNode !== bar || getComputedStyle(nav).position !== 'absolute') return;
+    const b = bar.getBoundingClientRect();
+    const ttl = [...bar.querySelectorAll('.brand, .secttl')].filter(e => e.offsetWidth).map(e => e.getBoundingClientRect().right - b.left);
+    const left = Math.max(0, ...ttl), right = b.right - find.getBoundingClientRect().left;
+    bar.style.setProperty('--tabs-side', Math.ceil(Math.max(left, right) + 10) + 'px');
+  };
+  if (window.ResizeObserver) { const ro = new ResizeObserver(() => side()); bar.querySelectorAll('.brand, .secttl, #findBtn').forEach(e => ro.observe(e)); ro.observe(bar); }
+  apply(); side();
+  addEventListener('resize', () => setTimeout(() => { apply(); side(); }, 150));
   if (mq.addEventListener) mq.addEventListener('change', apply); else mq.addListener(apply);
 })();

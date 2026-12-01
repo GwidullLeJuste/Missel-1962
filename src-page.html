@@ -540,6 +540,10 @@ html, body { overflow-x: clip; }
   .top .bar .tabs button, .top .bar .tabs #sect-accueil { min-height: 0; height: 34px; width: 46px; padding: 0; font-size: 0; gap: 0; }
   .top .bar .tabs button svg { width: 20px; height: 20px; }
   .top .bar .tabs button[aria-selected="true"] { box-shadow: none; }
+  /* la petite bulle des onglets prend le plus de place possible, centrée sur la bulle : une icône tout à gauche, une tout à droite,
+     les autres réparties ; chaque bouton est large pour le doigt. Marge égale des deux côtés (place du titre et des 3 boutons de droite). */
+  .top .bar .tabs { width: min(calc(100% - 2 * var(--tabs-side, 170px)), 560px); gap: 6px; }
+  .top .bar .tabs button, .top .bar .tabs #sect-accueil { flex: 1 1 0; width: auto; min-width: 44px; }
   .top .bar #findBtn { margin-left: auto; }
   /* toute la bulle (titre, onglets, boutons, Propre/Messe entière, sommaire, recherche) passe en bas de l'écran */
   .top { position: fixed; top: auto !important; bottom: max(8px, env(safe-area-inset-bottom, 0px)); left: 0; right: 0; margin: 0 auto; box-shadow: 0 -6px 30px rgba(0,0,0,.14), 0 2px 6px rgba(0,0,0,.06); }
@@ -918,9 +922,9 @@ body.classic .wprow, body.classic .wpnote { opacity: .5; }
   .top .ib.flat svg { width: 17px; height: 17px; }
   .top .bar #findBtn + #calBtn, .top .bar #calBtn + #gear { margin-left: 3px; }
   /* trop étroit pour centrer sur toute la bulle : la barre se place entre le titre et les boutons */
-  .top .bar .tabs { position: static; transform: none !important; margin: 0 auto !important; padding: 2px; gap: 1px; }
+  .top .bar .tabs { position: static; transform: none !important; margin: 0 6px !important; flex: 1 1 auto; width: auto; padding: 2px; gap: 4px; }
   .top .bar #findBtn { margin-left: 0; }
-  .top .bar .tabs button, .top .bar .tabs #sect-accueil { width: 34px; height: 28px; }
+  .top .bar .tabs button, .top .bar .tabs #sect-accueil { flex: 1 1 0; width: auto; min-width: 34px; height: 28px; }
   .top .bar .tabs button svg { width: 18px; height: 18px; }
   .vrow { margin: 0 6px 5px; gap: 4px; }
   .vrow .vseg { padding: 2px; }
