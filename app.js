@@ -1112,9 +1112,38 @@
     return '<section class="part calendar" data-toc="Calendrier">' +
       '<div class="cal-head"><button class="ib" data-calnav="-1" aria-label="Mois précédent">‹</button><h3>' + cap(FR_MONTH.format(m0)) + '</h3><button class="ib" data-calnav="1" aria-label="Mois suivant">›</button></div>' +
       '<div class="cal-grid"><span class="cal-w">L</span><span class="cal-w">M</span><span class="cal-w">M</span><span class="cal-w">J</span><span class="cal-w">V</span><span class="cal-w">S</span><span class="cal-w sun">D</span>' + grid + '</div>' + (grid.includes(' ind"') ? '<p class="cal-leg"><i></i>Indulgence plénière possible (voir la messe du jour)</p>' : '') +
-      sel + '</section>' +
+      sel + '</section>' + findMassHTML() +
       '<section class="part"><div class="ph"><h3>Dimanches et grandes fêtes du mois</h3></div><ul class="upc cal-list">' + list + '</ul></section>';
   }
+
+  // « Trouver une messe » : ouvre l'annuaire Latin Mass Directory (messes selon le missel de 1962 approuvées par l'évêque).
+  // Leurs conditions interdisent de recopier leurs données : on n'affiche rien d'eux dans l'app, on ouvre leur site.
+  const LMD = 'https://www.latinmassdir.org/';
+  function findMassHTML() {
+    return '<section class="part findmass" data-toc="Trouver une messe"><div class="ph"><h3>Trouver une messe</h3></div>' +
+      '<p class="fm-intro">Les messes selon le missel de 1962 près de chez vous, dans le monde entier.</p>' +
+      '<button class="btn primary fm-near" type="button" data-fm-near="1"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>Autour de moi</button>' +
+      '<form class="fm-form" data-fm-form="1"><input type="search" name="q" placeholder="Ville, code postal ou église…" aria-label="Ville, code postal ou église" enterkeyhint="search"><button class="btn" type="submit">Chercher</button></form>' +
+      '<p class="fm-msg" role="status"></p>' +
+      '<p class="fm-src">Annuaire <b>Latin Mass Directory</b> (latinmassdir.org) : messes célébrées avec l’accord de l’évêque. S’ouvre dans votre navigateur.</p></section>';
+  }
+  function openLMD(params) { window.open(LMD + '?' + new URLSearchParams(Object.assign({ radius: '20mi' }, params)), '_blank', 'noopener'); }
+  document.addEventListener('submit', e => {
+    if (!e.target.matches('[data-fm-form]')) return;
+    e.preventDefault();
+    const q = (e.target.q.value || '').trim(); if (!q) { e.target.q.focus(); return; }
+    openLMD({ church_search: q });
+  });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-fm-near]'); if (!b) return;
+    const msg = b.parentNode.querySelector('.fm-msg');
+    if (!navigator.geolocation) { msg.textContent = 'Position indisponible : tapez une ville.'; return; }
+    msg.textContent = 'Recherche de votre position…';
+    navigator.geolocation.getCurrentPosition(pos => {
+      msg.textContent = '';
+      openLMD({ church_search: 'Autour de moi', lat: pos.coords.latitude.toFixed(4), lng: pos.coords.longitude.toFixed(4) });
+    }, () => { msg.textContent = 'Position refusée ou introuvable : tapez une ville ci-dessous.'; }, { timeout: 10000, maximumAge: 600000 });
+  });
 
   // textes de l'ordinaire tirés de l'Ordo (latin + langue choisie, même paragraphe)
   function ordText(kind) {
@@ -2030,6 +2059,7 @@
         <li><b>Aucune donnée personnelle n’est collectée</b> par ${nom} : pas de compte, pas de publicité, pas de statistiques de fréquentation, pas de traceur.</li>
         <li>Vos réglages, vos cantiques ajoutés (« Mes cantiques ») et votre fond d’écran sont enregistrés <b>uniquement sur votre appareil</b> (stockage local du navigateur ou de l’application). Ils ne sont jamais envoyés. Vous pouvez les effacer à tout moment en supprimant les données de l’application.</li>
         <li><b>Signaler un bug</b> : rien n’est envoyé automatiquement. Si vous choisissez d’envoyer un rapport, il contient votre message et des informations techniques (version, section et date affichées, langue, thème, taille d’écran, modèle d’appareil). Il est transmis par votre messagerie ou par GitHub, selon votre choix, et sert seulement à corriger le problème.</li>
+        <li>« Trouver une messe » : l’application n’enregistre ni n’envoie votre position. Seulement si vous appuyez sur « Autour de moi », le téléphone vous demande l’autorisation, puis votre position approximative (latitude et longitude) est placée dans l’adresse du site Latin Mass Directory (latinmassdir.org), qui s’ouvre dans votre navigateur ; si vous tapez une ville, seul ce mot est transmis. Ce site applique sa propre politique de confidentialité.</li>
         <li>Lors du premier chargement de la version web, l’hébergeur (GitHub) peut enregistrer des données techniques de connexion (adresse IP, date) dans ses journaux, selon sa propre politique de confidentialité.</li>
         <li>Conformément au RGPD, vous disposez d’un droit d’accès, de rectification et d’effacement. Pour l’exercer : ${v(EDITEUR.email)}. Vous pouvez aussi saisir la CNIL (cnil.fr).</li>
       </ul></section>
