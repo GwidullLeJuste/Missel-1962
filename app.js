@@ -2130,12 +2130,17 @@
         takeSnap(from);
         const ghost = swLayer(SNAP[from], top, g.dx);
         reset(); S.swipeAnim = true; S.swipeDir = dir; setSect(SECTS_SEQ[g.target]); S.swipeDir = 0; S.swipeAnim = false;
+        // la nouvelle page s'ouvre toujours en haut : Safari (iPhone) ignore parfois le retour en haut demandé pendant un geste,
+        // on le redemande donc juste après, puis à la fin de l'animation
+        const toTop = () => { if (window.scrollY || document.documentElement.scrollTop || document.body.scrollTop) { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; } };
+        toTop();
         const start = dir > 0 ? w + g.dx : -w + g.dx, ms = Math.round(Math.min(320, Math.max(180, (w - Math.abs(g.dx)) / Math.max(v, 1.2))));
         css('transition', 'none'); css('transform', 'translateX(' + start + 'px)'); pageEls().forEach(el => void el.offsetWidth);
         if (g.prev) g.prev.remove(); // la vraie page prend la place de l'aperçu, au même endroit
         const ease = 'transform ' + ms + 'ms cubic-bezier(.2,.8,.25,1)';
-        requestAnimationFrame(() => { ghost.move(dir > 0 ? -w : w, ease); css('transition', ease); css('transform', 'translateX(0)'); });
-        setTimeout(() => { ghost.remove(); reset(); }, ms + 60);
+        requestAnimationFrame(() => { toTop(); ghost.move(dir > 0 ? -w : w, ease); css('transition', ease); css('transform', 'translateX(0)'); });
+        setTimeout(() => { toTop(); ghost.remove(); reset(); toTop(); }, ms + 60);
+        setTimeout(toTop, ms + 300);
       } else {
         css('transition', 'transform .45s var(--bounce)');
         css('transform', 'translateX(0)');
