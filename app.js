@@ -1117,7 +1117,7 @@
     return topCard + '<section class="part calendar" data-toc="Calendrier">' +
       '<div class="cal-head"><button class="ib" data-calnav="-1" aria-label="Mois précédent">‹</button><h3>' + cap(FR_MONTH.format(m0)) + '</h3><button class="ib" data-calnav="1" aria-label="Mois suivant">›</button></div>' +
       '<div class="cal-grid"><span class="cal-w">L</span><span class="cal-w">M</span><span class="cal-w">M</span><span class="cal-w">J</span><span class="cal-w">V</span><span class="cal-w">S</span><span class="cal-w sun">D</span>' + grid + '</div>' + (grid.includes(' ind"') ? '<p class="cal-leg"><i></i>Indulgence plénière possible (voir la messe du jour)</p>' : '') +
-      '</section>' + findMassHTML() +
+      '</section>' +
       '<section class="part"><div class="ph"><h3>Dimanches et grandes fêtes du mois</h3></div><ul class="upc cal-list">' + list + '</ul></section>';
   }
 
@@ -1134,27 +1134,42 @@
   }
   // l'annuaire s'affiche dans une fenêtre de l'app (leur site tel quel, rien n'est copié)
   function openLMD(params) { openWebView(LMD + '?' + new URLSearchParams(Object.assign({ radius: '20mi' }, params))); }
-  function openWebView(url) {
+  // fenêtre « Trouver une messe » : d'abord la recherche (formulaire), puis l'annuaire affiché dedans
+  function ensureWV() {
     let w = $('#webview');
-    if (!w) {
-      w = document.createElement('section'); w.id = 'webview'; w.className = 'webview'; w.setAttribute('aria-label', 'Trouver une messe');
-      w.innerHTML = '<div class="wv-bar"><button class="wv-back" type="button" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button>' +
-        '<h2>Trouver une messe</h2><a class="wv-ext" target="_blank" rel="noopener" aria-label="Ouvrir dans le navigateur" title="Ouvrir dans le navigateur"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></div>' +
-        '<div class="wv-load" role="status">Chargement de l’annuaire…</div>' +
-        '<p class="wv-src">Annuaire Latin Mass Directory (latinmassdir.org) — site indépendant de l’application.</p>';
-      document.body.appendChild(w);
-      w.querySelector('.wv-back').addEventListener('click', () => closeWebView());
-    }
-    w.classList.remove('loaded');
-    w.querySelector('.wv-ext').href = url;
+    if (w) return w;
+    w = document.createElement('section'); w.id = 'webview'; w.className = 'webview'; w.hidden = true; w.setAttribute('aria-label', 'Trouver une messe');
+    w.innerHTML = '<div class="wv-bar"><button class="wv-back" type="button" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button>' +
+      '<h2>Trouver une messe</h2><a class="wv-ext" target="_blank" rel="noopener" aria-label="Ouvrir dans le navigateur" title="Ouvrir dans le navigateur"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></div>' +
+      '<div class="wv-form"></div><div class="wv-load" role="status">Chargement de l’annuaire…</div>' +
+      '<p class="wv-src">Annuaire Latin Mass Directory (latinmassdir.org) — site indépendant de l’application.</p>';
+    document.body.appendChild(w);
+    w.querySelector('.wv-back').addEventListener('click', () => closeWebView());
+    return w;
+  }
+  function showWV(w) {
+    if (!w.hidden) return;
+    w.hidden = false; document.body.classList.add('wv-open');
+    try { history.pushState({ wv: 1 }, ''); } catch (e) {}
+  }
+  function openFinder() {
+    const w = ensureWV(); const f = w.querySelector('iframe'); if (f) f.remove();
+    w.classList.add('form'); w.classList.remove('loaded');
+    w.querySelector('.wv-ext').hidden = true;
+    w.querySelector('.wv-form').innerHTML = findMassHTML();
+    showWV(w);
+  }
+  function openWebView(url) {
+    const w = ensureWV();
+    w.classList.remove('loaded', 'form'); w.querySelector('.wv-form').innerHTML = '';
+    const ext = w.querySelector('.wv-ext'); ext.hidden = false; ext.href = url;
     // nouvelle fenêtre à chaque fois : changer l'adresse d'une fenêtre existante ajouterait des pas à l'historique du téléphone
     const old = w.querySelector('iframe'); if (old) old.remove();
     const f = document.createElement('iframe');
     f.title = 'Latin Mass Directory'; f.setAttribute('allow', 'geolocation'); f.referrerPolicy = 'no-referrer'; f.src = url;
     f.addEventListener('load', () => w.classList.add('loaded'));
     w.insertBefore(f, w.querySelector('.wv-src'));
-    w.hidden = false; document.body.classList.add('wv-open');
-    try { history.pushState({ wv: 1 }, ''); } catch (e) {}
+    showWV(w);
   }
   function closeWebView(fromPop) {
     const w = $('#webview'); if (!w || w.hidden) return;
@@ -1774,7 +1789,7 @@
     prieres: { t: 'Prières', h: 'Prières usuelles', p: 'Bientôt ici : les prières usuelles, et les prières avant et après la communion.', icon: '<path d="M12 2.8c1.7 2 1.7 3.6 0 4.7-1.7-1.1-1.7-2.7 0-4.7zM12 7.5V10"/><rect x="8.5" y="10" width="7" height="11" rx="1.5"/><path d="M6 21h12"/>' },
   };
   // les blocs de la page qui glissent ensemble (carte du jour, Partitions/Texte, contenu)
-  const slideEls = () => [document.querySelector('.top'), $('#day'), document.querySelector('.modebar'), $('#view')].filter(Boolean);
+  const slideEls = () => [document.querySelector('.top'), $('#day'), $('#view')].filter(Boolean);
   function animView(dir) {
     const c = dir > 0 ? 'vin-r' : dir < 0 ? 'vin-l' : 'vin';
     slideEls().forEach(v => { v.classList.remove('vin', 'vin-r', 'vin-l'); void v.offsetWidth; v.classList.add(c); });
@@ -2298,6 +2313,7 @@
   window.addEventListener('popstate', () => { if (!$('#settings').hidden) closeSettings(true); });
   $('#gear').onclick = () => openSettings();
   // bouton Calendrier (en haut, sur toutes les pages) : ouvre le calendrier de la messe
+  $('#findBtn').onclick = () => openFinder();
   $('#calBtn').onclick = () => {
     S.calSel = new Date(S.date); S.calMonth = null; S.view = 'avenir';
     if (S.sect !== 'messe') setSect('messe'); else { animView(); showView(); }
