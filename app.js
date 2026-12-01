@@ -1348,16 +1348,13 @@
   // Leurs conditions interdisent de recopier leurs données : on n'affiche rien d'eux dans l'app, on ouvre leur site.
   const LMD = 'https://www.latinmassdir.org/';
   function findMassHTML() {
-    return '<section class="part findmass" data-toc="Trouver une messe"><div class="ph"><h3>Annuaire mondial (site internet)</h3></div>' +
-      '<p class="fm-intro">Toutes les messes selon le missel de 1962 dans le monde, sur le site Latin Mass Directory.</p>' +
-      '<div class="fm-opt"><span>Institut</span><div class="seg fm-com" role="group" aria-label="Institut">' + FM_COM.map(([v, l]) => '<button type="button" data-fm-com="' + v + '" aria-pressed="' + (fmCom() === v) + '">' + l + '</button>').join('') + '</div></div>' +
-      '<div class="fm-opt"><span>Affichage</span><div class="seg fm-view" role="group" aria-label="Affichage">' + [['list', 'Liste'], ['map', 'Carte']].map(([v, l]) => '<button type="button" data-fm-view="' + v + '" aria-pressed="' + (fmView() === v) + '">' + l + '</button>').join('') + '</div></div>' +
-      '<button class="btn primary fm-near" type="button" data-fm-near="1"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>Autour de moi</button>' +
-      '<form class="fm-form" data-fm-form="1"><input type="search" name="q" placeholder="Ville, code postal ou église…" aria-label="Ville, code postal ou église" enterkeyhint="search"><button class="btn" type="submit">Chercher</button></form>' +
-      '<p class="fm-msg" role="status"></p>' +
-      '<a class="btn fm-site" href="' + LMD + '" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Ouvrir le site de l’annuaire</a>' +
-      '<p class="fm-src">Annuaire <b>Latin Mass Directory</b> (latinmassdir.org) : messes célébrées avec l’accord de l’évêque. Les résultats s’ouvrent dans votre navigateur.</p></section>';
+    // un seul bouton (choix de Ludwig) : ouvre l'annuaire mondial dans le navigateur
+    return '<section class="part mylieux lmdbox"><a class="ml-add lmd-link" href="' + LMD + '" target="_blank" rel="noopener">' +
+      '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>' +
+      'Chercher dans le monde entier</a>' +
+      '<p class="fm-src">Ouvre le site <b>Latin Mass Directory</b> (latinmassdir.org) dans votre navigateur : l’annuaire mondial des messes selon le missel de 1962, célébrées avec l’accord de l’évêque.</p></section>';
   }
+
   // l'annuaire s'affiche dans une fenêtre de l'app (leur site tel quel, rien n'est copié)
   // filtres de l'annuaire : un institut à la fois (valeurs de leur filtre « communities ») ; liste ou carte
   const FM_COM = [['', 'Tous'], ['institutum-christi-regis-summi-sacerdotis', 'ICRSP'], ['fraternity-of-saint-peter', 'FSSP'], ['institutum-a-bono-pastore', 'IBP']];
