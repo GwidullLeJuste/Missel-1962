@@ -1791,7 +1791,7 @@
     const reset = () => { css('transition', 'none'); css('transform', ''); css('opacity', ''); slideEls().forEach(el => void el.offsetWidth); css('transition', ''); };
     document.addEventListener('pointerdown', e => {
       if (e.pointerType !== 'touch') return;
-      if (e.target.closest('input, select, textarea, .poly-v, .ddlist, .player, dialog, .spage, .cal-grid, .top, .tabs, .tocside')) return;
+      if (document.body.classList.contains('wv-open') || e.target.closest('input, select, textarea, .poly-v, .ddlist, .player, dialog, .spage, .top, .tabs, .tocside, .webview')) return;
       sw = { x: e.clientX, y: e.clientY, t: performance.now(), dx: 0, mode: null, id: e.pointerId };
     }, { passive: true });
     window.addEventListener('pointermove', e => {

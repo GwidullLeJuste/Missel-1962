@@ -426,6 +426,8 @@ body:not(.classic) .wv-bar, body:not(.classic) .wv-src { background: var(--glass
 .btn.primary { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
 
 /* barre de navigation flottante en bas (pilule) */
+/* rien ne doit dépasser sur les côtés (animation de glissement) : sinon le téléphone élargit la page un instant et tout saute */
+html, body { overflow-x: clip; }
 .tabs { position: fixed; z-index: 24; left: 50%; transform: translateX(-50%); bottom: calc(var(--pl-h, 0px) + max(14px, env(safe-area-inset-bottom, 0px))); width: min(calc(100% - 24px), 460px); margin: 0 !important; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 6px; border-radius: 999px; background: color-mix(in srgb, var(--sheet) 86%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); border: 1px solid var(--line); box-shadow: 0 10px 34px rgba(0,0,0,.16), 0 2px 6px rgba(0,0,0,.06); transition: bottom .2s; }
 .tabs { transition: bottom .2s, transform .28s ease, opacity .2s; }
 .tabs.hide { transform: translate(-50%, calc(100% + 40px)); opacity: 0; pointer-events: none; }
@@ -1087,9 +1089,9 @@ body.classic .wprow, body.classic .wpnote { opacity: .5; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=d31adf021c"></script>
-<script src="./calendar.js?v=d31adf021c"></script>
-<script src="./app.js?v=d31adf021c"></script>
+<script src="./exsurge.min.js?v=542519a460"></script>
+<script src="./calendar.js?v=542519a460"></script>
+<script src="./app.js?v=542519a460"></script>
 
 <script>
 if ('serviceWorker' in navigator) {
