@@ -4,7 +4,7 @@ import sys, glob, os
 from PIL import Image, ImageDraw
 src = sys.argv[1]; out = sys.argv[2] if len(sys.argv) > 2 else src
 ORDER = ['telephone-portrait', 'telephone-paysage', 'tablette-portrait', 'tablette-paysage', 'clapet-petit-ecran', 'clapet-ouvert', 'clapet-mi-plie',
-         'fold-petit-ecran', 'fold-ouvert', 'fold-livre', 'fold-mi-plie', 'passeport-petit-ecran', 'passeport-ouvert', 'passeport-livre', 'passeport-mi-plie']
+         'fold-petit-ecran', 'fold-ouvert', 'fold-livre', 'fold-mi-plie', 'passeport-petit-ecran', 'passeport-ouvert', 'passeport-livre', 'passeport-mi-plie', 'passeport-tente']
 versions = sorted({os.path.basename(f).split('-', 0)[0] and '-'.join(os.path.basename(f)[:-4].split('-')[-2:]) for f in glob.glob(os.path.join(src, '*.png'))})
 H = 520
 for v in versions:

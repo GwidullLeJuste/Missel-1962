@@ -28,16 +28,18 @@ const FORMATS = [
   ['passeport-ouvert', 841, 701, true],
   ['passeport-livre', 841, 701, true, V2(841, 701)],
   ['passeport-mi-plie', 701, 841, true, H2(701, 841)],
+  ['passeport-tente', 720, 540, true, null, 'folded'], // plié en A (mode tente), un seul écran, en paysage
 ];
 const VERSIONS = QUICK ? [['dark', 'glass'], ['light', 'classic']] : [['light', 'glass'], ['dark', 'glass'], ['light', 'classic'], ['dark', 'classic']];
 (async () => {
   const b = await chromium.launch(); let bad = 0;
-  for (const [name, w, h, mob, segs] of FORMATS) for (const [scheme, style] of VERSIONS) {
+  for (const [name, w, h, mob, segs, posture] of FORMATS) for (const [scheme, style] of VERSIONS) {
     const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: mob, hasTouch: true, colorScheme: scheme, locale: 'fr-FR', serviceWorkers: 'block' });
-    await c.addInitScript(([segs, style]) => {
+    await c.addInitScript(([segs, style, posture]) => {
       try { localStorage.setItem('missel-guide', '1'); localStorage.setItem('missel-tour', '1'); localStorage.setItem('missel-news', 'zzzz'); localStorage.setItem('missel-style', style); } catch (e) {}
+      if (posture) try { Object.defineProperty(navigator, 'devicePosture', { value: { type: posture, addEventListener() {} }, configurable: true }); } catch (e) {}
       if (segs) try { Object.defineProperty(window, 'viewport', { value: { segments: segs }, configurable: true }); } catch (e) { window.viewport = { segments: segs }; }
-    }, [segs || null, style]);
+    }, [segs || null, style, posture || null]);
     const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto(URL, { waitUntil: 'networkidle' }); await p.waitForTimeout(1200);
     await p.evaluate(() => { if (window.tourAbort) window.tourAbort(); }); // pas de bulles de visite sur les captures

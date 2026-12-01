@@ -2694,7 +2694,8 @@
         else top = r.y > H / 2 ? 8 : H - ch - 8;
       }
     }
-    if (!r && top + ch > H - 8) top = H - ch - 8;
+    // la bulle reste toujours entière dans l'écran (sur un écran très bas, elle défile à l'intérieur)
+    const chNow = card.offsetHeight; top = Math.max(8, Math.min(top, H - chNow - 8));
     card.style.left = left + 'px';
     card.style.top = Math.round(top) + 'px';
   }
@@ -2932,7 +2933,9 @@
           root.style.setProperty('--seg-bot-top', b.top + 'px');
           root.style.setProperty('--seg-bot-h', b.height + 'px');
         }
-      } else if (posture === 'folded' && innerWidth > innerHeight) {
+      } else if (false && posture === 'folded' && innerWidth > innerHeight) {
+        // désactivé : sans les deux écrans (segments), « plié » peut aussi être le mode tente (en A, un seul écran utilisé) ;
+        // on garde alors l'affichage paysage normal plutôt que de couper l'écran en deux
         // pliure signalée sans segments : on suppose la charnière au milieu
         mode = 'tabletop';
         root.style.setProperty('--seg-top-h', Math.round(innerHeight / 2) + 'px');
