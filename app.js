@@ -1204,23 +1204,83 @@
     return '<section class="part mylieux offlieux"><div class="ph"><h3>Lieux de messe</h3></div>' +
       '<p class="ol-note">Messes selon le missel de 1962 vérifiées auprès des paroisses. Horaires indicatifs : vérifiez-les auprès de la paroisse avant de vous déplacer.</p>' +
       (all.length ? '<div class="fm-opt"><span>Institut</span><div class="seg fm-com" role="group" aria-label="Filtrer les lieux">' + [['', 'Tous']].concat(LIEU_I.map(v => [v, v])).filter(([v]) => !v || all.some(x => x.i === v)).map(([v, l]) => '<button type="button" data-off-f="' + v + '" aria-pressed="' + (f === v) + '">' + l + '</button>').join('') + '</div></div>' +
-        '<button type="button" class="btn primary fm-near ol-sort" data-off-near="1">' + (myPos ? 'Trié par distance ✓' : 'Trier autour de moi') + '</button><p class="fm-msg ol-msg" role="status"></p>' : '') +
-      (list.length ? list.map(([x, i, d]) => '<div class="ml-item"><div class="ml-top"><p class="ml-n">' + esc(x.n) + '</p><span class="ml-i">' + esc(x.i) + '</span></div>' +
+        (myPos ? '<p class="ol-near">Triés par distance' + (myPos.label ? ' depuis ' + esc(myPos.label) : ' autour de vous') + '</p>' : '') : '') +
+      (list.length ? list.map(([x, i, d]) => '<div class="ml-item" id="off-' + i + '"><div class="ml-top"><p class="ml-n">' + esc(x.n) + '</p><span class="ml-i">' + esc(x.i) + '</span></div>' +
         '<p class="ml-a">' + esc(x.a) + (d !== undefined && fmtD(d) ? ' · <span class="ml-d">' + fmtD(d) + '</span>' : '') + '</p>' + (x.h ? '<p class="ml-h">' + esc(x.h) + '</p>' : '') +
         '<p class="ml-src">Source : ' + esc(x.src || 'paroisse') + (x.verif ? ' · vérifié le ' + fmtV(x.verif) : '') + '</p>' +
-        '<div class="ml-btns">' + mapLinks(x.a) + '<button type="button" data-off-mine="' + i + '">＋ Mes lieux</button><button type="button" data-off-err="' + i + '">Signaler une erreur</button></div></div>').join('')
+        '<div class="ml-btns">' + (x.lat != null ? '<button type="button" data-off-show="' + i + '">Sur la carte</button>' : '') + mapLinks(x.a) + '<button type="button" data-off-mine="' + i + '">＋ Mes lieux</button><button type="button" data-off-err="' + i + '">Signaler une erreur</button></div></div>').join('')
         : '<p class="ml-empty">' + (all.length ? 'Aucun lieu pour cet institut.' : 'La liste est en cours de constitution. Proposez les lieux que vous connaissez !') + '</p>') +
       '<button type="button" class="ml-add ol-prop" data-prop-new="1">+ Proposer un lieu de messe</button></section>';
   }
-  function refreshOff() { const box = document.querySelector('.wv-form .offlieux'); if (box) box.outerHTML = offHTML(); }
+  function refreshOff() { const box = document.querySelector('.wv-form .offlieux'); if (box) box.outerHTML = offHTML(); drawMarkers(); }
+  // ------------------------------------------------------------------ carte (Leaflet, BSD ; fond Plan IGN, Licence Ouverte)
+  const INST_COL = { ICRSP: '#1d3f8f', FSSP: '#8e1b1b', IBP: '#2f6b45', 'Diocèse': '#b8860b', Autre: '#6b665e' };
+  let lmap = null, lmarks = null, lme = null, leafletP = null;
+  function loadLeaflet() {
+    if (window.L) return Promise.resolve();
+    return leafletP || (leafletP = new Promise((ok, ko) => {
+      const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'lib/leaflet.css'; document.head.appendChild(c);
+      const sc = document.createElement('script'); sc.src = 'lib/leaflet.js'; sc.onload = ok; sc.onerror = () => { leafletP = null; ko(); }; document.head.appendChild(sc);
+    }));
+  }
+  function initMap() {
+    const el = $('#lmap'); if (!el || !window.L) return;
+    if (lmap) { lmap.remove(); lmap = null; }
+    lmap = L.map(el, { zoomControl: true, attributionControl: true }).setView([46.6, 2.4], 5);
+    L.tileLayer('https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/png&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}',
+      { maxZoom: 19, attribution: '© <a href="https://www.ign.fr" target="_blank" rel="noopener">IGN</a> – Plan IGN' }).addTo(lmap);
+    lmarks = L.layerGroup().addTo(lmap);
+    drawMarkers(true);
+    setTimeout(() => lmap && lmap.invalidateSize(), 300);
+  }
+  function drawMarkers(fit) {
+    if (!lmap || !lmarks) return;
+    lmarks.clearLayers(); if (lme) { lme.remove(); lme = null; }
+    const f = store('missel-off-f') || '', pts = [];
+    (offLieux || []).forEach((x, i) => {
+      if (x.lat == null || (f && x.i !== f)) return;
+      const m = L.circleMarker([x.lat, x.lng], { radius: 9, color: '#fff', weight: 2, fillColor: INST_COL[x.i] || '#6b665e', fillOpacity: 1 })
+        .bindPopup('<b>' + esc(x.n) + '</b><br><span class="lp-i">' + esc(x.i) + '</span><br>' + esc(x.h || '').replace(/\n/g, '<br>') + '<br><a href="#off-' + i + '" data-off-card="' + i + '">Voir la fiche</a>');
+      m.addTo(lmarks); pts.push([x.lat, x.lng]);
+    });
+    if (myPos) { lme = L.circleMarker([myPos.lat, myPos.lng], { radius: 7, color: '#fff', weight: 3, fillColor: '#2a7de1', fillOpacity: 1 }).addTo(lmap); }
+    if (myPos) lmap.setView([myPos.lat, myPos.lng], 11);
+    else if (fit && pts.length) lmap.fitBounds(pts, { padding: [30, 30], maxZoom: 12 });
+  }
+  document.addEventListener('click', e => {
+    const c = e.target.closest('[data-off-card], [data-off-show]'); if (!c) return;
+    e.preventDefault();
+    if (c.dataset.offShow !== undefined) {
+      const x = offLieux[+c.dataset.offShow]; if (!lmap) return;
+      document.querySelector('.wv-form').scrollTo({ top: 0, behavior: 'smooth' });
+      lmap.setView([x.lat, x.lng], 15);
+      lmarks.eachLayer(m => { const ll = m.getLatLng(); if (ll.lat === x.lat && ll.lng === x.lng) m.openPopup(); });
+      return;
+    }
+    const card = document.getElementById('off-' + c.dataset.offCard); if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+  // recherche d'une ville : géocodage Géoplateforme (Base Adresse Nationale, Licence Ouverte) ; seul le mot tapé est envoyé
+  document.addEventListener('submit', async e => {
+    if (!e.target.matches('[data-lmap-search]')) return;
+    e.preventDefault();
+    const q = (e.target.q.value || '').trim(), msg = document.querySelector('.ol-msg'); if (!q) return;
+    msg.textContent = 'Recherche…';
+    try {
+      const r = await fetch('https://data.geopf.fr/geocodage/search?' + new URLSearchParams({ q, limit: 1, type: 'municipality' }));
+      const f = (await r.json()).features[0];
+      if (!f) { msg.textContent = 'Ville introuvable.'; return; }
+      myPos = { lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0], label: f.properties.city || f.properties.label };
+      msg.textContent = ''; refreshOff();
+    } catch (err) { msg.textContent = 'Recherche impossible sans connexion.'; }
+  });
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-off-f], [data-off-near], [data-off-mine], [data-off-err], [data-prop-new]'); if (!t) return;
     if (t.dataset.offF !== undefined) { store('missel-off-f', t.dataset.offF); refreshOff(); return; }
     if (t.dataset.offNear) {
-      const msg = t.parentNode.querySelector('.ol-msg');
+      const msg = document.querySelector('.ol-msg');
       if (!navigator.geolocation) { msg.textContent = 'Position indisponible sur cet appareil.'; return; }
       msg.textContent = 'Recherche de votre position…';
-      navigator.geolocation.getCurrentPosition(p => { myPos = { lat: p.coords.latitude, lng: p.coords.longitude }; refreshOff(); },
+      navigator.geolocation.getCurrentPosition(p => { myPos = { lat: p.coords.latitude, lng: p.coords.longitude }; msg.textContent = ''; refreshOff(); },
         err => { msg.textContent = err && err.code === 1 ? 'Localisation refusée : autorisez-la dans les réglages du téléphone.' : 'Position introuvable.'; }, { timeout: 15000, maximumAge: 600000 });
       return;
     }
@@ -1353,9 +1413,12 @@
     const w = ensureWV(); const f = w.querySelector('iframe'); if (f) f.remove();
     w.classList.add('form'); w.classList.remove('loaded');
     w.querySelector('.wv-ext').hidden = true;
-    w.querySelector('.wv-form').innerHTML = offHTML() + lieuxHTML() + findMassHTML();
+    w.querySelector('.wv-form').innerHTML = '<div class="lmapbox"><div id="lmap" class="lmap" role="region" aria-label="Carte des lieux de messe"></div>' +
+      '<form class="lmap-search" data-lmap-search="1"><input type="search" name="q" placeholder="Ville ou code postal…" aria-label="Ville ou code postal" enterkeyhint="search"><button class="btn" type="submit">OK</button>' +
+      '<button class="btn primary lmap-me" type="button" data-off-near="1" aria-label="Autour de moi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg></button></form>' +
+      '<p class="fm-msg ol-msg" role="status"></p></div>' + offHTML() + lieuxHTML() + findMassHTML();
     showWV(w);
-    loadOffLieux().then(refreshOff);
+    Promise.all([loadOffLieux(), loadLeaflet()]).then(() => { refreshOff(); initMap(); }).catch(() => { refreshOff(); const m = $('#lmap'); if (m) m.innerHTML = '<p class="lmap-off">Carte indisponible hors connexion.</p>'; });
   }
   function openWebView(url) {
     const w = ensureWV();
@@ -2327,6 +2390,7 @@
         <li><b>Aucune donnée personnelle n’est collectée</b> par ${nom} : pas de compte, pas de publicité, pas de statistiques de fréquentation, pas de traceur.</li>
         <li>Vos réglages, vos cantiques ajoutés (« Mes cantiques »), vos lieux de messe (« Mes lieux de messe ») et votre fond d’écran sont enregistrés <b>uniquement sur votre appareil</b> (stockage local du navigateur ou de l’application). Ils ne sont jamais envoyés. Vous pouvez les effacer à tout moment en supprimant les données de l’application.</li>
         <li><b>Proposer un lieu de messe</b> : aucune donnée personnelle n’est demandée ; rien n’est envoyé sans votre accord. <b>Trier autour de moi</b> : votre position sert seulement à calculer les distances sur votre téléphone.</li>
+        <li>La carte des lieux de messe est chargée depuis les serveurs de l’IGN (Géoplateforme) ; si vous cherchez une ville, seul le nom tapé leur est envoyé pour trouver sa position.</li>
         <li><b>Signaler un bug</b> et <b>Proposer une idée</b> : rien n’est envoyé automatiquement. Si vous choisissez d’envoyer un rapport, il contient votre message et des informations techniques (version, section et date affichées, langue, thème, taille d’écran, modèle d’appareil). Il est transmis par votre messagerie ou par GitHub, selon votre choix, et sert seulement à corriger le problème.</li>
         <li>« Trouver une messe » : l’application n’enregistre ni n’envoie votre position. Seulement si vous appuyez sur « Autour de moi », le téléphone vous demande l’autorisation, puis votre position approximative (latitude et longitude) est placée dans l’adresse du site Latin Mass Directory (latinmassdir.org), qui s’ouvre dans votre navigateur ; si vous tapez une ville, seul ce mot est transmis. Ce site applique sa propre politique de confidentialité.</li>
         <li>Lors du premier chargement de la version web, l’hébergeur (GitHub) peut enregistrer des données techniques de connexion (adresse IP, date) dans ses journaux, selon sa propre politique de confidentialité.</li>
@@ -2336,7 +2400,7 @@
         <li>La liste des lieux de messe est constituée par l’éditeur à partir d’informations vérifiées auprès des paroisses et des propositions des utilisateurs. Elle ne reprend pas la liste d’un autre site.</li>
         <li>En proposant un lieu, vous certifiez connaître ce lieu vous-même ou tenir l’information de la paroisse, et vous acceptez sa publication gratuite dans l’application. Aucune donnée personnelle n’est demandée.</li>
         <li>Les horaires sont indicatifs : ils peuvent changer. Vérifiez-les auprès de la paroisse. Pour signaler une erreur : bouton « Signaler une erreur » sous chaque lieu.</li>
-        <li>Positions des adresses : Base Adresse Nationale, service de géocodage de la Géoplateforme (IGN), Licence Ouverte Etalab 2.0.</li>
+        <li>Positions des adresses et recherche de ville : Base Adresse Nationale, service de géocodage de la Géoplateforme (IGN), Licence Ouverte Etalab 2.0. Carte : Plan IGN (Licence Ouverte), bibliothèque Leaflet (licence BSD).</li>
       </ul></section>
     <section><h3>Cookies</h3><p>L’application n’utilise aucun cookie.</p></section>
     <section><h3>Propriété intellectuelle et licences</h3>

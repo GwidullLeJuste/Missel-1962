@@ -413,6 +413,18 @@ body:not(.classic) .mylieux .ml-item, body:not(.classic) .mylieux .ml-btns :is(a
 .lieu-del { color: #b0201f; }
 .prop-ok { display: flex !important; gap: 10px; align-items: flex-start; font-family: var(--serif) !important; font-size: 15px !important; letter-spacing: 0 !important; color: var(--ink) !important; }
 .prop-ok input { width: 20px; height: 20px; margin-top: 2px; flex: none; accent-color: var(--acc); }
+.lmapbox { margin: 0 0 12px; }
+.lmap { height: min(46vh, 380px); border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: #e9e4da; z-index: 0; }
+.lmap-off { padding: 40px 16px; text-align: center; color: var(--ink-soft); }
+.lmap-search { display: flex; gap: 8px; margin-top: 10px; }
+.lmap-search input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--sheet); color: var(--ink); }
+.lmap-search .btn { border-radius: 999px; font-family: var(--caps); padding: 9px 14px; }
+.lmap-me { display: inline-flex; align-items: center; justify-content: center; width: 44px; padding: 0 !important; border: 0; }
+.lmapbox .ol-msg { margin: 6px 4px 0; }
+.offlieux .ol-near { margin: 0 0 10px; font-family: var(--caps); font-size: 14px; letter-spacing: .03em; color: var(--acc); }
+.leaflet-popup-content { font: 15px/1.35 var(--serif); }
+.leaflet-popup-content .lp-i { font-family: var(--caps); font-size: 12px; color: #555; }
+body:not(.classic) .lmap-search input { background: var(--glass); border-color: var(--glass-edge); box-shadow: inset 0 1px 0 var(--glass-hi); }
 .offlieux .ol-note { color: var(--ink-soft); font-size: 15px; margin: 0 0 10px; }
 .offlieux .ol-sort { margin: 0 0 10px; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; padding: 10px 18px; font-family: var(--caps); font-size: 16px; letter-spacing: .03em; }
 .offlieux .ml-d { font-family: var(--caps); font-size: 13px; color: var(--ink-soft); white-space: nowrap; }

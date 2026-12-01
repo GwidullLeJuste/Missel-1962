@@ -78,6 +78,7 @@ core += ['data/' + f for f in data if re.match(r'^(calendar|chants|chants_lib|pr
 core += ['fonts/' + f for f in sorted(os.listdir(os.path.join(ROOT, 'fonts')))]
 core += ['pdf/' + f for f in sorted(os.listdir(os.path.join(ROOT, 'pdf')))]
 core += ['icons/maskable-512.png', 'icons/vitrail.svg', 'confidentialite.html', 'montre.html']
+core += ['lib/leaflet.js', 'lib/leaflet.css']
 vfiles = {}
 for f in data:
     m = re.match(r'^v_([a-z]+)_', f)
