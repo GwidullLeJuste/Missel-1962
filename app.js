@@ -1215,8 +1215,17 @@
   }
   function setHeadH() { document.documentElement.style.setProperty('--head-h', document.querySelector('.top').offsetHeight + 'px'); }
 
+  // couleur liturgique de toute la page (bandeau, boutons, lueurs du fond)
+  function setLit(c) {
+    const rs = document.documentElement.style;
+    rs.setProperty('--lit', 'var(--lit-' + c + ')');
+    rs.setProperty('--acc', 'var(--acc-' + c + ', var(--lit-' + c + '))');
+    rs.setProperty('--acc-soft', 'var(--soft-' + c + ')');
+  }
   function showView() {
     const v = S.view;
+    // « À venir » : la page prend la couleur du jour choisi dans le calendrier ; ailleurs, celle de la messe affichée
+    if (S.day) setLit(S.sect === 'messe' && v === 'avenir' && S.calSel ? Calendar1962.computeDay(S.calSel).color : S.day.color);
     document.querySelectorAll('.vseg button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === v)));
     document.body.dataset.view = v;
     if (S.sect === 'chants') { showChants(); return; }
@@ -1224,7 +1233,7 @@
     const ctx = S.ctx, day = S.day;
     if (!ctx) return;
     let body = '';
-    if (v === 'avenir') body = upcomingHTML();
+    if (v === 'avenir') { body = upcomingHTML(); setLit(Calendar1962.computeDay(S.calSel).color); }
     else if (ctx.special) body = '<section class="part" data-toc="' + T('liturgy') + '"><div class="ph"><h3>' + T('liturgy') + '</h3></div>' + pair((sec(ctx.m, 'Prelude') || {}).la, (sec(ctx.m, 'Prelude') || {}).fr) + '</section>';
     else if (v === 'messe') {
       if (sec(ctx.m, 'Prelude')) body += '<section class="part" data-toc="' + T('before') + '"><div class="ph"><h3>' + T('before') + '</h3></div><details class="more"><summary>Afficher la cérémonie</summary>' + pair(sec(ctx.m, 'Prelude').la, sec(ctx.m, 'Prelude').fr) + '</details></section>';
@@ -1243,10 +1252,7 @@
     const day = Calendar1962.computeDay(S.date);
     $('#datePick').value = iso(S.date);
     $('#dateLbl').textContent = cap(new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }).format(S.date).replace(/\./g, ''));
-    const rs = document.documentElement.style;
-    rs.setProperty('--lit', 'var(--lit-' + day.color + ')');
-    rs.setProperty('--acc', 'var(--acc-' + day.color + ', var(--lit-' + day.color + '))');
-    rs.setProperty('--acc-soft', 'var(--soft-' + day.color + ')');
+    setLit(day.color);
     const dIn = $('#day .day-in');
     dIn.innerHTML = '<div class="loading">Chargement de la messe…</div>';
     $('#view').innerHTML = '';
