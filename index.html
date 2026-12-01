@@ -195,7 +195,7 @@ body[data-sect="messe"] .secttl { display: block; }
 .mcform h2 { margin: 0; font-weight: 500; font-size: 22px; }
 .mcform label { display: grid; gap: 4px; font-family: var(--caps); font-size: 15px; letter-spacing: .03em; color: var(--ink-soft); }
 .mcform small { font-size: 13px; letter-spacing: 0; text-transform: none; }
-.mcform input, .mcform textarea { font: inherit; font-family: var(--serif); font-size: 17px; letter-spacing: 0; color: var(--ink); background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; width: 100%; box-sizing: border-box; resize: vertical; }
+.mcform input, .mcform textarea, .mcform select { font: inherit; font-family: var(--serif); font-size: 17px; letter-spacing: 0; color: var(--ink); background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; width: 100%; box-sizing: border-box; resize: vertical; }
 .mcform input:focus, .mcform textarea:focus { outline: 2px solid var(--acc); outline-offset: 1px; }
 .mcnote { margin: 0; font-size: 15px; color: var(--ink-soft); }
 .mcbtns { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
@@ -398,17 +398,29 @@ body.classic .upd-ic svg { width: 28px; height: 28px; }
 body.classic .upd-card h2 { font-size: 20px; }
 body.classic .upd-ok { border-radius: 10px; }
 .findmass .fm-intro { margin: 0 0 12px; }
-.findmass .fm-opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px; }
-.findmass .fm-opt > span { font-family: var(--caps); font-size: 14px; letter-spacing: .04em; color: var(--ink-soft); }
-.findmass .fm-opt .seg { border-radius: 999px; padding: 3px; gap: 3px; }
-.findmass .fm-opt .seg button { border-radius: 999px; padding: 6px 11px; }
-.findmass .fm-opt .seg button[aria-pressed="true"] { background: var(--acc); color: var(--acc-ink); }
+:is(.findmass, .mylieux) .fm-opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px; }
+:is(.findmass, .mylieux) .fm-opt > span { font-family: var(--caps); font-size: 14px; letter-spacing: .04em; color: var(--ink-soft); }
+:is(.findmass, .mylieux) .fm-opt .seg { border-radius: 999px; padding: 3px; gap: 3px; }
+:is(.findmass, .mylieux) .fm-opt .seg button { border-radius: 999px; padding: 6px 11px; }
+:is(.findmass, .mylieux) .fm-opt .seg button[aria-pressed="true"] { background: var(--acc); color: var(--acc-ink); }
 .findmass .fm-near { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 10px 18px; background: var(--acc); color: var(--acc-ink); border: 0; font-family: var(--caps); font-size: 16px; letter-spacing: .03em; }
 .findmass .fm-form { display: flex; gap: 8px; margin-top: 12px; }
 .findmass .fm-form input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--sheet); color: var(--ink); }
 .findmass .fm-form .btn { border-radius: 999px; font-family: var(--caps); font-size: 15px; letter-spacing: .03em; padding: 9px 16px; }
 .findmass .fm-msg { margin: 8px 0 0; color: var(--ink-soft); font-size: 15px; min-height: 0; }
 .findmass .fm-msg:empty { display: none; }
+.mylieux .ml-add { width: 100%; border: 1.5px dashed var(--acc); background: transparent; color: var(--acc); border-radius: 14px; padding: 12px; font-family: var(--caps); font-size: 16px; cursor: pointer; margin-top: 4px; }
+.mylieux .ml-empty { color: var(--ink-soft); margin: 4px 0 10px; }
+.mylieux .ml-item { border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin: 0 0 10px; background: var(--sheet); }
+.mylieux .ml-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.mylieux .ml-n { font-size: 19px; margin: 0; }
+.mylieux .ml-i { font-family: var(--caps); font-size: 13px; letter-spacing: .04em; color: var(--acc); white-space: nowrap; }
+.mylieux .ml-a { margin: 4px 0 0; color: var(--ink-soft); }
+.mylieux .ml-h { margin: 6px 0 0; white-space: pre-line; }
+.mylieux .ml-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.mylieux .ml-btns a, .mylieux .ml-btns button { border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 999px; padding: 6px 12px; font-family: var(--caps); font-size: 14px; text-decoration: none; cursor: pointer; }
+body:not(.classic) .mylieux .ml-item, body:not(.classic) .mylieux .ml-btns :is(a, button) { background: var(--glass); border-color: var(--glass-edge); box-shadow: inset 0 1px 0 var(--glass-hi); }
+.lieu-del { color: #b0201f; }
 .findmass .fm-site { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; border-radius: 999px; padding: 9px 16px; text-decoration: none; color: var(--ink); font-family: var(--caps); font-size: 15px; letter-spacing: .03em; }
 .findmass .fm-go { display: inline-flex; margin-top: 10px; border-radius: 999px; padding: 10px 18px; text-decoration: none; font-family: var(--caps); font-size: 16px; letter-spacing: .03em; }
 .findmass .fm-src { margin: 12px 0 0; color: var(--ink-soft); font-size: 14px; line-height: 1.4; }
@@ -934,6 +946,18 @@ body.classic .wprow, body.classic .wpnote { opacity: .5; }
     <div class="mcbtns"><button type="button" class="mccancel" id="mcCancel">Annuler</button><button type="submit" class="g-go">Enregistrer</button></div>
   </form>
 </dialog>
+<dialog class="mcdlg" id="lieuDlg" aria-labelledby="lieuTtl">
+  <form id="lieuForm" class="mcform">
+    <h2 id="lieuTtl">Nouveau lieu de messe</h2>
+    <label>Nom de l’église ou de la chapelle<input id="lieuN" required maxlength="120" autocomplete="off" placeholder="Ex. : Chapelle du Saint-Suaire"></label>
+    <label>Institut<select id="lieuI"><option value="ICRSP">ICRSP (Institut du Christ-Roi)</option><option value="FSSP">FSSP (Fraternité Saint-Pierre)</option><option value="IBP">IBP (Institut du Bon-Pasteur)</option><option value="Diocèse">Prêtre du diocèse</option><option value="Autre">Autre</option></select></label>
+    <label>Adresse<input id="lieuA" required maxlength="200" autocomplete="off" placeholder="Ex. : 1 rue de la Croix, 06300 Nice"></label>
+    <label>Horaires des messes <small>facultatif</small><textarea id="lieuH" rows="4" placeholder="Ex. : dimanche 10 h 30 (grand-messe), en semaine 18 h 30"></textarea></label>
+    <p class="mcnote">Ce lieu reste seulement sur ce téléphone : il n’est envoyé nulle part.</p>
+    <div class="mcbtns"><button type="button" class="mccancel" id="lieuCancel">Annuler</button><button type="submit" class="g-go">Enregistrer</button></div>
+    <button type="button" class="mccancel lieu-del" id="lieuDel" hidden>Supprimer ce lieu</button>
+  </form>
+</dialog>
 <dialog class="mcdlg" id="bugDlg" aria-labelledby="bugTtl">
   <form id="bugForm" class="mcform">
     <h2 id="bugTtl">Signaler un bug</h2>
@@ -1112,9 +1136,9 @@ body.classic .wprow, body.classic .wpnote { opacity: .5; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=cc115c083e"></script>
-<script src="./calendar.js?v=cc115c083e"></script>
-<script src="./app.js?v=cc115c083e"></script>
+<script src="./exsurge.min.js?v=f70fb99ed1"></script>
+<script src="./calendar.js?v=f70fb99ed1"></script>
+<script src="./app.js?v=f70fb99ed1"></script>
 
 <script>
 if ('serviceWorker' in navigator) {

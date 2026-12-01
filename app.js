@@ -1121,6 +1121,49 @@
       '<section class="part"><div class="ph"><h3>Dimanches et grandes fêtes du mois</h3></div><ul class="upc cal-list">' + list + '</ul></section>';
   }
 
+  // « Mes lieux de messe » : églises enregistrées par l'utilisateur (seulement sur le téléphone)
+  const LIEU_I = ['ICRSP', 'FSSP', 'IBP', 'Diocèse', 'Autre'];
+  function lieux() { try { return JSON.parse(store('missel-lieux') || '[]'); } catch (e) { return []; } }
+  function saveLieux(l) { store('missel-lieux', JSON.stringify(l)); }
+  let lieuEdit = -1;
+  function lieuxHTML() {
+    const all = lieux(), f = store('missel-lieux-f') || '';
+    const list = all.map((x, i) => [x, i]).filter(([x]) => !f || x.i === f).sort((a, b) => a[0].n.localeCompare(b[0].n, 'fr'));
+    const q = a => encodeURIComponent(a);
+    return '<section class="part mylieux"><div class="ph"><h3>Mes lieux de messe</h3></div>' +
+      (all.length ? '<div class="fm-opt"><span>Institut</span><div class="seg fm-com" role="group" aria-label="Filtrer mes lieux">' + [['', 'Tous']].concat(LIEU_I.map(v => [v, v === 'Diocèse' ? 'Diocèse' : v])).filter(([v]) => !v || all.some(x => x.i === v)).map(([v, l]) => '<button type="button" data-lieu-f="' + v + '" aria-pressed="' + (f === v) + '">' + l + '</button>').join('') + '</div></div>' : '') +
+      (list.length ? list.map(([x, i]) => '<div class="ml-item"><div class="ml-top"><p class="ml-n">' + esc(x.n) + '</p><span class="ml-i">' + esc(x.i) + '</span></div>' +
+        '<p class="ml-a">' + esc(x.a) + '</p>' + (x.h ? '<p class="ml-h">' + esc(x.h) + '</p>' : '') +
+        '<div class="ml-btns"><a href="https://maps.apple.com/?q=' + q(x.a) + '" target="_blank" rel="noopener">Plans</a><a href="https://www.google.com/maps/search/?api=1&query=' + q(x.a) + '" target="_blank" rel="noopener">Google Maps</a><a href="https://waze.com/ul?q=' + q(x.a) + '&navigate=yes" target="_blank" rel="noopener">Waze</a><button type="button" data-lieu-edit="' + i + '">Modifier</button></div></div>').join('')
+        : '<p class="ml-empty">' + (all.length ? 'Aucun lieu pour cet institut.' : 'Enregistrez ici les églises où vous allez à la messe : adresse, horaires, institut. Ils restent sur votre téléphone.') + '</p>') +
+      '<button type="button" class="ml-add" data-lieu-new="1">+ Ajouter un lieu de messe</button></section>';
+  }
+  function refreshLieux() { const box = document.querySelector('.wv-form .mylieux'); if (box) box.outerHTML = lieuxHTML(); }
+  function openLieu(i) {
+    lieuEdit = i; const x = i >= 0 ? lieux()[i] : { n: '', i: fmCom() === 'fraternity-of-saint-peter' ? 'FSSP' : fmCom() === 'institutum-a-bono-pastore' ? 'IBP' : 'ICRSP', a: '', h: '' };
+    $('#lieuTtl').textContent = i >= 0 ? 'Modifier le lieu' : 'Nouveau lieu de messe';
+    $('#lieuN').value = x.n; $('#lieuI').value = x.i; $('#lieuA').value = x.a; $('#lieuH').value = x.h || '';
+    $('#lieuDel').hidden = i < 0;
+    const d = $('#lieuDlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  }
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-lieu-new], [data-lieu-edit], [data-lieu-f]'); if (!t) return;
+    if (t.dataset.lieuF !== undefined) { store('missel-lieux-f', t.dataset.lieuF); refreshLieux(); return; }
+    openLieu(t.dataset.lieuEdit !== undefined ? +t.dataset.lieuEdit : -1);
+  });
+  $('#lieuCancel').onclick = () => $('#lieuDlg').close();
+  $('#lieuDel').onclick = () => {
+    if (lieuEdit < 0 || !confirm('Supprimer ce lieu de messe ?')) return;
+    const l = lieux(); l.splice(lieuEdit, 1); saveLieux(l); $('#lieuDlg').close(); refreshLieux();
+  };
+  $('#lieuForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const x = { n: $('#lieuN').value.trim(), i: $('#lieuI').value, a: $('#lieuA').value.trim(), h: $('#lieuH').value.trim() };
+    if (!x.n || !x.a) return;
+    const l = lieux(); if (lieuEdit >= 0) l[lieuEdit] = x; else l.push(x);
+    saveLieux(l); $('#lieuDlg').close(); refreshLieux();
+  });
+
   // « Trouver une messe » : ouvre l'annuaire Latin Mass Directory (messes selon le missel de 1962 approuvées par l'évêque).
   // Leurs conditions interdisent de recopier leurs données : on n'affiche rien d'eux dans l'app, on ouvre leur site.
   const LMD = 'https://www.latinmassdir.org/';
@@ -1195,7 +1238,7 @@
     const w = ensureWV(); const f = w.querySelector('iframe'); if (f) f.remove();
     w.classList.add('form'); w.classList.remove('loaded');
     w.querySelector('.wv-ext').hidden = true;
-    w.querySelector('.wv-form').innerHTML = findMassHTML();
+    w.querySelector('.wv-form').innerHTML = findMassHTML() + lieuxHTML();
     showWV(w);
   }
   function openWebView(url) {
@@ -2166,7 +2209,7 @@
     <section><h3>Données personnelles</h3>
       <ul class="g-ul">
         <li><b>Aucune donnée personnelle n’est collectée</b> par ${nom} : pas de compte, pas de publicité, pas de statistiques de fréquentation, pas de traceur.</li>
-        <li>Vos réglages, vos cantiques ajoutés (« Mes cantiques ») et votre fond d’écran sont enregistrés <b>uniquement sur votre appareil</b> (stockage local du navigateur ou de l’application). Ils ne sont jamais envoyés. Vous pouvez les effacer à tout moment en supprimant les données de l’application.</li>
+        <li>Vos réglages, vos cantiques ajoutés (« Mes cantiques »), vos lieux de messe (« Mes lieux de messe ») et votre fond d’écran sont enregistrés <b>uniquement sur votre appareil</b> (stockage local du navigateur ou de l’application). Ils ne sont jamais envoyés. Vous pouvez les effacer à tout moment en supprimant les données de l’application.</li>
         <li><b>Signaler un bug</b> et <b>Proposer une idée</b> : rien n’est envoyé automatiquement. Si vous choisissez d’envoyer un rapport, il contient votre message et des informations techniques (version, section et date affichées, langue, thème, taille d’écran, modèle d’appareil). Il est transmis par votre messagerie ou par GitHub, selon votre choix, et sert seulement à corriger le problème.</li>
         <li>« Trouver une messe » : l’application n’enregistre ni n’envoie votre position. Seulement si vous appuyez sur « Autour de moi », le téléphone vous demande l’autorisation, puis votre position approximative (latitude et longitude) est placée dans l’adresse du site Latin Mass Directory (latinmassdir.org), qui s’ouvre dans votre navigateur ; si vous tapez une ville, seul ce mot est transmis. Ce site applique sa propre politique de confidentialité.</li>
         <li>Lors du premier chargement de la version web, l’hébergeur (GitHub) peut enregistrer des données techniques de connexion (adresse IP, date) dans ses journaux, selon sa propre politique de confidentialité.</li>
