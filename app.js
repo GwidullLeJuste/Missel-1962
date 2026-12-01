@@ -982,13 +982,14 @@
   // affiché après le rechargement automatique d'une nouvelle version (voir build_standalone.py)
   window.showUpdateDone = function () {
     if (document.querySelector('.upd-scrim')) return;
+    if (window.tourAbort) window.tourAbort(); // les nouveautés s'ouvriront après cette fenêtre
     const d = document.createElement('div');
     d.className = 'upd-scrim';
     d.innerHTML = '<div class="upd-card" role="alertdialog" aria-modal="true" aria-labelledby="updT">' +
       '<div class="upd-ic"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>' +
       '<h2 id="updT">Mise à jour installée</h2><p>Missale Fidelium a été mis à jour avec succès.</p>' +
       '<button type="button" class="upd-ok">Continuer</button></div>';
-    const close = () => { d.classList.add('out'); setTimeout(() => d.remove(), 220); document.removeEventListener('keydown', esc); };
+    const close = () => { d.classList.add('out'); setTimeout(() => { d.remove(); if (window.maybeTour) window.maybeTour(); }, 240); document.removeEventListener('keydown', esc); };
     const esc = e => { if (e.key === 'Escape' || e.key === 'Enter') close(); };
     d.querySelector('.upd-ok').addEventListener('click', close);
     document.addEventListener('keydown', esc);
@@ -2610,12 +2611,23 @@
     swipe: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 8l3-3M4 8l3 3M20 16H4m16 0l-3-3m3 3l-3 3"/></svg>',
     scroll: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M12 3l-4 4M12 3l4 4M12 21l-4-4M12 21l4-4"/></svg>',
   };
-  const Tour = { i: 0, el: null };
+  // nouveautés : à chaque mise à jour qui ajoute des fonctions, une courte visite qui montre SEULEMENT ce qui est nouveau
+  // (id = date de la mise à jour ; la dernière entrée est montrée une fois après la mise à jour, puis jamais plus)
+  const NEWS = [
+    { id: '2026-12-01', steps: [
+      { t: 'Nouveautés', p: 'Ce qui a changé dans cette mise à jour, en quelques bulles.', ic: 'logo' },
+      { sel: '#gear', g: 'tap', t: 'Le tutoriel', p: 'Une visite guidée de toute l’application, avec les gestes. Elle se trouve tout en bas des réglages : « Voir le tutoriel ».' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+  ];
+  const NEWS_ID = NEWS.length ? NEWS[NEWS.length - 1].id : '';
+  const Tour = { i: 0, el: null, steps: TOUR };
   function tourTarget(st) {
     for (const s of [].concat(st.sel || [])) { const el = document.querySelector(s); if (el && getComputedStyle(el).visibility !== 'hidden') { const r = el.getBoundingClientRect(); if (r.width && r.height && r.bottom > 0 && r.top < window.innerHeight) return el; } }
     return null;
   }
-  function startTour() {
+  function startTour(steps) {
+    Tour.steps = steps || TOUR;
     closeDD(); if (!$('#settings').hidden) closeSettings();
     if (Tour.el) Tour.el.remove();
     const el = document.createElement('div'); el.className = 'tour'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'tourT');
@@ -2623,7 +2635,7 @@
       '<div class="tour-card upd-card"><div class="upd-ic" id="tourIc"></div><h2 id="tourT"></h2><p id="tourP"></p>' +
       '<div class="tour-dots" aria-hidden="true"></div>' +
       '<div class="tour-btns"><button class="tour-skip" data-tour="skip">Passer</button><button class="tour-prev" data-tour="prev" aria-label="Étape précédente">‹</button><button class="upd-ok tour-next" data-tour="next">Suivant</button></div></div>';
-    el.querySelector('.tour-dots').innerHTML = TOUR.map(() => '<b></b>').join('');
+    el.querySelector('.tour-dots').innerHTML = Tour.steps.map(() => '<b></b>').join('');
     document.body.appendChild(el); Tour.el = el;
     document.documentElement.classList.add('noscroll');
     el.addEventListener('click', e => { const b = e.target.closest('[data-tour]'); if (!b) return; const a = b.dataset.tour; if (a === 'next') tourGo(Tour.i + 1); else if (a === 'prev') tourGo(Tour.i - 1); else endTour(); });
@@ -2632,9 +2644,9 @@
     tourGo(0);
   }
   function tourGo(i) {
-    if (i >= TOUR.length) return endTour();
+    if (i >= Tour.steps.length) return endTour();
     if (i < 0) return;
-    Tour.i = i; const st = TOUR[i], el = Tour.el;
+    Tour.i = i; const st = Tour.steps[i], el = Tour.el;
     if (st.sect && st.sect !== S.sect) { setSect(st.sect); window.scrollTo(0, 0); }
     Head.show();
     const card = el.querySelector('.tour-card');
@@ -2688,17 +2700,26 @@
   }
   function endTour() {
     const el = Tour.el; if (!el) return;
-    store('missel-tour', '1'); store('missel-guide', '1'); Tour.el = null;
+    // après la visite complète, les nouveautés déjà connues ne sont pas remontrées
+    store('missel-tour', '1'); store('missel-guide', '1'); store('missel-news', NEWS_ID); Tour.el = null;
     el.classList.add('out'); setTimeout(() => el.remove(), 220);
     if ($('#settings').hidden) document.documentElement.classList.remove('noscroll');
     Head.show();
   }
-  addEventListener('resize', () => { if (Tour.el) tourPlace(TOUR[Tour.i]); });
+  addEventListener('resize', () => { if (Tour.el) tourPlace(Tour.steps[Tour.i]); });
+  // au démarrage et après la fenêtre « Mise à jour installée » : visite complète la première fois, sinon les nouveautés pas encore vues
+  // fermer la visite sans la marquer comme vue (la fenêtre de mise à jour passe d'abord)
+  window.tourAbort = function () { if (!Tour.el) return; Tour.el.remove(); Tour.el = null; if ($('#settings').hidden) document.documentElement.classList.remove('noscroll'); };
+  window.maybeTour = function () {
+    if (Tour.el || document.querySelector('.upd-scrim') || document.querySelector('dialog[open]') || !S.cal) return;
+    if (!store('missel-tour')) startTour();
+    else if (NEWS_ID && store('missel-news') !== NEWS_ID) { const n = NEWS[NEWS.length - 1]; startTour(n.steps); }
+  };
   document.addEventListener('keydown', e => {
     if (!Tour.el) return;
     if (e.key === 'Escape') endTour(); else if (e.key === 'ArrowRight') tourGo(Tour.i + 1); else if (e.key === 'ArrowLeft') tourGo(Tour.i - 1);
   });
-  $('#tourOpen').onclick = () => startTour();
+  $('#tourOpen').onclick = () => startTour(TOUR);
   $('#guideBody').addEventListener('click', e => {
     const a = e.target.closest('a[href^="#g"]'); if (!a) return;
     e.preventDefault();
@@ -2958,7 +2979,7 @@
     if (!location.hash.slice(1)) setSect('accueil');
     Fold.detect();
     // la visite guidée s'ouvre une fois, à la première ouverture (et une fois pour ceux qui avaient déjà l'application)
-    if (!store('missel-tour')) startTour();
+    maybeTour();
   })();
 })();
 
