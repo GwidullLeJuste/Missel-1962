@@ -1132,7 +1132,7 @@
     const q = a => encodeURIComponent(a);
     return '<section class="part mylieux"><div class="ph"><h3>Mes lieux de messe</h3></div>' +
       (all.length ? '<div class="fm-opt"><span>Institut</span><div class="seg fm-com" role="group" aria-label="Filtrer mes lieux">' + [['', 'Tous']].concat(LIEU_I.map(v => [v, v === 'Diocèse' ? 'Diocèse' : v])).filter(([v]) => !v || all.some(x => x.i === v)).map(([v, l]) => '<button type="button" data-lieu-f="' + v + '" aria-pressed="' + (f === v) + '">' + l + '</button>').join('') + '</div></div>' : '') +
-      (list.length ? list.map(([x, i]) => '<div class="ml-item"><div class="ml-top"><p class="ml-n">' + esc(x.n) + '</p><span class="ml-i">' + esc(x.i) + '</span></div>' +
+      (list.length ? list.map(([x, i]) => '<div class="ml-item" ' + instStyle(x.i) + '><div class="ml-top"><p class="ml-n">' + esc(x.n) + '</p><span class="ml-i" ' + instStyle(x.i) + '>' + esc(x.i) + '</span></div>' +
         '<p class="ml-a">' + esc(x.a) + '</p>' + (x.h ? '<p class="ml-h">' + esc(x.h) + '</p>' : '') +
         (x.t ? '<p class="ml-fav">★ Ma messe : ' + JOURS[x.d] + ' à ' + x.t.replace(':', ' h ') + '</p>' : '') +
         '<div class="ml-btns"><a href="https://maps.apple.com/?q=' + q(x.a) + '" target="_blank" rel="noopener">Plans</a><a href="https://www.google.com/maps/search/?api=1&query=' + q(x.a) + '" target="_blank" rel="noopener">Google Maps</a><a href="https://waze.com/ul?q=' + q(x.a) + '&navigate=yes" target="_blank" rel="noopener">Waze</a>' + (x.t ? '<button type="button" class="ml-rem" data-lieu-rem="' + i + '">🔔 Rappels</button>' : '') + '<button type="button" data-lieu-edit="' + i + '">Modifier</button></div></div>').join('')
@@ -1205,7 +1205,7 @@
       '<p class="ol-note">Messes selon le missel de 1962 vérifiées auprès des paroisses. Horaires indicatifs : vérifiez-les auprès de la paroisse avant de vous déplacer.</p>' +
       (all.length ? '<div class="fm-opt"><span>Institut</span><div class="seg fm-com" role="group" aria-label="Filtrer les lieux">' + [['', 'Tous']].concat(LIEU_I.map(v => [v, v])).filter(([v]) => !v || all.some(x => x.i === v)).map(([v, l]) => '<button type="button" data-off-f="' + v + '" aria-pressed="' + (f === v) + '">' + l + '</button>').join('') + '</div></div>' +
         (myPos ? '<p class="ol-near">Triés par distance' + (myPos.label ? ' depuis ' + esc(myPos.label) : ' autour de vous') + '</p>' : '') : '') +
-      (list.length ? list.map(([x, i, d]) => '<div class="ml-item" id="off-' + i + '"><div class="ml-top"><p class="ml-n">' + esc(x.n) + '</p><span class="ml-i">' + esc(x.i) + '</span></div>' +
+      (list.length ? list.map(([x, i, d]) => '<div class="ml-item" ' + instStyle(x.i) + ' id="off-' + i + '"><div class="ml-top"><p class="ml-n">' + esc(x.n) + '</p><span class="ml-i" ' + instStyle(x.i) + '>' + esc(x.i) + '</span></div>' +
         '<p class="ml-a">' + esc(x.a) + (d !== undefined && fmtD(d) ? ' · <span class="ml-d">' + fmtD(d) + '</span>' : '') + '</p>' + (x.h ? '<p class="ml-h">' + esc(x.h) + '</p>' : '') +
         '<p class="ml-src">Source : ' + esc(x.src || 'paroisse') + (x.verif ? ' · vérifié le ' + fmtV(x.verif) : '') + '</p>' +
         '<div class="ml-btns">' + (x.lat != null ? '<button type="button" data-off-show="' + i + '">Sur la carte</button>' : '') + mapLinks(x.a) + '<button type="button" data-off-mine="' + i + '">＋ Mes lieux</button><button type="button" data-off-err="' + i + '">Signaler une erreur</button></div></div>').join('')
@@ -1214,7 +1214,11 @@
   }
   function refreshOff() { const box = document.querySelector('.wv-form .offlieux'); if (box) box.outerHTML = offHTML(); drawMarkers(); }
   // ------------------------------------------------------------------ carte (Leaflet, BSD ; fond Plan IGN, Licence Ouverte)
-  const INST_COL = { ICRSP: '#1d3f8f', FSSP: '#8e1b1b', IBP: '#2f6b45', 'Diocèse': '#b8860b', Autre: '#6b665e' };
+  // code couleur des instituts : variables CSS --inst-* (clair et sombre) ; lettres sur les repères de la carte
+  const INST_VAR = { ICRSP: '--inst-icrsp', FSSP: '--inst-fssp', IBP: '--inst-ibp', 'Diocèse': '--inst-dio', Autre: '--inst-autre' };
+  const INST_TAG = { ICRSP: 'CR', FSSP: 'SP', IBP: 'BP', 'Diocèse': 'D', Autre: '•' };
+  const INST_NAME = { ICRSP: 'Christ-Roi (ICRSP)', FSSP: 'Saint-Pierre (FSSP)', IBP: 'Bon-Pasteur (IBP)', 'Diocèse': 'Diocèse', Autre: 'Autre' };
+  const instStyle = i => 'style="--ic: var(' + (INST_VAR[i] || '--inst-autre') + ')" data-inst="' + esc(i) + '"';
   let lmap = null, lmarks = null, lme = null, leafletP = null;
   function loadLeaflet() {
     if (window.L) return Promise.resolve();
@@ -1239,7 +1243,8 @@
     const f = store('missel-off-f') || '', pts = [];
     (offLieux || []).forEach((x, i) => {
       if (x.lat == null || (f && x.i !== f)) return;
-      const m = L.circleMarker([x.lat, x.lng], { radius: 9, color: '#fff', weight: 2, fillColor: INST_COL[x.i] || '#6b665e', fillOpacity: 1 })
+      const icon = L.divIcon({ className: 'lpin-wrap', html: '<span class="lpin" ' + instStyle(x.i) + '>' + (INST_TAG[x.i] || '•') + '</span>', iconSize: [28, 28], iconAnchor: [14, 14], popupAnchor: [0, -14] });
+      const m = L.marker([x.lat, x.lng], { icon, title: x.n })
         .bindPopup('<b>' + esc(x.n) + '</b><br><span class="lp-i">' + esc(x.i) + '</span><br>' + esc(x.h || '').replace(/\n/g, '<br>') + '<br><a href="#off-' + i + '" data-off-card="' + i + '">Voir la fiche</a>');
       m.addTo(lmarks); pts.push([x.lat, x.lng]);
     });
@@ -1416,7 +1421,7 @@
     w.querySelector('.wv-form').innerHTML = '<div class="lmapbox"><div id="lmap" class="lmap" role="region" aria-label="Carte des lieux de messe"></div>' +
       '<form class="lmap-search" data-lmap-search="1"><input type="search" name="q" placeholder="Ville ou code postal…" aria-label="Ville ou code postal" enterkeyhint="search"><button class="btn" type="submit">OK</button>' +
       '<button class="btn primary lmap-me" type="button" data-off-near="1" aria-label="Autour de moi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg></button></form>' +
-      '<p class="fm-msg ol-msg" role="status"></p></div>' + offHTML() + lieuxHTML() + findMassHTML();
+      '<p class="fm-msg ol-msg" role="status"></p><div class="inst-leg">' + Object.keys(INST_VAR).filter(k => k !== 'Autre').map(k => '<span><i ' + instStyle(k) + '></i>' + INST_NAME[k] + '</span>').join('') + '</div></div>' + offHTML() + lieuxHTML() + findMassHTML();
     showWV(w);
     Promise.all([loadOffLieux(), loadLeaflet()]).then(() => { refreshOff(); initMap(); }).catch(() => { refreshOff(); const m = $('#lmap'); if (m) m.innerHTML = '<p class="lmap-off">Carte indisponible hors connexion.</p>'; });
   }

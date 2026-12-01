@@ -413,6 +413,22 @@ body:not(.classic) .mylieux .ml-item, body:not(.classic) .mylieux .ml-btns :is(a
 .lieu-del { color: #b0201f; }
 .prop-ok { display: flex !important; gap: 10px; align-items: flex-start; font-family: var(--serif) !important; font-size: 15px !important; letter-spacing: 0 !important; color: var(--ink) !important; }
 .prop-ok input { width: 20px; height: 20px; margin-top: 2px; flex: none; accent-color: var(--acc); }
+/* code couleur des instituts (inspiré de leurs sites, teintes différentes) : carte, étiquettes, légende */
+:root { --inst-icrsp: #3f86c6; --inst-fssp: #1e3270; --inst-ibp: #2f7d4f; --inst-dio: #d9a400; --inst-autre: #7a746b; --inst-ink: #fff; --inst-dio-ink: #2a2000; }
+:root[data-theme="dark"] { --inst-icrsp: #66a8e0; --inst-fssp: #6f8fe0; --inst-ibp: #55b37e; --inst-dio: #f2c230; --inst-autre: #a39d93; --inst-ink: #10131a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --inst-icrsp: #66a8e0; --inst-fssp: #6f8fe0; --inst-ibp: #55b37e; --inst-dio: #f2c230; --inst-autre: #a39d93; --inst-ink: #10131a; } }
+.ml-i[data-inst] { background: var(--ic); color: var(--inst-ink); border-radius: 999px; padding: 2px 9px; font-weight: 700; }
+.ml-i[data-inst="Diocèse"] { color: var(--inst-dio-ink); }
+.inst-leg { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 8px 4px 0; font-family: var(--caps); font-size: 13px; letter-spacing: .03em; color: var(--ink-soft); }
+.inst-leg span { display: inline-flex; align-items: center; gap: 5px; }
+.inst-leg i { width: 12px; height: 12px; border-radius: 50%; background: var(--ic); border: 1.5px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.15); }
+.lpin { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--ic); color: var(--inst-ink); border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); font: 700 11px/1 var(--caps, sans-serif); letter-spacing: .02em; }
+.lpin[data-inst="Diocèse"] { color: var(--inst-dio-ink); }
+.leaflet-div-icon.lpin-wrap { background: none; border: 0; }
+.mylieux .ml-item[data-inst] { border-left: 4px solid var(--ic) !important; }
+:is(.findmass, .mylieux) .fm-opt { flex-wrap: wrap; }
+:is(.findmass, .mylieux) .fm-opt .seg { overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+:is(.findmass, .mylieux) .fm-opt .seg button { white-space: nowrap; flex: none; }
 .lmapbox { margin: 0 0 12px; }
 .lmap { height: min(46vh, 380px); border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: #e9e4da; z-index: 0; }
 /* carte en mode sombre : les tuiles Plan IGN sont inversées en teintes sombres (les ronds des lieux gardent leurs couleurs) */
