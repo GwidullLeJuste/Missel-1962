@@ -33,7 +33,8 @@ for sec in CHANTS:
             add_score(cid, it['la_t'] + (' · ' + nm if nm else ''))
         fr = MARIAN_TR[it['key']]['fr'] if it['key'] in MARIAN_TR else it['fr']
         items.append({'k': it['key'], 'kind': 'greg', 'ids': it['ids'], 'lt': it['la_t'], 't': it['fr_t'],
-                      'when': it['when']['fr'], 'season': it.get('season', ''), 'poly': it.get('poly', []), 'la': it['la'], 'fr': fr})
+                      'when': it['when']['fr'], 'season': it.get('season', ''), 'poly': it.get('poly', []), 'la': it['la'], 'fr': fr,
+                      **({'lang': it['lang']} if it.get('lang') else {}), **({'src': it['src']} if it.get('src') else {})})
     groups.append({'sec': sec['sec'], 'items': items})
     if sec['sec'].startswith('Antiennes'):
         groups.append({'sec': 'Cantiques en français', 'items': [

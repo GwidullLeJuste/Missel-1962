@@ -1919,7 +1919,8 @@
   function gregHTML(it, badge) {
     return '<section class="part chantlib" data-toc="' + esc(it.lt) + '"><div class="ph"><h3>' + esc(it.lt) + '</h3><span class="alt">' + esc(it.t) + '</span></div>' +
       '<div class="libwhen">' + esc(it.when) + (badge || '') + '</div>' + chantBlock(it.ids, it.lt) + polyHTML(it.poly) +
-      '<div class="chla">' + fmt(it.la, { lang: 'la' }) + '</div><div class="chfr" lang="fr"><div class="chfr-t">Traduction</div>' + fmt(it.fr, { lang: 'fr' }) + '</div></section>';
+      '<div class="chla"' + (it.lang === 'oc' ? ' lang="oc" data-oc="1"' : '') + '>' + fmt(it.la, { lang: it.lang || 'la' }) + '</div><div class="chfr" lang="fr"><div class="chfr-t">Traduction</div>' + fmt(it.fr, { lang: 'fr' }) + '</div>' +
+      (it.src ? '<p class="cantsrc">' + esc(it.src) + '</p>' : '') + '</section>';
   }
   const showChants = () => showLib('chants');
   // partition à plusieurs voix : choix de la voix, lecture, image gravée
@@ -1983,8 +1984,9 @@
       const on = isCh ? store('missel-chtr') !== '0' : store('missel-prla') === '1';
       document.body.classList.toggle(isCh ? 'ch-tr' : 'pr-la', on);
       const showTg = !isCh || sel.html().includes('chfr');
+      document.body.classList.toggle('no-score', !/class="(chant|poly)\b/.test(sel.html()));
       h = '<button class="libback" data-lib-back="1">‹ ' + (S.libCat[kind] && !q0 ? esc(S.libCat[kind]) : (isCh ? 'Tous les chants' : 'Toutes les prières')) + '</button>' + sel.html() +
-        (showTg ? '<label class="prtoggle"><span>' + (isCh ? 'Traduction française' : 'Traduction latine') + '<small>' + (isCh ? 'En gris, sous le texte latin.' : 'En gris, sous la prière.') + '</small></span><input type="checkbox" id="libTg" role="switch"' + (on ? ' checked' : '') + '><i aria-hidden="true"></i></label>' : '');
+        (showTg ? '<label class="prtoggle"><span>' + (isCh ? 'Traduction française' : 'Traduction latine') + '<small>' + (isCh ? (sel.html().includes('data-oc="1"') ? 'En gris, sous le texte provençal.' : 'En gris, sous le texte latin.') : 'En gris, sous la prière.') + '</small></span><input type="checkbox" id="libTg" role="switch"' + (on ? ' checked' : '') + '><i aria-hidden="true"></i></label>' : '');
       $('#view').innerHTML = h;
       const tg = $('#libTg');
       if (tg) tg.onchange = e => { document.body.classList.toggle(isCh ? 'ch-tr' : 'pr-la', e.target.checked); store(isCh ? 'missel-chtr' : 'missel-prla', e.target.checked ? '1' : '0'); };

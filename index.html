@@ -350,7 +350,7 @@ mark.hit.now { background: var(--acc); color: var(--acc-ink); }
 .modebar svg.mi { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
 body[data-sect="messe"] .modebar .ml { display: none; }
 body[data-sect="chants"] .modebar { flex: 1; }
-body[data-sect="chants"] .vrow:has(.modebar[hidden]), body[data-sect="chants"].lib-list .vrow, body[data-sect="prieres"] .vrow { display: none; }
+body[data-sect="chants"].no-score .vrow, body[data-sect="chants"].lib-list .vrow, body[data-sect="prieres"] .vrow { display: none; }
 .toc::-webkit-scrollbar { display: none; }
 .toc a { flex: none; text-decoration: none; color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 3px 11px; font-family: var(--caps); font-size: 14px; letter-spacing: .03em; white-space: nowrap; }
 .toc a.cur { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
@@ -1105,9 +1105,9 @@ body.classic .wprow, body.classic .wpnote { opacity: .5; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=c5b9b1534e"></script>
-<script src="./calendar.js?v=c5b9b1534e"></script>
-<script src="./app.js?v=c5b9b1534e"></script>
+<script src="./exsurge.min.js?v=bb73f3fa45"></script>
+<script src="./calendar.js?v=bb73f3fa45"></script>
+<script src="./app.js?v=bb73f3fa45"></script>
 
 <script>
 if ('serviceWorker' in navigator) {

@@ -3,6 +3,7 @@
 - **Textes du missel, calendrier, traductions** : projet [Divinum Officium](https://github.com/DivinumOfficium/divinum-officium), licence MIT.
 - **Partitions grégoriennes (GABC)** : transcriptions de [GregoBase](https://gregobase.selapa.net) réunies par le projet [jgabc](https://github.com/bbloomf/jgabc) (domaine public / Unlicense). Les mélodies sont celles du Graduale Romanum et du Liber Usualis de 1961.
 - **Anima Christi** (page Chants) : partition GregoBase n° 3022, transcrite par Andrew Hinkley d'après *Chants of the Church* (1956), mélodie traditionnelle en mode VIII ; reprise du projet jgabc, publié sous licence Unlicense (domaine public, usage commercial libre) — vérifié le 1er décembre 2026. Texte latin du Missel romain (domaine public) ; traduction française rédigée pour l'application.
+- **Prouvençau e catouli** (« À Nosto Damo de Prouvènço », page Chants) : paroles provençales de Malachie Frizet (1875 ; mort en 1909, domaine public) ; traduction française rédigée pour l'application. Partition pas encore ajoutée (Ludwig la fournira ; vérifier alors que le compositeur est mort depuis plus de 70 ans).
 - **Gravure des partitions** : Exsurge (version du projet jgabc).
 - **Export PDF** : [pdfmake](https://github.com/bpampuch/pdfmake), licence MIT.
 - **Police EB Garamond** (PDF) : Georg Duffner et Octavio Pardo, SIL Open Font License 1.1.
