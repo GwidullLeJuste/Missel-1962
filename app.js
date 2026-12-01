@@ -2049,6 +2049,7 @@
   // ------------------------------------------------------------------ sections du bas : Chants | Messe | Prières
   S.sect = 'messe';
   const SECTS = {
+    accueil: { t: 'Aujourd’hui' },
     chants: { t: 'Chants', h: 'Cantiques et chants de sortie', p: 'Bientôt ici : les cantiques et les chants de sortie, avec leurs paroles.', icon: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>' },
     prieres: { t: 'Prières', h: 'Prières usuelles', p: 'Bientôt ici : les prières usuelles, et les prières avant et après la communion.', icon: '<path d="M12 2.8c1.7 2 1.7 3.6 0 4.7-1.7-1.1-1.7-2.7 0-4.7zM12 7.5V10"/><rect x="8.5" y="10" width="7" height="11" rx="1.5"/><path d="M6 21h12"/>' },
   };
@@ -2058,10 +2059,10 @@
     const c = dir > 0 ? 'vin-r' : dir < 0 ? 'vin-l' : 'vin';
     slideEls().forEach(v => { v.classList.remove('vin', 'vin-r', 'vin-l'); void v.offsetWidth; v.classList.add(c); });
   }
-  const SECT_ORDER = { chants: 0, messe: 1, prieres: 2 };
+  const SECT_ORDER = { accueil: 0, chants: 1, messe: 2, prieres: 3 };
   // glisser l'écran vers la gauche ou la droite pour changer de section (le contenu suit le doigt)
   (function () {
-    const SECTS_SEQ = ['chants', 'messe', 'prieres'];
+    const SECTS_SEQ = ['accueil', 'chants', 'messe', 'prieres'];
     const main = document.querySelector('main'), view = $('#view');
     let sw = null;
     const css = (k, v) => slideEls().forEach(el => { el.style[k] = v; });
@@ -2126,6 +2127,7 @@
     Player.stop();
     const d = SECTS[s];
     $('#sectTtl').textContent = d.t;
+    if (s === 'accueil') { showAccueil(); return; }
     if (s === 'prieres') { showPrieres(); return; }
     if (s === 'chants') { showChants(); return; }
     $('#view').innerHTML = '<div class="soon"><svg viewBox="0 0 24 24" aria-hidden="true">' + d.icon + '</svg><h2>' + d.h + '</h2><p>' + d.p + '</p></div>';
@@ -2147,6 +2149,55 @@
       (it.la ? '<div class="prl">' + (it.lt ? '<div class="prl-t">' + esc(it.lt) + '</div>' : '') + fmt(it.la, { lang: 'la' }) + '</div>' : '') + '</section>';
   }
   const showPrieres = () => showLib('prieres');
+  // ------------------------------------------------------------------ écran « Aujourd'hui » (accueil)
+  function nextMine() {
+    const now = new Date(); let best = null;
+    for (const x of lieux()) {
+      if (!x.t || x.d == null) continue;
+      const [hh, mm] = x.t.split(':').map(Number), d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm);
+      let add = (x.d - d.getDay() + 7) % 7; if (add === 0 && d < now) add = 7; d.setDate(d.getDate() + add);
+      if (!best || d < best.when) best = { x, when: d, i: lieux().indexOf(x) };
+    }
+    return best;
+  }
+  async function showAccueil() {
+    const td = new Date(), r = Calendar1962.computeDay(td), ind = indulgence(r);
+    setLit(r.color); $('#sectTtl').textContent = 'Aujourd’hui';
+    const FR_DAY = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+    let h = '<div class="home">' +
+      '<section class="part today-card" style="--c: var(--lit-' + r.color + ')"><p class="hm-k">' + esc(cap(FR_DATE.format(td))) + '</p><p class="hm-t">' + esc(dayTitle(r)) + '</p>' +
+      (dayTitle(r) !== r.title ? '<p class="hm-s"><i>' + esc(r.title) + '</i></p>' : '') +
+      '<div class="cal-sel-m"><span class="chip"><i class="dot"></i>' + COLOR_NAME[r.color] + '</span><span class="chip">' + classLbl(r.classe) + '</span></div>' +
+      '<button class="btn primary hm-go" data-home="messe">Voir la messe du jour</button></section>';
+    if (ind.length) h += '<section class="part hm-ind"><p class="hm-k">Indulgence plénière aujourd’hui</p><p class="hm-s">' + esc(ind[0]) + '</p><div class="hm-row"><button data-home="messe">Les conditions</button></div></section>';
+    const nm = nextMine();
+    h += '<section class="part"><p class="hm-k">Ma prochaine messe</p>' + (nm
+      ? '<p class="hm-t">' + esc(cap(FR_DAY.format(nm.when))) + ' à ' + nm.x.t.replace(':', ' h ') + '</p><p class="hm-s">' + esc(nm.x.n) + ' · ' + esc(nm.x.a) + '</p><div class="hm-row">' + mapLinks(nm.x.a) + '<button data-lieu-rem="' + nm.i + '">🔔 Rappels</button></div>'
+      : '<p class="hm-s">Indiquez l’église et l’heure de votre messe habituelle pour la retrouver ici et recevoir un rappel.</p><div class="hm-row"><button data-home="lieux">Choisir ma messe</button></div>') + '</section>';
+    h += '<section class="part hm-pr" hidden><p class="hm-k">Le chapelet du jour</p><div class="hm-row"></div></section>';
+    h += '<section class="part hm-ch" hidden><p class="hm-k">À chanter en ce moment</p><div class="hm-row"></div></section>';
+    const next = []; for (let k = 1; k <= 7; k++) { const d = new Date(td.getFullYear(), td.getMonth(), td.getDate() + k); next.push([d, Calendar1962.computeDay(d)]); }
+    h += '<section class="part"><p class="hm-k">Les prochains jours</p><ul class="hm-list">' + next.map(([d, x]) => '<li><button data-home-date="' + iso(d) + '" style="--c: var(--lit-' + x.color + ')"><span class="d">' + esc(cap(new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric' }).format(d).replace('.', ''))) + '</span><i></i><span>' + esc(dayTitle(x)) + '</span><span class="ch">›</span></button></li>').join('') + '</ul></section></div>';
+    $('#view').innerHTML = h; afterView(); setHeadH();
+    // chapelet du jour et chants du moment (chargés ensuite)
+    try {
+      const pr = await (S.prieres || (S.prieres = getJSON('data/prieres.json')));
+      const today = libItems('prieres', pr).filter(x => x.now);
+      const box = document.querySelector('.hm-pr'); if (box && today.length) { box.hidden = false; box.querySelector('.hm-row').innerHTML = today.map(x => '<button data-home-open="prieres|' + esc(x.key) + '">' + esc(x.title) + '</button>').join(''); }
+    } catch (e) {}
+    try {
+      const cl = await (S.chantLib || (S.chantLib = getJSON('data/chants_lib.json')));
+      const now = libItems('chants', cl).filter(x => x.now);
+      const box = document.querySelector('.hm-ch'); if (box && now.length) { box.hidden = false; box.querySelector('.hm-row').innerHTML = now.map(x => '<button data-home-open="chants|' + esc(x.key) + '">' + esc(x.title) + '</button>').join(''); }
+    } catch (e) {}
+  }
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-home], [data-home-date], [data-home-open]'); if (!t) return;
+    if (t.dataset.home === 'messe') { S.view = 'propre'; setSect('messe'); go(new Date()); return; }
+    if (t.dataset.home === 'lieux') { openFinder(); setTimeout(() => { const m = document.querySelector('.wv-form .mylieux:not(.offlieux)'); if (m) m.scrollIntoView({ block: 'start' }); }, 400); return; }
+    if (t.dataset.homeDate) { S.view = 'propre'; setSect('messe'); go(fromIso(t.dataset.homeDate)); return; }
+    if (t.dataset.homeOpen) { const [sect, key] = t.dataset.homeOpen.split('|'); setSect(sect); setTimeout(() => openLib(key), 50); }
+  });
 
   // ------------------------------------------------------------------ page des chants (chants grégoriens + cantiques français)
   function easterOf(y) {
@@ -2705,6 +2756,7 @@
     }
     S.date = fromIso(location.hash.slice(1)) || new Date();
     await render();
+    if (!location.hash.slice(1)) setSect('accueil');
     Fold.detect();
     if (!store('missel-guide')) openGuide(true);
   })();
