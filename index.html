@@ -223,6 +223,10 @@ body[data-sect="chants"] .dd, body[data-sect="prieres"] .dd { display: none !imp
 .librow .nowtag { font-size: 12px; }
 .libback { border: 0; background: var(--acc-soft); color: var(--acc); border-radius: 999px; padding: 8px 16px; font-family: var(--caps); font-size: 16px; letter-spacing: .03em; cursor: pointer; margin: 4px 0 10px; }
 .libcats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+/* Prières : rubriques les unes sous les autres, une par ligne (choix de Ludwig) */
+body[data-sect="prieres"] .libcats { grid-template-columns: 1fr; gap: 6px; }
+body[data-sect="prieres"] .libcat { justify-content: space-between; padding: 13px 16px; font-size: 17px; }
+body[data-sect="prieres"] .libcat::after { content: "›"; font-size: 22px; line-height: 1; color: var(--ink-soft); margin-left: 10px; }
 .libcat { display: flex; align-items: center; text-align: left; border: 1px solid var(--line); background: var(--sheet); color: var(--ink); border-radius: 16px; padding: 9px 12px; cursor: pointer; font: inherit; font-size: 16px; line-height: 1.25; }
 .libcat b { font-family: var(--caps); font-size: 12px; color: var(--acc); background: var(--acc-soft); border-radius: 999px; padding: 0 7px; white-space: nowrap; }
 body[data-sect="chants"].lib-list .modebar { display: none; }
@@ -1207,9 +1211,9 @@ body.classic .wprow, body.classic .wpnote { opacity: .5; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=d5e45a5eb1"></script>
-<script src="./calendar.js?v=d5e45a5eb1"></script>
-<script src="./app.js?v=d5e45a5eb1"></script>
+<script src="./exsurge.min.js?v=101ec3f0ba"></script>
+<script src="./calendar.js?v=101ec3f0ba"></script>
+<script src="./app.js?v=101ec3f0ba"></script>
 
 <script>
 if ('serviceWorker' in navigator) {
