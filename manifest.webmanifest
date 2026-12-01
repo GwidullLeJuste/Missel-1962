@@ -1,6 +1,6 @@
 {
-  "name": "Missa est",
-  "short_name": "Missa est",
+  "name": "Missale Fidelium",
+  "short_name": "Missale Fidelium",
   "description": "La messe du jour selon le missel romain de 1962 : latin, traduction, partitions grégoriennes à écouter.",
   "lang": "fr",
   "start_url": "./",

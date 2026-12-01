@@ -1,6 +1,6 @@
 ---
 name: licences-libres
-description: Avant d'utiliser quoi que ce soit d'extérieur dans l'application Missa est (texte, traduction, partition, image, police, bibliothèque, base de données, API, site web), vérifier que Ludwig peut l'utiliser librement dans une application vendue sur l'App Store et le Play Store, sans demander de licence ni d'autorisation.
+description: Avant d'utiliser quoi que ce soit d'extérieur dans l'application Missale Fidelium (texte, traduction, partition, image, police, bibliothèque, base de données, API, site web), vérifier que Ludwig peut l'utiliser librement dans une application vendue sur l'App Store et le Play Store, sans demander de licence ni d'autorisation.
 ---
 
 # Tout doit être libre de droits pour une app commerciale

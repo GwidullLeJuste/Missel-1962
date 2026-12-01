@@ -22,7 +22,7 @@ page = f'''<!doctype html>
 <meta name="description" content="Missel romain 1962 : la messe du jour en latin et en traduction, avec les partitions grégoriennes à écouter.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Missa est">
+<meta name="apple-mobile-web-app-title" content="Missale Fidelium">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon-64.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">

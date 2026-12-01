@@ -1,6 +1,6 @@
 ---
 name: captures-ecran
-description: À chaque modification de l'application Missa est (couleur, mise en page, texte, nouvelle fonction, correction), prendre des captures d'écran de ce qui a changé et les montrer à Ludwig avant de demander « Je pousse ? ».
+description: À chaque modification de l'application Missale Fidelium (couleur, mise en page, texte, nouvelle fonction, correction), prendre des captures d'écran de ce qui a changé et les montrer à Ludwig avant de demander « Je pousse ? ».
 ---
 
 # Captures d'écran à chaque opération sur l'application

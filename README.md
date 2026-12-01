@@ -1,4 +1,4 @@
-# Missa est
+# Missale Fidelium
 
 La messe du jour selon le missel romain de 1962 (rubriques de 1960) : latin et traduction (français, anglais, italien, espagnol, portugais, polonais, néerlandais), partitions grégoriennes du propre et de l'ordinaire, lecture audio de chaque chant avec la note en cours surlignée, export PDF de la messe complète, et les messes des semaines à venir.
 
