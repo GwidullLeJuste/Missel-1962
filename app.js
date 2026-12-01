@@ -2065,10 +2065,12 @@
     const SECTS_SEQ = ['accueil', 'messe', 'prieres', 'chants'];
     const main = document.querySelector('main'), view = $('#view');
     let sw = null;
-    const css = (k, v) => slideEls().forEach(el => { el.style[k] = v; });
+    // seul le contenu suit le doigt (la bulle du haut reste en place) ; pas de fondu : jamais d'écran vide entre deux pages
+    const pageEls = () => [$('#day'), $('#view')].filter(Boolean);
+    const css = (k, v) => pageEls().forEach(el => { el.style[k] = v; });
     // on remet la position sans transition, puis on rend la transition du CSS
     // (sinon la barre du haut, qui a « transition: transform », revient en glissant : petit à-coup)
-    const reset = () => { css('transition', 'none'); css('transform', ''); css('opacity', ''); slideEls().forEach(el => void el.offsetWidth); css('transition', ''); };
+    const reset = () => { css('transition', 'none'); css('transform', ''); css('opacity', ''); pageEls().forEach(el => void el.offsetWidth); css('transition', ''); };
     // événements tactiles (et non « pointeur ») : sur iPhone, Safari annule les événements pointeur dès qu'il croit
     // à un défilement ; ici, une fois le geste reconnu comme horizontal, on l'empêche de défiler (preventDefault)
     const X = t => t.clientX, Y = t => t.clientY;
@@ -2083,7 +2085,7 @@
       const t = e.touches[0], dx = X(t) - sw.x, dy = Y(t) - sw.y;
       if (!sw.mode) {
         if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-          sw.mode = 'h'; slideEls().forEach(el => el.classList.remove('vin', 'vin-r', 'vin-l')); css('transition', 'none');
+          sw.mode = 'h'; pageEls().forEach(el => el.classList.remove('vin', 'vin-r', 'vin-l')); css('transition', 'none');
           sw.x = X(t); // pas de saut au début du geste
         } else if (Math.abs(dy) > 10) { sw = null; return; } else return;
       }
@@ -2093,7 +2095,6 @@
       sw.ok = true; sw.target = target;
       sw.dx = d;
       css('transform', 'translateX(' + sw.dx + 'px)');
-      css('opacity', String(1 - Math.min(Math.abs(sw.dx) / window.innerWidth, 1) * 0.5));
     }, { passive: false });
     const end = e => {
       if (!sw) return;
@@ -2101,15 +2102,25 @@
       if (g.mode !== 'h') return;
       const dt = Math.max(1, performance.now() - g.t), v = Math.abs(g.dx) / dt, w = window.innerWidth;
       if (e.type !== 'touchcancel' && g.ok && (Math.abs(g.dx) > w * 0.22 || (v > 0.35 && Math.abs(g.dx) > 35))) {
-        css('transition', 'transform .2s ease-in, opacity .2s ease-in');
-        // la page continue dans le sens du doigt (jamais de retour en arrière si on a glissé loin)
-        const out = Math.max(Math.abs(g.dx) + 32, w * 0.55);
-        css('transform', 'translateX(' + (g.dx < 0 ? -out : out) + 'px)');
-        css('opacity', '0');
-        setTimeout(() => { css('transition', 'none'); reset(); S.swipeDir = g.dx < 0 ? 1 : -1; setSect(SECTS_SEQ[g.target]); S.swipeDir = 0; }, 190);
+        // comme un carrousel : une copie figée de la page quitte l'écran pendant que la nouvelle page arrive collée à elle
+        const dir = g.dx < 0 ? 1 : -1, ghost = document.createElement('div'), mr = main.getBoundingClientRect();
+        ghost.className = 'swghost'; ghost.setAttribute('aria-hidden', 'true');
+        const inner = main.cloneNode(false); inner.removeAttribute('id');
+        inner.style.cssText = 'position:absolute;margin:0;left:' + mr.left + 'px;top:' + mr.top + 'px;width:' + mr.width + 'px;transform:translateX(' + g.dx + 'px)';
+        pageEls().forEach(el => { const c = el.cloneNode(true); c.style.transform = ''; c.style.transition = 'none'; c.classList.remove('vin', 'vin-r', 'vin-l'); inner.appendChild(c); });
+        ghost.appendChild(inner); document.body.appendChild(ghost);
+        reset(); S.swipeAnim = true; S.swipeDir = dir; setSect(SECTS_SEQ[g.target]); S.swipeDir = 0; S.swipeAnim = false;
+        const start = dir > 0 ? w + g.dx : -w + g.dx, ms = Math.round(Math.min(320, Math.max(180, (w - Math.abs(g.dx)) / Math.max(v, 1.2))));
+        css('transition', 'none'); css('transform', 'translateX(' + start + 'px)'); pageEls().forEach(el => void el.offsetWidth);
+        const ease = 'transform ' + ms + 'ms cubic-bezier(.2,.8,.25,1)';
+        requestAnimationFrame(() => {
+          inner.style.transition = ease; inner.style.transform = 'translateX(' + (dir > 0 ? -w : w) + 'px)';
+          css('transition', ease); css('transform', 'translateX(0)');
+        });
+        setTimeout(() => { ghost.remove(); reset(); }, ms + 60);
       } else {
-        css('transition', 'transform .45s var(--bounce), opacity .3s ease');
-        css('transform', 'translateX(0)'); css('opacity', '1');
+        css('transition', 'transform .45s var(--bounce)');
+        css('transform', 'translateX(0)');
         setTimeout(reset, 460);
       }
     };
@@ -2125,7 +2136,7 @@
     window.scrollTo({ top: 0, behavior: same ? 'smooth' : 'auto' });
     Head.show();
     if (same) { if (s !== 'messe' && (S.libSel[s] || S.libCat[s])) { S.libSel[s] = null; S.libCat[s] = null; $('#q').value = ''; showLib(s); animView(); } return; }
-    animView(dir);
+    if (!S.swipeAnim) animView(dir);
     closeDD();
     clearSearch(); $('#q').value = ''; $('#qn').textContent = ''; $('#qPrev').hidden = $('#qNext').hidden = true;
     $('#q').placeholder = s === 'chants' ? 'Rechercher un chant…' : s === 'prieres' ? 'Rechercher une prière…' : 'Rechercher…';

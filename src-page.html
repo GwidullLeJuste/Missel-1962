@@ -129,6 +129,7 @@ body:is([data-sect="chants"], [data-sect="prieres"]):not(.lib-list) #view .prtog
 body:is([data-sect="chants"], [data-sect="prieres"]):not(.lib-list) #view .part :is(.poly, .chant) { animation: riseIn .3s var(--spring) both; animation-delay: 90ms; }
 @media (prefers-reduced-motion: reduce) { .libcat, .librow, .libnow button, .libback, .libgrp, .mcadd, .libhint, #view .part, #view .prtoggle, #view .poly, #view .chant { animation: none !important; } }
 /* changement de section : le contenu glisse depuis la gauche ou la droite */
+.swghost { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; }
 html, body, main { touch-action: pan-y pinch-zoom; }
 #view.vin-r, #day.vin-r, .modebar.vin-r, .top.vin-r { animation: slideInR .3s var(--spring); }
 #view.vin-l, #day.vin-l, .modebar.vin-l, .top.vin-l { animation: slideInL .3s var(--spring); }
