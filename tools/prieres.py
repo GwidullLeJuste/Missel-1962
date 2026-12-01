@@ -7,7 +7,8 @@ import json, os, re, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from library_prayers import PRAYERS
 from library_chapelet import CHAPELET
-PRAYERS = [CHAPELET] + PRAYERS
+# ordre voulu par Ludwig : Avant la communion, Après la communion, puis le reste (chapelet en tête du reste)
+PRAYERS = PRAYERS[:2] + [CHAPELET] + PRAYERS[2:]
 
 DO, OUT = sys.argv[1], sys.argv[2]
 LANGS = {'fr': 'Francais', 'en': 'English', 'it': 'Italiano', 'es': 'Espanol', 'pt': 'Portugues', 'pl': 'Polski', 'nl': 'Nederlands'}
