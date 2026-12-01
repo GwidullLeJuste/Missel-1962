@@ -1128,21 +1128,52 @@
   let lieuEdit = -1;
   function lieuxHTML() {
     const all = lieux(), f = store('missel-lieux-f') || '';
-    const list = all.map((x, i) => [x, i]).filter(([x]) => !f || x.i === f).sort((a, b) => a[0].n.localeCompare(b[0].n, 'fr'));
+    const list = all.map((x, i) => [x, i]).filter(([x]) => !f || x.i === f).sort((a, b) => (b[0].t ? 1 : 0) - (a[0].t ? 1 : 0) || a[0].n.localeCompare(b[0].n, 'fr'));
     const q = a => encodeURIComponent(a);
     return '<section class="part mylieux"><div class="ph"><h3>Mes lieux de messe</h3></div>' +
       (all.length ? '<div class="fm-opt"><span>Institut</span><div class="seg fm-com" role="group" aria-label="Filtrer mes lieux">' + [['', 'Tous']].concat(LIEU_I.map(v => [v, v === 'Diocèse' ? 'Diocèse' : v])).filter(([v]) => !v || all.some(x => x.i === v)).map(([v, l]) => '<button type="button" data-lieu-f="' + v + '" aria-pressed="' + (f === v) + '">' + l + '</button>').join('') + '</div></div>' : '') +
       (list.length ? list.map(([x, i]) => '<div class="ml-item"><div class="ml-top"><p class="ml-n">' + esc(x.n) + '</p><span class="ml-i">' + esc(x.i) + '</span></div>' +
         '<p class="ml-a">' + esc(x.a) + '</p>' + (x.h ? '<p class="ml-h">' + esc(x.h) + '</p>' : '') +
-        '<div class="ml-btns"><a href="https://maps.apple.com/?q=' + q(x.a) + '" target="_blank" rel="noopener">Plans</a><a href="https://www.google.com/maps/search/?api=1&query=' + q(x.a) + '" target="_blank" rel="noopener">Google Maps</a><a href="https://waze.com/ul?q=' + q(x.a) + '&navigate=yes" target="_blank" rel="noopener">Waze</a><button type="button" data-lieu-edit="' + i + '">Modifier</button></div></div>').join('')
+        (x.t ? '<p class="ml-fav">★ Ma messe : ' + JOURS[x.d] + ' à ' + x.t.replace(':', ' h ') + '</p>' : '') +
+        '<div class="ml-btns"><a href="https://maps.apple.com/?q=' + q(x.a) + '" target="_blank" rel="noopener">Plans</a><a href="https://www.google.com/maps/search/?api=1&query=' + q(x.a) + '" target="_blank" rel="noopener">Google Maps</a><a href="https://waze.com/ul?q=' + q(x.a) + '&navigate=yes" target="_blank" rel="noopener">Waze</a>' + (x.t ? '<button type="button" class="ml-rem" data-lieu-rem="' + i + '">🔔 Rappels</button>' : '') + '<button type="button" data-lieu-edit="' + i + '">Modifier</button></div></div>').join('')
         : '<p class="ml-empty">' + (all.length ? 'Aucun lieu pour cet institut.' : 'Enregistrez ici les églises où vous allez à la messe : adresse, horaires, institut. Ils restent sur votre téléphone.') + '</p>') +
       '<button type="button" class="ml-add" data-lieu-new="1">+ Ajouter un lieu de messe</button></section>';
   }
+  const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+  // rappels : un rendez-vous chaque semaine dans l'agenda du téléphone, avec deux alertes
+  // (la veille à 20 h, et le matin : à 8 h si la messe est après 10 h, sinon 1 h avant).
+  // Une app web ne peut pas envoyer seule une notification programmée quand elle est fermée : l'agenda le fait.
+  function lieuICS(x) {
+    const [hh, mm] = x.t.split(':').map(Number), now = new Date();
+    const d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm);
+    let add = (x.d - d0.getDay() + 7) % 7; if (add === 0 && d0 < now) add = 7; d0.setDate(d0.getDate() + add);
+    const p2 = n => String(n).padStart(2, '0');
+    const dt = d0.getFullYear() + p2(d0.getMonth() + 1) + p2(d0.getDate()) + 'T' + p2(hh) + p2(mm) + '00';
+    const startMin = hh * 60 + mm, veille = startMin + 24 * 60 - 20 * 60, matin = startMin >= 600 ? startMin - 8 * 60 : 60;
+    const t = s => s.replace(/[\\,;]/g, m => '\\' + m).replace(/\n/g, '\\n');
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Missale Fidelium//FR', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+      'UID:messe-' + stamp + '-' + Math.random().toString(36).slice(2) + '@missale-fidelium', 'DTSTAMP:' + stamp,
+      'DTSTART:' + dt, 'DURATION:PT1H15M', 'RRULE:FREQ=WEEKLY', 'SUMMARY:' + t('Messe – ' + x.n), 'LOCATION:' + t(x.a),
+      'DESCRIPTION:' + t((x.i ? x.i + '. ' : '') + (x.h || '') + '\n(Missale Fidelium)'),
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + t('Demain : messe à ' + x.n), 'TRIGGER:-PT' + veille + 'M', 'END:VALARM',
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + t('Aujourd’hui : messe à ' + x.n + ' à ' + x.t.replace(':', ' h ')), 'TRIGGER:-PT' + matin + 'M', 'END:VALARM',
+      'END:VEVENT', 'END:VCALENDAR'].join('\r\n') + '\r\n';
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-lieu-rem]'); if (!b) return;
+    const x = lieux()[+b.dataset.lieuRem]; if (!x || !x.t) return;
+    const blob = new Blob([lieuICS(x)], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = 'messe-' + x.n.normalize('NFD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 40) + '.ics';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+  });
   function refreshLieux() { const box = document.querySelector('.wv-form .mylieux'); if (box) box.outerHTML = lieuxHTML(); }
   function openLieu(i) {
     lieuEdit = i; const x = i >= 0 ? lieux()[i] : { n: '', i: fmCom() === 'fraternity-of-saint-peter' ? 'FSSP' : fmCom() === 'institutum-a-bono-pastore' ? 'IBP' : 'ICRSP', a: '', h: '' };
     $('#lieuTtl').textContent = i >= 0 ? 'Modifier le lieu' : 'Nouveau lieu de messe';
     $('#lieuN').value = x.n; $('#lieuI').value = x.i; $('#lieuA').value = x.a; $('#lieuH').value = x.h || '';
+    $('#lieuD').value = x.d === undefined || x.d === null ? '' : String(x.d); $('#lieuT').value = x.t || '';
     $('#lieuDel').hidden = i < 0;
     const d = $('#lieuDlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
   }
@@ -1159,6 +1190,7 @@
   $('#lieuForm').addEventListener('submit', e => {
     e.preventDefault();
     const x = { n: $('#lieuN').value.trim(), i: $('#lieuI').value, a: $('#lieuA').value.trim(), h: $('#lieuH').value.trim() };
+    if ($('#lieuD').value !== '' && $('#lieuT').value) { x.d = +$('#lieuD').value; x.t = $('#lieuT').value; }
     if (!x.n || !x.a) return;
     const l = lieux(); if (lieuEdit >= 0) l[lieuEdit] = x; else l.push(x);
     saveLieux(l); $('#lieuDlg').close(); refreshLieux();
