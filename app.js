@@ -2399,7 +2399,9 @@
       : '<p class="hm-s">Indiquez l’église et l’heure de votre messe habituelle pour la retrouver ici et recevoir un rappel.</p><div class="hm-row"><button data-home="lieux">Choisir ma messe</button></div>') + '</section>';
     { const mo = { matin: 'Le matin', jour: 'Au fil de la journée', repas: 'Les repas', soir: 'Le soir' }[dayMoment()];
       h += '<section class="part"><p class="hm-k">Ma journée de prière</p><p class="hm-s">Maintenant : ' + mo.toLowerCase() + '</p><div class="hm-row"><button data-home-jour="1">Prières ' + (dayMoment() === 'repas' ? 'des repas' : 'du moment') + '</button>' + (dayMoment() === 'soir' ? '<button data-home-open="prieres|examen">Examen de conscience</button>' : '') + '</div></section>'; }
-    if (vcToday()) h += '<section class="part"><p class="hm-k">' + vcToday() + '</p><p class="hm-s">Prier le chemin de croix, station par station.</p><div class="hm-row"><button data-home-vc="1">Chemin de croix</button></div></section>';
+    { const vc = vcToday(); if (vc) h += '<section class="part hm-vc"><p class="hm-k">Le chemin de croix · ' + vc + '</p><p class="hm-s">' +
+      (vc === 'Vendredi saint' ? 'Aujourd’hui, jour de la mort du Seigneur, on fait le chemin de croix, en union avec sa Passion.' : 'Chaque vendredi de Carême, on suit Jésus sur le chemin du Calvaire, station par station.') +
+      '</p><div class="hm-row"><button data-home-vc="1">Prier le chemin de croix</button></div></section>'; }
     h += '<section class="part hm-pr" hidden><p class="hm-k">Le chapelet du jour</p><div class="hm-row"></div></section>';
     h += '<section class="part hm-ch" hidden><p class="hm-k">À chanter en ce moment</p><div class="hm-row"></div></section>';
     const next = []; for (let k = 1; k <= 7; k++) { const d = new Date(td.getFullYear(), td.getMonth(), td.getDate() + k); next.push([d, Calendar1962.computeDay(d)]); }
@@ -2832,10 +2834,15 @@
     const m = d.getHours() * 60 + d.getMinutes();
     if (m < 600) return 'matin'; if (m >= 690 && m < 810) return 'repas'; if (m >= 1140 && m < 1230) return 'repas'; if (m >= 1230 || m < 240) return 'soir'; return 'jour';
   }
-  // chemin de croix : chaque vendredi, et tous les jours du Carême et du temps de la Passion
+  // chemin de croix : pas tous les vendredis de l'année — l'usage est de le faire les vendredis de Carême
+  // (dès le vendredi après les Cendres, jusqu'au temps de la Passion) et surtout le Vendredi saint
   function vcToday(d = new Date()) {
-    let lent = false; try { lent = /Quadragesimae|Passionis/.test(Calendar1962.computeDay(d).season || ''); } catch (e) {}
-    return d.getDay() === 5 ? 'Aujourd’hui, vendredi' : lent ? 'Temps du Carême' : '';
+    if (d.getDay() !== 5) return '';
+    let r = null; try { r = Calendar1962.computeDay(d); } catch (e) { return ''; }
+    const w = r.weekname || '', s = r.season || '';
+    if (/^Quad6/.test(w) || /Passione et Morte/.test(r.title || '')) return 'Vendredi saint';
+    if (w === 'Quadp3' || /Quadragesimae|Passionis/.test(s)) return 'Vendredi de Carême';
+    return '';
   }
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-vc-open], [data-home-vc], [data-home-jour]'); if (!b) return;
