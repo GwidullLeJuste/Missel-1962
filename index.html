@@ -1346,6 +1346,8 @@ body.eco .sugg-scrim, body.eco .sugg-scrim .sugg { animation: none; }
 .nt-h { font: inherit; font-size: 17px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); min-width: 96px; }
 .nt-h:disabled { opacity: .4; }
 .bell { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; vertical-align: -3px; }
+.open-bubble { position: fixed; z-index: 0; pointer-events: none; -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+#view { position: relative; z-index: 1; }
 </style>
 </head>
 <body>
@@ -1717,9 +1719,9 @@ body.eco .sugg-scrim, body.eco .sugg-scrim .sugg { animation: none; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=d5a2e1562e"></script>
-<script src="./calendar.js?v=d5a2e1562e"></script>
-<script src="./app.js?v=d5a2e1562e"></script>
+<script src="./exsurge.min.js?v=a817dc47df"></script>
+<script src="./calendar.js?v=a817dc47df"></script>
+<script src="./app.js?v=a817dc47df"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

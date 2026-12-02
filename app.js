@@ -3143,7 +3143,8 @@
   }
   // ouverture animée depuis la bulle touchée (catégories, prières, chants, chapelet, chemin de croix)
   let OPEN_AT = null;
-  document.addEventListener('pointerdown', e => { const b = e.target.closest('.libcat, .librow, .libfeat button, .libnow button, .hm-row button, [data-ro-open], [data-vc-open], .libback'); OPEN_AT = b ? { r: b.getBoundingClientRect(), back: b.classList.contains('libback'), t: Date.now() } : null; }, true);
+  document.addEventListener('pointerdown', e => { const b = e.target.closest('.libcat, .librow, .libfeat button, .libnow button, .hm-row button, [data-ro-open], [data-vc-open], .libback'); if (!b) { OPEN_AT = null; return; } const cs = getComputedStyle(b);
+    OPEN_AT = { r: b.getBoundingClientRect(), back: b.classList.contains('libback'), t: Date.now(), bg: { backgroundColor: cs.backgroundColor, backgroundImage: cs.backgroundImage, border: cs.border, boxShadow: cs.boxShadow, rad: parseFloat(cs.borderTopLeftRadius) || 16 } }; }, true);
   // la nouvelle page sort de la bulle touchée et grandit jusqu'à sa taille (le fond d'écran reste visible)
   const BUBBLE_SEL = '.hm-row button, .hm-go, .hm-list button, .libcat, .librow, .libfeat button, .libnow button, [data-ro-open], [data-vc-open], .today-card .hm-go';
   document.addEventListener('click', e => {
@@ -3155,23 +3156,40 @@
   // (coins arrondis) et s'agrandit jusqu'à l'écran avec un léger ressort ; le contenu grossit un peu en même temps ; le fond reste visible
   function openFrom(el) {
     if (!el || !OPEN_AT || Date.now() - OPEN_AT.t > 1500 || document.body.classList.contains('eco') || matchMedia('(prefers-reduced-motion: reduce)').matches) { OPEN_AT = null; return; }
-    const r = OPEN_AT.r, back = OPEN_AT.back; OPEN_AT = null;
+    const r = OPEN_AT.r, back = OPEN_AT.back, OPEN_AT_BG = OPEN_AT.bg; OPEN_AT = null;
     if (back) { el.classList.remove('open-back'); void el.offsetWidth; el.classList.add('open-back'); return; }
     if (!el.animate) return;
-    const e = el.getBoundingClientRect(), vh = window.innerHeight, rad = 22;
-    const top = Math.max(0, r.top - e.top), left = Math.max(0, r.left - e.left), right = Math.max(0, e.right - r.right), bottom = Math.max(0, e.height - (r.bottom - e.top));
-    // on n'anime que la partie visible : le bas de la page hors écran est révélé d'un coup
+    // la page s'ouvre DEPUIS la bulle touchée (demande de Ludwig) : la bulle grandit jusqu'à remplir l'écran,
+    // et le texte de la nouvelle page, d'abord écrit en tout petit au centre de la bulle, grandit avec elle
+    const e = el.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight, bg = OPEN_AT_BG;
+    if (!e.width || !r.width) return;
+    const ease = 'cubic-bezier(.32,.72,0,1)', D = 600;
+    const vis0 = Math.max(0, e.top), visH = Math.max(1, Math.min(e.bottom, vh) - vis0);
+    const s = Math.max(.12, Math.min(.5, r.height * 2.2 / visH, r.width / e.width));
+    // point de la page placé au centre de la bulle : le centre de la partie visible
+    const ox = vw / 2 - e.left, oy = vis0 + visH / 2 - e.top;
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const tx = cx - (e.left + ox), ty = cy - (e.top + oy);
     const vb = Math.max(0, e.height - (vh - e.top));
-    const ease = 'cubic-bezier(.32,.72,0,1)';
+    // la bulle elle-même (même fond que la bulle touchée), derrière le texte
+    const g = document.createElement('div'); g.className = 'open-bubble'; g.setAttribute('aria-hidden', 'true');
+    if (bg) Object.assign(g.style, { backgroundColor: bg.backgroundColor, backgroundImage: bg.backgroundImage, border: bg.border, boxShadow: bg.boxShadow });
+    el.parentNode.insertBefore(g, el);
+    const R0 = bg ? bg.rad : 18;
+    g.animate([
+      { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: R0 + 'px', opacity: 1 },
+      { left: '0px', top: '0px', width: vw + 'px', height: vh + 'px', borderRadius: '0px', opacity: 1, offset: .7 },
+      { left: '0px', top: '0px', width: vw + 'px', height: vh + 'px', borderRadius: '0px', opacity: 0 },
+    ], { duration: D, easing: ease, fill: 'forwards' }).onfinish = () => g.remove();
     el.animate([
-      { clipPath: `inset(${top}px ${right}px ${bottom}px ${left}px round ${rad}px)`, transform: 'scale(.94)', opacity: .35, transformOrigin: `${r.left + r.width / 2 - e.left}px ${r.top + r.height / 2 - e.top}px` },
-      { clipPath: `inset(0px 0px ${vb}px 0px round 0px)`, transform: 'scale(1)', opacity: 1, transformOrigin: `${r.left + r.width / 2 - e.left}px ${r.top + r.height / 2 - e.top}px`, offset: .999 },
-      { clipPath: 'none', transform: 'none', opacity: 1 },
-    ], { duration: 520, easing: ease });
+      { transformOrigin: `${ox}px ${oy}px`, transform: `translate(${tx}px, ${ty}px) scale(${s})`, clipPath: `inset(${Math.max(0, oy - r.height / 2 / s)}px ${Math.max(0, ox - r.width / 2 / s)}px ${Math.max(0, e.height - oy - r.height / 2 / s)}px ${Math.max(0, ox - r.width / 2 / s)}px round ${R0 / s}px)`, opacity: .9 },
+      { transformOrigin: `${ox}px ${oy}px`, transform: 'translate(0px, 0px) scale(1)', clipPath: `inset(0px 0px ${vb}px 0px round 0px)`, opacity: 1, offset: .999 },
+      { transformOrigin: `${ox}px ${oy}px`, transform: 'none', clipPath: 'none', opacity: 1 },
+    ], { duration: D, easing: ease });
   }
-  function openLib(key) { S.libSel[S.sect] = key; window.scrollTo(0, 0); Head.show(); showLib(S.sect); openFrom($('#view')); }
-  function setLibCat(c) { S.libCat[S.sect] = c || null; S.libSel[S.sect] = null; window.scrollTo(0, 0); Head.show(); showLib(S.sect); openFrom($('#view')); }
-  function backLib() { S.libSel[S.sect] = null; window.scrollTo(0, 0); Head.show(); showLib(S.sect); openFrom($('#view')); }
+  function openLib(key) { S.libSel[S.sect] = key; window.scrollTo(0, 0); Head.show(); Promise.resolve(showLib(S.sect)).then(() => openFrom($('#view'))); }
+  function setLibCat(c) { S.libCat[S.sect] = c || null; S.libSel[S.sect] = null; window.scrollTo(0, 0); Head.show(); Promise.resolve(showLib(S.sect)).then(() => openFrom($('#view'))); }
+  function backLib() { S.libSel[S.sect] = null; window.scrollTo(0, 0); Head.show(); Promise.resolve(showLib(S.sect)).then(() => openFrom($('#view'))); }
 
   // ------------------------------------------------------------------ « Mes cantiques » : gardés seulement sur ce téléphone (localStorage)
   const MC_KEY = 'missel-mescantiques';
@@ -3406,6 +3424,11 @@
     { id: '2026-12-02e', steps: [
       { t: 'Nouveauté : avant la messe', p: 'Si vous avez choisi votre messe habituelle (Trouver une messe › Mes lieux de messe), les prières pour se préparer à la messe passent en tête dans l’heure qui précède : à la Vierge Marie et à saint Joseph, offrir la messe à une intention, avant la communion.', ic: 'logo' },
       { sel: '.tabs button[data-sect="prieres"]', g: 'tap', a: 'À vous : touchez « Prières ».', t: 'Ma journée de prière', p: 'Le moment « Avant la messe » y apparaît, avec le jour et l’heure de votre messe.' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-02f', steps: [
+      { t: 'Nouveautés', p: 'Quand vous touchez une bulle, elle s’agrandit jusqu’à remplir l’écran avec son contenu.', ic: 'logo' },
+      { sel: '.tabs button[data-sect="prieres"]', g: 'tap', a: 'À vous : touchez « Prières ».', t: 'Prières aux saints', p: 'Une nouvelle rubrique : saint Antoine de Padoue (et sa prière pour retrouver un objet perdu), saint François, sainte Thérèse, saint Louis, sainte Anne et bien d’autres.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];

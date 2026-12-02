@@ -195,3 +195,233 @@ _sec('Matin, soir et repas')['items'] += [
           '4. Demander pardon : dire un acte de contrition. « Mon Dieu, j’ai un très grand regret de vous avoir offensé, parce que vous êtes infiniment bon, infiniment aimable, et que le péché vous déplaît. Je prends la ferme résolution, avec le secours de votre sainte grâce, de ne plus vous offenser et de faire pénitence. »',
           '5. Prendre une résolution pour demain : un seul point précis, avec l’aide de Dieu. Et, pour un péché grave, se confesser au plus tôt.']},
 ]
+
+# ---------------------------------------------------------------- Prières aux saints (demande de Ludwig, déc. 2026)
+# Oraisons des fêtes : latin et français de Divinum Officium (licence MIT), avec leur conclusion ;
+# « pour retrouver un objet perdu » : rédigée pour l'application.
+NEW_SECTIONS.append({'sec': 'Prières aux saints', 'mom': 'maison', 'items': [
+ {
+  "key": "antoine-oraison",
+  "t": {
+   "fr": "Oraison de saint Antoine de Padoue",
+   "en": "Collect of Saint Anthony of Padua"
+  },
+  "la_t": "Oratio S. Antonii",
+  "la": [
+   "Ecclésiam tuam, Deus, beáti Antónii Confessóris tui atque Doctóris sollémnitas votiva lætíficet: ut spirituálibus semper muniátur auxíliis et gáudiis pérfrui mereátur ætérnis. Per Dóminum nostrum Jesum Christum, Fílium tuum: qui tecum vivit et regnat in unitáte Spíritus Sancti Deus, per ómnia sǽcula sæculórum. Amen."
+  ],
+  "fr": [
+   "Oraison de la fête :",
+   "Que la solennité annuelle de votre Confesseur et Docteur, le bienheureux Antoine, réjouisse votre Église, ô Dieu, afin qu’elle soit toujours munie des secours spirituels et qu’elle mérite de goûter les joies éternelles. Par notre Seigneur Jésus-Christ, votre Fils, qui, étant Dieu, vit et règne avec vous, en l’unité du Saint-Esprit, dans tous les siècles des siècles. Ainsi soit-il."
+  ]
+ },
+ {
+  "key": "antoine-perdu",
+  "t": {
+   "fr": "À saint Antoine, pour retrouver un objet perdu",
+   "en": "To Saint Anthony, to find a lost object"
+  },
+  "fr": [
+   "Saint Antoine de Padoue, vous qui avez reçu de Dieu le don de faire retrouver ce qui était perdu, venez à mon aide.",
+   "Je vous confie ce que j’ai perdu (le nommer) : si c’est pour la gloire de Dieu et pour le bien de mon âme, obtenez-moi de le retrouver.",
+   "Et surtout, aidez-moi à ne jamais perdre la grâce de Dieu, et à retrouver le chemin de Jésus quand je m’en éloigne.",
+   "Notre Père, Je vous salue Marie, Gloire au Père. Saint Antoine, priez pour nous."
+  ]
+ },
+ {
+  "key": "francois",
+  "t": {
+   "fr": "À saint François d’Assise",
+   "en": "To Saint Francis of Assisi"
+  },
+  "la_t": "Oratio S. Francisci",
+  "la": [
+   "Deus, qui Ecclésiam tuam, beáti Francisci méritis fœtu novæ prolis amplíficas: tríbue nobis; ex ejus imitatióne, terréna despícere et cœléstium donórum semper participatióne gaudére. Per Dóminum nostrum Jesum Christum, Fílium tuum: qui tecum vivit et regnat in unitáte Spíritus Sancti Deus, per ómnia sǽcula sæculórum. Amen."
+  ],
+  "fr": [
+   "Oraison de la fête :",
+   "Ô Dieu, qui, par les mérites du bienheureux François, avez enrichi votre Église, en lui donnant une nouvelle famille, faites-nous la grâce de l’imiter en méprisant les biens de la terre, et d’avoir la joie de participer toujours aux dons célestes. Par notre Seigneur Jésus-Christ, votre Fils, qui, étant Dieu, vit et règne avec vous, en l’unité du Saint-Esprit, dans tous les siècles des siècles. Ainsi soit-il."
+  ]
+ },
+ {
+  "key": "therese",
+  "t": {
+   "fr": "À sainte Thérèse de l’Enfant-Jésus",
+   "en": "To Saint Thérèse of the Child Jesus"
+  },
+  "la_t": "Oratio S. Theresiæ",
+  "la": [
+   "Dómine, qui dixísti: Nisi efficiámini sicut párvuli, non intrábitis in regnum cœlórum: da nobis, quǽsumus: ita sanctæ Teresiæ Vírginis in humilitáte et simplicitáte cordis vestígia sectári, ut præmia consequámur ætérna. Qui vivis et regnas cum Deo Patre, in unitáte Spíritus Sancti, Deus, per ómnia sǽcula sæculórum. Amen."
+  ],
+  "fr": [
+   "Oraison de la fête :",
+   "Seigneur qui avez dit : Si vous ne devenez semblables à de petits enfants, vous n’entrerez pas dans le Royaume des Cieux, donnez-nous, nous vous en supplions, de suivre les traces de votre sainte Vierge Thérèse dans la voie de l’humilité et de la simplicité du cœur, en sorte que nous méritions de partager sa récompense éternelle. Vous qui vivez. Vous qui, étant Dieu, vivez et régnez avec Dieu le Père, dans l’unité du Saint-Esprit, dans tous les siècles des siècles. Ainsi soit-il."
+  ]
+ },
+ {
+  "key": "jean-baptiste",
+  "t": {
+   "fr": "À saint Jean-Baptiste",
+   "en": "To Saint John the Baptist"
+  },
+  "la_t": "Oratio S. Joannis Baptistæ",
+  "la": [
+   "Deus, qui præséntem diem honorábilem nobis in beáti Joánnis nativitáte fecísti: da pópulis tuis spirituálium grátiam gaudiórum; et ómnium fidélium mentes dirige in viam salútis ætérnæ. Per Dóminum nostrum Jesum Christum, Fílium tuum: qui tecum vivit et regnat in unitáte Spíritus Sancti Deus, per ómnia sǽcula sæculórum. Amen."
+  ],
+  "fr": [
+   "Oraison de la fête :",
+   "Ô Dieu, qui nous avez rendu ce jour vénérable par la nativité du bienheureux Jean : accordez à votre peuple la grâce des joies spirituelles ; et dirigez les âmes de tous les fidèles dans la voie du salut éternel. Par notre Seigneur Jésus-Christ, votre Fils, qui, étant Dieu, vit et règne avec vous, en l’unité du Saint-Esprit, dans tous les siècles des siècles. Ainsi soit-il."
+  ]
+ },
+ {
+  "key": "pierre-paul",
+  "t": {
+   "fr": "À saint Pierre et saint Paul",
+   "en": "To Saints Peter and Paul"
+  },
+  "la_t": "Oratio SS. Petri et Pauli",
+  "la": [
+   "Deus, qui hodiérnam diem Apostolórum tuórum Petri et Pauli martýrio consecrásti: da Ecclésiæ tuæ, eórum in ómnibus sequi præcéptum; per quos religiónis sumpsit exórdium. Per Dóminum nostrum Jesum Christum, Fílium tuum: qui tecum vivit et regnat in unitáte Spíritus Sancti Deus, per ómnia sǽcula sæculórum. Amen."
+  ],
+  "fr": [
+   "Oraison de la fête :",
+   "Dieu, vous avez consacré ce jour par le martyre de vos Apôtres saint Pierre et saint Paul : faites la grâce à votre Église de suivre en tout le précepte de ceux par qui la religion a commencé. Par notre Seigneur Jésus-Christ, votre Fils, qui, étant Dieu, vit et règne avec vous, en l’unité du Saint-Esprit, dans tous les siècles des siècles. Ainsi soit-il."
+  ]
+ },
+ {
+  "key": "anne",
+  "t": {
+   "fr": "À sainte Anne",
+   "en": "To Saint Anne"
+  },
+  "la_t": "Oratio S. Annæ",
+  "la": [
+   "Deus, qui beátæ Annæ grátiam conférre dignatus es, ut Genetrícis unigéniti Fílii tui mater effici mererétur: concéde propítius; ut, cujus sollémnia celebrámus, ejus apud te patrocíniis adjuvémur. Per eúndem Dóminum nostrum Jesum Christum Fílium tuum, qui tecum vivit et regnat in unitáte Spíritus Sancti, Deus, per ómnia sǽcula sæculórum. Amen."
+  ],
+  "fr": [
+   "Oraison de la fête :",
+   "Ô Dieu, vous avez daigné donner à sainte Anne la grâce de mériter d’être la mère de celle par laquelle votre Fils unique est né : faites que nous soyons aidés de son patronage en ce jour où nous célébrons sa solennité. Par le même Seigneur Jésus-Christ, votre Fils, qui, étant Dieu, vit et règne avec vous, en l’unité du même Saint-Esprit, dans tous les siècles des siècles. Ainsi soit-il."
+  ]
+ },
+ {
+  "key": "madeleine",
+  "t": {
+   "fr": "À sainte Marie-Madeleine",
+   "en": "To Saint Mary Magdalen"
+  },
+  "la_t": "Oratio S. Mariæ Magdalenæ",
+  "la": [
+   "Beátæ Maríæ Magdalénæ, quǽsumus, Dómine, suffrágiis adjuvémur: cujus précibus exorátus, quatriduánum fratrem Lázarum vivum ab ínferis resuscitásti Qui vivis et regnas cum Deo Patre, in unitáte Spíritus Sancti, Deus, per ómnia sǽcula sæculórum. Amen."
+  ],
+  "fr": [
+   "Oraison de la fête :",
+   "Nous vous prions, Seigneur, par les suffrages de la bienheureuse Marie-Madeleine, de venir à notre aide : vous qui, fléchi par ses prières, avez ressuscité vivant des enfers son frère Lazare, mort depuis quatre jours. Vous qui, étant Dieu, vivez et régnez avec Dieu le Père, dans l’unité du Saint-Esprit, dans tous les siècles des siècles. Ainsi soit-il."
+  ]
+ },
+ {
+  "key": "dominique",
+  "t": {
+   "fr": "À saint Dominique",
+   "en": "To Saint Dominic"
+  },
+  "la_t": "Oratio S. Dominici",
+  "la": [
+   "Deus, qui Ecclésiam tuam beáti Domínici Confessóris tui illumináre dignátus es méritis et doctrínis: concéde; ut ejus intercessióne temporalibus non destituátur auxíliis, et spirituálibus semper profíciat increméntis. Per Dóminum nostrum Jesum Christum, Fílium tuum: qui tecum vivit et regnat in unitáte Spíritus Sancti Deus, per ómnia sǽcula sæculórum. Amen."
+  ],
+  "fr": [
+   "Oraison de la fête :",
+   "Dieu, vous avez daigné éclairer votre Église par les mérites et les leçons du bienheureux Dominique, votre Confesseur : faites que, par son intercession, elle ne soit pas privée des secours temporels, et qu’elle fasse toujours de nouveaux progrès dans les voies spirituelles. Par notre Seigneur Jésus-Christ, votre Fils, qui, étant Dieu, vit et règne avec vous, en l’unité du Saint-Esprit, dans tous les siècles des siècles. Ainsi soit-il."
+  ]
+ },
+ {
+  "key": "louis",
+  "t": {
+   "fr": "À saint Louis, roi de France",
+   "en": "To Saint Louis, King of France"
+  },
+  "la_t": "Oratio S. Ludovici",
+  "la": [
+   "Deus, qui beátum Ludovícum Confessórem tuum de terréno regno ad cœléstis regni glóriam transtulísti: ejus, quǽsumus, méritis et intercessióne; Regis regum Jesu Christi, Fílii tui, fácias nos esse consórtes Qui tecum vivit et regnat in unitáte Spíritus Sancti Deus per ómnia sǽcula sæculórum. Amen."
+  ],
+  "fr": [
+   "Oraison de la fête :",
+   "Dieu, d’une royauté terrestre, vous avez élevé saint Louis, votre Confesseur, à la gloire du céleste royaume : daignez, nous vous en prions, nous accorder, en considération de ses mérites et de son intercession, la grâce d’être associés à la gloire du Roi des rois, Jésus-Christ votre Fils. Qui, étant Dieu, vit et règne avec vous dans l’unité du Saint-Esprit, dans tous les siècles des siècles. Ainsi soit-il."
+  ]
+ },
+ {
+  "key": "pie-x",
+  "t": {
+   "fr": "À saint Pie X",
+   "en": "To Saint Pius X"
+  },
+  "la_t": "Oratio S. Pii X",
+  "la": [
+   "Deus, qui ad tuéndam cathólicam fidem, et univérsa in Christo instauránda sanctum Pium, Summum Pontíficem, cælésti sapiéntia et apostólica fortitúdine replevísti: concéde propítius; ut, ejus institúta et exémpla sectántes, præmia consequámur ætérna. Per eúndem Dóminum nostrum Jesum Christum Fílium tuum, qui tecum vivit et regnat in unitáte Spíritus Sancti, Deus, per ómnia sǽcula sæculórum. Amen."
+  ],
+  "fr": [
+   "Oraison de la fête :",
+   "Ô Dieu, qui pour protéger la foi catholique et instaurer toute chose dans le Christ, avez rempli le Souverain Pontife saint Pie de sagesse céleste et de force apostolique : accordez-nous favorablement de suivre son enseignement et ses exemples afin de parvenir aux biens éternels. Par le même Seigneur Jésus-Christ, votre Fils, qui, étant Dieu, vit et règne avec vous, en l’unité du même Saint-Esprit, dans tous les siècles des siècles. Ainsi soit-il."
+  ]
+ },
+ {
+  "key": "thomas-aquin",
+  "t": {
+   "fr": "À saint Thomas d’Aquin",
+   "en": "To Saint Thomas Aquinas"
+  },
+  "la_t": "Oratio S. Thomæ",
+  "la": [
+   "Deus, qui Ecclésiam tuam beáti Thomæ Confessóris tui mira eruditióne claríficas, et sancta operatióne fecúndas: da nobis, quǽsumus; et quæ dócuit, intelléctu conspícere, et quæ egit, imitatióne complére. Per Dóminum nostrum Jesum Christum, Fílium tuum: qui tecum vivit et regnat in unitáte Spíritus Sancti Deus, per ómnia sǽcula sæculórum. Amen."
+  ],
+  "fr": [
+   "Oraison de la fête :",
+   "O Dieu qui illustrez votre Église par l’admirable science du bienheureux Thomas votre Confesseur et la fécondez par sa sainte opération, donnez-nous, nous vous en prions, de contempler par l’intelligence ce qu’il a enseigné et d’accomplir, en l’imitant, ce qu’il a fait. Par notre Seigneur Jésus-Christ, votre Fils, qui, étant Dieu, vit et règne avec vous, en l’unité du Saint-Esprit, dans tous les siècles des siècles. Ainsi soit-il."
+  ]
+ },
+ {
+  "key": "vincent-paul",
+  "t": {
+   "fr": "À saint Vincent de Paul",
+   "en": "To Saint Vincent de Paul"
+  },
+  "la_t": "Oratio S. Vincentii",
+  "la": [
+   "Deus, qui, ad evangelizándum paupéribus et ecclesiástici órdinis decórem promovéndum, beátum Vincéntium apostólica virtúte roborásti: præsta, quǽsumus; ut, cujus pia mérita venerámur, virtútum quoque instruámur exémplis. Per Dóminum nostrum Jesum Christum, Fílium tuum: qui tecum vivit et regnat in unitáte Spíritus Sancti Deus, per ómnia sǽcula sæculórum. Amen."
+  ],
+  "fr": [
+   "Oraison de la fête :",
+   "Dieu, vous avez fortifié le bienheureux Vincent par un courage apostolique pour évangéliser les pauvres et augmenter la gloire de l’ordre ecclésiastique : faites, s’il vous plaît, qu’en honorant sa piété et ses mérites, l’exemple de ses vertus nous instruise. Par notre Seigneur Jésus-Christ, votre Fils, qui, étant Dieu, vit et règne avec vous, en l’unité du Saint-Esprit, dans tous les siècles des siècles. Ainsi soit-il."
+  ]
+ },
+ {
+  "key": "jean-bosco",
+  "t": {
+   "fr": "À saint Jean Bosco",
+   "en": "To Saint John Bosco"
+  },
+  "la_t": "Oratio S. Joannis Bosco",
+  "la": [
+   "Deus, qui sanctum Joánnem Confessórem tuum adolescentium patrem et magístrum excitásti, ac per eum, auxiliatríce Vírgine María, novas in Ecclésia tua famílias floréscere voluísti: concéde, quǽsumus; ut eódem caritátis igne succénsi, ánimas quærere, tibíque soli servíre valeámus. Per Dóminum nostrum Jesum Christum, Fílium tuum: qui tecum vivit et regnat in unitáte Spíritus Sancti Deus, per ómnia sǽcula sæculórum. Amen."
+  ],
+  "fr": [
+   "Oraison de la fête :",
+   "O Dieu, qui avez appelé saint Jean votre Confesseur pour qu’il soit le père et l’éducateur des adolescents, et par lui, sous le patronage de Marie-auxiliatrice, vous avez voulu que fleurissent de nouvelles familles dans votre Église : accordez-nous, nous vous en prions, qu’enflammés du même feu de la charité, nous puissions nous mettre à la recherche des âmes et nous consacrer à votre seul service. Par notre Seigneur Jésus-Christ, votre Fils, qui, étant Dieu, vit et règne avec vous, en l’unité du Saint-Esprit, dans tous les siècles des siècles. Ainsi soit-il."
+  ]
+ },
+ {
+  "key": "catherine",
+  "t": {
+   "fr": "À sainte Catherine d’Alexandrie",
+   "en": "To Saint Catherine of Alexandria"
+  },
+  "la_t": "Oratio S. Catharinæ",
+  "la": [
+   "Deus, qui dedísti legem Móysi in summitáte montis Sínai, et in eódem loco per sanctos Angelos tuos corpus beátæ Catharínæ Vírginis et Mártyris tuæ mirabíliter collocásti: præsta, quǽsumus; ut, ejus méritis et intercessióne, ad montem, qui Christus est, perveníre valeámus. Qui tecum vivit et regnat in unitáte Spíritus Sancti Deus per ómnia sǽcula sæculórum. Amen."
+  ],
+  "fr": [
+   "Oraison de la fête :",
+   "Ô Dieu, qui avez donné la loi à Moïse sur le sommet du mont Sinaï, et qui avez fait miraculeusement transporter en ce même lieu, par vos saints Anges, le corps de votre bienheureuse Vierge et Martyre Catherine ; faites, nous vous en supplions, que par ses mérites et son intercession, nous puissions parvenir à la montagne qui est le Christ. Qui, étant Dieu, vit et règne avec vous dans l’unité du Saint-Esprit, dans tous les siècles des siècles. Ainsi soit-il."
+  ]
+ }
+]})
+ORDER.insert(ORDER.index('À la Vierge et aux saints') + 1, 'Prières aux saints')
