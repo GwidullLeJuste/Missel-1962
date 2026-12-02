@@ -2807,24 +2807,31 @@
     return s;
   }
   // géométrie : boucle de 54 grains (5 dizaines, 4 gros grains), médaille en bas, pendentif vers le bas
-  const RO_R = 175, RO_CY = -40; // grands rayons et gros grains (demande de Ludwig : grains plus gros)
+  const RO_R = 195, RO_CY = -40; // grands rayons et gros grains (demande de Ludwig : grains plus gros)
   const RO_DEFS = '<defs><radialGradient id="roBead" cx="35%" cy="30%" r="75%"><stop offset="0" style="stop-color: var(--bead-hi)"/><stop offset=".55" style="stop-color: var(--bead)"/><stop offset="1" style="stop-color: var(--bead-lo)"/></radialGradient></defs>';
   // pendentif : distance de chaque grain sous la médaille (la croix : son centre)
-  const RO_PEND = { medal: 0, pb1: 40, ps2: 66, ps1: 86, ps0: 106, pb0: 132, cross: 176 };
-  function roBeadPos(i) { const gap = 26, a = (90 + gap / 2 + i * (360 - gap) / 53) * Math.PI / 180; return [RO_R * Math.cos(a), RO_CY + RO_R * Math.sin(a), a]; }
+  const RO_PEND = { medal: 0, pb1: 46, ps2: 76, ps1: 96, ps0: 116, pb0: 146, cross: 196 };
+  // place des grains sur la boucle selon leur taille : les gros grains (losanges, ~1,7 fois les ronds) prennent plus de place
+  const RO_BIG = 26, RO_SMALL = 8; // côté du losange, rayon des petits grains
+  const RO_ANG = (() => { const w = i => (i % 11 === 10 ? RO_BIG * 1.42 : RO_SMALL * 2) + 3.5, gap = 26, out = [0];
+    for (let i = 1; i < 54; i++) out.push(out[i - 1] + (w(i - 1) + w(i)) / 2);
+    const k = (360 - gap) / out[53]; return out.map(x => 90 + gap / 2 + x * k); })();
+  function roBeadPos(i) { const a = RO_ANG[i] * Math.PI / 180; return [RO_R * Math.cos(a), RO_CY + RO_R * Math.sin(a), a]; }
   function roSVG() {
     // on ne montre que le haut du chapelet, en grand : le grain en cours y est toujours amené (dizaines comme pendentif)
     let h = '<svg class="ro-svg" viewBox="-150 -290 300 230" preserveAspectRatio="xMidYMin meet" aria-hidden="true">' + RO_DEFS + '<g class="ro-rot">';
     const pts = []; for (let i = 0; i < 54; i++) pts.push(roBeadPos(i));
     const my = RO_CY + RO_R;
-    h += '<path class="ro-cord" d="M0 ' + my + ' ' + pts.map(p => 'L' + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ') + ' Z M0 ' + my + ' L0 ' + (my + 156) + '"/>';
-    pts.forEach((p, i) => { const big = i % 11 === 10; h += '<circle class="ro-b' + (big ? ' big' : '') + '" data-b="L' + i + '" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (big ? 11 : 8) + '"/>'; });
+    h += '<path class="ro-cord" d="M0 ' + my + ' ' + pts.map(p => 'L' + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ') + ' Z M0 ' + my + ' L0 ' + (my + 176) + '"/>';
+    // gros grains (Notre Père) : losange arrondi, bien différent des petits grains ronds (demande de Ludwig)
+    const H = RO_BIG / 2, bigB = (b, x, y, rot) => '<rect class="ro-b big" data-b="' + b + '" x="' + (x - H).toFixed(1) + '" y="' + (y - H).toFixed(1) + '" width="' + RO_BIG + '" height="' + RO_BIG + '" rx="5" transform="rotate(' + rot.toFixed(1) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')"/>';
+    pts.forEach((p, i) => { h += i % 11 === 10 ? bigB('L' + i, p[0], p[1], p[2] * 180 / Math.PI + 45) : '<circle class="ro-b" data-b="L' + i + '" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="8"/>'; });
     const PD = RO_PEND;
     h += '<g class="ro-pend"><ellipse class="ro-b medal" data-b="medal" cx="0" cy="' + my + '" rx="13" ry="16"/>' +
-      '<circle class="ro-b big" data-b="pb1" cx="0" cy="' + (my + PD.pb1) + '" r="11"/>' +
+      bigB('pb1', 0, my + PD.pb1, 45) +
       '<circle class="ro-b" data-b="ps2" cx="0" cy="' + (my + PD.ps2) + '" r="8"/><circle class="ro-b" data-b="ps1" cx="0" cy="' + (my + PD.ps1) + '" r="8"/><circle class="ro-b" data-b="ps0" cx="0" cy="' + (my + PD.ps0) + '" r="8"/>' +
-      '<circle class="ro-b big" data-b="pb0" cx="0" cy="' + (my + PD.pb0) + '" r="11"/>' +
-      '<path class="ro-b cross" data-b="cross" d="M-6 ' + (my + 156) + 'h12v17h14v12h-14v36h-12v-36h-14v-12h14z"/></g>';
+      bigB('pb0', 0, my + PD.pb0, 45) +
+      '<path class="ro-b cross" data-b="cross" d="M-6 ' + (my + 176) + 'h12v17h14v12h-14v36h-12v-36h-14v-12h14z"/></g>';
     return h + '</g></svg>';
   }
   try { localStorage.removeItem('missel-ro'); localStorage.removeItem('missel-vx'); } catch (e) {}
@@ -3307,6 +3314,14 @@
   }
   // chemin de croix : pas tous les vendredis de l'année — l'usage est de le faire les vendredis de Carême
   // (dès le vendredi après les Cendres, jusqu'au temps de la Passion) et surtout le Vendredi saint
+  // jours où l'on propose le chemin de croix en grand dans Prières : chaque vendredi, et tous les jours du Carême
+  function vcSuggest(d = new Date()) {
+    const t = vcToday(d); if (t) return t;
+    let r = null; try { r = Calendar1962.computeDay(d); } catch (e) { return d.getDay() === 5 ? 'Vendredi' : ''; }
+    const w = r.weekname || '', s = r.season || '';
+    if (/^Quad\d/.test(w) || (w === 'Quadp3' && d.getDay() >= 3) || /Quadragesimae|Passionis/.test(s)) return 'Carême'; // du mercredi des Cendres au Samedi saint (pas la Septuagésime)
+    return d.getDay() === 5 ? 'Vendredi' : '';
+  }
   function vcToday(d = new Date()) {
     if (d.getDay() !== 5) return '';
     let r = null; try { r = Calendar1962.computeDay(d); } catch (e) { return ''; }
@@ -3396,11 +3411,11 @@
       const catBtn = (c, ci) => '<button class="libcat" style="--i:' + (ci + 2) + '" data-lib-cat="' + esc(c) + '"><span>' + esc(c) + ' <b>' + items.filter(x => x.grp === c).length + '</b></span></button>';
       if (isCh) h += '<h2 class="libgrp">Catégories</h2><div class="libcats">' + cats.map(catBtn).join('') + '</div>';
       else {
-        // en tête : la journée de prière du catholique, et le chemin de croix (signalé le vendredi et en Carême)
-        const vcNow = vcToday();
+        // en tête : la journée de prière ; le chapelet et le chemin de croix sont en haut de l'écran (bulles) — demande de Ludwig.
+        // Le chemin de croix garde en plus sa grande carte les jours où l'Église le recommande : le vendredi et pendant le Carême.
+        const vcNow = vcSuggest();
         h += '<div class="libfeat"><button class="libfeat-jour" data-lib-cat="' + JOUR + '"><b>Ma journée de prière</b><span>Matin, journée, repas, soir et examen de conscience</span></button>' +
-          '<button data-ro-open="1"><b>Chapelet</b><span>Les grains à l’écran</span></button>' +
-          '<button data-vc-open="1"><b>Chemin de croix' + (vcNow ? '<span class="nowtag">' + vcNow + '</span>' : '') + '</b><span>Les 14 stations à l’écran</span></button></div>';
+          (vcNow ? '<button data-vc-open="1"><b>Chemin de croix<span class="nowtag">' + vcNow + '</span></b><span>Les 14 stations à l’écran</span></button>' : '') + '</div>';
         // trois grands moments : pendant la messe, après la messe, chez soi (choix de Ludwig)
         const MOM = [['messe', 'Pendant la messe', 'Préparation, avant et après la communion, chapelet'], ['apres', 'Après la messe', 'Action de grâces'], ['maison', 'Chez soi et hors de la messe', 'Matin, soir, Vierge Marie, litanies…']];
         let ci = 0;
@@ -3630,8 +3645,8 @@
     { sect: 'messe', g: 'scroll', a: 'À vous : faites défiler le texte vers le bas.', act: 'scroll', t: 'Faites défiler', p: 'En descendant, les barres se cachent pour laisser toute la place au texte. Remontez un peu : elles reviennent. Chaque page garde l’endroit où vous en étiez.' },
     { sect: 'messe', sel: '#calBtn', g: 'tap', a: 'À vous : touchez le calendrier.', after: 'cal', t: 'Le calendrier', p: 'Choisissez un autre jour : toute l’application passe à cette date. « Retour à aujourd’hui » pour revenir. Vos jours de messe y sont entourés ; l’icône PDF à côté de « Voir la messe » crée le PDF du jour choisi.' },
     { sect: 'messe', sel: '#findBtn', g: 'tap', a: 'À vous : touchez la carte.', after: 'find', t: 'Trouver une messe', p: 'La carte des lieux de messe (touchez une église pour sa fiche et l’ajouter en favori), vos lieux favoris avec votre messe du dimanche et votre messe en semaine, et un rappel la veille au soir et le matin.' },
-    { sect: 'prieres', sel: ['main #view .libfeat [data-lib-cat]', 'main #view > :first-child'], g: 'tap', a: 'À vous : touchez « Ma journée de prière ».', t: 'Prières', p: 'En haut : votre journée de prière (matin, repas, soir, examen de conscience) et le chemin de croix. En dessous : les prières par moment.' },
-    { sect: 'prieres', list: true, sel: '.libfeat [data-ro-open]', g: 'tap', a: 'À vous : touchez « Chapelet ».', after: 'ro', t: 'Le chapelet', p: 'Les grains à l’écran : touchez-les pour avancer, ou faites-les tourner du doigt. Chaque mystère a son vitrail et sa méditation ; dans les options, choisissez le style du chapelet.' },
+    { sect: 'prieres', sel: ['main #view .libfeat [data-lib-cat]', 'main #view > :first-child'], g: 'tap', a: 'À vous : touchez « Ma journée de prière ».', t: 'Prières', p: 'Tout en haut, les bulles du chapelet et du chemin de croix (le chemin de croix est aussi proposé en grand le vendredi et pendant le Carême). Puis votre journée de prière (matin, repas, soir, examen de conscience) et les prières par moment.' },
+    { sect: 'prieres', list: true, sel: '#roBtn', g: 'tap', a: 'À vous : touchez le chapelet, en haut.', after: 'ro', t: 'Le chapelet', p: 'Les grains à l’écran : touchez-les pour avancer, ou faites-les tourner du doigt. Chaque mystère a son vitrail et sa méditation ; dans les options, choisissez le style du chapelet.' },
     { sect: 'chants', sel: 'main #view > :first-child', a: 'À vous : touchez « En ce moment » ou une catégorie.', t: 'Chants', p: 'Chants grégoriens et cantiques, avec partition et mélodie. Les bulles en haut affichent ou masquent les traductions et les partitions (en couleur : affichées ; transparentes : masquées). Vous pouvez aussi ajouter vos propres cantiques.' },
     { sel: '#gear', g: 'tap', a: 'À vous : touchez les réglages.', after: 'settings', t: 'Réglages', p: 'Latin, traduction ou les deux, thème clair ou sombre, style Verre ou Classique, votre fond d’écran, l’icône de l’application, l’économie d’énergie pour les téléphones anciens… Le guide de la messe et ce tutoriel s’y trouvent aussi.' },
     { sect: 'accueil', t: 'Vous êtes prêt', p: 'Bonne prière ! Cette visite reste disponible dans les réglages.', ic: 'ok', last: true },
@@ -3663,7 +3678,7 @@
     { id: '2026-12-01c', steps: [
       { t: 'Nouveautés', p: 'Deux nouveautés dans les Prières.', ic: 'logo' },
       { sel: '.tabs button[data-sect="prieres"]', g: 'tap', a: 'À vous : touchez « Prières ».', t: 'Ma journée de prière', p: 'En haut des Prières : les prières de chaque jour, dans l’ordre — le matin, l’Angélus et la journée, les repas, le soir avec l’examen de conscience. Le moment présent est signalé, et rappelé sur la page Aujourd’hui.' },
-      { sel: '.libfeat [data-vc-open]', g: 'tap', a: 'À vous : touchez « Chemin de croix ».', t: 'Le chemin de croix', p: 'Les 14 stations, une par écran, avec la prière, une courte méditation et une strophe du Stabat Mater. Il est proposé chaque vendredi et pendant le Carême.' },
+      { sel: ['.libfeat [data-vc-open]', '#vcBtn'], g: 'tap', a: 'À vous : touchez le chemin de croix.', t: 'Le chemin de croix', p: 'Les 14 stations, une par écran, avec la prière, une courte méditation et une strophe du Stabat Mater. Il est proposé chaque vendredi et pendant le Carême.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-01d', steps: [
@@ -3674,18 +3689,18 @@
     { id: '2026-12-02', steps: [
       { t: 'Nouveautés', p: 'Un chapelet à l’écran, et le nom du pape dans les prières.', ic: 'logo' },
       { sel: '.tabs button[data-sect="prieres"]', g: 'tap', a: 'À vous : touchez « Prières ».', t: 'Le chapelet interactif', p: 'En haut des Prières, « Prier le chapelet » : les grains défilent, touchez-les pour avancer ou faites-les tourner du doigt. Vibration à chaque grain, écran toujours allumé, affichage de nuit. Les mystères lumineux sont en option.' },
-      { sect: 'prieres', list: true, sel: '.libfeat [data-ro-open]', g: 'tap', a: 'À vous : touchez « Prier le chapelet ».', after: 'ro', t: 'Essayez', p: 'Touchez les grains, ou faites-les tourner. Le bouton en haut à droite ouvre les options.' },
+      { sect: 'prieres', list: true, sel: '#roBtn', g: 'tap', a: 'À vous : touchez le chapelet, en haut.', after: 'ro', t: 'Essayez', p: 'Touchez les grains, ou faites-les tourner. Le bouton en haut à droite ouvre les options.' },
       { t: 'Le nom du pape', p: 'Dans la messe et dans la prière pour le Pape, le nom du pape actuel, Léon XIV, remplace « N. ». S’il y a un nouveau pape, l’application le met à jour toute seule.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-02b', steps: [
       { sel: '.tabs button[data-sect="prieres"]', g: 'tap', a: 'À vous : touchez « Prières ».', t: 'Le chemin de croix à l’écran', p: 'Comme le chapelet : les 14 stations en cercle, touchez pour avancer ou faites tourner du doigt. Vibration, écran allumé, affichage de nuit.' },
-      { sect: 'prieres', list: true, sel: '.libfeat [data-vc-open]', g: 'tap', a: 'À vous : touchez « Chemin de croix ».', after: 'vx', t: 'Essayez', p: 'Touchez le cercle pour passer à la station suivante.', },
+      { sect: 'prieres', list: true, sel: ['.libfeat [data-vc-open]', '#vcBtn'], g: 'tap', a: 'À vous : touchez le chemin de croix.', after: 'vx', t: 'Essayez', p: 'Touchez le cercle pour passer à la station suivante.', },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-02c', steps: [
       { t: 'Nouveautés', p: 'Le chapelet et le chemin de croix s’embellissent.', ic: 'logo' },
       { sel: '.tabs button[data-sect="prieres"]', g: 'tap', a: 'À vous : touchez « Prières ».', t: 'En tête des Prières', p: '« Ma journée de prière » d’abord, puis le chapelet et le chemin de croix côte à côte. Chaque rubrique s’ouvre maintenant depuis la bulle touchée.' },
-      { sect: 'prieres', list: true, sel: '.libfeat [data-ro-open]', g: 'tap', a: 'À vous : touchez « Chapelet ».', after: 'ro', t: 'Vitraux et styles', p: 'À chaque dizaine, le vitrail du mystère s’affiche avec son fruit, puis touchez pour revenir aux grains ; de même pour chaque station. Les mystères lumineux sont proposés le jeudi. Dans les options : le style du chapelet (couleur du jour, rubis, or, perle…).' },
+      { sect: 'prieres', list: true, sel: '#roBtn', g: 'tap', a: 'À vous : touchez le chapelet, en haut.', after: 'ro', t: 'Vitraux et styles', p: 'À chaque dizaine, le vitrail du mystère s’affiche avec son fruit, puis touchez pour revenir aux grains ; de même pour chaque station. Les mystères lumineux sont proposés le jeudi. Dans les options : le style du chapelet (couleur du jour, rubis, or, perle…).' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-02d', steps: [

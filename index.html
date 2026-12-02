@@ -1244,6 +1244,14 @@ body.eco .open-grow, body.eco .open-back { animation: none; }
 .ro-b:not(.medal):not(.cross):not(.vx-hill), .vx .vx-st .ro-b { fill: url(#roBead); stroke: var(--bead-lo); opacity: .6; }
 .ro-b.done:not(.medal):not(.cross), .vx .vx-st.done .ro-b { opacity: 1; fill: url(#roBead); stroke: var(--bead-lo); }
 .ro-b.on:not(.medal):not(.cross), .vx .vx-st.on .ro-b { opacity: 1; fill: url(#roBead); stroke: #f3d36b; stroke-width: 3.5; filter: drop-shadow(0 0 8px #f3d36b); }
+/* gros grains (Notre Père, losanges) : toujours bleu marial, quelle que soit la couleur des perles (demande de Ludwig) — foncé en clair, lumineux en sombre */
+.rosary { --ro-big: #1f4fae; --ro-big-lo: #0f2c6b; }
+:root[data-theme="dark"] .rosary, .rosary.ro-night { --ro-big: #7fb2ff; --ro-big-lo: #cfe2ff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rosary { --ro-big: #7fb2ff; --ro-big-lo: #cfe2ff; } }
+.rosary .ro-b.big:not(.medal):not(.cross) { fill: var(--ro-big); stroke: var(--ro-big-lo); stroke-width: 2; opacity: .85; }
+.rosary .ro-b.big.done:not(.medal):not(.cross) { opacity: 1; }
+.rosary .ro-stage .ro-b.big:not(.on):not(.medal):not(.cross) { opacity: .85; } /* les losanges restent bien visibles, même estompés */
+.rosary .ro-b.big.on:not(.medal):not(.cross) { opacity: 1; fill: var(--ro-big); stroke: #f3d36b; stroke-width: 3.5; filter: drop-shadow(0 0 8px #f3d36b); }
 .vx .vx-st.done .vx-cr, .vx .vx-st .vx-cr { fill: color-mix(in srgb, #2b2118 75%, transparent); }
 .ro-bg { position: absolute; left: 50%; top: 50%; height: 88%; max-width: 92%; transform: translate(-50%, -50%); opacity: .38; pointer-events: none; z-index: 0; object-fit: contain; }
 .ro-stage .ro-svg { position: relative; z-index: 1; }
@@ -1850,9 +1858,9 @@ body.eco .lmap-wrap.full { animation: none; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=3e54c5811e"></script>
-<script src="./calendar.js?v=3e54c5811e"></script>
-<script src="./app.js?v=3e54c5811e"></script>
+<script src="./exsurge.min.js?v=205d4ea130"></script>
+<script src="./calendar.js?v=205d4ea130"></script>
+<script src="./app.js?v=205d4ea130"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
