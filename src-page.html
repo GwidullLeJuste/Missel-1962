@@ -424,11 +424,11 @@ body.classic .upd-ic svg { width: 28px; height: 28px; }
 body.classic .upd-card h2 { font-size: 20px; }
 body.classic .upd-ok { border-radius: 10px; }
 .findmass .fm-intro { margin: 0 0 12px; }
-:is(.findmass, .mylieux) .fm-opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px; }
-:is(.findmass, .mylieux) .fm-opt > span { font-family: var(--caps); font-size: 14px; letter-spacing: .04em; color: var(--ink-soft); }
-:is(.findmass, .mylieux) .fm-opt .seg { border-radius: 999px; padding: 3px; gap: 3px; }
-:is(.findmass, .mylieux) .fm-opt .seg button { border-radius: 999px; padding: 6px 11px; }
-:is(.findmass, .mylieux) .fm-opt .seg button[aria-pressed="true"] { background: var(--acc); color: var(--acc-ink); }
+:is(.findmass, .mylieux, .lmapbox) .fm-opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px; }
+:is(.findmass, .mylieux, .lmapbox) .fm-opt > span { font-family: var(--caps); font-size: 14px; letter-spacing: .04em; color: var(--ink-soft); }
+:is(.findmass, .mylieux, .lmapbox) .fm-opt .seg { border-radius: 999px; padding: 3px; gap: 3px; }
+:is(.findmass, .mylieux, .lmapbox) .fm-opt .seg button { border-radius: 999px; padding: 6px 11px; }
+:is(.findmass, .mylieux, .lmapbox) .fm-opt .seg button[aria-pressed="true"] { background: var(--acc); color: var(--acc-ink); }
 .findmass .fm-near { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 10px 18px; background: var(--acc); color: var(--acc-ink); border: 0; font-family: var(--caps); font-size: 16px; letter-spacing: .03em; }
 .findmass .fm-form { display: flex; gap: 8px; margin-top: 12px; }
 .findmass .fm-form input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--sheet); color: var(--ink); }
@@ -464,9 +464,9 @@ body:not(.classic) .mylieux .ml-item, body:not(.classic) .mylieux .ml-btns :is(a
 .lpin[data-inst="Diocèse"] { color: var(--inst-dio-ink); }
 .leaflet-div-icon.lpin-wrap { background: none; border: 0; }
 .mylieux .ml-item[data-inst] { border-left: 4px solid var(--ic) !important; }
-:is(.findmass, .mylieux) .fm-opt { flex-wrap: wrap; }
-:is(.findmass, .mylieux) .fm-opt .seg { overflow-x: auto; max-width: 100%; scrollbar-width: none; }
-:is(.findmass, .mylieux) .fm-opt .seg button { white-space: nowrap; flex: none; }
+:is(.findmass, .mylieux, .lmapbox) .fm-opt { flex-wrap: wrap; }
+:is(.findmass, .mylieux, .lmapbox) .fm-opt .seg { overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+:is(.findmass, .mylieux, .lmapbox) .fm-opt .seg button { white-space: nowrap; flex: none; }
 .lmapbox { margin: 0 0 12px; }
 .lmap { height: min(46vh, 380px); border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: #e9e4da; z-index: 0; }
 /* carte en mode sombre : les tuiles Plan IGN sont inversées en teintes sombres (les ronds des lieux gardent leurs couleurs) */
@@ -1339,6 +1339,31 @@ body.eco .sugg-scrim, body.eco .sugg-scrim .sugg { animation: none; }
 .open-bubble { position: fixed; z-index: 0; pointer-events: none; -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
 #view { position: relative; z-index: 1; }
 .ol-grp { margin: 14px 2px 6px; font-family: var(--caps); font-size: 14px; letter-spacing: .04em; color: var(--rubric); font-weight: 700; }
+/* lieux favoris (menu déroulant en haut de « Trouver une messe ») */
+.favbox { padding: 0 !important; overflow: hidden; }
+.favbox > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; cursor: pointer; font-family: var(--caps); font-size: 17px; letter-spacing: .04em; color: var(--acc); }
+.favbox > summary::-webkit-details-marker { display: none; }
+.favbox > summary::after { content: '›'; font-size: 22px; transition: transform .35s var(--spring); }
+.favbox[open] > summary::after { transform: rotate(90deg); }
+.favbox > summary b { margin-left: auto; min-width: 26px; height: 26px; border-radius: 13px; display: grid; place-items: center; background: var(--acc); color: var(--acc-ink); font-size: 14px; }
+.favbox > :not(summary) { margin-left: 12px; margin-right: 12px; }
+.favbox > :last-child { margin-bottom: 12px; }
+.favbox .ml-item { border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin: 0 12px 10px; background: var(--sheet); }
+.favbox .ml-n { font-size: 19px; margin: 0; } .favbox .ml-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.favbox .ml-i { font-family: var(--caps); font-size: 13px; color: var(--ic, var(--acc)); } .favbox .ml-a { margin: 4px 0 0; color: var(--ink-soft); } .favbox .ml-h { margin: 6px 0 0; }
+.favbox .ml-empty { color: var(--ink-soft); margin: 0 16px 14px !important; }
+.favbox .ml-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.favbox .ml-btns :is(a, button) { border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 999px; padding: 6px 12px; font-family: var(--caps); font-size: 14px; text-decoration: none; cursor: pointer; }
+.fv-main { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.fv-main button { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 999px; padding: 7px 12px; font-family: var(--caps); font-size: 14px; cursor: pointer; transition: transform .3s var(--pop); }
+.fv-main.on button { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
+.fv-main select { border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 999px; padding: 6px 10px; font: inherit; font-size: 15px; }
+.mylieux .ml-btns .fv-btn.on, .fv-btn.on { border-color: var(--acc); color: var(--acc); }
+.lp-fav { border: 0; background: none; color: var(--rubric); font: inherit; padding: 0; cursor: pointer; text-decoration: underline; }
+.off-filt { margin: 8px 0 4px !important; }
+.ol-clear { border: 1px solid var(--line); background: transparent; color: var(--ink-soft); border-radius: 999px; padding: 6px 12px; font-family: var(--caps); font-size: 14px; margin: 0 0 10px; cursor: pointer; }
+.hm-hor { font-size: 15px !important; }
+body:not(.classic) .favbox .ml-item, body:not(.classic) .favbox .ml-btns :is(a, button), body:not(.classic) .fv-main:not(.on) button { background: var(--glass); border-color: var(--glass-edge); box-shadow: inset 0 1px 0 var(--glass-hi); }
 </style>
 
 <div id="bgfix" aria-hidden="true"></div>
@@ -1498,21 +1523,6 @@ body.eco .sugg-scrim, body.eco .sugg-scrim .sugg { animation: none; }
     <label>Couplets <small>une ligne vide entre deux couplets</small><textarea id="mcC" rows="10" required></textarea></label>
     <p class="mcnote">Ce cantique reste seulement sur ce téléphone : il n’est envoyé nulle part.</p>
     <div class="mcbtns"><button type="button" class="mccancel" id="mcCancel">Annuler</button><button type="submit" class="g-go">Enregistrer</button></div>
-  </form>
-</dialog>
-<dialog class="mcdlg" id="lieuDlg" aria-labelledby="lieuTtl">
-  <form id="lieuForm" class="mcform">
-    <h2 id="lieuTtl">Nouveau lieu de messe</h2>
-    <label>Nom de l’église ou de la chapelle<input id="lieuN" required maxlength="120" autocomplete="off" placeholder="Ex. : Chapelle du Saint-Suaire"></label>
-    <label>Institut<select id="lieuI"><option value="ICRSP">ICRSP (Institut du Christ-Roi)</option><option value="FSSP">FSSP (Fraternité Saint-Pierre)</option><option value="IBP">IBP (Institut du Bon-Pasteur)</option><option value="Diocèse">Prêtre du diocèse</option><option value="Autre">Autre</option></select></label>
-    <label>Adresse<input id="lieuA" required maxlength="200" autocomplete="off" placeholder="Ex. : 1 rue de la Croix, 06300 Nice"></label>
-    <label>Horaires des messes <small>facultatif</small><textarea id="lieuH" rows="4" placeholder="Ex. : dimanche 10 h 30 (grand-messe), en semaine 18 h 30"></textarea></label>
-    <fieldset class="lieu-fav"><legend>Ma messe habituelle <small>facultatif, pour les rappels</small></legend>
-      <div class="lieu-fav-row"><select id="lieuD" aria-label="Jour"><option value="">—</option><option value="0">Dimanche</option><option value="1">Lundi</option><option value="2">Mardi</option><option value="3">Mercredi</option><option value="4">Jeudi</option><option value="5">Vendredi</option><option value="6">Samedi</option></select><input id="lieuT" type="time" aria-label="Heure"></div>
-    </fieldset>
-    <p class="mcnote">Ce lieu reste seulement sur ce téléphone : il n’est envoyé nulle part.</p>
-    <div class="mcbtns"><button type="button" class="mccancel" id="lieuCancel">Annuler</button><button type="submit" class="g-go">Enregistrer</button></div>
-    <button type="button" class="mccancel lieu-del" id="lieuDel" hidden>Supprimer ce lieu</button>
   </form>
 </dialog>
 <dialog class="mcdlg" id="propDlg" aria-labelledby="propTtl">

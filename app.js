@@ -1206,22 +1206,81 @@
 
   // « Mes lieux de messe » : églises enregistrées par l'utilisateur (seulement sur le téléphone)
   const LIEU_I = ['ICRSP', 'FSSP', 'IBP', 'Diocèse', 'Autre'];
-  function lieux() { try { return JSON.parse(store('missel-lieux') || '[]'); } catch (e) { return []; } }
-  function saveLieux(l) { store('missel-lieux', JSON.stringify(l)); }
-  let lieuEdit = -1;
-  function lieuxHTML() {
-    const all = lieux(), f = store('missel-lieux-f') || '';
-    const list = all.map((x, i) => [x, i]).filter(([x]) => !f || x.i === f).sort((a, b) => (b[0].t ? 1 : 0) - (a[0].t ? 1 : 0) || a[0].n.localeCompare(b[0].n, 'fr'));
-    const q = a => encodeURIComponent(a);
-    return '<section class="part mylieux"><div class="ph"><h3>Mes lieux de messe</h3></div>' +
-      (all.length ? '<div class="fm-opt"><span>Institut</span><div class="seg fm-com" role="group" aria-label="Filtrer mes lieux">' + [['', 'Tous']].concat(LIEU_I.map(v => [v, v === 'Diocèse' ? 'Diocèse' : v])).filter(([v]) => !v || all.some(x => x.i === v)).map(([v, l]) => '<button type="button" data-lieu-f="' + v + '" aria-pressed="' + (f === v) + '">' + l + '</button>').join('') + '</div></div>' : '') +
-      (list.length ? list.map(([x, i]) => '<div class="ml-item" ' + instStyle(x.i) + '><div class="ml-top"><p class="ml-n">' + esc(x.n) + '</p><span class="ml-i" ' + instStyle(x.i) + '>' + esc(x.i) + '</span></div>' +
-        '<p class="ml-a">' + esc(x.a) + '</p>' + (x.h ? '<p class="ml-h">' + esc(x.h) + '</p>' : '') +
-        (x.t ? '<p class="ml-fav">★ Ma messe : ' + JOURS[x.d] + ' à ' + x.t.replace(':', ' h ') + '</p>' : '') +
-        '<div class="ml-btns"><a href="https://maps.apple.com/?q=' + q(x.a) + '" target="_blank" rel="noopener">Plans</a><a href="https://www.google.com/maps/search/?api=1&query=' + q(x.a) + '" target="_blank" rel="noopener">Google Maps</a><a href="https://waze.com/ul?q=' + q(x.a) + '&navigate=yes" target="_blank" rel="noopener">Waze</a>' + (x.t ? '<button type="button" class="ml-rem" data-lieu-rem="' + i + '"><svg class=\"bell\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0\"/></svg> Notifications</button>' : '') + '<button type="button" data-lieu-edit="' + i + '">Modifier</button></div></div>').join('')
-        : '<p class="ml-empty">' + (all.length ? 'Aucun lieu pour cet institut.' : 'Enregistrez ici les églises où vous allez à la messe : adresse, horaires, institut. Ils restent sur votre téléphone.') + '</p>') +
-      '<button type="button" class="ml-add" data-lieu-new="1">+ Ajouter un lieu de messe</button></section>';
+  // ------------------------------------------------------------------ lieux favoris (demande de Ludwig, déc. 2026)
+  // On ajoute en favori un lieu de la liste officielle (carte ou liste). Parmi les favoris, deux « principaux » :
+  // la messe du dimanche (grand-messe) et la messe en semaine (messe basse), affichées sur la page Aujourd'hui.
+  // Le même lieu peut servir pour les deux. Tout reste sur le téléphone (missel-fav, missel-fav-main).
+  const favKey = x => x.n + '|' + x.a;
+  function favs() { try { const v = JSON.parse(store('missel-fav') || 'null'); if (Array.isArray(v)) return v; } catch (e) {}
+    // reprise des anciens « Mes lieux de messe »
+    let old = []; try { old = JSON.parse(store('missel-lieux') || '[]'); } catch (e) {}
+    const f = old.map(x => ({ n: x.n, i: x.i, a: x.a, h: x.h || '' })), main = {};
+    old.forEach(x => { if (x.t && x.d != null) main[x.d === 0 ? 'dim' : 'sem'] = main[x.d === 0 ? 'dim' : 'sem'] || { k: favKey(x), d: x.d, t: x.t }; });
+    store('missel-fav', JSON.stringify(f)); if (Object.keys(main).length) store('missel-fav-main', JSON.stringify(main)); return f; }
+  function saveFavs(l) { store('missel-fav', JSON.stringify(l)); }
+  function favMain() { try { return JSON.parse(store('missel-fav-main') || '{}') || {}; } catch (e) { return {}; } }
+  function saveFavMain(m) { store('missel-fav-main', JSON.stringify(m)); }
+  const isFav = x => favs().some(y => favKey(y) === favKey(x));
+  // horaires écrits en clair → couples (jour, heure) : « Dimanche et fêtes : 9 h et 18 h. Du mardi au jeudi : 10 h. »
+  const JRX = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+  function parseHoraires(h) {
+    const out = [];
+    for (const seg of (h || '').split(/[.\n;]/)) {
+      const [lab, tim] = seg.split(':'); if (!tim) continue;
+      const l = lab.toLowerCase(), days = new Set();
+      const rg = /du (\w+) au (\w+)/.exec(l);
+      if (rg && JRX.includes(rg[1]) && JRX.includes(rg[2])) { for (let d = JRX.indexOf(rg[1]); ; d = (d + 1) % 7) { days.add(d); if (d === JRX.indexOf(rg[2])) break; } }
+      JRX.forEach((n, d) => { if (new RegExp('\\b' + n).test(l)) days.add(d); });
+      if (/semaine/.test(l) && !days.size) [1, 2, 3, 4, 5, 6].forEach(d => days.add(d));
+      const ts = [...tim.matchAll(/(\d{1,2})\s*h\s*(\d{2})?/g)].map(m => String(m[1]).padStart(2, '0') + ':' + (m[2] || '00'));
+      [...days].sort().forEach(d => ts.forEach(t => out.push({ d, t })));
+    }
+    return out;
   }
+  const hFmt = t => t.replace(':', ' h ').replace(/ h 00$/, ' h');
+  // les messes principales, sous la forme utilisée par « ma prochaine messe » et les notifications
+  function lieux() {
+    const F = favs(), M = favMain();
+    return ['dim', 'sem'].map(kind => { const m = M[kind]; const x = m && F.find(y => favKey(y) === m.k);
+      return x ? Object.assign({}, x, { d: m.d, t: m.t, kind }) : null; }).filter(Boolean);
+  }
+  function favHTML() {
+    const F = favs(), M = favMain();
+    const opts = (x, kind) => { const all = parseHoraires(x.h).filter(o => kind === 'dim' ? o.d === 0 : o.d !== 0), m = M[kind];
+      const cur = m && m.k === favKey(x) ? m.d + '|' + m.t : '';
+      return all.length ? '<select data-fav-time="' + kind + '" aria-label="Jour et heure">' + all.map(o => '<option value="' + o.d + '|' + o.t + '"' + (cur === o.d + '|' + o.t ? ' selected' : '') + '>' + cap(JRX[o.d]) + ' ' + hFmt(o.t) + '</option>').join('') + '</select>' : ''; };
+    const box = (x, i, kind, lab) => { const on = M[kind] && M[kind].k === favKey(x);
+      return '<div class="fv-main' + (on ? ' on' : '') + '"><button type="button" data-fav-main="' + kind + '" data-fav-i="' + i + '" aria-pressed="' + on + '">' + (on ? '★ ' : '☆ ') + lab + '</button>' + (on ? opts(x, kind) : '') + '</div>'; };
+    return '<details class="part favbox"' + (store('missel-fav-open') === '1' ? ' open' : '') + '><summary><span>★ Mes lieux favoris</span><b>' + F.length + '</b></summary>' +
+      (F.length ? F.map((x, i) => '<div class="ml-item" ' + instStyle(x.i) + '><div class="ml-top"><p class="ml-n">' + esc(x.n) + '</p><span class="ml-i" ' + instStyle(x.i) + '>' + esc(x.i) + '</span></div>' +
+        '<p class="ml-a">' + esc(x.a) + '</p>' + (x.h ? '<p class="ml-h">' + esc(x.h) + '</p>' : '') +
+        box(x, i, 'dim', 'Ma messe du dimanche (grand-messe)') + box(x, i, 'sem', 'Ma messe en semaine (messe basse)') +
+        '<div class="ml-btns">' + mapLinks(x.a) + '<button type="button" data-fav-del="' + i + '">Retirer</button></div></div>').join('')
+        : '<p class="ml-empty">Touchez ☆ Favori sur une église de la carte ou de la liste pour la retrouver ici. Choisissez ensuite votre messe du dimanche et votre messe en semaine : elles s’afficheront sur la page Aujourd’hui.</p>') +
+      '</details>';
+  }
+  function refreshFav() { const b = document.querySelector('.wv-form .favbox'); if (b) b.outerHTML = favHTML(); }
+  function toggleFav(x) {
+    const F = favs(), k = favKey(x), i = F.findIndex(y => favKey(y) === k);
+    if (i >= 0) { F.splice(i, 1); const M = favMain(); ['dim', 'sem'].forEach(kd => { if (M[kd] && M[kd].k === k) delete M[kd]; }); saveFavMain(M); }
+    else F.push({ n: x.n, i: x.i, a: x.a, h: x.h || '' });
+    saveFavs(F); refreshFav(); refreshOff();
+  }
+  document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('.favbox')) store('missel-fav-open', e.target.open ? '1' : '0'); }, true);
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-fav-toggle], [data-fav-main], [data-fav-del]'); if (!t) return;
+    if (t.dataset.favToggle !== undefined) { const x = offLieux[+t.dataset.favToggle]; if (x) toggleFav(x); if (lmap) lmap.closePopup(); return; }
+    const F = favs();
+    if (t.dataset.favDel !== undefined) { toggleFav(F[+t.dataset.favDel]); return; }
+    const x = F[+t.dataset.favI], kind = t.dataset.favMain, M = favMain();
+    if (M[kind] && M[kind].k === favKey(x)) delete M[kind];
+    else { const o = parseHoraires(x.h).filter(o => kind === 'dim' ? o.d === 0 : o.d !== 0)[0] || { d: kind === 'dim' ? 0 : 1, t: kind === 'dim' ? '10:30' : '18:30' }; M[kind] = { k: favKey(x), d: o.d, t: o.t }; }
+    saveFavMain(M); refreshFav();
+  });
+  document.addEventListener('change', e => {
+    const s = e.target.closest('[data-fav-time]'); if (!s) return;
+    const M = favMain(), kind = s.dataset.favTime, [d, t] = s.value.split('|'); if (M[kind]) { M[kind].d = +d; M[kind].t = t; saveFavMain(M); }
+  });
   const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
   // rappels : un rendez-vous chaque semaine dans l'agenda du téléphone, avec deux alertes
   // (la veille à 20 h, et le matin : à 8 h si la messe est après 10 h, sinon 1 h avant).
@@ -1256,21 +1315,30 @@
   function distKm(a, b) { const R = 6371, r = Math.PI / 180, dLa = (b.lat - a.lat) * r, dLo = (b.lng - a.lng) * r;
     const h = Math.sin(dLa / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
   const mapLinks = a => { const q = encodeURIComponent(a); return '<a href="https://maps.apple.com/?q=' + q + '" target="_blank" rel="noopener">Plans</a><a href="https://www.google.com/maps/search/?api=1&query=' + q + '" target="_blank" rel="noopener">Google Maps</a><a href="https://waze.com/ul?q=' + q + '&navigate=yes" target="_blank" rel="noopener">Waze</a>'; };
+  // filtre par institut (carte + liste) et recherche par nom d'église
+  let offQ = '';
+  const offMatch = (x, f) => (!f || x.i === f) && (!offQ || normV(x.n).includes(normV(offQ)));
+  function filtHTML() {
+    const f = store('missel-off-f') || '';
+    return '<div class="fm-opt off-filt"><span>Afficher</span><div class="seg fm-com" role="group" aria-label="Filtrer par institut">' +
+      [['', 'Tous'], ['ICRSP', 'Christ-Roi'], ['IBP', 'Bon-Pasteur'], ['FSSP', 'Saint-Pierre'], ['Diocèse', 'Diocèse']].map(([v, l]) => '<button type="button" data-off-f="' + v + '" aria-pressed="' + (f === v) + '">' + l + '</button>').join('') + '</div></div>';
+  }
   function offHTML() {
     const all = offLieux || [], f = store('missel-off-f') || '';
-    let list = all.map((x, i) => [x, i]).filter(([x]) => !f || x.i === f);
+    let list = all.map((x, i) => [x, i]).filter(([x]) => offMatch(x, f));
     if (myPos) list.forEach(e => { e[2] = e[0].lat != null ? distKm(myPos, e[0]) : 1e9; });
     list.sort((a, b) => myPos ? a[2] - b[2] : a[0].n.localeCompare(b[0].n, 'fr'));
     const fmtD = d => d >= 1e9 ? '' : d < 10 ? d.toFixed(1).replace('.', ',') + ' km' : Math.round(d) + ' km';
     const fmtV = v => v ? new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(v + 'T12:00')) : '';
     return '<section class="part mylieux offlieux"><div class="ph"><h3>Lieux de messe</h3></div>' +
       '<p class="ol-note">Messes selon le missel de 1962 vérifiées auprès des paroisses. Horaires indicatifs : vérifiez-les auprès de la paroisse avant de vous déplacer.</p>' +
-      (all.length ? '<div class="fm-opt"><span>Institut</span><div class="seg fm-com" role="group" aria-label="Filtrer les lieux">' + [['', 'Tous']].concat(LIEU_I.map(v => [v, v])).filter(([v]) => !v || all.some(x => x.i === v)).map(([v, l]) => '<button type="button" data-off-f="' + v + '" aria-pressed="' + (f === v) + '">' + l + '</button>').join('') + '</div></div>' +
-        (myPos ? '<p class="ol-near">Triés par distance' + (myPos.label ? ' depuis ' + esc(myPos.label) : ' autour de vous') + '</p>' : '') : '') +
+      (myPos ? '<p class="ol-near">Triés par distance' + (myPos.label ? ' depuis ' + esc(myPos.label) : ' autour de vous') + '</p>' : '') +
+      (offQ ? '<p class="ol-near">Églises dont le nom contient « ' + esc(offQ) + ' »</p>' : '') +
+      (myPos || offQ ? '<button type="button" class="ol-clear" data-off-clear="1">✕ Effacer la recherche</button>' : '') +
       (list.length ? offGroups(list).map(([gt, gl]) => (gt ? '<h4 class="ol-grp">' + esc(gt) + '</h4>' : '') + (gl.length ? gl.map(([x, i, d]) => '<div class="ml-item" ' + instStyle(x.i) + ' id="off-' + i + '"><div class="ml-top"><p class="ml-n">' + esc(x.n) + '</p><span class="ml-i" ' + instStyle(x.i) + '>' + esc(x.i) + '</span></div>' +
         '<p class="ml-a">' + esc(x.a) + (d !== undefined && fmtD(d) ? ' · <span class="ml-d">' + fmtD(d) + '</span>' : '') + '</p>' + (x.h ? '<p class="ml-h">' + esc(x.h) + '</p>' : '') +
         '<p class="ml-src">Source : ' + esc(x.src || 'paroisse') + (x.verif ? ' · vérifié le ' + fmtV(x.verif) : '') + '</p>' +
-        '<div class="ml-btns">' + (x.lat != null ? '<button type="button" data-off-show="' + i + '">Sur la carte</button>' : '') + mapLinks(x.a) + '<button type="button" data-off-mine="' + i + '">＋ Mes lieux</button><button type="button" data-off-err="' + i + '">Signaler une erreur</button></div></div>').join('') : '<p class="ml-empty">Aucun lieu de messe enregistré ici pour l’instant.</p>')).join('')
+        '<div class="ml-btns">' + (x.lat != null ? '<button type="button" data-off-show="' + i + '">Sur la carte</button>' : '') + mapLinks(x.a) + '<button type="button" class="fv-btn' + (isFav(x) ? ' on' : '') + '" data-fav-toggle="' + i + '" aria-pressed="' + isFav(x) + '">' + (isFav(x) ? '★ Favori' : '☆ Favori') + '</button><button type="button" data-off-err="' + i + '">Signaler une erreur</button></div></div>').join('') : '<p class="ml-empty">Aucun lieu de messe enregistré ici pour l’instant.</p>')).join('')
         : '<p class="ml-empty">' + (all.length ? 'Aucun lieu pour cet institut.' : 'La liste est en cours de constitution. Proposez les lieux que vous connaissez !') + '</p>') +
       '<button type="button" class="ml-add ol-prop" data-prop-new="1">+ Proposer un lieu de messe</button></section>';
   }
@@ -1288,7 +1356,7 @@
     if (far.length) g.push(['Plus loin', far]);
     return g;
   }
-  function refreshOff() { const box = document.querySelector('.wv-form .offlieux'); if (box) box.outerHTML = offHTML(); drawMarkers(); }
+  function refreshOff() { const box = document.querySelector('.wv-form .offlieux'); if (box) box.outerHTML = offHTML(); const fl = document.querySelector('.wv-form .off-filt'); if (fl) fl.outerHTML = filtHTML(); drawMarkers(); }
   // ------------------------------------------------------------------ carte (Leaflet, BSD ; fond Plan IGN, Licence Ouverte)
   // code couleur des instituts : variables CSS --inst-* (clair et sombre) ; lettres sur les repères de la carte
   const INST_VAR = { ICRSP: '--inst-icrsp', FSSP: '--inst-fssp', IBP: '--inst-ibp', 'Diocèse': '--inst-dio', Autre: '--inst-autre' };
@@ -1318,15 +1386,16 @@
     lmarks.clearLayers(); if (lme) { lme.remove(); lme = null; }
     const f = store('missel-off-f') || '', pts = [];
     (offLieux || []).forEach((x, i) => {
-      if (x.lat == null || (f && x.i !== f)) return;
+      if (x.lat == null || !offMatch(x, f)) return;
       const icon = L.divIcon({ className: 'lpin-wrap', html: '<span class="lpin" ' + instStyle(x.i) + '>' + (INST_TAG[x.i] || '•') + '</span>', iconSize: [28, 28], iconAnchor: [14, 14], popupAnchor: [0, -14] });
       const m = L.marker([x.lat, x.lng], { icon, title: x.n })
-        .bindPopup('<b>' + esc(x.n) + '</b><br><span class="lp-i">' + esc(x.i) + '</span><br>' + esc(x.h || '').replace(/\n/g, '<br>') + '<br><a href="#off-' + i + '" data-off-card="' + i + '">Voir la fiche</a>');
+        .bindPopup('<b>' + esc(x.n) + '</b><br><span class="lp-i">' + esc(x.i) + '</span><br>' + esc(x.h || '').replace(/\n/g, '<br>') + '<br><a href="#off-' + i + '" data-off-card="' + i + '">Voir la fiche</a> · <button type="button" class="lp-fav" data-fav-toggle="' + i + '">' + (isFav(x) ? '★ Retirer des favoris' : '☆ Ajouter aux favoris') + '</button>');
       m.addTo(lmarks); pts.push([x.lat, x.lng]);
     });
     if (myPos) { lme = L.circleMarker([myPos.lat, myPos.lng], { radius: 7, color: '#fff', weight: 3, fillColor: '#2a7de1', fillOpacity: 1 }).addTo(lmap); }
-    const near = myPos && myPos.dep ? (offLieux || []).filter(x => x.lat != null && (!f || x.i === f) && (lieuCP(x) || {}).dep === myPos.dep) : [];
-    if (near.length) lmap.fitBounds(near.map(x => [x.lat, x.lng]).concat([[myPos.lat, myPos.lng]]), { padding: [30, 30], maxZoom: 13 });
+    const near = myPos && myPos.dep ? (offLieux || []).filter(x => x.lat != null && offMatch(x, f) && (lieuCP(x) || {}).dep === myPos.dep) : [];
+    if (offQ && pts.length) lmap.fitBounds(pts, { padding: [30, 30], maxZoom: 15 });
+    else if (near.length) lmap.fitBounds(near.map(x => [x.lat, x.lng]).concat([[myPos.lat, myPos.lng]]), { padding: [30, 30], maxZoom: 13 });
     else if (myPos) lmap.setView([myPos.lat, myPos.lng], 11);
     else if (fit && pts.length) lmap.fitBounds(pts, { padding: [30, 30], maxZoom: 12 });
   }
@@ -1347,7 +1416,9 @@
     if (!e.target.matches('[data-lmap-search]')) return;
     e.preventDefault();
     const q = (e.target.q.value || '').trim(), msg = document.querySelector('.ol-msg'); if (!q) return;
-    msg.textContent = 'Recherche…';
+    const byName = (offLieux || []).filter(x => normV(x.n).includes(normV(q)));
+    if (byName.length) { offQ = q; myPos = null; msg.textContent = ''; refreshOff(); return; }
+    offQ = ''; msg.textContent = 'Recherche…';
     try {
       const r = await fetch('https://data.geopf.fr/geocodage/search?' + new URLSearchParams({ q, limit: 1, type: 'municipality' }));
       const f = (await r.json()).features[0];
@@ -1358,20 +1429,16 @@
     } catch (err) { msg.textContent = 'Recherche impossible sans connexion.'; }
   });
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-off-f], [data-off-near], [data-off-mine], [data-off-err], [data-prop-new]'); if (!t) return;
+    const t = e.target.closest('[data-off-f], [data-off-clear], [data-off-near], [data-off-err], [data-prop-new]'); if (!t) return;
     if (t.dataset.offF !== undefined) { store('missel-off-f', t.dataset.offF); refreshOff(); return; }
+    if (t.dataset.offClear) { offQ = ''; myPos = null; const i = document.querySelector('[data-lmap-search] [name="q"]'); if (i) i.value = ''; refreshOff(); return; }
     if (t.dataset.offNear) {
       const msg = document.querySelector('.ol-msg');
       if (!navigator.geolocation) { msg.textContent = 'Position indisponible sur cet appareil.'; return; }
       msg.textContent = 'Recherche de votre position…';
-      navigator.geolocation.getCurrentPosition(p => { myPos = { lat: p.coords.latitude, lng: p.coords.longitude }; msg.textContent = ''; refreshOff(); },
+      navigator.geolocation.getCurrentPosition(p => { offQ = ''; myPos = { lat: p.coords.latitude, lng: p.coords.longitude }; msg.textContent = ''; refreshOff(); },
         err => { msg.textContent = err && err.code === 1 ? 'Localisation refusée : autorisez-la dans les réglages du téléphone.' : 'Position introuvable.'; }, { timeout: 15000, maximumAge: 600000 });
       return;
-    }
-    if (t.dataset.offMine !== undefined) {
-      const x = offLieux[+t.dataset.offMine], l = lieux();
-      if (!l.some(y => y.n === x.n && y.a === x.a)) { l.push({ n: x.n, i: x.i, a: x.a, h: x.h || '' }); saveLieux(l); refreshLieux(); }
-      t.textContent = 'Dans mes lieux ✓'; return;
     }
     if (t.dataset.offErr !== undefined) {
       const x = offLieux[+t.dataset.offErr]; openFeedback('bug');
@@ -1394,35 +1461,6 @@
     window.open(url, '_blank');
     $('#propDlg').close(); $('#propForm').reset();
   });
-  function refreshLieux() { const box = document.querySelector('.wv-form .mylieux:not(.offlieux)'); if (box) box.outerHTML = lieuxHTML(); }
-  function openLieu(i) {
-    lieuEdit = i; const x = i >= 0 ? lieux()[i] : { n: '', i: fmCom() === 'fraternity-of-saint-peter' ? 'FSSP' : fmCom() === 'institutum-a-bono-pastore' ? 'IBP' : 'ICRSP', a: '', h: '' };
-    $('#lieuTtl').textContent = i >= 0 ? 'Modifier le lieu' : 'Nouveau lieu de messe';
-    $('#lieuN').value = x.n; $('#lieuI').value = x.i; $('#lieuA').value = x.a; $('#lieuH').value = x.h || '';
-    $('#lieuD').value = x.d === undefined || x.d === null ? '' : String(x.d); $('#lieuT').value = x.t || '';
-    $('#lieuDel').hidden = i < 0;
-    const d = $('#lieuDlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
-  }
-  document.addEventListener('click', e => {
-    const t = e.target.closest('[data-lieu-new], [data-lieu-edit], [data-lieu-f]'); if (!t) return;
-    if (t.dataset.lieuF !== undefined) { store('missel-lieux-f', t.dataset.lieuF); refreshLieux(); return; }
-    openLieu(t.dataset.lieuEdit !== undefined ? +t.dataset.lieuEdit : -1);
-  });
-  $('#lieuCancel').onclick = () => $('#lieuDlg').close();
-  $('#lieuDel').onclick = () => {
-    if (lieuEdit < 0 || !confirm('Supprimer ce lieu de messe ?')) return;
-    const l = lieux(); l.splice(lieuEdit, 1); saveLieux(l); $('#lieuDlg').close(); refreshLieux();
-    if (LN()) LN().cancel({ notifications: Array.from({ length: 2 * (l.length + 1) }, (_, k) => ({ id: 1000 + Math.floor(k / 2) * 10 + k % 2 })) }).catch(() => {});
-  };
-  $('#lieuForm').addEventListener('submit', e => {
-    e.preventDefault();
-    const x = { n: $('#lieuN').value.trim(), i: $('#lieuI').value, a: $('#lieuA').value.trim(), h: $('#lieuH').value.trim() };
-    if ($('#lieuD').value !== '' && $('#lieuT').value) { x.d = +$('#lieuD').value; x.t = $('#lieuT').value; }
-    if (!x.n || !x.a) return;
-    const l = lieux(); if (lieuEdit >= 0) l[lieuEdit] = x; else l.push(x);
-    saveLieux(l); $('#lieuDlg').close(); refreshLieux();
-  });
-
   // « Trouver une messe » : ouvre l'annuaire Latin Mass Directory (messes selon le missel de 1962 approuvées par l'évêque).
   // Leurs conditions interdisent de recopier leurs données : on n'affiche rien d'eux dans l'app, on ouvre leur site.
   const LMD = 'https://www.latinmassdir.org/';
@@ -1494,10 +1532,11 @@
     const w = ensureWV(); const f = w.querySelector('iframe'); if (f) f.remove();
     w.classList.add('form'); w.classList.remove('loaded');
     w.querySelector('.wv-ext').hidden = true;
-    w.querySelector('.wv-form').innerHTML = '<div class="lmapbox"><div id="lmap" class="lmap" role="region" aria-label="Carte des lieux de messe"></div>' +
-      '<form class="lmap-search" data-lmap-search="1"><input type="search" name="q" placeholder="Ville ou code postal…" aria-label="Ville ou code postal" enterkeyhint="search"><button class="btn" type="submit">OK</button>' +
+    offQ = ''; myPos = null;
+    w.querySelector('.wv-form').innerHTML = favHTML() + '<div class="lmapbox"><div id="lmap" class="lmap" role="region" aria-label="Carte des lieux de messe"></div>' +
+      '<form class="lmap-search" data-lmap-search="1"><input type="search" name="q" placeholder="Ville, code postal ou église…" aria-label="Ville, code postal ou nom d’église" enterkeyhint="search"><button class="btn" type="submit">OK</button>' +
       '<button class="btn primary lmap-me" type="button" data-off-near="1" aria-label="Autour de moi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg></button></form>' +
-      '<p class="fm-msg ol-msg" role="status"></p><div class="inst-leg">' + Object.keys(INST_VAR).filter(k => k !== 'Autre').map(k => '<span><i ' + instStyle(k) + '></i>' + INST_NAME[k] + '</span>').join('') + '</div></div>' + offHTML() + lieuxHTML() + findMassHTML();
+      '<p class="fm-msg ol-msg" role="status"></p>' + filtHTML() + '<div class="inst-leg">' + Object.keys(INST_VAR).filter(k => k !== 'Autre').map(k => '<span><i ' + instStyle(k) + '></i>' + INST_NAME[k] + '</span>').join('') + '</div></div>' + offHTML() + findMassHTML();
     showWV(w);
     Promise.all([loadOffLieux(), loadLeaflet()]).then(() => { refreshOff(); initMap(); }).catch(() => { refreshOff(); const m = $('#lmap'); if (m) m.innerHTML = '<p class="lmap-off">Carte indisponible hors connexion.</p>'; });
   }
@@ -2451,10 +2490,15 @@
     { const P = profil(); if (P) { const it = qzPlan(P); if (it.length) h += '<section class="part hm-plan"><p class="hm-k">Mon programme du jour</p>' + qzPlanHTML(P) + '<div class="hm-row"><button data-qz-open="1">Modifier</button></div></section>'; }
       else h += '<section class="part hm-plan"><p class="hm-k">Mon guide de prière</p><p class="hm-s">Répondez à quelques questions pour recevoir chaque jour un programme de prière qui vous ressemble.</p><div class="hm-row"><button data-qz-open="1">Composer mon guide</button></div></section>'; }
     if (ind.length) h += '<section class="part hm-ind"><p class="hm-k">Indulgence plénière aujourd’hui</p>' + (ind.length > 1 ? '<ul class="hm-obl">' + ind.map(x => '<li><span>' + esc(x) + '</span></li>').join('') + '</ul>' : '<p class="hm-s">' + esc(ind[0]) + '</p>') + '<div class="hm-row"><button data-home="messe">Les conditions</button></div></section>';
-    const nm = nextMine();
-    h += '<section class="part"><p class="hm-k">Ma prochaine messe</p>' + (nm
-      ? '<p class="hm-t">' + esc(cap(FR_DAY.format(nm.when))) + ' à ' + nm.x.t.replace(':', ' h ') + '</p><p class="hm-s">' + esc(nm.x.n) + ' · ' + esc(nm.x.a) + '</p><div class="hm-row">' + mapLinks(nm.x.a) + '<button data-lieu-rem="' + nm.i + '"><svg class="bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/></svg> Notifications</button></div>'
-      : '<p class="hm-s">Indiquez l’église et l’heure de votre messe habituelle pour la retrouver ici et recevoir un rappel.</p><div class="hm-row"><button data-home="lieux">Choisir ma messe</button></div>') + '</section>';
+    { // mes messes habituelles (favoris principaux) : grand-messe du dimanche et messe basse en semaine
+      const L = lieux(), lab = { dim: 'Ma messe du dimanche · grand-messe', sem: 'Ma messe en semaine · messe basse' };
+      const nextOf = x => { const now = new Date(), [hh, mm] = x.t.split(':').map(Number), d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm);
+        let add = (x.d - d.getDay() + 7) % 7; if (add === 0 && d < now) add = 7; d.setDate(d.getDate() + add); return d; };
+      if (L.length) L.forEach((x, i) => { const w = nextOf(x);
+        h += '<section class="part hm-mass"><p class="hm-k">' + lab[x.kind] + '</p><p class="hm-t">' + esc(cap(FR_DAY.format(w))) + ' à ' + hFmt(x.t) + '</p><p class="hm-s"><b>' + esc(x.n) + '</b> · ' + esc(x.a) + '</p>' +
+          (x.h ? '<p class="hm-s hm-hor">' + esc(x.h) + '</p>' : '') +
+          '<div class="hm-row">' + mapLinks(x.a) + '<button data-lieu-rem="' + i + '"><svg class="bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/></svg> Notifications</button><button data-home="lieux">Changer</button></div></section>'; });
+      else h += '<section class="part"><p class="hm-k">Ma messe</p><p class="hm-s">Ajoutez vos églises en favori, puis choisissez votre messe du dimanche (grand-messe) et votre messe en semaine (messe basse) : elles s’afficheront ici avec leurs horaires.</p><div class="hm-row"><button data-home="lieux">Choisir mes messes</button></div></section>'; }
     { const mo = { messe: 'Avant la messe', matin: 'Le matin', jour: 'Au fil de la journée', repas: 'Les repas', soir: 'Le soir' }[dayMoment()];
       h += '<section class="part"><p class="hm-k">Ma journée de prière</p><p class="hm-s">Maintenant : ' + mo.toLowerCase() + '</p><div class="hm-row"><button data-home-jour="1">Prières ' + (dayMoment() === 'repas' ? 'des repas' : dayMoment() === 'messe' ? 'avant la messe' : 'du moment') + '</button>' + (dayMoment() === 'soir' ? '<button data-home-open="prieres|examen">Examen de conscience</button>' : '') + '</div></section>'; }
     { const vc = vcToday(); if (vc) h += '<section class="part hm-vc"><p class="hm-k">Le chemin de croix · ' + vc + '</p><p class="hm-s">' +
@@ -2480,7 +2524,7 @@
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-home], [data-home-date], [data-home-open]'); if (!t) return;
     if (t.dataset.home === 'messe') { S.view = 'propre'; setSect('messe'); go(new Date()); return; }
-    if (t.dataset.home === 'lieux') { openFinder(); setTimeout(() => { const m = document.querySelector('.wv-form .mylieux:not(.offlieux)'); if (m) m.scrollIntoView({ block: 'start' }); }, 400); return; }
+    if (t.dataset.home === 'lieux') { store('missel-fav-open', '1'); openFinder(); return; }
     if (t.dataset.homeDate) { S.view = 'propre'; setSect('messe'); go(fromIso(t.dataset.homeDate)); return; }
     if (t.dataset.homeOpen) { const [sect, key] = t.dataset.homeOpen.split('|'); setSect(sect); setTimeout(() => openLib(key), 50); }
   });
