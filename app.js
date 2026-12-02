@@ -2064,8 +2064,9 @@
     return out;
   }
 
-  async function exportPDF() {
-    const btn = $('#pdfBtn'), msg = $('#pdfMsg');
+  async function exportPDF(ui) {
+    // ui : boutons de la page Aujourd'hui (icône PDF) ; sinon ceux de l'en-tête de la messe
+    const btn = ui ? ui.btn : $('#pdfBtn'), msg = ui ? ui.msg : $('#pdfMsg');
     const say = t => { if (msg) msg.textContent = t; };
     if (!S.ctx) return;
     const downloads = window.claude && window.claude.use ? await window.claude.use('downloads').catch(() => null) : null;
@@ -2134,12 +2135,12 @@
         .replace(/[^A-Za-z0-9 _-]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 70).trim();
       const fname = 'Messe ' + iso(S.date) + ' - ' + safe(titleV || titleLa) + '.pdf';
       // le PDF est prêt : on propose Télécharger / Partager / Imprimer
-      S.pdf = { blob, fname, downloads };
+      S.pdf = { blob, fname, downloads, msg };
       const file = typeof File === 'function' ? new File([blob], fname, { type: 'application/pdf' }) : null;
       const canShare = !downloads && !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
       const canPrint = !downloads;
       say('PDF prêt (' + Math.round(blob.size / 1024) + ' Ko) :');
-      const box = $('#pdfChoice');
+      const box = ui ? ui.box : $('#pdfChoice');
       box.innerHTML = '<button class="pdfopt" data-pdf="dl">Télécharger</button>' + (canShare ? '<button class="pdfopt" data-pdf="share">Partager</button>' : '') + (canPrint ? '<button class="pdfopt" data-pdf="print">Imprimer</button>' : '');
       box.hidden = false;
     } catch (e) {
@@ -2215,9 +2216,26 @@
   }
   setTheme(store('missel-theme') || 'auto');
 
+  // PDF de la messe du jour depuis la page Aujourd'hui (sans quitter la page)
+  async function homePdf(btn) {
+    const card = btn.closest('section'), ui = { btn, msg: card.querySelector('.hm-pdfmsg'), box: card.querySelector('.hm-pdfchoice') };
+    ui.box.hidden = true;
+    const td = new Date();
+    if (S.ctx && S.day && iso(S.date) === iso(td)) return exportPDF(ui);
+    // la messe affichée est d'un autre jour : on prépare celle d'aujourd'hui sans toucher à la page Messe
+    const keep = { ctx: S.ctx, day: S.day, date: S.date };
+    try {
+      btn.disabled = true; ui.msg.textContent = 'Préparation…';
+      const day = Calendar1962.computeDay(td), ctx = await buildMass(day, S.variant[iso(td)]);
+      ctx.kyriale = kyriale(day, ctx.m, ctx);
+      S.ctx = ctx; S.day = day; S.date = td;
+      await exportPDF(ui);
+    } catch (e) { console.error(e); ui.msg.textContent = 'Le PDF n’a pas pu être créé. Réessayez.'; }
+    finally { S.ctx = keep.ctx; S.day = keep.day; S.date = keep.date; btn.disabled = false; }
+  }
   async function pdfAction(kind) {
-    const P = S.pdf, msg = $('#pdfMsg');
-    if (!P) return;
+    const P = S.pdf; if (!P) return;
+    const msg = P.msg || $('#pdfMsg');
     const say = t => { if (msg) msg.textContent = t; };
     if (kind === 'dl') {
       if (P.downloads) {
@@ -2626,7 +2644,9 @@
       '<section class="part today-card" style="--c: var(--lit-' + r.color + ')"><p class="hm-k">' + esc(cap(FR_DATE.format(td))) + '</p><p class="hm-t">' + esc(dayTitle(r)) + '</p>' +
       (dayTitle(r) !== r.title ? '<p class="hm-s"><i>' + esc(r.title) + '</i></p>' : '') +
       '<div class="cal-sel-m"><span class="chip"><i class="dot"></i>' + COLOR_NAME[r.color] + '</span><span class="chip">' + classLbl(r.classe) + '</span></div>' +
-      '<button class="btn primary hm-go" data-home="messe">Voir la messe du jour</button></section>';
+      '<div class="hm-gorow"><button class="btn primary hm-go" data-home="messe">Voir la messe du jour</button>' +
+      '<button class="hm-pdf" id="hmPdf" aria-label="PDF de la messe du jour (télécharger, partager, imprimer)" title="PDF de la messe du jour"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h7l3 3v11H3zM9 2v3h3M5 8h6M5 10.5h6M5 13h4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button></div>' +
+      '<p class="pdfmsg hm-pdfmsg" role="status"></p><div class="pdfchoice hm-pdfchoice" hidden></div></section>';
     { const ob = obligations(r); if (ob.length) h += '<section class="part hm-ob"><p class="hm-k">Aujourd’hui, l’Église demande</p><ul class="hm-obl">' +
         ob.map(([k, s]) => '<li><b>' + esc(k) + '</b><span>' + esc(s) + '</span></li>').join('') + '</ul></section>'; }
     { const P = profil(); if (P) { const it = qzPlan(P); if (it.length) h += '<section class="part hm-plan"><p class="hm-k">Mon programme du jour</p>' + qzPlanHTML(P) + '<div class="hm-row"><button data-qz-open="1">Modifier</button></div></section>'; }
@@ -3564,7 +3584,7 @@
     { t: 'Bienvenue', p: 'Une courte visite pour prendre Missale Fidelium en main. Vous pouvez la passer à tout moment.', ic: 'logo', sect: 'accueil' },
     { sel: '.tabs', g: 'tap', a: 'À vous : touchez une des quatre icônes.', t: 'Quatre pages', p: 'Aujourd’hui, Messe, Prières et Chants. Touchez une icône pour changer de page.' },
     { g: 'swipe', a: 'À vous : glissez le doigt sur le texte, vers la gauche ou la droite.', act: 'swipe', t: 'Glissez pour changer de page', p: 'Glissez le doigt vers la gauche ou la droite sur le texte : la page voisine arrive sous le doigt. Après Chants, on revient à Aujourd’hui.' },
-    { sect: 'accueil', sel: ['main #view .today-card .hm-go', 'main #view .today-card', 'main #view > :first-child'], g: 'tap', a: 'À vous : touchez « Voir la messe du jour ».', t: 'Aujourd’hui', p: 'La fête du jour et sa couleur liturgique, ce que l’Église demande ce jour-là, votre programme de prière, votre prochaine messe, le chapelet et les chants du moment.' },
+    { sect: 'accueil', sel: ['main #view .today-card .hm-go', 'main #view .today-card', 'main #view > :first-child'], g: 'tap', a: 'À vous : touchez « Voir la messe du jour ».', t: 'Aujourd’hui', p: 'La fête du jour et sa couleur liturgique (l’icône à côté de « Voir la messe du jour » crée le PDF de la messe, à imprimer ou partager), ce que l’Église demande ce jour-là, votre programme de prière, votre prochaine messe, le chapelet et les chants du moment.' },
     { sect: 'messe', sel: '.vseg', g: 'tap', a: 'À vous : touchez « Propre » ou « Messe entière ».', t: 'Propre ou messe entière', p: 'Le Propre : seulement les textes du jour. La messe entière : toute la messe, du début à la fin.' },
     { sect: 'messe', sel: '.modebar', g: 'tap', a: 'À vous : touchez la note ou les lignes.', t: 'Partitions ou texte seul', p: 'Affichez les partitions grégoriennes, ou seulement le texte pour lire plus facilement.' },
     { sect: 'messe', sel: ['#ddBtn', '.tocside'], g: 'tap', a: 'À vous : touchez ce menu.', after: 'dd', t: 'Aller à une partie', p: 'Ce menu mène directement à l’Introït, au Kyrie, à l’Évangile… La recherche trouve un mot dans la messe.' },
@@ -3663,6 +3683,11 @@
     { id: '2026-12-03d', steps: [
       { t: 'Nouveautés', p: 'Vos messes, sur la page Aujourd’hui, portent maintenant la couleur liturgique du jour et le nom de la fête. Touchez une messe : le calendrier s’ouvre à ce jour-là, où vos jours de messe sont entourés.', ic: 'logo' },
       { sect: 'accueil', sel: ['main #view .hm-mass[data-home-cal]', 'main #view > :first-child'], g: 'tap', a: 'À vous : touchez une de vos messes.', after: 'cal', t: 'Mes messes dans le calendrier', p: 'Touchez votre grand-messe ou une messe basse : le calendrier s’ouvre au jour de cette messe.' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-03e', steps: [
+      { t: 'Nouveautés', p: 'Sur la page Aujourd’hui, une petite icône à côté de « Voir la messe du jour » crée le PDF de la messe du jour : téléchargez-le, partagez-le ou imprimez-le.', ic: 'logo' },
+      { sect: 'accueil', sel: ['main #view #hmPdf', 'main #view .today-card'], g: 'tap', a: 'À vous : touchez l’icône PDF.', t: 'PDF de la messe', p: 'Touchez l’icône : le PDF de la messe du jour se prépare, puis choisissez Télécharger, Partager ou Imprimer.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
@@ -3857,6 +3882,7 @@
     if (t.id === 'qNext') { stepSearch(1); return; }
     if (t.id === 'qPrev') { stepSearch(-1); return; }
     if (t.id === 'pdfBtn') { $('#pdfChoice').hidden = true; exportPDF(); return; }
+    if (t.id === 'hmPdf') { homePdf(t); return; }
     if (t.dataset.pdf) { pdfAction(t.dataset.pdf); return; }
     if (t.dataset.themeSet) { setTheme(t.dataset.themeSet); return; }
     if (t.dataset.styleSet) { setStyle(t.dataset.styleSet); return; }
