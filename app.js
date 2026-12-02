@@ -2432,7 +2432,7 @@
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-icon-set]'); if (b) setIcon(b.dataset.iconSet); });
   showIcon();
-  const SECT_ORDER = { accueil: 0, messe: 1, prieres: 2, chants: 3 };
+  const SECT_ORDER = { accueil: 0, prieres: 1, messe: 2, chants: 3 }; // ordre des onglets : Prières avant Messe (demande de Ludwig)
   // copie figée de chaque page quand on la quitte : sert d'aperçu sous le doigt quand on glisse vers elle
   const SNAP = {};
   S.pos = {}; S.ui = {}; S.anchor = {};
@@ -2474,7 +2474,7 @@
   }
   // glisser l'écran vers la gauche ou la droite pour changer de section (le contenu suit le doigt)
   (function () {
-    const SECTS_SEQ = ['accueil', 'messe', 'prieres', 'chants'];
+    const SECTS_SEQ = ['accueil', 'prieres', 'messe', 'chants'];
     const main = document.querySelector('main'), view = $('#view');
     let sw = null;
     // seul le contenu suit le doigt (la bulle du haut reste en place) ; pas de fondu : jamais d'écran vide entre deux pages
@@ -2823,6 +2823,7 @@
       '<path class="ro-b cross" data-b="cross" d="M-5 ' + (my + 134) + 'h10v14h12v10h-12v30h-10v-30h-12v-10h12z"/></g>';
     return h + '</g></svg>';
   }
+  try { localStorage.removeItem('missel-ro'); localStorage.removeItem('missel-vx'); } catch (e) {}
   function roOpen(set) {
     const o = roOpt();
     let el = $('#rosary');
@@ -2838,11 +2839,9 @@
       document.body.appendChild(el);
       roBind(el);
     }
-    const saved = (() => { try { return JSON.parse(store('missel-ro') || 'null'); } catch (e) { return null; } })();
     RO.steps = roSteps();
-    // reprise : moins de 12 heures depuis la dernière prière, et pas de mystères demandés
-    if (!set && saved && Date.now() - (saved.at || 0) < 432e5 && RO.steps[saved.i]) { RO.set = saved.set; RO.i = saved.i; }
-    else { RO.set = set || roDaySet(); RO.i = 0; }
+    // toujours depuis le début (demande de Ludwig : en quittant le chapelet, on ne garde pas l'endroit où l'on était)
+    RO.set = set || roDaySet(); RO.i = 0;
     el.hidden = false; document.documentElement.classList.add('noscroll'); document.body.classList.add('ro-open');
     el.classList.toggle('ro-night', !!o.night); openFrom(el);
     roWake(true);
@@ -2891,7 +2890,6 @@
   const RO_ORD = ['Premier', 'Deuxième', 'Troisième', 'Quatrième', 'Cinquième'];
   function roShow(first) {
     const el = $('#rosary'), o = roOpt(), st = RO.steps[RO.i], P = RO.d.pr, S0 = RO.d.sets[RO.set], L = o.la ? 1 : 0;
-    store('missel-ro', JSON.stringify({ set: RO.set, i: RO.i, at: Date.now() }));
     // grains : faits, en cours, à venir
     const cur = st.b, doneB = new Set(RO.steps.slice(0, RO.i).map(x => x.b));
     el.querySelectorAll('.ro-b').forEach(c => { const b = c.dataset.b; c.classList.toggle('on', b === cur); c.classList.toggle('done', doneB.has(b) && b !== cur); });
@@ -3032,8 +3030,8 @@
         '<p class="ro-hint">Touchez le cercle pour avancer, ou faites-le tourner du doigt.</p></div></div><div class="ro-opts" hidden></div>';
       document.body.appendChild(el); vxBind(el);
     }
-    const saved = (() => { try { return JSON.parse(store('missel-vx') || 'null'); } catch (e) { return null; } })();
-    VX.i = !fresh && saved && Date.now() - (saved.at || 0) < 432e5 ? saved.i : 0;
+    // toujours depuis le début (demande de Ludwig : en quittant le chemin de croix, on ne garde pas la station où l'on était)
+    VX.i = 0;
     el.hidden = false; document.documentElement.classList.add('noscroll'); document.body.classList.add('ro-open');
     el.classList.toggle('ro-night', !!vxOpt().night); openFrom(el);
     roWake(true);
@@ -3042,7 +3040,6 @@
   function vxClose() { const el = $('#viacrucis'); if (!el) return; el.hidden = true; document.body.classList.remove('ro-open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll'); roWake(false); }
   function vxShow(first) {
     const el = $('#viacrucis'), o = vxOpt(), v = VX.it.vc, n = v.st.length, k = Math.max(0, Math.min(n + 1, VX.i));
-    store('missel-vx', JSON.stringify({ i: k, at: Date.now() }));
     el.querySelectorAll('.vx-st').forEach(g => { const b = +g.dataset.b; g.classList.toggle('on', b === k); g.classList.toggle('done', b < k); });
     el.querySelector('.vx-hill').classList.toggle('on', k === 0 || k === n + 1);
     let target = 0; if (k >= 1 && k <= n) target = -90 - vxPos(k - 1)[2] * 180 / Math.PI;
@@ -3601,7 +3598,7 @@
   // (ouverte à la première visite, puis depuis les réglages). Chaque étape : page à ouvrir, élément à mettre en lumière, geste montré.
   const TOUR = [
     { t: 'Bienvenue', p: 'Une courte visite pour prendre Missale Fidelium en main. Vous pouvez la passer à tout moment.', ic: 'logo', sect: 'accueil' },
-    { sel: '.tabs', g: 'tap', a: 'À vous : touchez une des quatre icônes.', t: 'Quatre pages', p: 'Aujourd’hui, Messe, Prières et Chants. Touchez une icône pour changer de page.' },
+    { sel: '.tabs', g: 'tap', a: 'À vous : touchez une des quatre icônes.', t: 'Quatre pages', p: 'Aujourd’hui, Prières, Messe et Chants. Touchez une icône pour changer de page.' },
     { g: 'swipe', a: 'À vous : glissez le doigt sur le texte, vers la gauche ou la droite.', act: 'swipe', t: 'Glissez pour changer de page', p: 'Glissez le doigt vers la gauche ou la droite sur le texte : la page voisine arrive sous le doigt. Après Chants, on revient à Aujourd’hui.' },
     { sect: 'accueil', sel: ['main #view .today-card .hm-go', 'main #view .today-card', 'main #view > :first-child'], g: 'tap', a: 'À vous : touchez « Voir la messe du jour ».', t: 'Aujourd’hui', p: 'La fête du jour et sa couleur liturgique (l’icône à côté de « Voir la messe du jour » crée le PDF de la messe, à imprimer ou partager), ce que l’Église demande ce jour-là, votre programme de prière, votre prochaine messe, le chapelet et les chants du moment.' },
     { sect: 'messe', sel: '.vseg', g: 'tap', a: 'À vous : touchez « Propre » ou « Messe entière ».', t: 'Propre ou messe entière', p: 'Le Propre : seulement les textes du jour. La messe entière : toute la messe, du début à la fin.' },
