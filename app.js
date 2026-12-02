@@ -1269,7 +1269,7 @@
   document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('.favbox')) store('missel-fav-open', e.target.open ? '1' : '0'); }, true);
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-fav-toggle], [data-fav-main], [data-fav-del]'); if (!t) return;
-    if (t.dataset.favToggle !== undefined) { const x = offLieux[+t.dataset.favToggle]; if (x) toggleFav(x); if (lmap) lmap.closePopup(); return; }
+    if (t.dataset.favToggle !== undefined) { const x = offLieux[+t.dataset.favToggle]; if (x) toggleFav(x); offSheetRefresh(); return; }
     const F = favs();
     if (t.dataset.favDel !== undefined) { toggleFav(F[+t.dataset.favDel]); return; }
     const x = F[+t.dataset.favI], kind = t.dataset.favMain, M = favMain();
@@ -1323,6 +1323,38 @@
     return '<div class="fm-opt off-filt"><span>Afficher</span><div class="seg fm-com" role="group" aria-label="Filtrer par institut">' +
       [['', 'Tous'], ['ICRSP', 'Christ-Roi'], ['IBP', 'Bon-Pasteur'], ['FSSP', 'Saint-Pierre'], ['Diocèse', 'Diocèse']].map(([v, l]) => '<button type="button" data-off-f="' + v + '" aria-pressed="' + (f === v) + '">' + l + '</button>').join('') + '</div></div>';
   }
+  // détail des messes d'un lieu : jours, heures, grand-messe ou messe basse, célébrant et d'où il vient
+  const CEL_I = { ICRSP: 'Institut du Christ-Roi', FSSP: 'Fraternité Saint-Pierre', IBP: 'Institut du Bon-Pasteur', 'Diocésain': 'prêtre diocésain', Autre: '' };
+  function massesHTML(x, short) {
+    const tag = short ? 'span' : 'div';
+    if (!x.m || !x.m.length) return x.h ? '<' + tag + ' class="ml-h">' + esc(x.h) + '</' + tag + '>' : '';
+    return '<' + tag + ' class="ol-ms">' + x.m.map(m => '<' + tag + ' class="ol-m"><b>' + esc(m.j) + '</b> · ' + m.t.map(hFmt).join(' et ') +
+      (m.type ? ' · <span class="ol-type">' + esc(m.type) + '</span>' : '') +
+      (m.cel && !short ? '<' + tag + ' class="ol-cel">Célébrant : ' + esc(m.cel) + (m.celI ? ' <span class="ml-i" ' + instStyle(m.celI === 'Diocésain' ? 'Diocèse' : m.celI) + '>' + esc(m.celI === 'Diocésain' ? 'diocésain' : m.celI) + '</span>' + (CEL_I[m.celI] ? ' <small>(' + CEL_I[m.celI] + ')</small>' : '') : '') + '</' + tag + '>' : '') +
+      (m.cel && short ? ' · ' + esc(m.cel) + (m.celI ? ' (' + esc(m.celI === 'Diocésain' ? 'diocésain' : m.celI) + ')' : '') : '') + '</' + tag + '>').join('') + '</' + tag + '>';
+  }
+  // fiche d'un lieu (toucher un repère de la carte ou une messe de la liste) : favori d'abord, puis l'itinéraire
+  let offCur = -1, offFromList = false;
+  function offSheetHTML(i) {
+    const x = offLieux[i], fav = isFav(x);
+    const fmtV = v => v ? new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(v + 'T12:00')) : '';
+    return '<div class="os-head"><h2>' + esc(x.n) + '</h2><span class="ml-i" ' + instStyle(x.i) + '>' + esc(INST_NAME[x.i] || x.i) + '</span></div>' +
+      '<p class="os-a">' + esc(x.a) + '</p>' + massesHTML(x) +
+      '<button type="button" class="os-fav' + (fav ? ' on' : '') + '" data-fav-toggle="' + i + '" aria-pressed="' + fav + '">' + (fav ? '★ Dans mes favoris' : '☆ Ajouter en favori') + '</button>' +
+      (fav ? '<p class="os-hint">Choisissez « messe du dimanche » ou « messe en semaine » dans ★ Mes lieux favoris, en haut.</p>' : '') +
+      '<p class="os-k">Y aller</p><div class="os-go">' + mapLinks(x.a) + '</div>' +
+      '<p class="ml-src">Source : ' + esc(x.src || 'paroisse') + (x.verif ? ' · vérifié le ' + fmtV(x.verif) : '') + '</p>' +
+      '<div class="os-small">' + (offFromList && x.lat != null ? '<button type="button" data-off-show="' + i + '">Voir sur la carte</button>' : '') + '<button type="button" data-off-err="' + i + '">Proposer une correction</button><button type="button" class="os-close" data-os-close="1">Fermer</button></div>';
+  }
+  function offOpen(i, fromList) {
+    let d = $('#offDlg');
+    if (!d) { d = document.createElement('dialog'); d.id = 'offDlg'; d.className = 'mcdlg offdlg'; d.setAttribute('aria-label', 'Lieu de messe');
+      d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-os-close]')) d.close(); }); document.body.appendChild(d); }
+    offCur = i; offFromList = !!fromList; d.innerHTML = '<div class="os-body">' + offSheetHTML(i) + '</div>';
+    if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
+  }
+  const offSheetRefresh = () => { const d = $('#offDlg'); if (d && d.open && offCur >= 0) d.innerHTML = '<div class="os-body">' + offSheetHTML(offCur) + '</div>'; };
+  document.addEventListener('click', e => { const c = e.target.closest('[data-off-open]'); if (c) offOpen(+c.dataset.offOpen, true); });
   function offHTML() {
     const all = offLieux || [], f = store('missel-off-f') || '';
     let list = all.map((x, i) => [x, i]).filter(([x]) => offMatch(x, f));
@@ -1335,12 +1367,10 @@
       (myPos ? '<p class="ol-near">Triés par distance' + (myPos.label ? ' depuis ' + esc(myPos.label) : ' autour de vous') + '</p>' : '') +
       (offQ ? '<p class="ol-near">Églises dont le nom contient « ' + esc(offQ) + ' »</p>' : '') +
       (myPos || offQ ? '<button type="button" class="ol-clear" data-off-clear="1">✕ Effacer la recherche</button>' : '') +
-      (list.length ? offGroups(list).map(([gt, gl]) => (gt ? '<h4 class="ol-grp">' + esc(gt) + '</h4>' : '') + (gl.length ? gl.map(([x, i, d]) => '<div class="ml-item" ' + instStyle(x.i) + ' id="off-' + i + '"><div class="ml-top"><p class="ml-n">' + esc(x.n) + '</p><span class="ml-i" ' + instStyle(x.i) + '>' + esc(x.i) + '</span></div>' +
-        '<p class="ml-a">' + esc(x.a) + (d !== undefined && fmtD(d) ? ' · <span class="ml-d">' + fmtD(d) + '</span>' : '') + '</p>' + (x.h ? '<p class="ml-h">' + esc(x.h) + '</p>' : '') +
-        '<p class="ml-src">Source : ' + esc(x.src || 'paroisse') + (x.verif ? ' · vérifié le ' + fmtV(x.verif) : '') + '</p>' +
-        '<div class="ml-btns">' + (x.lat != null ? '<button type="button" data-off-show="' + i + '">Sur la carte</button>' : '') + mapLinks(x.a) + '<button type="button" class="fv-btn' + (isFav(x) ? ' on' : '') + '" data-fav-toggle="' + i + '" aria-pressed="' + isFav(x) + '">' + (isFav(x) ? '★ Favori' : '☆ Favori') + '</button><button type="button" data-off-err="' + i + '">Signaler une erreur</button></div></div>').join('') : '<p class="ml-empty">Aucun lieu de messe enregistré ici pour l’instant.</p>')).join('')
+      (list.length ? offGroups(list).map(([gt, gl]) => (gt ? '<h4 class="ol-grp">' + esc(gt) + '</h4>' : '') + (gl.length ? gl.map(([x, i, d]) => '<button type="button" class="ml-item ol-card" ' + instStyle(x.i) + ' id="off-' + i + '" data-off-open="' + i + '"><span class="ml-top"><span class="ml-n">' + (isFav(x) ? '<span class="ol-star" aria-label="favori">★</span> ' : '') + esc(x.n) + '</span><span class="ml-i" ' + instStyle(x.i) + '>' + esc(x.i) + '</span></span>' +
+        '<span class="ml-a">' + esc(x.a) + (d !== undefined && fmtD(d) ? ' · <span class="ml-d">' + fmtD(d) + '</span>' : '') + '</span>' + massesHTML(x, true) + '<span class="ol-more" aria-hidden="true">›</span></button>').join('') : '<p class="ml-empty">Aucun lieu de messe enregistré ici pour l’instant.</p>')).join('')
         : '<p class="ml-empty">' + (all.length ? 'Aucun lieu pour cet institut.' : 'La liste est en cours de constitution. Proposez les lieux que vous connaissez !') + '</p>') +
-      '<button type="button" class="ml-add ol-prop" data-prop-new="1">+ Proposer un lieu de messe</button></section>';
+      '<div class="ol-propbox"><p>Missale Fidelium vit grâce à ses utilisateurs : les messes sont ajoutées et mises à jour par les fidèles qui les connaissent. Une messe manque ou a changé ?</p><button type="button" class="ol-prop" data-prop-new="1">＋ Proposer une messe</button></div></section>';
   }
   // recherche par ville : d'abord les lieux de la ville, puis les villes proches du même département, puis plus loin
   const normV = s => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -1388,8 +1418,7 @@
     (offLieux || []).forEach((x, i) => {
       if (x.lat == null || !offMatch(x, f)) return;
       const icon = L.divIcon({ className: 'lpin-wrap', html: '<span class="lpin" ' + instStyle(x.i) + '>' + (INST_TAG[x.i] || '•') + '</span>', iconSize: [28, 28], iconAnchor: [14, 14], popupAnchor: [0, -14] });
-      const m = L.marker([x.lat, x.lng], { icon, title: x.n })
-        .bindPopup('<b>' + esc(x.n) + '</b><br><span class="lp-i">' + esc(x.i) + '</span><br>' + esc(x.h || '').replace(/\n/g, '<br>') + '<br><a href="#off-' + i + '" data-off-card="' + i + '">Voir la fiche</a> · <button type="button" class="lp-fav" data-fav-toggle="' + i + '">' + (isFav(x) ? '★ Retirer des favoris' : '☆ Ajouter aux favoris') + '</button>');
+      const m = L.marker([x.lat, x.lng], { icon, title: x.n }).on('click', () => offOpen(i, false));
       m.addTo(lmarks); pts.push([x.lat, x.lng]);
     });
     if (myPos) { lme = L.circleMarker([myPos.lat, myPos.lng], { radius: 7, color: '#fff', weight: 3, fillColor: '#2a7de1', fillOpacity: 1 }).addTo(lmap); }
@@ -1403,10 +1432,9 @@
     const c = e.target.closest('[data-off-card], [data-off-show]'); if (!c) return;
     e.preventDefault();
     if (c.dataset.offShow !== undefined) {
-      const x = offLieux[+c.dataset.offShow]; if (!lmap) return;
+      const x = offLieux[+c.dataset.offShow]; if (!lmap) return; const od = $('#offDlg'); if (od && od.open) od.close();
       document.querySelector('.wv-form').scrollTo({ top: 0, behavior: 'smooth' });
       lmap.setView([x.lat, x.lng], 15);
-      lmarks.eachLayer(m => { const ll = m.getLatLng(); if (ll.lat === x.lat && ll.lng === x.lng) m.openPopup(); });
       return;
     }
     const card = document.getElementById('off-' + c.dataset.offCard); if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1441,8 +1469,8 @@
       return;
     }
     if (t.dataset.offErr !== undefined) {
-      const x = offLieux[+t.dataset.offErr]; openFeedback('bug');
-      $('#bugTtl').textContent = 'Signaler une erreur'; $('#bugTxt').value = 'Erreur sur le lieu « ' + x.n + ' » (' + x.a + ') : '; return;
+      const x = offLieux[+t.dataset.offErr]; const od = $('#offDlg'); if (od && od.open) od.close(); openFeedback('bug');
+      $('#bugTtl').textContent = 'Proposer une correction'; $('#bugTxt').value = 'Correction pour « ' + x.n + ' » (' + x.a + ') — horaires, type de messe, célébrant… : '; return;
     }
     if (t.dataset.propNew) {
       $('#propWhere').textContent = EDITEUR.email ? 'Votre proposition s’ouvrira dans votre messagerie, adressée à ' + EDITEUR.email + '.' : 'Votre proposition s’ouvrira sur la page GitHub du projet (un compte GitHub est nécessaire).';
@@ -1453,9 +1481,9 @@
   $('#propForm').addEventListener('submit', e => {
     e.preventDefault();
     if (!$('#propOk').checked) return;
-    const body = ['Nom : ' + $('#propN').value.trim(), 'Institut : ' + $('#propI').value, 'Adresse : ' + $('#propA').value.trim(), 'Horaires : ' + $('#propH').value.trim(),
+    const body = ['Nom : ' + $('#propN').value.trim(), 'Institut : ' + $('#propI').value, 'Adresse : ' + $('#propA').value.trim(), 'Horaires : ' + $('#propH').value.trim(), 'Type de messe : ' + $('#propT').value, 'Célébrant : ' + ($('#propC').value.trim() || '?') + ' (' + $('#propCI').value + ')',
       'Source : ' + $('#propS').value, 'Accord pour la publication : oui', '', '(Proposé depuis Missale Fidelium)'].join('\n');
-    const title = 'Lieu de messe : ' + $('#propN').value.trim().slice(0, 70);
+    const title = 'Messe : ' + $('#propN').value.trim().slice(0, 70);
     const url = EDITEUR.email ? 'mailto:' + EDITEUR.email + '?subject=' + encodeURIComponent('[Missale Fidelium] ' + title) + '&body=' + encodeURIComponent(body)
       : BUG_URL + '?title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
     window.open(url, '_blank');
@@ -3418,7 +3446,7 @@
     { sect: 'messe', sel: 'main #view .play', g: 'tap', a: 'À vous : touchez « Jouer la partition ».', after: 'play', needScore: true, t: 'Écouter le chant', p: '« Jouer la partition » fait entendre la mélodie, note par note, pour apprendre le chant.' },
     { sect: 'messe', g: 'scroll', a: 'À vous : faites défiler le texte vers le bas.', act: 'scroll', t: 'Faites défiler', p: 'En descendant, les barres se cachent pour laisser toute la place au texte. Remontez un peu : elles reviennent. Chaque page garde l’endroit où vous en étiez.' },
     { sel: '#calBtn', g: 'tap', a: 'À vous : touchez le calendrier.', after: 'cal', t: 'Le calendrier', p: 'Choisissez un autre jour : toute l’application passe à cette date. « Retour à aujourd’hui » pour revenir.' },
-    { sel: '#findBtn', g: 'tap', a: 'À vous : touchez la carte.', after: 'find', t: 'Trouver une messe', p: 'La carte des lieux de messe, vos lieux habituels avec leurs horaires, et un rappel la veille au soir et le matin.' },
+    { sel: '#findBtn', g: 'tap', a: 'À vous : touchez la carte.', after: 'find', t: 'Trouver une messe', p: 'La carte des lieux de messe (touchez une église pour sa fiche et l’ajouter en favori), vos lieux favoris avec votre messe du dimanche et votre messe en semaine, et un rappel la veille au soir et le matin.' },
     { sect: 'prieres', sel: ['main #view .libfeat [data-lib-cat]', 'main #view > :first-child'], g: 'tap', a: 'À vous : touchez « Ma journée de prière ».', t: 'Prières', p: 'En haut : votre journée de prière (matin, repas, soir, examen de conscience) et le chemin de croix. En dessous : les prières par moment.' },
     { sect: 'prieres', list: true, sel: '.libfeat [data-ro-open]', g: 'tap', a: 'À vous : touchez « Chapelet ».', after: 'ro', t: 'Le chapelet', p: 'Les grains à l’écran : touchez-les pour avancer, ou faites-les tourner du doigt. Chaque mystère a son vitrail et sa méditation ; dans les options, choisissez le style du chapelet.' },
     { sect: 'chants', sel: 'main #view > :first-child', a: 'À vous : touchez « En ce moment » ou une catégorie.', t: 'Chants', p: 'Chants grégoriens et cantiques, avec partition et mélodie. Vous pouvez aussi ajouter vos propres cantiques.' },
@@ -3490,6 +3518,11 @@
     { id: '2026-12-02f', steps: [
       { t: 'Nouveautés', p: 'Quand vous touchez une bulle, elle s’agrandit jusqu’à remplir l’écran avec son contenu.', ic: 'logo' },
       { sel: '.tabs button[data-sect="prieres"]', g: 'tap', a: 'À vous : touchez « Prières ».', t: 'Prières aux saints', p: 'Une nouvelle rubrique : saint Antoine de Padoue (et sa prière pour retrouver un objet perdu), saint François, sainte Thérèse, saint Louis, sainte Anne et bien d’autres.' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-03a', steps: [
+      { t: 'Nouveautés : trouver une messe', p: 'Touchez une église sur la carte ou dans la liste : sa fiche s’ouvre avec ses messes (grand-messe ou messe basse, célébrant), « Ajouter en favori », puis Plans, Google Maps ou Waze.', ic: 'logo' },
+      { sel: '#findBtn', g: 'tap', a: 'À vous : touchez la carte.', after: 'find', t: 'Mes lieux favoris', p: 'En haut, le menu ★ Mes lieux favoris : choisissez votre messe du dimanche et votre messe en semaine ; elles s’affichent sur la page Aujourd’hui avec leurs horaires. Vous pouvez aussi n’afficher qu’un institut, chercher une ville ou le nom d’une église, et proposer une messe.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];

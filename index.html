@@ -1374,6 +1374,40 @@ body.eco .sugg-scrim, body.eco .sugg-scrim .sugg { animation: none; }
 .ol-clear { border: 1px solid var(--line); background: transparent; color: var(--ink-soft); border-radius: 999px; padding: 6px 12px; font-family: var(--caps); font-size: 14px; margin: 0 0 10px; cursor: pointer; }
 .hm-hor { font-size: 15px !important; }
 body:not(.classic) .favbox .ml-item, body:not(.classic) .favbox .ml-btns :is(a, button), body:not(.classic) .fv-main:not(.on) button { background: var(--glass); border-color: var(--glass-edge); box-shadow: inset 0 1px 0 var(--glass-hi); }
+/* liste des messes : cartes compactes à toucher ; fiche d'un lieu */
+.offlieux .ol-card { display: block; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; position: relative; padding-right: 34px !important; }
+.offlieux .ol-card > span { display: block; }
+.offlieux .ol-card .ml-top { display: flex; } .offlieux .ol-card .ml-n { font-size: 19px; }
+.ol-more { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 26px; color: var(--ink-soft); }
+.ol-star { color: var(--gold); }
+.ol-ms { display: grid; gap: 3px; margin-top: 6px; font-size: 15.5px; }
+.ol-m b { font-weight: 600; } .ol-type { color: var(--rubric); font-style: italic; }
+.ol-cel { display: block; margin: 2px 0 0 12px; font-size: 15px; color: var(--ink-soft); }
+.ol-cel .ml-i { font-family: var(--caps); font-size: 12px; }
+.ol-m { display: block; }
+.ol-propbox { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px; }
+.ol-propbox p { flex: 1 1 220px; margin: 0; font-size: 14.5px; color: var(--ink-soft); }
+.ol-propbox .ol-prop { flex: none; width: auto; margin: 0; border: 1px solid var(--acc); background: transparent; color: var(--acc); border-radius: 999px; padding: 8px 14px; font-family: var(--caps); font-size: 15px; cursor: pointer; }
+.offdlg { max-width: min(440px, calc(100vw - 24px)); }
+.offdlg[open] { animation: bubbleGrow .45s var(--pop) both; }
+.offdlg::backdrop { background: rgba(0, 0, 0, .4); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.os-body { padding: 18px 18px 14px; }
+.os-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.os-head h2 { margin: 0; font-size: 22px; line-height: 1.25; }
+.os-head .ml-i { font-family: var(--caps); font-size: 13px; }
+.os-a { margin: 6px 0 4px; color: var(--ink-soft); }
+.os-fav { display: block; width: 100%; margin: 14px 0 4px; border: 0; border-radius: 14px; padding: 12px; font-family: var(--caps); font-size: 17px; letter-spacing: .03em; background: var(--acc); color: var(--acc-ink); cursor: pointer; transition: transform .3s var(--pop); }
+.os-fav.on { background: transparent; color: var(--acc); border: 1.5px solid var(--acc); }
+.os-hint { margin: 4px 0 0; font-size: 14px; color: var(--ink-soft); }
+.os-k { margin: 14px 0 6px; font-family: var(--caps); font-size: 13px; letter-spacing: .06em; color: var(--ink-soft); }
+.os-go { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.os-go a { text-align: center; border: 1px solid var(--line); border-radius: 12px; padding: 10px 4px; color: var(--ink); text-decoration: none; font-family: var(--caps); font-size: 15px; background: var(--paper); }
+.os-body .ml-src { margin: 12px 0 0; font-size: 13px; color: var(--ink-soft); }
+.os-small { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.os-small button { border: 1px solid var(--line); background: transparent; color: var(--ink-soft); border-radius: 999px; padding: 6px 12px; font-family: var(--caps); font-size: 14px; cursor: pointer; }
+.os-small .os-close { margin-left: auto; color: var(--ink); }
+body:not(.classic) .offlieux .ol-card, body:not(.classic) .os-go a { background: var(--glass); border-color: var(--glass-edge); box-shadow: inset 0 1px 0 var(--glass-hi); }
+body.eco .offdlg[open] { animation: none; } body.eco .offdlg::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(0, 0, 0, .55); }
 </style>
 </head>
 <body>
@@ -1540,12 +1574,15 @@ body:not(.classic) .favbox .ml-item, body:not(.classic) .favbox .ml-btns :is(a, 
 </dialog>
 <dialog class="mcdlg" id="propDlg" aria-labelledby="propTtl">
   <form id="propForm" class="mcform">
-    <h2 id="propTtl">Proposer un lieu de messe</h2>
-    <p class="mcnote">Une messe selon le missel de 1962 que vous connaissez ? Proposez-la : elle sera vérifiée auprès de la paroisse avant d’être ajoutée pour tous.</p>
+    <h2 id="propTtl">Proposer une messe</h2>
+    <p class="mcnote">Missale Fidelium fonctionne grâce à vous : les messes sont ajoutées et mises à jour par les fidèles. Une messe selon le missel de 1962 que vous connaissez ? Proposez-la : elle sera vérifiée avant d’être ajoutée pour tous.</p>
     <label>Nom de l’église ou de la chapelle<input id="propN" required maxlength="120" autocomplete="off"></label>
-    <label>Institut ou prêtres<select id="propI"><option value="ICRSP">ICRSP (Institut du Christ-Roi)</option><option value="FSSP">FSSP (Fraternité Saint-Pierre)</option><option value="IBP">IBP (Institut du Bon-Pasteur)</option><option value="Diocèse">Prêtre du diocèse</option><option value="Autre">Autre</option></select></label>
+    <label>Lieu tenu par (institut ou diocèse)<select id="propI"><option value="ICRSP">ICRSP (Institut du Christ-Roi)</option><option value="FSSP">FSSP (Fraternité Saint-Pierre)</option><option value="IBP">IBP (Institut du Bon-Pasteur)</option><option value="Diocèse">Prêtre du diocèse</option><option value="Autre">Autre</option></select></label>
     <label>Adresse<input id="propA" required maxlength="200" autocomplete="off" placeholder="Rue, code postal, ville"></label>
     <label>Horaires des messes<textarea id="propH" rows="3" required placeholder="Ex. : dimanche 10 h 30 (grand-messe), en semaine 18 h 30"></textarea></label>
+    <label>Type de messe<select id="propT"><option>Grand-messe</option><option>Messe basse</option><option>Grand-messe et messe basse</option><option>Messe chantée</option></select></label>
+    <label>Nom du célébrant<input id="propC" maxlength="80" autocomplete="off" placeholder="Ex. : abbé Dupont, chanoine Martin"></label>
+    <label>Le célébrant vient de<select id="propCI"><option value="ICRSP">Institut du Christ-Roi (ICRSP)</option><option value="FSSP">Fraternité Saint-Pierre (FSSP)</option><option value="IBP">Institut du Bon-Pasteur (IBP)</option><option value="Diocésain">Prêtre du diocèse</option><option value="Autre">Autre</option></select></label>
     <label>D’où vient l’information ?<select id="propS"><option>Je vais à la messe dans ce lieu</option><option>Site internet de la paroisse ou de la chapelle</option><option>Feuille paroissiale ou affiche</option><option>Le prêtre lui-même</option><option>Autre</option></select></label>
     <label class="ck prop-ok"><input type="checkbox" id="propOk" required><span>Je connais ce lieu moi-même ou je tiens l’information de la paroisse (je n’ai pas recopié la liste d’un autre site), et j’accepte qu’elle soit publiée dans Missale Fidelium.</span></label>
     <p class="mcnote" id="propWhere"></p>
@@ -1730,9 +1767,9 @@ body:not(.classic) .favbox .ml-item, body:not(.classic) .favbox .ml-btns :is(a, 
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=ff234d095d"></script>
-<script src="./calendar.js?v=ff234d095d"></script>
-<script src="./app.js?v=ff234d095d"></script>
+<script src="./exsurge.min.js?v=46e3475ce5"></script>
+<script src="./calendar.js?v=46e3475ce5"></script>
+<script src="./app.js?v=46e3475ce5"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

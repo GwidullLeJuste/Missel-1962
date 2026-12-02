@@ -7,7 +7,22 @@
   "src": "Horaires annoncés par l'Institut du Christ Roi (décembre 2023), confirmés par l'éditeur",
   "verif": "2026-12-02",
   "lng": 7.27705,
-  "lat": 43.69679
+  "lat": 43.69679,
+  "m": [
+   {
+    "j": "Dimanche et fêtes",
+    "t": [
+     "09:00",
+     "18:00"
+    ]
+   },
+   {
+    "j": "Du mardi au jeudi",
+    "t": [
+     "10:00"
+    ]
+   }
+  ]
  },
  {
   "n": "Chapelle du Saint-Suaire (Pénitents rouges)",
@@ -17,7 +32,22 @@
   "src": "Horaires annoncés par l'Institut du Christ Roi (décembre 2023), confirmés par l'éditeur",
   "verif": "2026-12-02",
   "lng": 7.27761,
-  "lat": 43.69539
+  "lat": 43.69539,
+  "m": [
+   {
+    "j": "Dimanche et fêtes",
+    "t": [
+     "10:30"
+    ],
+    "type": "Grand-messe"
+   },
+   {
+    "j": "Lundi, vendredi et samedi",
+    "t": [
+     "10:00"
+    ]
+   }
+  ]
  },
  {
   "n": "Chapelle de la Miséricorde (Le Suquet)",
@@ -27,6 +57,17 @@
   "src": "Horaires annoncés par l'Institut du Christ Roi, confirmés par l'éditeur",
   "verif": "2026-12-02",
   "lng": 7.01108,
-  "lat": 43.55176
+  "lat": 43.55176,
+  "m": [
+   {
+    "j": "Dimanche et fêtes",
+    "t": [
+     "10:00"
+    ],
+    "type": "Grand-messe",
+    "cel": "Chanoine de Martin",
+    "celI": "ICRSP"
+   }
+  ]
  }
 ]

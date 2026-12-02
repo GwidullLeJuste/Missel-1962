@@ -5,7 +5,8 @@ Chaque lieu est saisi À LA MAIN par l'éditeur, après vérification auprès de
 complète d'un institut (droit des bases de données, voir CLAUDE.md et NOTICE.md).
 
 Champs : n (nom), i (ICRSP | FSSP | IBP | Diocèse | Autre), a (adresse complète), h (horaires, texte libre),
-src (d'où vient l'information), verif (date de vérification AAAA-MM-JJ), lat / lng (facultatifs).
+m (détail des messes, facultatif : liste de {j : jours, t : heures « HH:MM », type : Grand-messe | Messe basse | Messe chantée,
+cel : célébrant, celI : d'où il vient — ICRSP | FSSP | IBP | Diocésain | Autre}), src (d'où vient l'information), verif (date de vérification AAAA-MM-JJ), lat / lng (facultatifs).
 Les positions manquantes (adresses en France) sont calculées avec le service de géocodage de la Géoplateforme
 (Base Adresse Nationale, Licence Ouverte Etalab 2.0 : usage commercial libre, en citant la source).
 
