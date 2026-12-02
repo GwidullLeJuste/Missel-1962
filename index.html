@@ -1107,6 +1107,9 @@ body:not(.classic) .rosary { background: radial-gradient(120% 80% at 50% 0%, col
 .ro-head { display: flex; align-items: center; gap: 8px; }
 .ro-head h2 { flex: 1; text-align: center; margin: 0; font-family: var(--caps); font-size: 17px; letter-spacing: .06em; color: var(--acc); }
 .ro-x, .ro-gear { border: 0; background: transparent; color: var(--acc); font-family: var(--caps); font-size: 15px; letter-spacing: .03em; min-width: 44px; min-height: 40px; cursor: pointer; }
+.ro-lang { flex: none; min-width: 44px; height: 34px; border-radius: 999px; border: 1.5px solid var(--acc); background: transparent; color: var(--acc); font-family: var(--caps); font-size: 14px; font-weight: 700; letter-spacing: .06em; cursor: pointer; padding: 0 10px; }
+.ro-lang.la { background: var(--acc); color: var(--acc-ink); }
+.rosary.ro-night .ro-lang:not(.la) { color: #f3e6c8; border-color: #f3e6c8; }
 .ro-gear svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .ro-sets { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin: 6px 0 4px; }
 .ro-sets button { border: 1px solid var(--line); background: var(--sheet); color: var(--ink); border-radius: 999px; padding: 6px 12px; font-family: var(--caps); font-size: 13px; letter-spacing: .03em; cursor: pointer; }
@@ -1206,7 +1209,7 @@ body.eco .ro-rot { transition: none; }
   .ro-stage .ro-n { font-size: 30px; }
   .ro-side { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; justify-content: flex-end; pointer-events: none; }
   .ro-side > * { pointer-events: auto; }
-  .ro-text { max-height: none; flex: 0 1 auto; overflow-y: auto; padding: 12px 14px; border-radius: 18px; background: color-mix(in srgb, var(--paper) 82%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); margin-top: 70px; }
+  .ro-text { max-height: none; flex: 0 1 auto; overflow-y: auto; padding: 12px 14px; border-radius: 18px; background: color-mix(in srgb, var(--paper) 82%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); margin-top: clamp(90px, 30vh, 260px); } /* le haut du chapelet (grain en cours) reste toujours visible au-dessus du texte, même pour le Credo */
   body.classic .ro-text { background: color-mix(in srgb, var(--paper) 92%, transparent); border-radius: 12px; -webkit-backdrop-filter: none; backdrop-filter: none; }
   body.eco .ro-text { background: color-mix(in srgb, var(--paper) 94%, transparent); }
   .ro-pr { font-size: 21px; line-height: 1.5; }
@@ -1847,9 +1850,9 @@ body.eco .lmap-wrap.full { animation: none; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=917d449dcf"></script>
-<script src="./calendar.js?v=917d449dcf"></script>
-<script src="./app.js?v=917d449dcf"></script>
+<script src="./exsurge.min.js?v=3e54c5811e"></script>
+<script src="./calendar.js?v=3e54c5811e"></script>
+<script src="./app.js?v=3e54c5811e"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

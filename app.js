@@ -2807,20 +2807,24 @@
     return s;
   }
   // géométrie : boucle de 54 grains (5 dizaines, 4 gros grains), médaille en bas, pendentif vers le bas
-  const RO_R = 150, RO_CY = -40;
+  const RO_R = 175, RO_CY = -40; // grands rayons et gros grains (demande de Ludwig : grains plus gros)
   const RO_DEFS = '<defs><radialGradient id="roBead" cx="35%" cy="30%" r="75%"><stop offset="0" style="stop-color: var(--bead-hi)"/><stop offset=".55" style="stop-color: var(--bead)"/><stop offset="1" style="stop-color: var(--bead-lo)"/></radialGradient></defs>';
+  // pendentif : distance de chaque grain sous la médaille (la croix : son centre)
+  const RO_PEND = { medal: 0, pb1: 40, ps2: 66, ps1: 86, ps0: 106, pb0: 132, cross: 176 };
   function roBeadPos(i) { const gap = 26, a = (90 + gap / 2 + i * (360 - gap) / 53) * Math.PI / 180; return [RO_R * Math.cos(a), RO_CY + RO_R * Math.sin(a), a]; }
   function roSVG() {
-    let h = '<svg class="ro-svg" viewBox="-200 -215 400 520" aria-hidden="true">' + RO_DEFS + '<g class="ro-rot">';
+    // on ne montre que le haut du chapelet, en grand : le grain en cours y est toujours amené (dizaines comme pendentif)
+    let h = '<svg class="ro-svg" viewBox="-150 -290 300 230" preserveAspectRatio="xMidYMin meet" aria-hidden="true">' + RO_DEFS + '<g class="ro-rot">';
     const pts = []; for (let i = 0; i < 54; i++) pts.push(roBeadPos(i));
     const my = RO_CY + RO_R;
-    h += '<path class="ro-cord" d="M0 ' + my + ' ' + pts.map(p => 'L' + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ') + ' Z M0 ' + my + ' L0 ' + (my + 134) + '"/>';
-    pts.forEach((p, i) => { const big = i % 11 === 10; h += '<circle class="ro-b' + (big ? ' big' : '') + '" data-b="L' + i + '" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (big ? 9.5 : 6.5) + '"/>'; });
-    h += '<g class="ro-pend"><ellipse class="ro-b medal" data-b="medal" cx="0" cy="' + my + '" rx="11" ry="14"/>' +
-      '<circle class="ro-b big" data-b="pb1" cx="0" cy="' + (my + 34) + '" r="9.5"/>' +
-      '<circle class="ro-b" data-b="ps2" cx="0" cy="' + (my + 58) + '" r="6.5"/><circle class="ro-b" data-b="ps1" cx="0" cy="' + (my + 76) + '" r="6.5"/><circle class="ro-b" data-b="ps0" cx="0" cy="' + (my + 94) + '" r="6.5"/>' +
-      '<circle class="ro-b big" data-b="pb0" cx="0" cy="' + (my + 118) + '" r="9.5"/>' +
-      '<path class="ro-b cross" data-b="cross" d="M-5 ' + (my + 134) + 'h10v14h12v10h-12v30h-10v-30h-12v-10h12z"/></g>';
+    h += '<path class="ro-cord" d="M0 ' + my + ' ' + pts.map(p => 'L' + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ') + ' Z M0 ' + my + ' L0 ' + (my + 156) + '"/>';
+    pts.forEach((p, i) => { const big = i % 11 === 10; h += '<circle class="ro-b' + (big ? ' big' : '') + '" data-b="L' + i + '" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (big ? 11 : 8) + '"/>'; });
+    const PD = RO_PEND;
+    h += '<g class="ro-pend"><ellipse class="ro-b medal" data-b="medal" cx="0" cy="' + my + '" rx="13" ry="16"/>' +
+      '<circle class="ro-b big" data-b="pb1" cx="0" cy="' + (my + PD.pb1) + '" r="11"/>' +
+      '<circle class="ro-b" data-b="ps2" cx="0" cy="' + (my + PD.ps2) + '" r="8"/><circle class="ro-b" data-b="ps1" cx="0" cy="' + (my + PD.ps1) + '" r="8"/><circle class="ro-b" data-b="ps0" cx="0" cy="' + (my + PD.ps0) + '" r="8"/>' +
+      '<circle class="ro-b big" data-b="pb0" cx="0" cy="' + (my + PD.pb0) + '" r="11"/>' +
+      '<path class="ro-b cross" data-b="cross" d="M-6 ' + (my + 156) + 'h12v17h14v12h-14v36h-12v-36h-14v-12h14z"/></g>';
     return h + '</g></svg>';
   }
   try { localStorage.removeItem('missel-ro'); localStorage.removeItem('missel-vx'); } catch (e) {}
@@ -2829,7 +2833,7 @@
     let el = $('#rosary');
     if (!el) {
       el = document.createElement('section'); el.id = 'rosary'; el.className = 'rosary'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Chapelet');
-      el.innerHTML = '<div class="ro-head"><button class="ro-x" data-ro="close">‹ Retour</button><h2>Chapelet</h2><button class="ro-gear" data-ro="opts" aria-label="Options du chapelet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div>' +
+      el.innerHTML = '<div class="ro-head"><button class="ro-x" data-ro="close">‹ Retour</button><h2>Chapelet</h2><button class="ro-lang" data-ro="lang" aria-label="Langue des prières : français (toucher pour le latin)">FR</button><button class="ro-gear" data-ro="opts" aria-label="Options du chapelet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div>' +
         '<div class="ro-sets" role="group" aria-label="Mystères"></div>' +
         '<div class="ro-main"><div class="ro-stage"><img class="ro-bg" alt="" hidden>' + roSVG() + '<div class="ro-ctr"><b class="ro-n"></b><span class="ro-sub"></span></div></div>' +
         '<div class="ro-side"><div class="ro-text" aria-live="polite"></div>' +
@@ -2897,18 +2901,23 @@
       return '<button class="ro-skin" data-ro-skin="' + k + '" aria-pressed="' + (k === (cur || 'jour')) + '"><i style="background: radial-gradient(circle at 35% 30%, ' + col[0] + ', ' + col[1] + ' 55%, ' + col[2] + ')"></i><span>' + t + '</span></button>'; }).join('') + '</div>';
   }
   const RO_ORD = ['Premier', 'Deuxième', 'Troisième', 'Quatrième', 'Cinquième'];
+  // bulle latin / français en haut (demande de Ludwig) : FR = prières en français, LA = en latin
+  function roLangBtn(el, la) { const b = el.querySelector('.ro-lang'); if (!b) return; b.textContent = la ? 'LA' : 'FR'; b.classList.toggle('la', !!la);
+    b.setAttribute('aria-label', 'Langue des prières : ' + (la ? 'latin (toucher pour le français)' : 'français (toucher pour le latin)')); }
   function roShow(first) {
     const el = $('#rosary'), o = roOpt(), st = RO.steps[RO.i], P = RO.d.pr, S0 = RO.d.sets[RO.set], L = o.la ? 1 : 0;
     // grains : faits, en cours, à venir
+    roLangBtn(el, o.la);
     const cur = st.b, doneB = new Set(RO.steps.slice(0, RO.i).map(x => x.b));
     el.querySelectorAll('.ro-b').forEach(c => { const b = c.dataset.b; c.classList.toggle('on', b === cur); c.classList.toggle('done', doneB.has(b) && b !== cur); });
     // le cercle tourne pour amener le grain en cours en haut (dans la boucle) ; sinon position de repos
-    let target = 0;
-    if (/^L\d+$/.test(cur)) { const a = roBeadPos(+cur.slice(1))[2] * 180 / Math.PI; target = -90 - a; }
+    // pendentif (prières du début, Salve Regina, fin) : le chapelet est retourné et le grain en cours amené au même endroit, en haut
+    let target = 180, ty = RO_PEND[cur] || 0;
+    if (/^L\d+$/.test(cur)) { const a = roBeadPos(+cur.slice(1))[2] * 180 / Math.PI; target = -90 - a; ty = 0; }
     while (target - RO.rot > 180) target -= 360; while (target - RO.rot < -180) target += 360;
-    RO.rot = target;
+    RO.rot = target; RO.ty = ty;
     el.querySelector('.ro-svg').classList.toggle('in-loop', /^L\d+$/.test(cur));  // dans les dizaines, le pendentif s'efface un peu
-    const g = el.querySelector('.ro-rot'); g.style.transition = first ? 'none' : ''; g.style.transformOrigin = '0px ' + RO_CY + 'px'; g.style.transform = 'rotate(' + RO.rot + 'deg)';
+    const g = el.querySelector('.ro-rot'); g.style.transition = first ? 'none' : ''; g.style.transformOrigin = '0px ' + RO_CY + 'px'; g.style.transform = 'translate(0px, ' + (RO.ty || 0) + 'px) rotate(' + RO.rot + 'deg)';
     roApplySkin(el, RO.set);
     // le vitrail du mystère en cours en fond (pendant sa dizaine)
     { const bg = el.querySelector('.ro-bg'), src = st.d != null ? 'icons/myst/' + RO.set + '-' + (st.d + 1) + '.svg' : '';
@@ -2984,6 +2993,7 @@
       else if (a === 'prev') roGo(-1);
       else if (a === 'restart') { RO.i = 0; el.querySelector('.ro-opts').hidden = true; roShow(); }
       else if (a === 'opts') { const op = el.querySelector('.ro-opts'); op.hidden = !op.hidden; if (!op.hidden) op.innerHTML = roOptsHTML(); }
+      else if (a === 'lang') { const o = roOpt(); o.la = !o.la; roSaveOpt(o); const op = el.querySelector('.ro-opts'); if (!op.hidden) op.innerHTML = roOptsHTML(); roShow(); }
       else if (b.dataset.roSet) { RO.set = b.dataset.roSet; RO.i = 0; roSets(); roShow(); }
       else if (b.dataset.roPr) { const k = b.dataset.roPr; roClose(); setSect('prieres'); setTimeout(() => openLib(k), 60); }
     });
@@ -2996,7 +3006,7 @@
     // toucher les grains : grain suivant ; faire tourner le cercle du doigt : un grain par cran
     roTapText(el, () => roGo(1));
     const stage = el.querySelector('.ro-stage'); let drag = null;
-    const ang = ev => { const r = stage.querySelector('svg').getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * ((RO_CY + 215) / 520); return Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI; };
+    const ang = ev => { const r = stage.querySelector('svg').getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + (RO_CY + 290) * Math.min(r.width / 300, r.height / 230); return Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI; };
     stage.addEventListener('pointerdown', ev => { drag = { a: ang(ev), x: ev.clientX, y: ev.clientY, acc: 0, moved: false }; try { stage.setPointerCapture(ev.pointerId); } catch (e) {} });
     stage.addEventListener('pointermove', ev => {
       if (!drag) return; if (Math.hypot(ev.clientX - drag.x, ev.clientY - drag.y) > 12) drag.moved = true; if (!drag.moved) return;
@@ -3032,7 +3042,7 @@
     let el = $('#viacrucis');
     if (!el) {
       el = document.createElement('section'); el.id = 'viacrucis'; el.className = 'rosary vx'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Chemin de croix');
-      el.innerHTML = '<div class="ro-head"><button class="ro-x" data-vx="close">‹ Retour</button><h2>Chemin de croix</h2><button class="ro-gear" data-vx="opts" aria-label="Options du chemin de croix"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div>' +
+      el.innerHTML = '<div class="ro-head"><button class="ro-x" data-vx="close">‹ Retour</button><h2>Chemin de croix</h2><button class="ro-lang" data-vx="lang" aria-label="Langue des prières : français (toucher pour le latin)">FR</button><button class="ro-gear" data-vx="opts" aria-label="Options du chemin de croix"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div>' +
         '<div class="ro-main"><div class="ro-stage"><img class="ro-bg" alt="" hidden>' + vxSVG() + '<div class="ro-ctr"><b class="ro-n"></b><span class="ro-sub"></span></div></div>' +
         '<div class="ro-side"><div class="ro-text" aria-live="polite"></div>' +
         '<div class="ro-nav"><button class="btn" data-vx="prev" aria-label="Station précédente">‹</button><button class="btn primary" data-vx="next">Station suivante ›</button></div>' +
@@ -3050,7 +3060,7 @@
   }
   function vxClose() { const el = $('#viacrucis'); if (!el) return; VX.i = 0; roReset(el); el.hidden = true; document.body.classList.remove('ro-open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll'); roWake(false); }
   function vxShow(first) {
-    const el = $('#viacrucis'), o = vxOpt(), v = VX.it.vc, n = v.st.length, k = Math.max(0, Math.min(n + 1, VX.i));
+    const el = $('#viacrucis'), o = vxOpt(); roLangBtn(el, o.la); const v = VX.it.vc, n = v.st.length, k = Math.max(0, Math.min(n + 1, VX.i));
     el.querySelectorAll('.vx-st').forEach(g => { const b = +g.dataset.b; g.classList.toggle('on', b === k); g.classList.toggle('done', b < k); });
     el.querySelector('.vx-hill').classList.toggle('on', k === 0 || k === n + 1);
     let target = 0; if (k >= 1 && k <= n) target = -90 - vxPos(k - 1)[2] * 180 / Math.PI;
@@ -3103,6 +3113,7 @@
       if (a === 'close') vxClose(); else if (a === 'next') vxGo(1); else if (a === 'prev') vxGo(-1);
       else if (a === 'restart') { VX.i = 0; el.querySelector('.ro-opts').hidden = true; vxShow(); }
       else if (a === 'opts') { const op = el.querySelector('.ro-opts'); op.hidden = !op.hidden; if (!op.hidden) op.innerHTML = vxOptsHTML(); }
+      else if (a === 'lang') { const o = vxOpt(); o.la = !o.la; store('missel-vx-opt', JSON.stringify(o)); const op = el.querySelector('.ro-opts'); if (!op.hidden) op.innerHTML = vxOptsHTML(); vxShow(); }
       else if (b.dataset.vxPr) { vxClose(); setSect('chants'); setTimeout(() => openLib('stabat'), 60); }
     });
     el.addEventListener('change', e => {
@@ -3720,6 +3731,11 @@
     { id: '2026-12-03f', steps: [
       { t: 'Nouveautés', p: 'La barre du haut change selon la page : la carte des messes et le calendrier sont dans Messe ; le chapelet et le chemin de croix dans Prières ; dans Chants, deux bulles pour afficher ou masquer les traductions et les partitions (la même bulle des partitions est aussi dans Messe) (en couleur : affichées ; transparentes : masquées).', ic: 'logo' },
       { sect: 'prieres', sel: '#roBtn', g: 'tap', a: 'À vous : touchez le chapelet.', after: 'ro', t: 'Chapelet et chemin de croix', p: 'En haut de la page Prières : le chapelet (les grains) et le chemin de croix (la croix), toujours à portée de main.' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-03g', steps: [
+      { t: 'Nouveautés', p: 'Le chapelet a de plus gros grains, et pendant les premières prières (Credo, Notre Père, les trois Ave, Gloire au Père) on suit aussi le grain sur le chapelet. En haut du chapelet et du chemin de croix, la bulle FR / LA choisit le français ou le latin. Et chapelet et chemin de croix repartent toujours du début.', ic: 'logo' },
+      { sect: 'prieres', sel: '#roBtn', g: 'tap', a: 'À vous : touchez le chapelet.', after: 'ro', t: 'Français ou latin', p: 'Dans le chapelet, touchez la bulle FR en haut pour prier en latin (LA), et touchez-la encore pour revenir au français.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
