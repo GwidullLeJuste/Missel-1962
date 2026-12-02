@@ -2570,6 +2570,7 @@
     $('#rosary .ro-sets').innerHTML = Object.entries(RO.d.sets).filter(([k, v]) => !v.opt || o.lum).map(([k, v]) =>
       '<button data-ro-set="' + k + '" aria-pressed="' + (k === RO.set) + '">' + esc(v.t.replace('Mystères ', '')) + (k === day ? ' <small>du jour</small>' : '') + '</button>').join('');
   }
+  const RO_CROSS = '<svg class="ro-cross" viewBox="0 0 24 36" aria-label="croix"><path d="M10 0h4v9h8v4h-8v23h-4V13H2V9h8z"/></svg>';
   const RO_ORD = ['Premier', 'Deuxième', 'Troisième', 'Quatrième', 'Cinquième'];
   function roShow(first) {
     const el = $('#rosary'), o = roOpt(), st = RO.steps[RO.i], P = RO.d.pr, S0 = RO.d.sets[RO.set], L = o.la ? 1 : 0;
@@ -2586,7 +2587,7 @@
     const g = el.querySelector('.ro-rot'); g.style.transition = first ? 'none' : ''; g.style.transformOrigin = '0px ' + RO_CY + 'px'; g.style.transform = 'rotate(' + RO.rot + 'deg)';
     // compteur au centre
     const dz = st.d != null ? st.d : -1;
-    el.querySelector('.ro-n').textContent = st.k === 'ave' && st.d != null ? (st.n + 1) : st.k === 'ave' ? (st.v + 1) : dz >= 0 ? (dz + 1) : '✝';
+    { const nv = st.k === 'ave' && st.d != null ? (st.n + 1) : st.k === 'ave' ? (st.v + 1) : dz >= 0 ? (dz + 1) : null; el.querySelector('.ro-n').innerHTML = nv == null ? RO_CROSS : nv; }
     el.querySelector('.ro-sub').textContent = st.k === 'ave' && st.d != null ? (dz ? (dz + 1) + 'e' : '1re') + ' dizaine' : st.k === 'ave' ? 'sur 3' : dz >= 0 ? (dz ? (dz + 1) + 'e' : '1re') + ' dizaine' : st.k === 'salve' || st.k === 'fin' ? 'Pour finir' : 'Pour commencer';
     // texte de l'étape
     const tx = k => '<p class="ro-pr">' + esc(P[k][L]) + '</p>';
@@ -2624,6 +2625,13 @@
       sw('lum', 'Mystères lumineux (option)', 'Ajoutés par saint Jean-Paul II en 2002 : proposés le jeudi.') +
       '<div class="ro-more"><button data-ro="restart">Recommencer au début</button><button class="btn primary" data-ro="opts">Fermer</button></div></div>';
   }
+  // sur téléphone, le texte est par-dessus les grains : le toucher (sans le faire défiler) avance aussi
+  function roTapText(el, next) {
+    const tx = el.querySelector('.ro-text'); let t0 = null;
+    tx.addEventListener('pointerdown', e => { t0 = { x: e.clientX, y: e.clientY, s: tx.scrollTop }; });
+    tx.addEventListener('pointerup', e => { if (!t0 || e.target.closest('button, a, input')) { t0 = null; return; }
+      if (Math.hypot(e.clientX - t0.x, e.clientY - t0.y) < 10 && Math.abs(tx.scrollTop - t0.s) < 4) next(); t0 = null; });
+  }
   function roBind(el) {
     el.addEventListener('click', e => {
       const b = e.target.closest('[data-ro], [data-ro-set], [data-ro-pr]');
@@ -2646,6 +2654,7 @@
       roShow();
     });
     // toucher les grains : grain suivant ; faire tourner le cercle du doigt : un grain par cran
+    roTapText(el, () => roGo(1));
     const stage = el.querySelector('.ro-stage'); let drag = null;
     const ang = ev => { const r = stage.querySelector('svg').getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * ((RO_CY + 215) / 520); return Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI; };
     stage.addEventListener('pointerdown', ev => { drag = { a: ang(ev), x: ev.clientX, y: ev.clientY, acc: 0, moved: false }; try { stage.setPointerCapture(ev.pointerId); } catch (e) {} });
@@ -2709,7 +2718,7 @@
     // les numéros restent droits malgré la rotation du cercle
     el.querySelectorAll('.vx-st').forEach(st => { const i = +st.dataset.b - 1, p = vxPos(i); st.setAttribute('transform', 'translate(' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ') rotate(' + (-VX.rot) + ')'); });
     el.querySelector('.ro-svg').classList.toggle('in-loop', k >= 1 && k <= n);
-    el.querySelector('.ro-n').textContent = k === 0 ? '✝' : k === n + 1 ? '✝' : k;
+    el.querySelector('.ro-n').innerHTML = k === 0 || k === n + 1 ? RO_CROSS : k;
     el.querySelector('.ro-sub').textContent = k === 0 ? 'Pour commencer' : k === n + 1 ? 'Pour finir' : 'station sur ' + n;
     const p = a => a.map(x => '<p class="ro-pr">' + esc(x) + '</p>').join(''), la = o.la;
     let t, body;
@@ -2756,6 +2765,7 @@
       const o = vxOpt(); o[c.dataset.vxOpt] = c.checked; store('missel-vx-opt', JSON.stringify(o));
       el.classList.toggle('ro-night', !!o.night); vxShow();
     });
+    roTapText(el, () => vxGo(1));
     const stage = el.querySelector('.ro-stage'); let drag = null;
     const ang = ev => { const r = stage.querySelector('svg').getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * ((RO_CY + 215) / 420); return Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI; };
     stage.addEventListener('pointerdown', ev => { drag = { a: ang(ev), x: ev.clientX, y: ev.clientY, acc: 0, moved: false }; try { stage.setPointerCapture(ev.pointerId); } catch (e) {} });
