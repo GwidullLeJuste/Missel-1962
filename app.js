@@ -3605,7 +3605,7 @@
     { g: 'swipe', a: 'À vous : glissez le doigt sur le texte, vers la gauche ou la droite.', act: 'swipe', t: 'Glissez pour changer de page', p: 'Glissez le doigt vers la gauche ou la droite sur le texte : la page voisine arrive sous le doigt. Après Chants, on revient à Aujourd’hui.' },
     { sect: 'accueil', sel: ['main #view .today-card .hm-go', 'main #view .today-card', 'main #view > :first-child'], g: 'tap', a: 'À vous : touchez « Voir la messe du jour ».', t: 'Aujourd’hui', p: 'La fête du jour et sa couleur liturgique (l’icône à côté de « Voir la messe du jour » crée le PDF de la messe, à imprimer ou partager), ce que l’Église demande ce jour-là, votre programme de prière, votre prochaine messe, le chapelet et les chants du moment.' },
     { sect: 'messe', sel: '.vseg', g: 'tap', a: 'À vous : touchez « Propre » ou « Messe entière ».', t: 'Propre ou messe entière', p: 'Le Propre : seulement les textes du jour. La messe entière : toute la messe, du début à la fin.' },
-    { sect: 'messe', sel: '.modebar', g: 'tap', a: 'À vous : touchez la note ou les lignes.', t: 'Partitions ou texte seul', p: 'Affichez les partitions grégoriennes, ou seulement le texte pour lire plus facilement.' },
+    { sect: 'messe', sel: '#chScBtn', g: 'tap', a: 'À vous : touchez la bulle des partitions.', t: 'Partitions ou texte seul', p: 'La bulle des partitions, en haut : en couleur, les partitions grégoriennes sont affichées ; transparente, il ne reste que le texte, plus facile à lire.' },
     { sect: 'messe', sel: ['#ddBtn', '.tocside'], g: 'tap', a: 'À vous : touchez ce menu.', after: 'dd', t: 'Aller à une partie', p: 'Ce menu mène directement à l’Introït, au Kyrie, à l’Évangile… La recherche trouve un mot dans la messe.' },
     { sect: 'messe', sel: 'main #view .play', g: 'tap', a: 'À vous : touchez « Jouer la partition ».', after: 'play', needScore: true, t: 'Écouter le chant', p: '« Jouer la partition » fait entendre la mélodie, note par note, pour apprendre le chant.' },
     { sect: 'messe', g: 'scroll', a: 'À vous : faites défiler le texte vers le bas.', act: 'scroll', t: 'Faites défiler', p: 'En descendant, les barres se cachent pour laisser toute la place au texte. Remontez un peu : elles reviennent. Chaque page garde l’endroit où vous en étiez.' },
@@ -3710,7 +3710,7 @@
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-03f', steps: [
-      { t: 'Nouveautés', p: 'La barre du haut change selon la page : la carte des messes et le calendrier sont dans Messe ; le chapelet et le chemin de croix dans Prières ; dans Chants, deux bulles pour afficher ou masquer les traductions et les partitions (en couleur : affichées ; transparentes : masquées).', ic: 'logo' },
+      { t: 'Nouveautés', p: 'La barre du haut change selon la page : la carte des messes et le calendrier sont dans Messe ; le chapelet et le chemin de croix dans Prières ; dans Chants, deux bulles pour afficher ou masquer les traductions et les partitions (la même bulle des partitions est aussi dans Messe) (en couleur : affichées ; transparentes : masquées).', ic: 'logo' },
       { sect: 'prieres', sel: '#roBtn', g: 'tap', a: 'À vous : touchez le chapelet.', after: 'ro', t: 'Chapelet et chemin de croix', p: 'En haut de la page Prières : le chapelet (les grains) et le chemin de croix (la croix), toujours à portée de main.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
@@ -3744,7 +3744,7 @@
     if (st.sect && st.sect !== S.sect) { setSect(st.sect); window.scrollTo(0, 0); }
     if (st.list && S.sect === 'prieres' && (S.libCat.prieres || S.libSel.prieres)) { S.libCat.prieres = null; S.libSel.prieres = null; showLib('prieres'); window.scrollTo(0, 0); }
     // l'étape « Écouter le chant » a besoin des partitions (on a pu choisir « texte seul » juste avant)
-    if (st.needScore) { const b = document.querySelector('.modebar [data-mode="chant"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); }
+    if (st.needScore && S.mode !== 'chant') setMode('chant', true);
     Head.show();
     // l'élément à toucher dans la page : on l'amène au milieu de l'écran (sinon il peut être caché par une barre ou hors de l'écran)
     { const t0 = [].concat(st.sel || []).map(s => document.querySelector(s)).find(Boolean); if (t0 && !t0.closest('.top, .tabs')) { const r = t0.getBoundingClientRect(); if (r.top < innerHeight * 0.25 || r.bottom > innerHeight * 0.6) t0.scrollIntoView({ block: 'center' }); } }

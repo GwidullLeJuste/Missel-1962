@@ -56,12 +56,14 @@ button, select, input { font: inherit; color: inherit; }
 .ib.flat[aria-pressed="true"] { background: var(--acc); color: var(--acc-ink); }
 .top .bar #findBtn { margin-left: auto; }
 .top .bar .ib.flat + .ib.flat { margin-left: 6px; }
+body[data-sect="messe"]:not([data-view="avenir"]) .top .bar #chScBtn { margin-left: auto; }
+body[data-sect="messe"]:not([data-view="avenir"]) .top .bar #chScBtn + #findBtn { margin-left: 6px; }
 /* barre du haut (demande de Ludwig) : carte et calendrier seulement dans Messe ; chapelet et chemin de croix dans Prières ; traductions dans Chants ; réglages partout */
-body:not([data-sect="messe"]) .top .bar :is(#findBtn, #calBtn), body:not([data-sect="prieres"]) .top .bar :is(#roBtn, #vcBtn), body:not([data-sect="chants"]) .top .bar :is(#chTrBtn, #chScBtn) { display: none !important; }
+body:not([data-sect="messe"]) .top .bar :is(#findBtn, #calBtn), body:not([data-sect="prieres"]) .top .bar :is(#roBtn, #vcBtn), body:not([data-sect="chants"]) .top .bar #chTrBtn, body:not(:is([data-sect="chants"], [data-sect="messe"])) .top .bar #chScBtn, body[data-sect="messe"][data-view="avenir"] .top .bar #chScBtn { display: none !important; }
 /* interrupteurs (traductions, partitions) : transparents = non, couleur liturgique du jour = oui */
 .top .bar .ib.flat.tog { background: transparent; color: var(--ink-soft); box-shadow: inset 0 0 0 1.5px var(--line); }
 .top .bar .ib.flat.tog[aria-pressed="true"] { background: var(--acc); color: var(--acc-ink); box-shadow: none; }
-body[data-sect="chants"] .modebar { display: none !important; }
+body:is([data-sect="chants"], [data-sect="messe"]) .modebar { display: none !important; }
 .datebtn { position: relative; font-family: var(--caps); font-size: 16px; letter-spacing: .03em; padding: 0 12px; }
 .datebtn input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
 .top { transition: transform .4s var(--spring); will-change: transform; }
