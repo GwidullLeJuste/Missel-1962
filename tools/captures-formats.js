@@ -19,6 +19,7 @@ const FORMATS = [
   ['telephone-paysage', 844, 390, true],
   ['tablette-portrait', 820, 1180, false],
   ['tablette-paysage', 1180, 820, false],
+  ['ordinateur', 1440, 900, false],
   ['clapet-petit-ecran', 412, 350, true],            // écran extérieur (ex. Motorola Razr fermé)
   ['clapet-ouvert', 412, 915, true],
   ['clapet-mi-plie', 412, 915, true, H2(412, 915)],  // à moitié plié, posé
