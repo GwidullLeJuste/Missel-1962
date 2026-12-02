@@ -1293,6 +1293,28 @@ body.eco :is(.libcat, .librow, .libfeat button, .btn, .ib):active { transform: n
 .hm-obl b { font-family: var(--caps); font-size: 15px; letter-spacing: .03em; color: var(--acc); font-weight: 700; }
 .hm-obl span { font-size: 16px; line-height: 1.4; color: var(--ink); }
 .hm-ind .hm-obl li { border-left-color: var(--gold); }
+
+/* ---------- « Mon guide de prière » : questionnaire et programme du jour ---------- */
+.qz { position: fixed; inset: 0; z-index: 115; display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) 16px max(16px, env(safe-area-inset-bottom, 0px)); background: color-mix(in srgb, #000 35%, transparent); animation: fadeIn .3s ease both; }
+.qz.out { animation: fadeOut .24s ease both; }
+.qz-card.upd-card { width: min(440px, 100%); max-height: 100%; overflow-y: auto; text-align: left; padding: 20px 18px 16px; animation: bubbleGrow .5s var(--pop) both; }
+body:not(.classic) .qz-card.upd-card { background: linear-gradient(160deg, color-mix(in srgb, var(--sheet) 92%, transparent), color-mix(in srgb, var(--sheet) 82%, transparent)); }
+.qz-body h2 { font-size: 22px; margin: 6px 0 6px; text-align: left; }
+.qz-body.qz-in { animation: qzIn .4s var(--spring) both; }
+@keyframes qzIn { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+.qz-p { margin: 0 0 12px !important; font-size: 16px !important; color: var(--ink-soft) !important; }
+.qz-lbl { display: grid; gap: 6px; font-family: var(--caps); font-size: 14px; letter-spacing: .03em; color: var(--ink-soft); }
+.qz-in-t { font: inherit; font-family: var(--serif, inherit); font-size: 19px; letter-spacing: 0; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
+.qz-opts { display: grid; gap: 8px; }
+.qz-o { text-align: left; font: inherit; font-size: 18px; padding: 13px 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; transition: transform .45s var(--spring), background .2s, border-color .2s; }
+.qz-o[aria-pressed="true"] { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
+.qz-o:active { transform: scale(.97); transition-duration: .12s; }
+body.classic .qz-o, body.classic .qz-in-t { border-radius: 10px; }
+.qz-dots { justify-content: flex-start !important; margin: 0 0 4px !important; }
+.qz-plan { margin-top: 4px; }
+.qz-go { display: grid; gap: 2px; text-align: left; width: 100%; border: 0; background: transparent; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+.hm-plan .hm-obl li { border-left-color: var(--gold); }
+.hm-hello { margin: 2px 4px 10px; font-family: var(--serif, inherit); font-size: 24px; color: var(--ink); }
 </style>
 </head>
 <body>
@@ -1402,6 +1424,7 @@ body.eco :is(.libcat, .librow, .libfeat button, .btn, .ib):active { transform: n
       <button class="guidebtn" id="bugOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5M7 10h10v4a5 5 0 0 1-10 0v-4zM4 12h3M17 12h3M5 18l2.5-1.5M19 18l-2.5-1.5M5 6.5L7.5 9M19 6.5L16.5 9M12 10v9"/></svg><span>Signaler un bug<small>Un problème, une erreur dans un texte ? Dites-le-nous.</small></span></button>
       <button class="guidebtn" id="ideaOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><span>Proposer une idée<small>Une fonction qui vous manque, une amélioration ? Écrivez-nous.</small></span></button>
       <button class="guidebtn" id="legalOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/></svg><span>Mentions légales<small>Éditeur, hébergement, licences, données personnelles</small></span></button>
+      <button class="guidebtn" data-qz-open="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg><span>Mon guide de prière<small>Vos souhaits et vos moments de prière : le programme de la page Aujourd’hui.</small></span></button>
       <button class="guidebtn" id="tourOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a6 6 0 0 1-4.6-2.2L4.6 15.6a1.5 1.5 0 0 1 2.3-1.9L9 16"/></svg><span>Voir le tutoriel<small>La visite guidée : chaque partie de l’application et les gestes, en bulles.</small></span></button>
     </div>
   </div>
@@ -1659,9 +1682,9 @@ body.eco :is(.libcat, .librow, .libfeat button, .btn, .ib):active { transform: n
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=a6071b535e"></script>
-<script src="./calendar.js?v=a6071b535e"></script>
-<script src="./app.js?v=a6071b535e"></script>
+<script src="./exsurge.min.js?v=5a993ce839"></script>
+<script src="./calendar.js?v=5a993ce839"></script>
+<script src="./app.js?v=5a993ce839"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

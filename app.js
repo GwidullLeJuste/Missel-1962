@@ -2430,12 +2430,15 @@
     setLit(r.color); $('#sectTtl').textContent = 'Aujourd’hui';
     const FR_DAY = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
     let h = '<div class="home">' +
+      ((profil() || {}).nom ? '<p class="hm-hello">' + (td.getHours() < 18 ? 'Bonjour' : 'Bonsoir') + ', ' + esc(profil().nom) + '</p>' : '') +
       '<section class="part today-card" style="--c: var(--lit-' + r.color + ')"><p class="hm-k">' + esc(cap(FR_DATE.format(td))) + '</p><p class="hm-t">' + esc(dayTitle(r)) + '</p>' +
       (dayTitle(r) !== r.title ? '<p class="hm-s"><i>' + esc(r.title) + '</i></p>' : '') +
       '<div class="cal-sel-m"><span class="chip"><i class="dot"></i>' + COLOR_NAME[r.color] + '</span><span class="chip">' + classLbl(r.classe) + '</span></div>' +
       '<button class="btn primary hm-go" data-home="messe">Voir la messe du jour</button></section>';
     { const ob = obligations(r); if (ob.length) h += '<section class="part hm-ob"><p class="hm-k">Aujourd’hui, l’Église demande</p><ul class="hm-obl">' +
         ob.map(([k, s]) => '<li><b>' + esc(k) + '</b><span>' + esc(s) + '</span></li>').join('') + '</ul></section>'; }
+    { const P = profil(); if (P) { const it = qzPlan(P); if (it.length) h += '<section class="part hm-plan"><p class="hm-k">Mon programme du jour</p>' + qzPlanHTML(P) + '<div class="hm-row"><button data-qz-open="1">Modifier</button></div></section>'; }
+      else h += '<section class="part hm-plan"><p class="hm-k">Mon guide de prière</p><p class="hm-s">Répondez à quelques questions pour recevoir chaque jour un programme de prière qui vous ressemble.</p><div class="hm-row"><button data-qz-open="1">Composer mon guide</button></div></section>'; }
     if (ind.length) h += '<section class="part hm-ind"><p class="hm-k">Indulgence plénière aujourd’hui</p>' + (ind.length > 1 ? '<ul class="hm-obl">' + ind.map(x => '<li><span>' + esc(x) + '</span></li>').join('') + '</ul>' : '<p class="hm-s">' + esc(ind[0]) + '</p>') + '<div class="hm-row"><button data-home="messe">Les conditions</button></div></section>';
     const nm = nextMine();
     h += '<section class="part"><p class="hm-k">Ma prochaine messe</p>' + (nm
@@ -2866,6 +2869,87 @@
     stage.addEventListener('pointercancel', () => { drag = null; });
     document.addEventListener('keydown', e => { if (el.hidden) return; if (e.key === 'Escape') vxClose(); else if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); vxGo(1); } else if (e.key === 'ArrowLeft') vxGo(-1); });
   }
+
+  // ------------------------------------------------------------------ « Mon guide de prière » : questionnaire au premier lancement
+  // Quelques questions (prénom facultatif, rapport à la messe traditionnelle, souhaits, moments de prière, langue du texte) ;
+  // les réponses restent sur le téléphone (missel-profil) et servent à composer « Mon programme du jour » sur la page Aujourd'hui.
+  const QZ = [
+    { k: 'nom', type: 'text', t: 'Bienvenue', p: 'Quelques questions pour composer votre guide de prière. Tout reste sur votre téléphone.', q: 'Votre prénom (facultatif)', ph: 'Pour vous saluer' },
+    { k: 'niveau', type: 'one', t: 'Vous et la messe traditionnelle', o: [['decouvre', 'Je la découvre'], ['parfois', 'J’y vais de temps en temps'], ['habitue', 'J’y vais régulièrement']] },
+    { k: 'buts', type: 'many', t: 'Que souhaitez-vous ?', p: 'Plusieurs choix possibles.', o: [['messe', 'Suivre la messe'], ['comprendre', 'Mieux comprendre la liturgie'], ['quotidien', 'Prier chaque jour'], ['chapelet', 'Dire le chapelet'], ['chants', 'Apprendre les chants'], ['croix', 'Le chemin de croix en Carême']] },
+    { k: 'moments', type: 'many', t: 'Quand priez-vous ?', p: 'Nous vous proposerons les prières du moment.', o: [['matin', 'Le matin'], ['midi', 'À midi (Angélus)'], ['soir', 'Le soir'], ['repas', 'Aux repas']] },
+    { k: 'texte', type: 'one', t: 'Comment lire les textes ?', o: [['both', 'Latin et français'], ['fr', 'Surtout en français'], ['la', 'En latin']] },
+  ];
+  const profil = () => { try { return JSON.parse(store('missel-profil') || 'null'); } catch (e) { return null; } };
+  function qzOpen(fromSettings) {
+    if (document.querySelector('.qz')) return;
+    const P = Object.assign({ nom: '', niveau: '', buts: [], moments: [], texte: store('missel-lang') || 'both' }, profil() || {});
+    const el = document.createElement('div'); el.className = 'qz'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+    el.innerHTML = '<div class="qz-card upd-card"><div class="tour-dots qz-dots" aria-hidden="true">' + QZ.map(() => '<b></b>').concat('<b></b>').join('') + '</div><div class="qz-body"></div>' +
+      '<div class="tour-btns"><button class="tour-skip" data-qz="skip">Plus tard</button><button class="tour-prev" data-qz="prev" aria-label="Question précédente">‹</button><button class="upd-ok tour-next" data-qz="next">Suivant</button></div></div>';
+    document.body.appendChild(el); document.documentElement.classList.add('noscroll');
+    let i = 0;
+    const show = () => {
+      el.querySelectorAll('.qz-dots b').forEach((b, k) => b.classList.toggle('on', k === i));
+      el.querySelector('[data-qz="prev"]').hidden = i === 0;
+      el.querySelector('[data-qz="skip"]').hidden = i === QZ.length;
+      const nx = el.querySelector('[data-qz="next"]'), body = el.querySelector('.qz-body');
+      body.classList.remove('qz-in'); void body.offsetWidth; body.classList.add('qz-in');
+      if (i === QZ.length) { nx.textContent = fromSettings ? 'Enregistrer' : 'Commencer'; body.innerHTML = '<h2>' + (P.nom ? esc(P.nom) + ', voici' : 'Voici') + ' votre guide</h2>' + qzPlanHTML(P, true) + '<p class="qz-p">Il apparaît chaque jour sur la page Aujourd’hui. Vous pourrez le changer dans les réglages.</p>'; return; }
+      const q = QZ[i]; nx.textContent = 'Suivant';
+      let h = '<h2>' + esc(q.t) + '</h2>' + (q.p ? '<p class="qz-p">' + esc(q.p) + '</p>' : '');
+      if (q.type === 'text') h += '<label class="qz-lbl">' + esc(q.q) + '<input class="qz-in-t" type="text" autocomplete="given-name" maxlength="30" placeholder="' + esc(q.ph) + '" value="' + esc(P[q.k] || '') + '"></label>';
+      else h += '<div class="qz-opts">' + q.o.map(([v, t]) => { const on = q.type === 'one' ? P[q.k] === v : (P[q.k] || []).includes(v); return '<button class="qz-o" data-v="' + v + '" aria-pressed="' + on + '">' + esc(t) + '</button>'; }).join('') + '</div>';
+      body.innerHTML = h;
+      const inp = body.querySelector('.qz-in-t'); if (inp) { inp.addEventListener('input', () => { P.nom = inp.value.trim(); }); inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); i++; show(); } }); }
+    };
+    const close = save => {
+      if (save) { P.at = Date.now(); store('missel-profil', JSON.stringify(P)); if (P.texte && P.texte !== (store('missel-lang') || 'both')) setLang(P.texte, true);
+        if (P.niveau === 'decouvre' && $('#optRub')) { $('#optRub').checked = true; document.body.classList.remove('no-rub'); store('missel-rub', '1'); } }
+      else store('missel-profil-later', String(Date.now()));
+      el.classList.add('out'); setTimeout(() => { el.remove(); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll'); if (S.sect === 'accueil') showAccueil(); if (!fromSettings && window.maybeTour) window.maybeTour(); }, 240);
+    };
+    el.addEventListener('click', e => {
+      const o = e.target.closest('.qz-o'); if (o) { const q = QZ[i];
+        if (q.type === 'one') { P[q.k] = o.dataset.v; el.querySelectorAll('.qz-o').forEach(b => b.setAttribute('aria-pressed', String(b === o))); setTimeout(() => { i++; show(); }, 220); }
+        else { const a = P[q.k] || (P[q.k] = []), k = a.indexOf(o.dataset.v); if (k < 0) a.push(o.dataset.v); else a.splice(k, 1); o.setAttribute('aria-pressed', String(k < 0)); }
+        return; }
+      const b = e.target.closest('[data-qz]'); if (!b) return;
+      if (b.dataset.qz === 'next') { if (i === QZ.length) close(true); else { i++; show(); } }
+      else if (b.dataset.qz === 'prev') { i = Math.max(0, i - 1); show(); }
+      else close(false);
+    });
+    show();
+  }
+  // le programme du jour, composé avec les réponses
+  function qzPlan(P, d = new Date()) {
+    const b = P.buts || [], m = P.moments || [], it = [];
+    if (m.includes('matin')) it.push(['Le matin', 'Prière du matin et offrande de la journée', 'prieres|matin']);
+    if (m.includes('midi')) it.push(['À midi', d.getMonth() >= 2 && d.getMonth() <= 5 ? 'L’Angélus (Reine du ciel au temps pascal)' : 'L’Angélus', 'prieres|angelus']);
+    if (m.includes('repas')) it.push(['Aux repas', 'Bénédicité et grâces', 'prieres|benedicite']);
+    if (b.includes('chapelet')) it.push(['Le chapelet', 'Une dizaine ou un chapelet entier, avec les mystères du jour', 'ro']);
+    if (b.includes('croix') && vcToday(d)) it.push(['Le chemin de croix', vcToday(d), 'vc']);
+    if (m.includes('soir')) it.push(['Le soir', 'Examen de conscience et prière du soir', 'prieres|examen']);
+    if (b.includes('messe') || b.includes('comprendre')) it.push([d.getDay() === 0 ? 'La messe du dimanche' : 'La messe du jour', 'Lire le Propre avant d’y aller', 'messe']);
+    if (b.includes('chants')) it.push(['Un chant', 'Apprendre un chant du moment, avec sa partition', 'chants']);
+    if (b.includes('comprendre') || P.niveau === 'decouvre') it.push(['Découvrir', 'Le guide de la messe tridentine', 'guide']);
+    if (b.includes('quotidien') && !m.length) it.push(['Chaque jour', 'Ma journée de prière', 'jour']);
+    return it;
+  }
+  function qzPlanHTML(P, preview) {
+    const it = qzPlan(P);
+    if (!it.length) return '<p class="qz-p">Choisissez au moins un souhait ou un moment pour composer votre programme.</p>';
+    return '<ul class="hm-obl qz-plan">' + it.map(([k, s, a]) => '<li>' + (preview ? '<b>' + esc(k) + '</b><span>' + esc(s) + '</span>' : '<button class="qz-go" data-qz-go="' + a + '"><b>' + esc(k) + '</b><span>' + esc(s) + '</span></button>') + '</li>').join('') + '</ul>';
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-qz-go], [data-qz-open]'); if (!b) return;
+    if (b.dataset.qzOpen) { if (!$('#settings').hidden) closeSettings(); qzOpen(true); return; }
+    const a = b.dataset.qzGo;
+    if (a === 'ro') roOpen(); else if (a === 'vc') vxOpen(); else if (a === 'guide') openGuide(false);
+    else if (a === 'messe') { S.view = 'propre'; setSect('messe'); }
+    else if (a === 'chants') setSect('chants'); else if (a === 'jour') { setSect('prieres'); setTimeout(() => setLibCat(JOUR), 60); }
+    else if (a.startsWith('prieres|')) { setSect('prieres'); setTimeout(() => openLib(a.split('|')[1]), 60); }
+  });
   const JOUR = 'Ma journée de prière';
   const DAY_PLAN = [
     ['matin', 'Le matin', 'Au lever', [['signe', 'En se levant'], ['matin', ''], ['offrande', 'Offrir sa journée à Dieu'], ['pater', ''], ['ave', ''], ['credo', ''], ['foi', 'Actes de foi, d’espérance et de charité'], ['angele', 'À son ange gardien']]],
@@ -3181,7 +3265,7 @@
     { t: 'Bienvenue', p: 'Une courte visite pour prendre Missale Fidelium en main. Vous pouvez la passer à tout moment.', ic: 'logo', sect: 'accueil' },
     { sel: '.tabs', g: 'tap', a: 'À vous : touchez une des quatre icônes.', t: 'Quatre pages', p: 'Aujourd’hui, Messe, Prières et Chants. Touchez une icône pour changer de page.' },
     { g: 'swipe', a: 'À vous : glissez le doigt sur le texte, vers la gauche ou la droite.', act: 'swipe', t: 'Glissez pour changer de page', p: 'Glissez le doigt vers la gauche ou la droite sur le texte : la page voisine arrive sous le doigt. Après Chants, on revient à Aujourd’hui.' },
-    { sect: 'accueil', sel: ['main #view .today-card .hm-go', 'main #view .today-card', 'main #view > :first-child'], g: 'tap', a: 'À vous : touchez « Voir la messe du jour ».', t: 'Aujourd’hui', p: 'La fête du jour et sa couleur liturgique, puis « Voir la messe du jour ». Plus bas : votre prochaine messe, le chapelet et les chants du moment.' },
+    { sect: 'accueil', sel: ['main #view .today-card .hm-go', 'main #view .today-card', 'main #view > :first-child'], g: 'tap', a: 'À vous : touchez « Voir la messe du jour ».', t: 'Aujourd’hui', p: 'La fête du jour et sa couleur liturgique, ce que l’Église demande ce jour-là, votre programme de prière, votre prochaine messe, le chapelet et les chants du moment.' },
     { sect: 'messe', sel: '.vseg', g: 'tap', a: 'À vous : touchez « Propre » ou « Messe entière ».', t: 'Propre ou messe entière', p: 'Le Propre : seulement les textes du jour. La messe entière : toute la messe, du début à la fin.' },
     { sect: 'messe', sel: '.modebar', g: 'tap', a: 'À vous : touchez la note ou les lignes.', t: 'Partitions ou texte seul', p: 'Affichez les partitions grégoriennes, ou seulement le texte pour lire plus facilement.' },
     { sect: 'messe', sel: ['#ddBtn', '.tocside'], g: 'tap', a: 'À vous : touchez ce menu.', after: 'dd', t: 'Aller à une partie', p: 'Ce menu mène directement à l’Introït, au Kyrie, à l’Évangile… La recherche trouve un mot dans la messe.' },
@@ -3245,6 +3329,11 @@
       { t: 'Nouveautés', p: 'Le chapelet et le chemin de croix s’embellissent.', ic: 'logo' },
       { sel: '.tabs button[data-sect="prieres"]', g: 'tap', a: 'À vous : touchez « Prières ».', t: 'En tête des Prières', p: '« Ma journée de prière » d’abord, puis le chapelet et le chemin de croix côte à côte. Chaque rubrique s’ouvre maintenant depuis la bulle touchée.' },
       { sect: 'prieres', list: true, sel: '.libfeat [data-ro-open]', g: 'tap', a: 'À vous : touchez « Chapelet ».', after: 'ro', t: 'Vitraux et styles', p: 'À chaque dizaine, le vitrail du mystère s’affiche avec son fruit, puis touchez pour revenir aux grains ; de même pour chaque station. Les mystères lumineux sont proposés le jeudi. Dans les options : le style du chapelet (couleur du jour, rubis, or, perle…).' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-02d', steps: [
+      { t: 'Nouveautés', p: 'Sur la page Aujourd’hui : ce que l’Église demande ce jour-là (messe du dimanche, fêtes d’obligation, abstinence, jeûne), et le chemin de croix les vendredis de Carême.', ic: 'logo' },
+      { sel: '.tabs button[data-sect="accueil"]', g: 'tap', a: 'À vous : touchez « Aujourd’hui ».', t: 'Mon guide de prière', p: 'Un programme du jour composé selon vos souhaits et vos moments de prière. Vous pouvez le modifier dans les réglages.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
@@ -3396,6 +3485,7 @@
   window.tourAbort = function () { if (!Tour.el) return; Tour.el.remove(); Tour.el = null; if ($('#settings').hidden) document.documentElement.classList.remove('noscroll'); };
   window.maybeTour = function () {
     if (Tour.el || document.querySelector('.upd-scrim') || document.querySelector('dialog[open]') || !S.cal) return;
+    if (!profil() && !store('missel-profil-later') && !document.querySelector('.qz')) { qzOpen(false); return; }
     if (!store('missel-tour')) startTour();
     else if (NEWS_ID && store('missel-news') !== NEWS_ID) { const n = NEWS[NEWS.length - 1]; startTour(n.steps); }
   };
