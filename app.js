@@ -1094,6 +1094,7 @@
     if (dow === 0) r.push([hd ? 'Messe du dimanche — ' + hd : 'Messe du dimanche', 'Le dimanche, on assiste à la messe et l’on s’abstient des travaux qui empêchent de sanctifier le jour du Seigneur.']);
     else if (hd) r.push(['Fête d’obligation : ' + hd, 'Messe obligatoire, comme un dimanche.']);
     else { const u = holyDayUniv(day); if (u) r.push(['Fête de ' + u, 'Fête d’obligation dans le droit universel ; en France, la messe n’est pas obligatoire ce jour-là (beaucoup y vont par dévotion).']); }
+    if (dow === 0 || hd) r.push(['Jeûne eucharistique', 'Pour communier : ne rien manger ni boire, sauf de l’eau, pendant une heure avant la communion. Selon la règle de Pie XII (1957), souvent gardée dans les communautés traditionnelles : trois heures pour la nourriture, une heure pour les boissons.']);
     if (ashWed || goodFriday) r.push(['Jeûne et abstinence', (goodFriday ? 'Vendredi saint' : 'Mercredi des Cendres') + ' : un seul vrai repas dans la journée (de 18 à 59 ans) et pas de viande (dès 14 ans). Les malades et les personnes fragiles en sont dispensés.']);
     else if (dow === 5) {
       const solemn = day.classe === 'I' && !lent;
@@ -3041,7 +3042,8 @@
       const by = k => items.find(x => x.key === k);
       h = '<button class="libback" data-lib-cat="">‹ Toutes les prières</button><h2 class="libgrp">' + JOUR + '</h2>' +
         '<p class="libnote">Les prières que fait chaque jour un catholique. Le moment de la journée est signalé.</p>' +
-        DAY_PLAN.map(([id, t, sub, keys]) => { const list = keys.map(([k, hint]) => { const x = by(k); return x ? Object.assign({}, x, { sub: hint || x.sub }) : null; }).filter(Boolean);
+        // le moment présent en premier, puis les autres dans l'ordre de la journée
+        DAY_PLAN.slice().sort((a, b) => (b[0] === dayMoment()) - (a[0] === dayMoment())).map(([id, t, sub, keys]) => { const list = keys.map(([k, hint]) => { const x = by(k); return x ? Object.assign({}, x, { sub: hint || x.sub }) : null; }).filter(Boolean);
           return '<section class="libday' + (id === dayMoment() ? ' now' : '') + '"><h3 class="libgrp libday-h">' + t + (id === dayMoment() ? '<span class="nowtag">Maintenant</span>' : '') + '<small>' + sub + '</small></h3>' + rows(list) + '</section>'; }).join('');
     } else if (cat) {
       const list = items.filter(x => x.grp === cat);
