@@ -72,6 +72,44 @@
     return s;
   }
   // lignes Divinum Officium -> HTML
+  // ------------------------------------------------------------------ nom du pape dans les prières (« N. » des livres)
+  // Pape actuel connu à la publication ; l'app vérifie en ligne (Wikidata, données libres CC0) au plus une fois par jour
+  // et suit tout seul un changement de pape. Sans pape (siège vacant), on laisse « N. ».
+  const PAPE0 = { fr: 'Léon XIV', la: 'Leo XIV', since: '2025-05-08' };
+  let PAPE = (() => { try { const v = JSON.parse(store('missel-pape') || 'null'); return v && v.fr ? v : PAPE0; } catch (e) { return PAPE0; } })();
+  // nom latin à l'ablatif, sans le numéro (« una cum famulo tuo Papa nostro Leóne », « pro Pontífice nostro Leóne »)
+  function papeAbl(la) {
+    const name = (la || '').replace(/\s+[IVXLC]+$/, '').trim();
+    const T = { Leo: 'Leóne', Pius: 'Pio', Benedictus: 'Benedícto', Franciscus: 'Francísco', Ioannes: 'Joánne', Joannes: 'Joánne', Iohannes: 'Joánne',
+      Paulus: 'Paulo', Gregorius: 'Gregório', Clemens: 'Cleménte', Innocentius: 'Innocéntio', Urbanus: 'Urbáno', Martinus: 'Martíno', Stephanus: 'Stéphano',
+      Adrianus: 'Adriáno', Hadrianus: 'Hadriáno', Alexander: 'Alexándro', Sixtus: 'Sixto', Marcellus: 'Marcéllo', Nicolaus: 'Nicoláo', Bonifatius: 'Bonifátio', Petrus: 'Petro' };
+    return name.split(/\s+/).map(w => T[w] || w.replace(/us$/, 'o').replace(/o$/, 'o')).join(' ');
+  }
+  function papeSub(ln) {
+    if (!PAPE || !PAPE.fr || ln.indexOf('N.') < 0) return ln.replace(/N\.[pb](?![a-z])/g, 'N.');
+    const abl = papeAbl(PAPE.la);
+    return ln
+      .replace(/((?:Papa|Pontífice|Pontifice)\s+nostro)\s+N\.p?(?:\s*\.\s*\.\s*\.)?/g, '$1 ' + abl)
+      .replace(/((?:[Nn]otre|le)\s+(?:très\s+saint\s+Père\s+le\s+)?(?:Souverain\s+Pontife|[Pp]ape))\s+N\.p?(?:…)?/g, '$1 ' + PAPE.fr)
+      .replace(/N\.[pb](?![a-z])/g, 'N.');
+  }
+  async function papeCheck() {
+    try {
+      const last = +(store('missel-pape-at') || 0); if (Date.now() - last < 864e5 || !navigator.onLine) return;
+      const q = 'SELECT ?fr ?la ?start WHERE { ?p p:P39 ?s . ?s ps:P39 wd:Q19546 ; pq:P580 ?start . FILTER NOT EXISTS { ?s pq:P582 ?e } ' +
+        'OPTIONAL { ?p rdfs:label ?fr FILTER(LANG(?fr)="fr") } OPTIONAL { ?p rdfs:label ?la FILTER(LANG(?la)="la") } } ORDER BY DESC(?start) LIMIT 1';
+      const r = await fetch('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q), { headers: { Accept: 'application/sparql-results+json' } });
+      if (!r.ok) return;
+      const b = (await r.json()).results.bindings[0];
+      store('missel-pape-at', String(Date.now()));
+      const nv = b && b.fr ? { fr: b.fr.value, la: (b.la && b.la.value) || b.fr.value, since: (b.start.value || '').slice(0, 10) } : { fr: '', la: '', since: '' };  // siège vacant
+      if (nv.fr === (PAPE && PAPE.fr)) return;
+      PAPE = nv; store('missel-pape', JSON.stringify(nv));
+      // nouveau pape : on redessine la page ouverte
+      if (S.sect === 'messe' && S.ctx) showView(); else if (S.sect === 'prieres' && S.libSel.prieres) showLib('prieres');
+    } catch (e) {}
+  }
+  setTimeout(papeCheck, 4000);
   function fmt(lines, ctx) {
     if (typeof lines === 'string') lines = lines.split('\n');
     const out = [];
@@ -81,6 +119,7 @@
       if (/^(§R[VM]§)?!x!/.test(ln)) continue;
       if (/^wait\d+/.test(ln.trim())) continue;
       ln = ln.replace(/\s*wait\d+\s*/g, ' ').replace(/<\/?(em|i)>/g, '*').replace(/<\/?[a-z][^>]*>/gi, '');
+      ln = papeSub(ln);
       if (L.length && /~\s*$/.test(L[L.length - 1])) L[L.length - 1] = L[L.length - 1].replace(/~\s*$/, ' ') + ln.replace(/^§R[VM]§/, '').replace(/^!/, '');
       else L.push(ln);
     }
@@ -2774,6 +2813,9 @@
       { t: 'Nouveautés', p: 'Encore des prières.', ic: 'logo' },
       { sel: '.tabs button[data-sect="prieres"]', g: 'tap', a: 'À vous : touchez « Prières ».', t: 'Les 150 psaumes', p: 'Tous les psaumes, en latin et en français, dans « Chez soi » : « Les 150 psaumes ». Les prières après la communion sont maintenant avec celles de la messe, et le De profundis est dans « Pour les défunts ».' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-02', steps: [
+      { t: 'Le nom du pape', p: 'Dans la messe (au Canon, le Vendredi saint) et dans la prière pour le Pape, le nom du pape actuel, Léon XIV, remplace « N. ». S’il y a un nouveau pape, l’application le met à jour toute seule dès qu’elle est en ligne.', ic: 'logo', last: true },
     ] },
   ];
   const NEWS_ID = NEWS.length ? NEWS[NEWS.length - 1].id : '';

@@ -33,3 +33,6 @@ Avant une publication sur les stores, il est prudent de prévenir les responsabl
 - **Les 150 psaumes** (page Prières) : latin (Vulgate) et français de Divinum Officium (licence MIT).
 - **Litanies du Sacré-Cœur et du saint Nom de Jésus, Si quæris (saint Antoine), Crux sancta (saint Benoît), chemin de croix** : textes latins traditionnels (domaine public), traductions et méditations rédigées pour l'application. **Prière du curé d'Ars** (mort en 1859) et **consécration de sainte Marguerite-Marie** (morte en 1690) : textes français anciens, domaine public.
 - Cantiques français avec partition : aucune partition libre trouvée en ligne (Mutopia n'en a pas) ; à relever d'après un recueil ancien du domaine public.
+
+## Nom du pape
+- Le nom du pape actuel est vérifié sur [Wikidata](https://www.wikidata.org) (données sous licence CC0, domaine public, usage commercial libre — vérifié le 2 décembre 2026).
