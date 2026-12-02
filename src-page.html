@@ -1411,6 +1411,44 @@ body:not(.classic) .wv-fav { background: var(--glass-strong); -webkit-backdrop-f
 .fb-empty { margin: 0; font-size: 14px; color: var(--ink-soft); }
 .fv-ok { font-size: 13px; color: var(--ink-soft); }
 body.classic .fb-it { border-radius: 8px; }
+/* carte MapLibre (Plan IGN vectoriel repeint) */
+.lmap.lmap-ml { background: #f6f2ea; }
+:root[data-theme="dark"] .lmap.lmap-ml { background: #1b1915; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lmap.lmap-ml { background: #1b1915; } }
+.ml-pin { border: 0; background: none; padding: 0; cursor: pointer; }
+.ml-pin .lpin { transition: transform .3s var(--pop); } .ml-pin:active .lpin { transform: scale(.9); }
+.lpin.fav { box-shadow: 0 0 0 3px var(--gold), 0 2px 6px rgba(0,0,0,.35); }
+.ml-me { width: 16px; height: 16px; border-radius: 50%; background: #2a7de1; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(42,125,225,.25); }
+.lmap .maplibregl-ctrl-group { border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+.lmap .maplibregl-ctrl-attrib { font: 11px/1.3 var(--caps); }
+.lmap .maplibregl-ctrl-attrib a { color: inherit; }
+:root[data-theme="dark"] .lmap :is(.maplibregl-ctrl-group, .maplibregl-ctrl-attrib) { background: #2a2622; color: #ddd; }
+:root[data-theme="dark"] .lmap .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lmap :is(.maplibregl-ctrl-group, .maplibregl-ctrl-attrib) { background: #2a2622; color: #ddd; }
+  :root:not([data-theme="light"]) .lmap .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1); } }
+/* messes basses : agenda de la semaine */
+.fv-agenda { margin-top: 10px; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+.fv-agenda.on { border-color: var(--acc); }
+.fv-ag-t { margin: 0 0 8px; font-family: var(--caps); font-size: 14px; letter-spacing: .03em; color: var(--acc); }
+.fv-slots { display: flex; flex-wrap: wrap; gap: 6px; }
+.fv-slot { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px; padding: 6px 11px; cursor: pointer; font-size: 15px; transition: transform .3s var(--pop), background .2s; }
+.fv-slot input { position: absolute; opacity: 0; pointer-events: none; }
+.fv-slot b { font-weight: 600; }
+.fv-slot.on { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
+.fv-slot:active { transform: scale(.95); }
+.fv-slot:has(input:focus-visible) { outline: 2px solid var(--acc); outline-offset: 2px; }
+.hm-agenda { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.hm-agenda li { display: flex; gap: 10px; font-size: 15.5px; } .hm-agenda b { min-width: 98px; font-weight: 600; } .hm-agenda span { color: var(--ink-soft); }
+/* carte en plein écran */
+.lmap-wrap { position: relative; }
+.lmap-fs { position: absolute; top: 10px; right: 10px; z-index: 5; width: 38px; height: 38px; border-radius: 12px; border: 0; background: rgba(255,255,255,.92); color: #222; display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0,0,0,.2); cursor: pointer; }
+.lmap-fs svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+:root[data-theme="dark"] .lmap-fs { background: #2a2622; color: #eee; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lmap-fs { background: #2a2622; color: #eee; } }
+.lmap-wrap.full { position: fixed; inset: 0; z-index: 120; background: var(--paper); padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); animation: bubbleGrow .4s var(--spring) both; }
+.lmap-wrap.full .lmap { height: 100% !important; border-radius: 0; border: 0; }
+.lmap-wrap.full .lmap-fs { top: calc(env(safe-area-inset-top, 0px) + 12px); right: calc(env(safe-area-inset-right, 0px) + 12px); }
+body.eco .lmap-wrap.full { animation: none; }
 </style>
 
 <div id="bgfix" aria-hidden="true"></div>

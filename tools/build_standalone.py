@@ -80,7 +80,7 @@ core += ['pdf/' + f for f in sorted(os.listdir(os.path.join(ROOT, 'pdf')))]
 core += ['icons/maskable-512.png', 'icons/vitrail.svg', 'confidentialite.html', 'montre.html']
 core += ['icons/alt/' + i for i in sorted(os.listdir(os.path.join(ROOT, 'icons', 'alt'))) if i.endswith('-180.png')]
 core += ['icons/myst/' + i for i in sorted(os.listdir(os.path.join(ROOT, 'icons', 'myst')))]  # vitraux des mystères et des stations, aussi hors ligne  # aperçus des icônes au choix (réglages), aussi hors ligne
-core += ['lib/leaflet.js', 'lib/leaflet.css']
+core += ['lib/leaflet.js', 'lib/leaflet.css', 'lib/maplibre-gl.js', 'lib/maplibre-gl.css', 'lib/ign-epure.json']
 vfiles = {}
 for f in data:
     m = re.match(r'^v_([a-z]+)_', f)

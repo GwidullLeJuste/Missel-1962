@@ -1218,7 +1218,9 @@
     old.forEach(x => { if (x.t && x.d != null) main[x.d === 0 ? 'dim' : 'sem'] = main[x.d === 0 ? 'dim' : 'sem'] || { k: favKey(x), d: x.d, t: x.t }; });
     store('missel-fav', JSON.stringify(f)); if (Object.keys(main).length) store('missel-fav-main', JSON.stringify(main)); return f; }
   function saveFavs(l) { store('missel-fav', JSON.stringify(l)); }
-  function favMain() { try { return JSON.parse(store('missel-fav-main') || '{}') || {}; } catch (e) { return {}; } }
+  function favMain() { let M = {}; try { M = JSON.parse(store('missel-fav-main') || '{}') || {}; } catch (e) {}
+    // messes basses = agenda : une liste de créneaux (jour + heure + lieu) ; ancienne forme (un seul créneau) convertie
+    if (M.sem && !Array.isArray(M.sem)) M.sem = [M.sem]; if (!M.sem) M.sem = []; return M; }
   function saveFavMain(m) { store('missel-fav-main', JSON.stringify(m)); }
   const isFav = x => favs().some(y => favKey(y) === favKey(x));
   // horaires écrits en clair → couples (jour, heure) : « Dimanche et fêtes : 9 h et 18 h. Du mardi au jeudi : 10 h. »
@@ -1241,15 +1243,15 @@
   // les messes principales, sous la forme utilisée par « ma prochaine messe » et les notifications
   function lieux() {
     const F = favs(), M = favMain();
-    return ['dim', 'sem'].map(kind => { const m = M[kind]; const x = m && F.find(y => favKey(y) === m.k);
-      return x ? Object.assign({}, x, { d: m.d, t: m.t, kind }) : null; }).filter(Boolean);
+    const slots = (M.dim ? [Object.assign({ kind: 'dim' }, M.dim)] : []).concat(M.sem.slice().sort((a, b) => ((a.d + 6) % 7) - ((b.d + 6) % 7) || a.t.localeCompare(b.t)).map(s => Object.assign({ kind: 'sem' }, s)));
+    return slots.map(m => { const x = F.find(y => favKey(y) === m.k); return x ? Object.assign({}, x, { d: m.d, t: m.t, kind: m.kind }) : null; }).filter(Boolean);
   }
   // petite liste fixe en bas de « Trouver une messe » : les messes favorites (demande de Ludwig)
   const MAIN_LAB = { dim: 'Ma grand-messe (dimanche)', sem: 'Ma messe basse (semaine)' };
   function favBarHTML() {
     const F = favs(), M = favMain();
     return '<p class="fb-t">★ Mes messes favorites</p>' + (F.length ? '<div class="fb-list">' + F.map((x, i) => {
-      const tags = ['dim', 'sem'].filter(k => M[k] && M[k].k === favKey(x)).map(k => '<i>' + (k === 'dim' ? 'Grand-messe' : 'Messe basse') + '</i>').join('');
+      const tags = (M.dim && M.dim.k === favKey(x) ? '<i>Grand-messe</i>' : '') + (M.sem.some(s => s.k === favKey(x)) ? '<i>Messe basse</i>' : '');
       return '<button type="button" class="fb-it" data-fb="' + i + '" ' + instStyle(x.i) + '><span>' + esc(x.n) + '</span>' + tags + '</button>'; }).join('') + '</div>'
       : '<p class="fb-empty">Touchez une église, puis « ☆ Ajouter en favori » : elle apparaîtra ici.</p>');
   }
@@ -1262,11 +1264,18 @@
       return all.length ? '<select data-fav-time="' + kind + '" aria-label="Jour et heure">' + all.map(o => '<option value="' + o.d + '|' + o.t + '"' + (cur === o.d + '|' + o.t ? ' selected' : '') + '>' + cap(JRX[o.d]) + ' ' + hFmt(o.t) + '</option>').join('') + '</select>' : ''; };
     const box = kind => { const on = M[kind] && M[kind].k === favKey(x);
       return '<div class="fv-main' + (on ? ' on' : '') + '"><button type="button" data-fav-main="' + kind + '" data-fav-i="' + i + '" aria-pressed="' + on + '">' + (on ? '★ ' : '☆ ') + MAIN_LAB[kind] + '</button>' + (on ? opts(kind) + '<span class="fv-ok">Sur la page Aujourd’hui ✓</span>' : '') + '</div>'; };
+    // messes basses : on coche les jours et heures voulus (agenda de la semaine)
+    const agenda = () => { const all = parseHoraires(x.h).filter(o => o.d !== 0).sort((a, b) => ((a.d + 6) % 7) - ((b.d + 6) % 7) || a.t.localeCompare(b.t)), n = M.sem.filter(s => s.k === favKey(x)).length;
+      return '<div class="fv-agenda' + (n ? ' on' : '') + '"><p class="fv-ag-t">' + (n ? '★ ' : '☆ ') + 'Mes messes basses (semaine)' + (n ? ' · ' + n + ' choisie' + (n > 1 ? 's' : '') : '') + '</p>' +
+        (all.length ? '<div class="fv-slots">' + all.map(o => { const on = M.sem.some(s => s.k === favKey(x) && s.d === o.d && s.t === o.t);
+          return '<label class="fv-slot' + (on ? ' on' : '') + '"><input type="checkbox" data-sem-slot="' + o.d + '|' + o.t + '" data-fav-i="' + i + '"' + (on ? ' checked' : '') + '><span>' + cap(JRX[o.d]) + '</span><b>' + hFmt(o.t) + '</b></label>'; }).join('') + '</div>' +
+          (n ? '<span class="fv-ok">Sur la page Aujourd’hui ✓</span>' : '<p class="os-hint">Cochez les jours où vous allez à la messe basse ici.</p>')
+          : '<p class="os-hint">Pas de messe en semaine indiquée pour ce lieu.</p>') + '</div>'; };
     const oi = (offLieux || []).findIndex(y => favKey(y) === favKey(x));
     return '<div class="os-head"><h2>' + esc(x.n) + '</h2><span class="ml-i" ' + instStyle(x.i) + '>' + esc(INST_NAME[x.i] || x.i) + '</span></div><p class="os-a">' + esc(x.a) + '</p>' +
       (oi >= 0 ? massesHTML(offLieux[oi]) : x.h ? '<p class="ml-h">' + esc(x.h) + '</p>' : '') +
-      '<p class="os-k">Mettre dans mes messes</p>' + box('dim') + box('sem') +
-      '<p class="os-hint">Le même lieu peut être votre grand-messe et votre messe basse.</p>' +
+      '<p class="os-k">Mettre dans mes messes</p>' + box('dim') + agenda() +
+      '<p class="os-hint">Le même lieu peut être votre grand-messe et vos messes basses ; vos messes basses peuvent être dans plusieurs églises.</p>' +
       '<p class="os-k">Y aller</p><div class="os-go">' + mapLinks(x.a) + '</div>' +
       '<div class="os-small">' + (oi >= 0 ? '<button type="button" data-off-open="' + oi + '">Voir la fiche</button>' : '') + '<button type="button" data-fav-del="' + i + '">Retirer des favoris</button><button type="button" class="os-close" data-os-close="1">Fermer</button></div>';
   }
@@ -1280,7 +1289,7 @@
   }
   function toggleFav(x) {
     const F = favs(), k = favKey(x), i = F.findIndex(y => favKey(y) === k);
-    if (i >= 0) { F.splice(i, 1); const M = favMain(); ['dim', 'sem'].forEach(kd => { if (M[kd] && M[kd].k === k) delete M[kd]; }); saveFavMain(M); }
+    if (i >= 0) { F.splice(i, 1); const M = favMain(); if (M.dim && M.dim.k === k) delete M.dim; M.sem = M.sem.filter(s => s.k !== k); saveFavMain(M); }
     else F.push({ n: x.n, i: x.i, a: x.a, h: x.h || '' });
     saveFavs(F); refreshFav(); refreshOff();
   }
@@ -1295,6 +1304,10 @@
     saveFavMain(M); refreshFav();
   });
   document.addEventListener('change', e => {
+    const c = e.target.closest('[data-sem-slot]');
+    if (c) { const x = favs()[+c.dataset.favI], [d, t] = c.dataset.semSlot.split('|'), M = favMain(), k = favKey(x);
+      M.sem = M.sem.filter(s => !(s.k === k && s.d === +d && s.t === t)); if (c.checked) M.sem.push({ k, d: +d, t });
+      saveFavMain(M); refreshFav(); return; }
     const s = e.target.closest('[data-fav-time]'); if (!s) return;
     const M = favMain(), kind = s.dataset.favTime, [d, t] = s.value.split('|'); if (M[kind]) { M[kind].d = +d; M[kind].t = t; saveFavMain(M); }
   });
@@ -1304,7 +1317,7 @@
   // Une app web ne peut pas envoyer seule une notification programmée quand elle est fermée : l'agenda le fait.
   // dans l'app des stores (fabriquée avec Capacitor) : notifications du téléphone, chaque semaine (jamais d'agenda ni de Rappels)
   const LN = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
-  async function nativeReminders(x, idx) {
+  async function nativeReminders(x, idx, quiet) {
     const ln = LN(); const perm = await ln.requestPermissions();
     if (perm.display !== 'granted') { alert('Notifications refusées : autorisez-les dans les réglages du téléphone.'); return; }
     const [hh, mm] = x.t.split(':').map(Number), startMin = hh * 60 + mm;
@@ -1317,8 +1330,14 @@
       { id: base, title: 'Demain : messe', body: x.n + ' à ' + x.t.replace(':', ' h ') + ' — ' + x.a, schedule: { on: { weekday: veilleWd, hour: 20, minute: 0 }, allowWhileIdle: true } },
       { id: base + 1, title: 'Aujourd’hui : messe', body: x.n + ' à ' + x.t.replace(':', ' h ') + ' — ' + x.a, schedule: { on: { weekday: wd, hour: Math.floor(matin / 60), minute: matin % 60 }, allowWhileIdle: true } },
     ] });
-    alert('Notifications activées : la veille à 20 h et le matin, chaque semaine.');
+    if (!quiet) alert('Notifications activées : la veille à 20 h et le matin, chaque semaine.');
   }
+  document.addEventListener('click', async e => {
+    if (!e.target.closest('[data-lieu-rem-sem]')) return;
+    if (!LN()) { alert('Les notifications de messe arrivent dans l’application installée depuis l’App Store ou le Play Store : la veille à 20 h et le matin.'); return; }
+    try { const L = lieux(); for (let i = 0; i < L.length; i++) if (L[i].kind === 'sem') await nativeReminders(L[i], i, true);
+      alert('Notifications activées pour vos messes basses : la veille à 20 h et le matin.'); } catch (err) { alert('Notifications impossibles : ' + err.message); }
+  });
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-lieu-rem]'); if (!b) return;
     const x = lieux()[+b.dataset.lieuRem]; if (!x || !x.t) return;
@@ -1410,40 +1429,109 @@
   const INST_TAG = { ICRSP: 'CR', FSSP: 'SP', IBP: 'BP', 'Diocèse': 'D', Autre: '•' };
   const INST_NAME = { ICRSP: 'Christ-Roi (ICRSP)', FSSP: 'Saint-Pierre (FSSP)', IBP: 'Bon-Pasteur (IBP)', 'Diocèse': 'Diocèse', Autre: 'Autre' };
   const instStyle = i => 'style="--ic: var(' + (INST_VAR[i] || '--inst-autre') + ')" data-inst="' + esc(i) + '"';
-  let lmap = null, lmarks = null, lme = null, leafletP = null;
+  // ------------------------------------------------------------------ carte : MapLibre GL (BSD-3) + Plan IGN vectoriel (Licence Ouverte),
+  // style « épuré » de l'IGN repeint aux couleurs de l'app (clair et sombre). Si le téléphone ne sait pas l'afficher (pas de WebGL) :
+  // ancienne carte Leaflet (BSD-2) avec les images du Plan IGN. `lmap` = petit adaptateur commun aux deux.
+  let lmap = null, leafletP = null, mlP = null, mlStyle = null;
+  const loadCSS = h => { if (!document.querySelector('link[href="' + h + '"]')) { const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = h; document.head.appendChild(c); } };
+  const loadJS = s => new Promise((ok, ko) => { const sc = document.createElement('script'); sc.src = s; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); });
   function loadLeaflet() {
     if (window.L) return Promise.resolve();
-    return leafletP || (leafletP = new Promise((ok, ko) => {
-      const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'lib/leaflet.css'; document.head.appendChild(c);
-      const sc = document.createElement('script'); sc.src = 'lib/leaflet.js'; sc.onload = ok; sc.onerror = () => { leafletP = null; ko(); }; document.head.appendChild(sc);
-    }));
+    loadCSS('lib/leaflet.css'); return leafletP || (leafletP = loadJS('lib/leaflet.js').catch(e => { leafletP = null; throw e; }));
+  }
+  const webgl = () => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } };
+  function loadMapLib() {
+    if (!webgl()) return loadLeaflet().then(() => 'leaflet');
+    loadCSS('lib/maplibre-gl.css');
+    return mlP || (mlP = Promise.all([window.maplibregl ? null : loadJS('lib/maplibre-gl.js'), mlStyle ? null : getJSON('lib/ign-epure.json').then(s => { mlStyle = s; })])
+      .then(() => 'ml').catch(() => { mlP = null; return loadLeaflet().then(() => 'leaflet'); }));
+  }
+  // couleurs du style IGN adoucies : clair = papier chaud, peu saturé ; sombre = inversé, très peu saturé
+  function mlColor(c, dark) {
+    if (typeof c !== 'string') return c;
+    let r, g, b, a = 1, m;
+    if ((m = /^#([0-9a-f]{3,8})$/i.exec(c))) { let h = m[1]; if (h.length <= 4) h = h.split('').map(x => x + x).join(''); r = parseInt(h.slice(0, 2), 16); g = parseInt(h.slice(2, 4), 16); b = parseInt(h.slice(4, 6), 16); if (h.length === 8) a = parseInt(h.slice(6, 8), 16) / 255; }
+    else if ((m = /^rgba?\(([^)]+)\)$/i.exec(c))) { const v = m[1].split(',').map(s => parseFloat(s)); [r, g, b] = v; if (v.length > 3) a = v[3]; }
+    else if ((m = /^hsla?\(([^)]+)\)$/i.exec(c))) { const v = m[1].split(',').map(s => parseFloat(s)); const hh = v[0] / 360, ss = v[1] / 100, ll = v[2] / 100; if (v.length > 3) a = v[3];
+      const f = n => { const k = (n + hh * 12) % 12, q = ss * Math.min(ll, 1 - ll); return 255 * (ll - q * Math.max(-1, Math.min(k - 3, 9 - k, 1))); }; r = f(0); g = f(8); b = f(4); }
+    else return c;
+    r /= 255; g /= 255; b /= 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b); let h = 0, s = 0, l = (mx + mn) / 2;
+    if (mx !== mn) { const d = mx - mn; s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; }
+    if (dark) { l = .1 + (1 - l) * .62; s *= .35; } else { s *= .55; l = .12 + l * .86; if (l > .9) { h = 40; s = Math.min(s, .25) + .12; } }
+    return 'hsla(' + Math.round(h) + ',' + Math.round(s * 100) + '%,' + Math.round(l * 100) + '%,' + a + ')';
+  }
+  function mlRecolor(v, dark) { return Array.isArray(v) ? v.map(x => mlRecolor(x, dark)) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, mlRecolor(x, dark)])) : mlColor(v, dark); }
+  const isDark = () => document.documentElement.dataset.theme === 'dark' || (document.documentElement.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+  function mlThemed() {
+    const dark = isDark(), s = JSON.parse(JSON.stringify(mlStyle));
+    s.layers.forEach(L => { if (L.paint) for (const k of Object.keys(L.paint)) if (/color$/.test(k)) L.paint[k] = mlRecolor(L.paint[k], dark);
+      if (L.type === 'symbol' && L.paint) { L.paint['text-halo-color'] = dark ? 'rgba(20,18,15,.85)' : 'rgba(251,250,247,.9)'; }
+      // carte plus calme : relief et végétation très légers, fond uni
+      if (L.type === 'fill' && /^(orographie|ocs - vegetation)/.test(L.id)) { L.paint = L.paint || {}; L.paint['fill-opacity'] = dark ? .22 : .32; }
+      if (L.id === 'bckgrd') { L.paint = Object.assign({}, L.paint, { 'fill-color': dark ? '#1b1915' : '#f6f2ea' }); } });
+    s.layers.unshift({ id: 'missel-fond', type: 'background', paint: { 'background-color': dark ? '#1b1915' : '#f6f2ea' } });
+    return s;
   }
   function initMap() {
-    const el = $('#lmap'); if (!el || !window.L) return;
+    const el = $('#lmap'); if (!el) return;
     if (lmap) { lmap.remove(); lmap = null; }
-    lmap = L.map(el, { zoomControl: true, attributionControl: true }).setView([46.6, 2.4], 5);
-    L.tileLayer('https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/png&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}',
-      { maxZoom: 19, attribution: '© <a href="https://www.ign.fr" target="_blank" rel="noopener">IGN</a> – Plan IGN' }).addTo(lmap);
-    lmarks = L.layerGroup().addTo(lmap);
+    if (window.maplibregl && mlStyle && webgl()) {
+      const m = new maplibregl.Map({ container: el, style: mlThemed(), center: [2.4, 46.6], zoom: 4.3, attributionControl: false, dragRotate: false, pitchWithRotate: false, cooperativeGestures: false });
+      m.touchZoomRotate.disableRotation();
+      m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
+      m.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: '© <a href="https://www.ign.fr" target="_blank" rel="noopener">IGN</a> – Plan IGN · <a href="https://maplibre.org" target="_blank" rel="noopener">MapLibre</a>' }));
+      let marks = [], me = null;
+      lmap = { kind: 'ml',
+        clear() { marks.forEach(x => x.remove()); marks = []; if (me) { me.remove(); me = null; } },
+        pin(x, i, html) { const e = document.createElement('button'); e.type = 'button'; e.className = 'lpin-wrap ml-pin'; e.title = x.n; e.setAttribute('aria-label', x.n); e.innerHTML = html;
+          e.addEventListener('click', ev => { ev.stopPropagation(); offOpen(i, false); }); marks.push(new maplibregl.Marker({ element: e }).setLngLat([x.lng, x.lat]).addTo(m)); },
+        me(p) { const e = document.createElement('span'); e.className = 'ml-me'; me = new maplibregl.Marker({ element: e }).setLngLat([p.lng, p.lat]).addTo(m); },
+        fit(pts, maxZoom) { if (pts.length === 1) return this.view(pts[0][0], pts[0][1], maxZoom); const b = new maplibregl.LngLatBounds(); pts.forEach(p => b.extend([p[1], p[0]])); m.fitBounds(b, { padding: 40, maxZoom, duration: 600 }); },
+        view(lat, lng, z) { m.flyTo({ center: [lng, lat], zoom: z, duration: 700, essential: true }); },
+        resize() { m.resize(); }, remove() { m.remove(); } };
+      el.classList.add('lmap-ml');
+      // changement clair / sombre : on repeint la carte
+      if (!initMap.mq) { initMap.mq = matchMedia('(prefers-color-scheme: dark)'); initMap.mq.addEventListener('change', () => { if (lmap && lmap.kind === 'ml') initMap(); }); }
+    } else if (window.L) {
+      const m = L.map(el, { zoomControl: true, attributionControl: true }).setView([46.6, 2.4], 5);
+      L.tileLayer('https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/png&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}',
+        { maxZoom: 19, attribution: '© <a href="https://www.ign.fr" target="_blank" rel="noopener">IGN</a> – Plan IGN' }).addTo(m);
+      const g = L.layerGroup().addTo(m); let me = null;
+      lmap = { kind: 'leaflet',
+        clear() { g.clearLayers(); if (me) { me.remove(); me = null; } },
+        pin(x, i, html) { L.marker([x.lat, x.lng], { icon: L.divIcon({ className: 'lpin-wrap', html, iconSize: [28, 28], iconAnchor: [14, 14] }), title: x.n }).on('click', () => offOpen(i, false)).addTo(g); },
+        me(p) { me = L.circleMarker([p.lat, p.lng], { radius: 7, color: '#fff', weight: 3, fillColor: '#2a7de1', fillOpacity: 1 }).addTo(m); },
+        fit(pts, maxZoom) { m.fitBounds(pts, { padding: [30, 30], maxZoom }); }, view(lat, lng, z) { m.setView([lat, lng], z); },
+        resize() { m.invalidateSize(); }, remove() { m.remove(); } };
+    } else return;
     drawMarkers(true);
-    setTimeout(() => lmap && lmap.invalidateSize(), 300);
+    setTimeout(() => lmap && lmap.resize(), 300);
   }
+  // carte en plein écran (bouton en haut à droite de la carte) ; même bouton pour revenir
+  const FS_ICON = { in: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>', out: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>' };
+  function mapFull(on) {
+    const w = document.querySelector('.lmap-wrap'); if (!w) return; const b = w.querySelector('.lmap-fs');
+    on = on === undefined ? !w.classList.contains('full') : on; w.classList.toggle('full', on);
+    b.innerHTML = on ? FS_ICON.out : FS_ICON.in; b.setAttribute('aria-label', on ? 'Quitter le plein écran' : 'Carte en plein écran');
+    [30, 200, 450].forEach(t => setTimeout(() => lmap && lmap.resize(), t));
+  }
+  document.addEventListener('click', e => { if (e.target.closest('[data-lmap-fs]')) mapFull(); });
   function drawMarkers(fit) {
-    if (!lmap || !lmarks) return;
-    lmarks.clearLayers(); if (lme) { lme.remove(); lme = null; }
+    if (!lmap) return;
+    lmap.clear();
     const f = store('missel-off-f') || '', pts = [];
     (offLieux || []).forEach((x, i) => {
       if (x.lat == null || !offMatch(x, f)) return;
-      const icon = L.divIcon({ className: 'lpin-wrap', html: '<span class="lpin" ' + instStyle(x.i) + '>' + (INST_TAG[x.i] || '•') + '</span>', iconSize: [28, 28], iconAnchor: [14, 14], popupAnchor: [0, -14] });
-      const m = L.marker([x.lat, x.lng], { icon, title: x.n }).on('click', () => offOpen(i, false));
-      m.addTo(lmarks); pts.push([x.lat, x.lng]);
+      lmap.pin(x, i, '<span class="lpin' + (isFav(x) ? ' fav' : '') + '" ' + instStyle(x.i) + '>' + (INST_TAG[x.i] || '•') + '</span>');
+      pts.push([x.lat, x.lng]);
     });
-    if (myPos) { lme = L.circleMarker([myPos.lat, myPos.lng], { radius: 7, color: '#fff', weight: 3, fillColor: '#2a7de1', fillOpacity: 1 }).addTo(lmap); }
+    if (myPos) lmap.me(myPos);
     const near = myPos && myPos.dep ? (offLieux || []).filter(x => x.lat != null && offMatch(x, f) && (lieuCP(x) || {}).dep === myPos.dep) : [];
-    if (offQ && pts.length) lmap.fitBounds(pts, { padding: [30, 30], maxZoom: 15 });
-    else if (near.length) lmap.fitBounds(near.map(x => [x.lat, x.lng]).concat([[myPos.lat, myPos.lng]]), { padding: [30, 30], maxZoom: 13 });
-    else if (myPos) lmap.setView([myPos.lat, myPos.lng], 11);
-    else if (fit && pts.length) lmap.fitBounds(pts, { padding: [30, 30], maxZoom: 12 });
+    if (offQ && pts.length) lmap.fit(pts, 15);
+    else if (near.length) lmap.fit(near.map(x => [x.lat, x.lng]).concat([[myPos.lat, myPos.lng]]), 13);
+    else if (myPos) lmap.view(myPos.lat, myPos.lng, 11);
+    else if (fit && pts.length) lmap.fit(pts, 12);
   }
   document.addEventListener('click', e => {
     const c = e.target.closest('[data-off-card], [data-off-show]'); if (!c) return;
@@ -1451,7 +1539,7 @@
     if (c.dataset.offShow !== undefined) {
       const x = offLieux[+c.dataset.offShow]; if (!lmap) return; const od = $('#offDlg'); if (od && od.open) od.close();
       document.querySelector('.wv-form').scrollTo({ top: 0, behavior: 'smooth' });
-      lmap.setView([x.lat, x.lng], 15);
+      lmap.view(x.lat, x.lng, 15);
       return;
     }
     const card = document.getElementById('off-' + c.dataset.offCard); if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1579,13 +1667,14 @@
     w.querySelector('.wv-ext').hidden = true;
     offQ = ''; myPos = null;
     const fb = w.querySelector('.wv-fav'); fb.hidden = false; fb.innerHTML = favBarHTML();
-    w.querySelector('.wv-form').innerHTML = '<div class="lmapbox"><div id="lmap" class="lmap" role="region" aria-label="Carte des lieux de messe"></div>' +
+    w.querySelector('.wv-form').innerHTML = '<div class="lmapbox"><div class="lmap-wrap"><div id="lmap" class="lmap" role="region" aria-label="Carte des lieux de messe"></div><button type="button" class="lmap-fs" data-lmap-fs="1" aria-label="Carte en plein écran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>' +
       '<form class="lmap-search" data-lmap-search="1"><input type="search" name="q" placeholder="Ville, code postal ou église…" aria-label="Ville, code postal ou nom d’église" enterkeyhint="search"><button class="btn" type="submit">OK</button>' +
       '<button class="btn primary lmap-me" type="button" data-off-near="1" aria-label="Autour de moi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg></button></form>' +
       '<p class="fm-msg ol-msg" role="status"></p>' + filtHTML() + '<div class="inst-leg">' + Object.keys(INST_VAR).filter(k => k !== 'Autre').map(k => '<span><i ' + instStyle(k) + '></i>' + INST_NAME[k] + '</span>').join('') + '</div></div>' + offHTML() + findMassHTML();
     showWV(w);
-    Promise.all([loadOffLieux(), loadLeaflet()]).then(() => { refreshOff(); initMap(); }).catch(() => { refreshOff(); const m = $('#lmap'); if (m) m.innerHTML = '<p class="lmap-off">Carte indisponible hors connexion.</p>'; });
+    Promise.all([loadOffLieux(), loadMapLib()]).then(() => { refreshOff(); initMap(); }).catch(() => { refreshOff(); const m = $('#lmap'); if (m) m.innerHTML = '<p class="lmap-off">Carte indisponible hors connexion.</p>'; });
   }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.lmap-wrap.full')) mapFull(false); });
   function openWebView(url) {
     const w = ensureWV();
     w.classList.remove('loaded', 'form'); w.querySelector('.wv-form').innerHTML = ''; w.querySelector('.wv-fav').hidden = true;
@@ -2540,11 +2629,17 @@
       const L = lieux(), lab = { dim: 'Mes messes · ma grand-messe (dimanche)', sem: 'Mes messes · ma messe basse (semaine)' };
       const nextOf = x => { const now = new Date(), [hh, mm] = x.t.split(':').map(Number), d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm);
         let add = (x.d - d.getDay() + 7) % 7; if (add === 0 && d < now) add = 7; d.setDate(d.getDate() + add); return d; };
-      if (L.length) L.forEach((x, i) => { const w = nextOf(x);
-        h += '<section class="part hm-mass"><p class="hm-k">' + lab[x.kind] + '</p><p class="hm-t">' + esc(cap(FR_DAY.format(w))) + ' à ' + hFmt(x.t) + '</p><p class="hm-s"><b>' + esc(x.n) + '</b> · ' + esc(x.a) + '</p>' +
+      const bell = '<svg class="bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/></svg>';
+      const gm = L.findIndex(x => x.kind === 'dim'), mb = L.map((x, i) => [x, i]).filter(([x]) => x.kind === 'sem');
+      if (gm >= 0) { const x = L[gm], w = nextOf(x);
+        h += '<section class="part hm-mass"><p class="hm-k">' + lab.dim + '</p><p class="hm-t">' + esc(cap(FR_DAY.format(w))) + ' à ' + hFmt(x.t) + '</p><p class="hm-s"><b>' + esc(x.n) + '</b> · ' + esc(x.a) + '</p>' +
           (x.h ? '<p class="hm-s hm-hor">' + esc(x.h) + '</p>' : '') +
-          '<div class="hm-row">' + mapLinks(x.a) + '<button data-lieu-rem="' + i + '"><svg class="bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/></svg> Notifications</button><button data-home="lieux">Changer</button></div></section>'; });
-      else h += '<section class="part"><p class="hm-k">Mes messes</p><p class="hm-s">Ajoutez vos églises en favori, puis, dans « Mes messes favorites » en bas de « Trouver une messe », choisissez votre grand-messe et votre messe basse : elles s’afficheront ici avec leurs horaires.</p><div class="hm-row"><button data-home="lieux">Choisir mes messes</button></div></section>'; }
+          '<div class="hm-row">' + mapLinks(x.a) + '<button data-lieu-rem="' + gm + '">' + bell + ' Notifications</button><button data-home="lieux">Changer</button></div></section>'; }
+      if (mb.length) { const nx = mb.map(([x, i]) => [x, i, nextOf(x)]).sort((a, b) => a[2] - b[2])[0];
+        h += '<section class="part hm-mass"><p class="hm-k">Mes messes · mes messes basses (semaine)</p><p class="hm-t">' + esc(cap(FR_DAY.format(nx[2]))) + ' à ' + hFmt(nx[0].t) + '</p><p class="hm-s"><b>' + esc(nx[0].n) + '</b> · ' + esc(nx[0].a) + '</p>' +
+          '<ul class="hm-agenda">' + mb.map(([x]) => '<li><b>' + cap(JRX[x.d]) + ' ' + hFmt(x.t) + '</b><span>' + esc(x.n) + '</span></li>').join('') + '</ul>' +
+          '<div class="hm-row">' + mapLinks(nx[0].a) + '<button data-lieu-rem-sem="1">' + bell + ' Notifications</button><button data-home="lieux">Changer</button></div></section>'; }
+      if (!L.length) h += '<section class="part"><p class="hm-k">Mes messes</p><p class="hm-s">Ajoutez vos églises en favori, puis, dans « Mes messes favorites » en bas de « Trouver une messe », choisissez votre grand-messe et votre messe basse : elles s’afficheront ici avec leurs horaires.</p><div class="hm-row"><button data-home="lieux">Choisir mes messes</button></div></section>'; }
     { const mo = { messe: 'Avant la messe', matin: 'Le matin', jour: 'Au fil de la journée', repas: 'Les repas', soir: 'Le soir' }[dayMoment()];
       h += '<section class="part"><p class="hm-k">Ma journée de prière</p><p class="hm-s">Maintenant : ' + mo.toLowerCase() + '</p><div class="hm-row"><button data-home-jour="1">Prières ' + (dayMoment() === 'repas' ? 'des repas' : dayMoment() === 'messe' ? 'avant la messe' : 'du moment') + '</button>' + (dayMoment() === 'soir' ? '<button data-home-open="prieres|examen">Examen de conscience</button>' : '') + '</div></section>'; }
     { const vc = vcToday(); if (vc) h += '<section class="part hm-vc"><p class="hm-k">Le chemin de croix · ' + vc + '</p><p class="hm-s">' +
@@ -3546,6 +3641,11 @@
     { id: '2026-12-03b', steps: [
       { t: 'Nouveauté : mes messes favorites', p: 'Dans « Trouver une messe », vos messes favorites sont maintenant toujours visibles, tout en bas de l’écran.', ic: 'logo' },
       { sel: '#findBtn', g: 'tap', a: 'À vous : touchez la carte.', after: 'find', t: 'Grand-messe et messe basse', p: 'Touchez une messe favorite en bas pour en faire votre grand-messe ou votre messe basse : elle s’affiche alors sur la page Aujourd’hui.' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-03c', steps: [
+      { t: 'Nouveautés', p: 'Une nouvelle carte, plus douce, en clair et en sombre, avec un bouton pour la voir en plein écran. Et vos messes basses deviennent un agenda : cochez les jours et les heures où vous y allez (par exemple lundi et mardi à 10 h).', ic: 'logo' },
+      { sel: '#findBtn', g: 'tap', a: 'À vous : touchez la carte.', after: 'find', t: 'Mes messes basses', p: 'Touchez une messe favorite en bas, puis cochez vos jours de messe basse : ils s’affichent sur la page Aujourd’hui.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];

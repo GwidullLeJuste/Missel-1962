@@ -37,3 +37,5 @@ Avant une publication sur les stores, il est prudent de prévenir les responsabl
 
 ## Nom du pape
 - Le nom du pape actuel est vérifié sur [Wikidata](https://www.wikidata.org) (données sous licence CC0, domaine public, usage commercial libre — vérifié le 2 décembre 2026).
+
+- **Carte** : [MapLibre GL JS](https://maplibre.org) 4.7.1, licence BSD-3 (`lib/MAPLIBRE-LICENSE.txt`) ; fond **Plan IGN vectoriel** (style « épuré », tuiles et polices de la Géoplateforme), [Licence Ouverte Etalab 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/) : usage commercial libre en citant « © IGN – Plan IGN » (affiché sur la carte). Ancienne carte de secours : Leaflet (BSD-2).
