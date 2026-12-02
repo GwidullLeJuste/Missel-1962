@@ -1408,6 +1408,19 @@ body:not(.classic) .favbox .ml-item, body:not(.classic) .favbox .ml-btns :is(a, 
 .os-small .os-close { margin-left: auto; color: var(--ink); }
 body:not(.classic) .offlieux .ol-card, body:not(.classic) .os-go a { background: var(--glass); border-color: var(--glass-edge); box-shadow: inset 0 1px 0 var(--glass-hi); }
 body.eco .offdlg[open] { animation: none; } body.eco .offdlg::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(0, 0, 0, .55); }
+/* liste fixe des messes favorites, en bas de « Trouver une messe » */
+.wv-fav { flex: none; border-top: 1px solid var(--line); background: var(--sheet); padding: 8px 12px 6px; }
+body:not(.classic) .wv-fav { background: var(--glass-strong); -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); }
+.fb-t { margin: 0 0 6px; font-family: var(--caps); font-size: 13px; letter-spacing: .06em; color: var(--acc); }
+.fb-list { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.fb-list::-webkit-scrollbar { display: none; }
+.fb-it { flex: none; max-width: 230px; display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-left: 4px solid var(--ic, var(--acc)); background: var(--paper); color: var(--ink); border-radius: 12px; padding: 7px 10px; font: inherit; font-size: 15px; cursor: pointer; transition: transform .3s var(--pop); }
+.fb-it span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fb-it i { flex: none; font-style: normal; font-family: var(--caps); font-size: 11px; letter-spacing: .03em; background: var(--acc); color: var(--acc-ink); border-radius: 999px; padding: 2px 7px; }
+.fb-it:active { transform: scale(.96); }
+.fb-empty { margin: 0; font-size: 14px; color: var(--ink-soft); }
+.fv-ok { font-size: 13px; color: var(--ink-soft); }
+body.classic .fb-it { border-radius: 8px; }
 </style>
 </head>
 <body>
@@ -1767,9 +1780,9 @@ body.eco .offdlg[open] { animation: none; } body.eco .offdlg::backdrop { -webkit
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=46e3475ce5"></script>
-<script src="./calendar.js?v=46e3475ce5"></script>
-<script src="./app.js?v=46e3475ce5"></script>
+<script src="./exsurge.min.js?v=f0b2c184c1"></script>
+<script src="./calendar.js?v=f0b2c184c1"></script>
+<script src="./app.js?v=f0b2c184c1"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

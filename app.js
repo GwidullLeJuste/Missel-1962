@@ -1244,29 +1244,46 @@
     return ['dim', 'sem'].map(kind => { const m = M[kind]; const x = m && F.find(y => favKey(y) === m.k);
       return x ? Object.assign({}, x, { d: m.d, t: m.t, kind }) : null; }).filter(Boolean);
   }
-  function favHTML() {
+  // petite liste fixe en bas de « Trouver une messe » : les messes favorites (demande de Ludwig)
+  const MAIN_LAB = { dim: 'Ma grand-messe (dimanche)', sem: 'Ma messe basse (semaine)' };
+  function favBarHTML() {
     const F = favs(), M = favMain();
-    const opts = (x, kind) => { const all = parseHoraires(x.h).filter(o => kind === 'dim' ? o.d === 0 : o.d !== 0), m = M[kind];
-      const cur = m && m.k === favKey(x) ? m.d + '|' + m.t : '';
-      return all.length ? '<select data-fav-time="' + kind + '" aria-label="Jour et heure">' + all.map(o => '<option value="' + o.d + '|' + o.t + '"' + (cur === o.d + '|' + o.t ? ' selected' : '') + '>' + cap(JRX[o.d]) + ' ' + hFmt(o.t) + '</option>').join('') + '</select>' : ''; };
-    const box = (x, i, kind, lab) => { const on = M[kind] && M[kind].k === favKey(x);
-      return '<div class="fv-main' + (on ? ' on' : '') + '"><button type="button" data-fav-main="' + kind + '" data-fav-i="' + i + '" aria-pressed="' + on + '">' + (on ? '★ ' : '☆ ') + lab + '</button>' + (on ? opts(x, kind) : '') + '</div>'; };
-    return '<details class="part favbox"' + (store('missel-fav-open') === '1' ? ' open' : '') + '><summary><span>★ Mes lieux favoris</span><b>' + F.length + '</b></summary>' +
-      (F.length ? F.map((x, i) => '<div class="ml-item" ' + instStyle(x.i) + '><div class="ml-top"><p class="ml-n">' + esc(x.n) + '</p><span class="ml-i" ' + instStyle(x.i) + '>' + esc(x.i) + '</span></div>' +
-        '<p class="ml-a">' + esc(x.a) + '</p>' + (x.h ? '<p class="ml-h">' + esc(x.h) + '</p>' : '') +
-        box(x, i, 'dim', 'Ma messe du dimanche (grand-messe)') + box(x, i, 'sem', 'Ma messe en semaine (messe basse)') +
-        '<div class="ml-btns">' + mapLinks(x.a) + '<button type="button" data-fav-del="' + i + '">Retirer</button></div></div>').join('')
-        : '<p class="ml-empty">Touchez ☆ Favori sur une église de la carte ou de la liste pour la retrouver ici. Choisissez ensuite votre messe du dimanche et votre messe en semaine : elles s’afficheront sur la page Aujourd’hui.</p>') +
-      '</details>';
+    return '<p class="fb-t">★ Mes messes favorites</p>' + (F.length ? '<div class="fb-list">' + F.map((x, i) => {
+      const tags = ['dim', 'sem'].filter(k => M[k] && M[k].k === favKey(x)).map(k => '<i>' + (k === 'dim' ? 'Grand-messe' : 'Messe basse') + '</i>').join('');
+      return '<button type="button" class="fb-it" data-fb="' + i + '" ' + instStyle(x.i) + '><span>' + esc(x.n) + '</span>' + tags + '</button>'; }).join('') + '</div>'
+      : '<p class="fb-empty">Touchez une église, puis « ☆ Ajouter en favori » : elle apparaîtra ici.</p>');
   }
-  function refreshFav() { const b = document.querySelector('.wv-form .favbox'); if (b) b.outerHTML = favHTML(); }
+  // fiche d'un favori : en faire ma grand-messe ou ma messe basse (affichées sur la page Aujourd'hui)
+  let favCur = -1;
+  function favSheetHTML(i) {
+    const x = favs()[i]; if (!x) return '';
+    const M = favMain();
+    const opts = kind => { const all = parseHoraires(x.h).filter(o => kind === 'dim' ? o.d === 0 : o.d !== 0), m = M[kind], cur = m ? m.d + '|' + m.t : '';
+      return all.length ? '<select data-fav-time="' + kind + '" aria-label="Jour et heure">' + all.map(o => '<option value="' + o.d + '|' + o.t + '"' + (cur === o.d + '|' + o.t ? ' selected' : '') + '>' + cap(JRX[o.d]) + ' ' + hFmt(o.t) + '</option>').join('') + '</select>' : ''; };
+    const box = kind => { const on = M[kind] && M[kind].k === favKey(x);
+      return '<div class="fv-main' + (on ? ' on' : '') + '"><button type="button" data-fav-main="' + kind + '" data-fav-i="' + i + '" aria-pressed="' + on + '">' + (on ? '★ ' : '☆ ') + MAIN_LAB[kind] + '</button>' + (on ? opts(kind) + '<span class="fv-ok">Sur la page Aujourd’hui ✓</span>' : '') + '</div>'; };
+    const oi = (offLieux || []).findIndex(y => favKey(y) === favKey(x));
+    return '<div class="os-head"><h2>' + esc(x.n) + '</h2><span class="ml-i" ' + instStyle(x.i) + '>' + esc(INST_NAME[x.i] || x.i) + '</span></div><p class="os-a">' + esc(x.a) + '</p>' +
+      (oi >= 0 ? massesHTML(offLieux[oi]) : x.h ? '<p class="ml-h">' + esc(x.h) + '</p>' : '') +
+      '<p class="os-k">Mettre dans mes messes</p>' + box('dim') + box('sem') +
+      '<p class="os-hint">Le même lieu peut être votre grand-messe et votre messe basse.</p>' +
+      '<p class="os-k">Y aller</p><div class="os-go">' + mapLinks(x.a) + '</div>' +
+      '<div class="os-small">' + (oi >= 0 ? '<button type="button" data-off-open="' + oi + '">Voir la fiche</button>' : '') + '<button type="button" data-fav-del="' + i + '">Retirer des favoris</button><button type="button" class="os-close" data-os-close="1">Fermer</button></div>';
+  }
+  function favOpen(i) {
+    offOpen(-1); const d = $('#offDlg'); favCur = i; offCur = -1; d.innerHTML = '<div class="os-body">' + favSheetHTML(i) + '</div>';
+  }
+  document.addEventListener('click', e => { const c = e.target.closest('[data-fb]'); if (c) favOpen(+c.dataset.fb); });
+  function refreshFav() {
+    const b = document.querySelector('#webview .wv-fav'); if (b && !b.hidden) b.innerHTML = favBarHTML();
+    const d = $('#offDlg'); if (d && d.open && favCur >= 0) { if (favs()[favCur]) d.innerHTML = '<div class="os-body">' + favSheetHTML(favCur) + '</div>'; else d.close(); }
+  }
   function toggleFav(x) {
     const F = favs(), k = favKey(x), i = F.findIndex(y => favKey(y) === k);
     if (i >= 0) { F.splice(i, 1); const M = favMain(); ['dim', 'sem'].forEach(kd => { if (M[kd] && M[kd].k === k) delete M[kd]; }); saveFavMain(M); }
     else F.push({ n: x.n, i: x.i, a: x.a, h: x.h || '' });
     saveFavs(F); refreshFav(); refreshOff();
   }
-  document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('.favbox')) store('missel-fav-open', e.target.open ? '1' : '0'); }, true);
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-fav-toggle], [data-fav-main], [data-fav-del]'); if (!t) return;
     if (t.dataset.favToggle !== undefined) { const x = offLieux[+t.dataset.favToggle]; if (x) toggleFav(x); offSheetRefresh(); return; }
@@ -1341,7 +1358,7 @@
     return '<div class="os-head"><h2>' + esc(x.n) + '</h2><span class="ml-i" ' + instStyle(x.i) + '>' + esc(INST_NAME[x.i] || x.i) + '</span></div>' +
       '<p class="os-a">' + esc(x.a) + '</p>' + massesHTML(x) +
       '<button type="button" class="os-fav' + (fav ? ' on' : '') + '" data-fav-toggle="' + i + '" aria-pressed="' + fav + '">' + (fav ? '★ Dans mes favoris' : '☆ Ajouter en favori') + '</button>' +
-      (fav ? '<p class="os-hint">Choisissez « messe du dimanche » ou « messe en semaine » dans ★ Mes lieux favoris, en haut.</p>' : '') +
+      (fav ? '<p class="os-hint">Retrouvez-la tout en bas, dans ★ Mes messes favorites : touchez-la pour en faire votre grand-messe ou votre messe basse.</p>' : '') +
       '<p class="os-k">Y aller</p><div class="os-go">' + mapLinks(x.a) + '</div>' +
       '<p class="ml-src">Source : ' + esc(x.src || 'paroisse') + (x.verif ? ' · vérifié le ' + fmtV(x.verif) : '') + '</p>' +
       '<div class="os-small">' + (offFromList && x.lat != null ? '<button type="button" data-off-show="' + i + '">Voir sur la carte</button>' : '') + '<button type="button" data-off-err="' + i + '">Proposer une correction</button><button type="button" class="os-close" data-os-close="1">Fermer</button></div>';
@@ -1350,7 +1367,7 @@
     let d = $('#offDlg');
     if (!d) { d = document.createElement('dialog'); d.id = 'offDlg'; d.className = 'mcdlg offdlg'; d.setAttribute('aria-label', 'Lieu de messe');
       d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-os-close]')) d.close(); }); document.body.appendChild(d); }
-    offCur = i; offFromList = !!fromList; d.innerHTML = '<div class="os-body">' + offSheetHTML(i) + '</div>';
+    favCur = -1; offCur = i; offFromList = !!fromList; d.innerHTML = i >= 0 ? '<div class="os-body">' + offSheetHTML(i) + '</div>' : '';
     if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
   }
   const offSheetRefresh = () => { const d = $('#offDlg'); if (d && d.open && offCur >= 0) d.innerHTML = '<div class="os-body">' + offSheetHTML(offCur) + '</div>'; };
@@ -1545,7 +1562,7 @@
     w = document.createElement('section'); w.id = 'webview'; w.className = 'webview'; w.hidden = true; w.setAttribute('aria-label', 'Trouver une messe');
     w.innerHTML = '<div class="wv-bar"><button class="wv-back" type="button" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button>' +
       '<h2>Trouver une messe</h2><a class="wv-ext" target="_blank" rel="noopener" aria-label="Ouvrir dans le navigateur" title="Ouvrir dans le navigateur"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></div>' +
-      '<div class="wv-form"></div><div class="wv-load" role="status">Chargement de l’annuaire…</div>' +
+      '<div class="wv-form"></div><div class="wv-load" role="status">Chargement de l’annuaire…</div><div class="wv-fav" hidden></div>' +
       '<p class="wv-src">Horaires indicatifs : vérifiez-les auprès de la paroisse.</p>';
     document.body.appendChild(w);
     w.querySelector('.wv-back').addEventListener('click', () => closeWebView());
@@ -1561,7 +1578,8 @@
     w.classList.add('form'); w.classList.remove('loaded');
     w.querySelector('.wv-ext').hidden = true;
     offQ = ''; myPos = null;
-    w.querySelector('.wv-form').innerHTML = favHTML() + '<div class="lmapbox"><div id="lmap" class="lmap" role="region" aria-label="Carte des lieux de messe"></div>' +
+    const fb = w.querySelector('.wv-fav'); fb.hidden = false; fb.innerHTML = favBarHTML();
+    w.querySelector('.wv-form').innerHTML = '<div class="lmapbox"><div id="lmap" class="lmap" role="region" aria-label="Carte des lieux de messe"></div>' +
       '<form class="lmap-search" data-lmap-search="1"><input type="search" name="q" placeholder="Ville, code postal ou église…" aria-label="Ville, code postal ou nom d’église" enterkeyhint="search"><button class="btn" type="submit">OK</button>' +
       '<button class="btn primary lmap-me" type="button" data-off-near="1" aria-label="Autour de moi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg></button></form>' +
       '<p class="fm-msg ol-msg" role="status"></p>' + filtHTML() + '<div class="inst-leg">' + Object.keys(INST_VAR).filter(k => k !== 'Autre').map(k => '<span><i ' + instStyle(k) + '></i>' + INST_NAME[k] + '</span>').join('') + '</div></div>' + offHTML() + findMassHTML();
@@ -1570,7 +1588,7 @@
   }
   function openWebView(url) {
     const w = ensureWV();
-    w.classList.remove('loaded', 'form'); w.querySelector('.wv-form').innerHTML = '';
+    w.classList.remove('loaded', 'form'); w.querySelector('.wv-form').innerHTML = ''; w.querySelector('.wv-fav').hidden = true;
     const ext = w.querySelector('.wv-ext'); ext.hidden = false; ext.href = url;
     // nouvelle fenêtre à chaque fois : changer l'adresse d'une fenêtre existante ajouterait des pas à l'historique du téléphone
     const old = w.querySelector('iframe'); if (old) old.remove();
@@ -2519,14 +2537,14 @@
       else h += '<section class="part hm-plan"><p class="hm-k">Mon guide de prière</p><p class="hm-s">Répondez à quelques questions pour recevoir chaque jour un programme de prière qui vous ressemble.</p><div class="hm-row"><button data-qz-open="1">Composer mon guide</button></div></section>'; }
     if (ind.length) h += '<section class="part hm-ind"><p class="hm-k">Indulgence plénière aujourd’hui</p>' + (ind.length > 1 ? '<ul class="hm-obl">' + ind.map(x => '<li><span>' + esc(x) + '</span></li>').join('') + '</ul>' : '<p class="hm-s">' + esc(ind[0]) + '</p>') + '<div class="hm-row"><button data-home="messe">Les conditions</button></div></section>';
     { // mes messes habituelles (favoris principaux) : grand-messe du dimanche et messe basse en semaine
-      const L = lieux(), lab = { dim: 'Ma messe du dimanche · grand-messe', sem: 'Ma messe en semaine · messe basse' };
+      const L = lieux(), lab = { dim: 'Mes messes · ma grand-messe (dimanche)', sem: 'Mes messes · ma messe basse (semaine)' };
       const nextOf = x => { const now = new Date(), [hh, mm] = x.t.split(':').map(Number), d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm);
         let add = (x.d - d.getDay() + 7) % 7; if (add === 0 && d < now) add = 7; d.setDate(d.getDate() + add); return d; };
       if (L.length) L.forEach((x, i) => { const w = nextOf(x);
         h += '<section class="part hm-mass"><p class="hm-k">' + lab[x.kind] + '</p><p class="hm-t">' + esc(cap(FR_DAY.format(w))) + ' à ' + hFmt(x.t) + '</p><p class="hm-s"><b>' + esc(x.n) + '</b> · ' + esc(x.a) + '</p>' +
           (x.h ? '<p class="hm-s hm-hor">' + esc(x.h) + '</p>' : '') +
           '<div class="hm-row">' + mapLinks(x.a) + '<button data-lieu-rem="' + i + '"><svg class="bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/></svg> Notifications</button><button data-home="lieux">Changer</button></div></section>'; });
-      else h += '<section class="part"><p class="hm-k">Ma messe</p><p class="hm-s">Ajoutez vos églises en favori, puis choisissez votre messe du dimanche (grand-messe) et votre messe en semaine (messe basse) : elles s’afficheront ici avec leurs horaires.</p><div class="hm-row"><button data-home="lieux">Choisir mes messes</button></div></section>'; }
+      else h += '<section class="part"><p class="hm-k">Mes messes</p><p class="hm-s">Ajoutez vos églises en favori, puis, dans « Mes messes favorites » en bas de « Trouver une messe », choisissez votre grand-messe et votre messe basse : elles s’afficheront ici avec leurs horaires.</p><div class="hm-row"><button data-home="lieux">Choisir mes messes</button></div></section>'; }
     { const mo = { messe: 'Avant la messe', matin: 'Le matin', jour: 'Au fil de la journée', repas: 'Les repas', soir: 'Le soir' }[dayMoment()];
       h += '<section class="part"><p class="hm-k">Ma journée de prière</p><p class="hm-s">Maintenant : ' + mo.toLowerCase() + '</p><div class="hm-row"><button data-home-jour="1">Prières ' + (dayMoment() === 'repas' ? 'des repas' : dayMoment() === 'messe' ? 'avant la messe' : 'du moment') + '</button>' + (dayMoment() === 'soir' ? '<button data-home-open="prieres|examen">Examen de conscience</button>' : '') + '</div></section>'; }
     { const vc = vcToday(); if (vc) h += '<section class="part hm-vc"><p class="hm-k">Le chemin de croix · ' + vc + '</p><p class="hm-s">' +
@@ -2552,7 +2570,7 @@
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-home], [data-home-date], [data-home-open]'); if (!t) return;
     if (t.dataset.home === 'messe') { S.view = 'propre'; setSect('messe'); go(new Date()); return; }
-    if (t.dataset.home === 'lieux') { store('missel-fav-open', '1'); openFinder(); return; }
+    if (t.dataset.home === 'lieux') { openFinder(); return; }
     if (t.dataset.homeDate) { S.view = 'propre'; setSect('messe'); go(fromIso(t.dataset.homeDate)); return; }
     if (t.dataset.homeOpen) { const [sect, key] = t.dataset.homeOpen.split('|'); setSect(sect); setTimeout(() => openLib(key), 50); }
   });
@@ -3522,7 +3540,12 @@
     ] },
     { id: '2026-12-03a', steps: [
       { t: 'Nouveautés : trouver une messe', p: 'Touchez une église sur la carte ou dans la liste : sa fiche s’ouvre avec ses messes (grand-messe ou messe basse, célébrant), « Ajouter en favori », puis Plans, Google Maps ou Waze.', ic: 'logo' },
-      { sel: '#findBtn', g: 'tap', a: 'À vous : touchez la carte.', after: 'find', t: 'Mes lieux favoris', p: 'En haut, le menu ★ Mes lieux favoris : choisissez votre messe du dimanche et votre messe en semaine ; elles s’affichent sur la page Aujourd’hui avec leurs horaires. Vous pouvez aussi n’afficher qu’un institut, chercher une ville ou le nom d’une église, et proposer une messe.' },
+      { sel: '#findBtn', g: 'tap', a: 'À vous : touchez la carte.', after: 'find', t: 'Mes lieux favoris', p: 'Tout en bas, ★ Mes messes favorites : choisissez votre grand-messe et votre messe basse ; elles s’affichent sur la page Aujourd’hui avec leurs horaires. Vous pouvez aussi n’afficher qu’un institut, chercher une ville ou le nom d’une église, et proposer une messe.' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-03b', steps: [
+      { t: 'Nouveauté : mes messes favorites', p: 'Dans « Trouver une messe », vos messes favorites sont maintenant toujours visibles, tout en bas de l’écran.', ic: 'logo' },
+      { sel: '#findBtn', g: 'tap', a: 'À vous : touchez la carte.', after: 'find', t: 'Grand-messe et messe basse', p: 'Touchez une messe favorite en bas pour en faire votre grand-messe ou votre messe basse : elle s’affiche alors sur la page Aujourd’hui.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
