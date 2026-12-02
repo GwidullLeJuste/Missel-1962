@@ -2634,10 +2634,21 @@
     const nx = el.querySelector('[data-ro="next"]'); nx.disabled = RO.i === RO.steps.length - 1;
     nx.textContent = RO.i === RO.steps.length - 1 ? 'Terminé' : st.k === 'gloria' && st.d === 4 ? 'Salve Regina ›' : 'Grain suivant ›';
   }
+  // à chaque nouvelle dizaine / station : l'annonce plein écran avec le vitrail, puis retour au chapelet en touchant
+  function roIntro(el, img, k, title, sub, fruit) {
+    let ov = el.querySelector('.ro-intro');
+    if (!ov) { ov = document.createElement('div'); ov.className = 'ro-intro'; el.appendChild(ov);
+      ov.addEventListener('click', e => { e.stopPropagation(); ov.classList.add('out'); setTimeout(() => { ov.hidden = true; ov.classList.remove('out'); }, 300); }); }
+    ov.innerHTML = '<div class="ri-glow"></div><img class="ri-img" src="' + img + '" alt=""><p class="ri-k">' + esc(k) + '</p><h2 class="ri-t">' + esc(title) + '</h2>' +
+      (sub ? '<p class="ri-s">' + esc(sub) + '</p>' : '') + (fruit ? '<p class="ri-f">' + esc(fruit) + '</p>' : '') + '<p class="ri-go">Touchez pour continuer</p>';
+    ov.hidden = false; ov.classList.remove('in'); void ov.offsetWidth; ov.classList.add('in');
+  }
   function roGo(n) {
     const j = Math.max(0, Math.min(RO.steps.length - 1, RO.i + n)); if (j === RO.i) return;
     RO.i = j; const st = RO.steps[j];
     roVib(st.k === 'myst' || st.k === 'gloria' || st.k === 'salve'); roShow();
+    if (st.k === 'myst' && n > 0) { const S0 = RO.d.sets[RO.set], m = S0.my[st.d];
+      roIntro($('#rosary'), 'icons/myst/' + RO.set + '-' + (st.d + 1) + '.svg', RO_ORD[st.d] + ' mystère ' + S0.t.replace('Mystères ', ''), m.n, m.la + ' · ' + m.r, 'Fruit du mystère : ' + m.f); }
   }
   function roOptsHTML() {
     const o = roOpt(), sw = (k, t, sub) => '<label class="ck"><input type="checkbox" data-ro-opt="' + k + '"' + (o[k] ? ' checked' : '') + '><span>' + t + (sub ? '<small>' + sub + '</small>' : '') + '</span></label>';
@@ -2767,6 +2778,7 @@
   function vxGo(d) {
     const n = VX.it.vc.st.length, j = Math.max(0, Math.min(n + 1, VX.i + d)); if (j === VX.i) return; VX.i = j;
     if (vxOpt().vib) roVib(j === n + 1); vxShow();
+    if (d > 0 && j >= 1 && j <= n) { const s = VX.it.vc.st[j - 1]; roIntro($('#viacrucis'), 'icons/myst/station-' + j + '.svg', 'Station ' + j + ' sur ' + n, s.t, s.la, ''); }
   }
   function vxOptsHTML() {
     const o = vxOpt(), sw = (k, t, sub) => '<label class="ck"><input type="checkbox" data-vx-opt="' + k + '"' + (o[k] ? ' checked' : '') + '><span>' + t + (sub ? '<small>' + sub + '</small>' : '') + '</span></label>';
@@ -3163,7 +3175,7 @@
     { id: '2026-12-02c', steps: [
       { t: 'Nouveautés', p: 'Le chapelet et le chemin de croix s’embellissent.', ic: 'logo' },
       { sel: '.tabs button[data-sect="prieres"]', g: 'tap', a: 'À vous : touchez « Prières ».', t: 'En tête des Prières', p: '« Ma journée de prière » d’abord, puis le chapelet et le chemin de croix côte à côte. Chaque rubrique s’ouvre maintenant depuis la bulle touchée.' },
-      { sect: 'prieres', list: true, sel: '.libfeat [data-ro-open]', g: 'tap', a: 'À vous : touchez « Chapelet ».', after: 'ro', t: 'Vitraux et styles', p: 'Chaque mystère et chaque station a son vitrail en fond. Les mystères lumineux sont proposés le jeudi. Dans les options, choisissez le style du chapelet : couleur du jour, des mystères, rubis, or, perle, quartz rose…' },
+      { sect: 'prieres', list: true, sel: '.libfeat [data-ro-open]', g: 'tap', a: 'À vous : touchez « Chapelet ».', after: 'ro', t: 'Vitraux et styles', p: 'À chaque dizaine, le vitrail du mystère s’affiche avec son fruit, puis touchez pour revenir aux grains ; de même pour chaque station. Les mystères lumineux sont proposés le jeudi. Dans les options : le style du chapelet (couleur du jour, rubis, or, perle…).' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];

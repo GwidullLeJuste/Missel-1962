@@ -1230,6 +1230,45 @@ body.eco .open-grow, body.eco .open-back { animation: none; }
 .ro-skin span { font-size: 12.5px; line-height: 1.15; text-align: center; color: var(--ink-soft); }
 .ro-skin[aria-pressed="true"] i { outline-color: var(--acc); }
 .ro-skin[aria-pressed="true"] span { color: var(--acc); font-weight: 700; }
+
+/* ---------- annonce du mystère / de la station : vitrail plein écran ---------- */
+.ro-intro { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 24px 20px max(24px, env(safe-area-inset-bottom, 0px)); text-align: center; cursor: pointer;
+  background: radial-gradient(90% 70% at 50% 38%, color-mix(in srgb, var(--bead, #e0b84a) 38%, var(--paper)), var(--paper) 75%); }
+.ro-intro[hidden] { display: none; }
+.ri-glow { position: absolute; left: 50%; top: 36%; width: 120vmin; height: 120vmin; transform: translate(-50%, -50%); pointer-events: none;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, #f3d36b 30%, transparent) 0 6deg, transparent 6deg 18deg); -webkit-mask: radial-gradient(circle, #000 20%, transparent 65%); mask: radial-gradient(circle, #000 20%, transparent 65%); }
+.ri-img { position: relative; height: min(48vh, 70vw); max-width: 80vw; filter: drop-shadow(0 12px 30px rgba(0,0,0,.35)); }
+.ri-k { position: relative; margin: 10px 0 0; font-family: var(--caps); font-size: 15px; letter-spacing: .06em; color: var(--acc); }
+.ri-t { position: relative; margin: 0; font-family: var(--serif, inherit); font-size: 28px; line-height: 1.2; color: var(--ink); }
+.ri-s { position: relative; margin: 0; font-style: italic; color: var(--ink-soft); font-size: 16px; }
+.ri-f { position: relative; margin: 6px 0 0; padding: 6px 14px; border-radius: 999px; background: var(--acc-soft); color: var(--acc); font-family: var(--caps); font-size: 15px; letter-spacing: .03em; }
+.ri-go { position: relative; margin: 14px 0 0; font-size: 14px; color: var(--ink-soft); }
+.ro-intro.in { animation: riFade .35s ease both; }
+.ro-intro.in .ri-glow { animation: riSpin 24s linear infinite, riFade 1s ease both; }
+.ro-intro.in .ri-img { animation: riImg .75s cubic-bezier(.2,1.2,.35,1) both; }
+.ro-intro.in .ri-k { animation: riUp .5s .25s ease both; }
+.ro-intro.in .ri-t { animation: riUp .5s .35s ease both; }
+.ro-intro.in .ri-s { animation: riUp .5s .45s ease both; }
+.ro-intro.in .ri-f { animation: riUp .5s .6s ease both; }
+.ro-intro.in .ri-go { animation: riFade .6s 1.2s ease both; }
+.ro-intro.out { animation: riOut .3s ease both; }
+@keyframes riFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes riOut { to { opacity: 0; transform: scale(1.04); } }
+@keyframes riImg { from { opacity: 0; transform: scale(.55) translateY(30px); } to { opacity: 1; transform: none; } }
+@keyframes riUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes riSpin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+.rosary.ro-night .ro-intro { background: #050403; }
+.rosary.ro-night .ri-img { opacity: .6; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .ro-intro { flex-direction: row; flex-wrap: wrap; align-content: center; gap: 4px 24px; }
+  .ri-img { height: 70vh; }
+  .ro-intro > p, .ro-intro > h2 { flex-basis: 45%; text-align: left; }
+  .ro-intro { display: grid; grid-template-columns: auto 1fr; grid-template-rows: repeat(5, auto); justify-items: start; align-content: center; }
+  .ri-img { grid-row: 1 / span 5; }
+  .ri-glow { left: 25%; top: 50%; }
+}
+body.eco .ro-intro.in, body.eco .ro-intro.in * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .ro-intro.in, .ro-intro.in * { animation: none !important; } }
 </style>
 
 <div id="bgfix" aria-hidden="true"></div>
