@@ -1179,12 +1179,12 @@
     const first = new Date(y, mo, 1), lead = (first.getDay() + 6) % 7, days = new Date(y, mo + 1, 0).getDate();
     let grid = '';
     for (let i = 0; i < lead; i++) grid += '<span class="cal-x"></span>';
-    const feasts = [];
+    const feasts = [], mine = lieux(), mineOf = dt => mine.filter(x => x.d === dt.getDay());
     for (let d = 1; d <= days; d++) {
       const dt = new Date(y, mo, d), r = Calendar1962.computeDay(dt), id = iso(dt);
       const big = r.classe === 'I' || r.classe === 'II';
       if (r.sunday || r.classe === 'I') feasts.push([dt, r]);
-      grid += '<button class="cal-d' + (r.sunday ? ' sun' : '') + (big ? ' cbig' : '') + (id === todayIso ? ' today' : '') + (id === selIso ? ' sel' : '') + (indulgence(r).length ? ' ind' : '') + '" data-cal="' + id + '" style="--c: var(--lit-' + r.color + ')" aria-label="' + esc(cap(FR_DATE.format(dt)) + ' : ' + dayTitle(r)) + '"><b>' + d + '</b><i></i></button>';
+      grid += '<button class="cal-d' + (r.sunday ? ' sun' : '') + (big ? ' cbig' : '') + (id === todayIso ? ' today' : '') + (id === selIso ? ' sel' : '') + (indulgence(r).length ? ' ind' : '') + (mineOf(dt).length ? ' mine' : '') + '" data-cal="' + id + '" style="--c: var(--lit-' + r.color + ')" aria-label="' + esc(cap(FR_DATE.format(dt)) + ' : ' + dayTitle(r)) + '"><b>' + d + '</b><i></i></button>';
     }
     const rs = Calendar1962.computeDay(S.calSel);
     const list = feasts.map(([dt, r]) => '<li><button data-cal="' + iso(dt) + '" style="--c: var(--lit-' + r.color + ')"><span class="d">' + cap(FR_SHORT.format(dt).replace('.', '')) + '<b>' + dt.getDate() + '</b></span><span class="t">' + esc(dayTitle(r)) + '<small>' + classLbl(r.classe) + ' · ' + COLOR_NAME[r.color].toLowerCase() + '</small></span></button></li>').join('');
@@ -1195,11 +1195,12 @@
       '<div class="tdc-d">' + esc(cap(FR_DATE.format(S.calSel))) + '</div>' +
       '<div class="tdc-t">' + esc(dayTitle(rs)) + '</div>' + (dayTitle(rs) !== rs.title ? '<div class="tdc-la">' + esc(rs.title) + '</div>' : '') +
       '<div class="cal-sel-m"><span class="chip"><i class="dot"></i>' + COLOR_NAME[rs.color] + '</span><span class="chip">' + classLbl(rs.classe) + '</span>' + (indulgence(rs).length ? '<span class="chip ind">Indulgence plénière</span>' : '') + '</div>' +
+      (mineOf(S.calSel).length ? '<ul class="tdc-mine">' + mineOf(S.calSel).map(x => '<li><b>' + (x.kind === 'dim' ? 'Ma grand-messe' : 'Ma messe basse') + ' · ' + hFmt(x.t) + '</b><span>' + esc(x.n) + '</span></li>').join('') + '</ul>' : '') +
       '<div class="tdc-btns"><button class="btn cal-open" data-date="' + selIso + '">' + (isToday ? 'Voir la messe du jour' : 'Voir la messe') + '</button>' +
       (isToday ? '' : '<button class="btn tdc-go" data-today-mass="1">Retour à aujourd’hui</button>') + '</div></section>';
     return topCard + '<section class="part calendar" data-toc="Calendrier">' +
       '<div class="cal-head"><button class="ib" data-calnav="-1" aria-label="Mois précédent">‹</button><h3>' + cap(FR_MONTH.format(m0)) + '</h3><button class="ib" data-calnav="1" aria-label="Mois suivant">›</button></div>' +
-      '<div class="cal-grid"><span class="cal-w">L</span><span class="cal-w">M</span><span class="cal-w">M</span><span class="cal-w">J</span><span class="cal-w">V</span><span class="cal-w">S</span><span class="cal-w sun">D</span>' + grid + '</div>' + (grid.includes(' ind"') ? '<p class="cal-leg"><i></i>Indulgence plénière possible (voir la messe du jour)</p>' : '') +
+      '<div class="cal-grid"><span class="cal-w">L</span><span class="cal-w">M</span><span class="cal-w">M</span><span class="cal-w">J</span><span class="cal-w">V</span><span class="cal-w">S</span><span class="cal-w sun">D</span>' + grid + '</div>' + (/ ind[ "]/.test(grid) ? '<p class="cal-leg"><i></i>Indulgence plénière possible (voir la messe du jour)</p>' : '') + (grid.includes(' mine"') ? '<p class="cal-leg mine"><i></i>Mes messes (grand-messe et messes basses choisies)</p>' : '') +
       '</section>' +
       '<section class="part"><div class="ph"><h3>Dimanches et grandes fêtes du mois</h3></div><ul class="upc cal-list">' + list + '</ul></section>';
   }
@@ -2637,13 +2638,17 @@
         let add = (x.d - d.getDay() + 7) % 7; if (add === 0 && d < now) add = 7; d.setDate(d.getDate() + add); return d; };
       const bell = '<svg class="bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/></svg>';
       const gm = L.findIndex(x => x.kind === 'dim'), mb = L.map((x, i) => [x, i]).filter(([x]) => x.kind === 'sem');
-      if (gm >= 0) { const x = L[gm], w = nextOf(x);
-        h += '<section class="part hm-mass"><p class="hm-k">' + lab.dim + '</p><p class="hm-t">' + esc(cap(FR_DAY.format(w))) + ' à ' + hFmt(x.t) + '</p><p class="hm-s"><b>' + esc(x.n) + '</b> · ' + esc(x.a) + '</p>' +
+      // couleur liturgique du jour de la messe + toucher la carte ouvre ce jour dans le calendrier (demande de Ludwig)
+      const litOf = w => { const r = Calendar1962.computeDay(w); return { r, st: ' style="--c: var(--lit-' + r.color + ')"' }; };
+      const litLine = r => '<p class="hm-lit"><i class="dot"></i><span>' + esc(dayTitle(r)) + ' · ' + COLOR_NAME[r.color].toLowerCase() + '</span></p>';
+      if (gm >= 0) { const x = L[gm], w = nextOf(x), lw = litOf(w);
+        h += '<section class="part hm-mass" data-home-cal="' + iso(w) + '"' + lw.st + '><p class="hm-k">' + lab.dim + '</p><p class="hm-t">' + esc(cap(FR_DAY.format(w))) + ' à ' + hFmt(x.t) + '</p>' + litLine(lw.r) + '<p class="hm-s"><b>' + esc(x.n) + '</b> · ' + esc(x.a) + '</p>' +
           (x.h ? '<p class="hm-s hm-hor">' + esc(x.h) + '</p>' : '') +
           '<div class="hm-row">' + mapLinks(x.a) + '<button data-lieu-rem="' + gm + '">' + bell + ' Notifications</button><button data-home="lieux">Changer</button></div></section>'; }
-      if (mb.length) { const nx = mb.map(([x, i]) => [x, i, nextOf(x)]).sort((a, b) => a[2] - b[2])[0];
-        h += '<section class="part hm-mass"><p class="hm-k">Mes messes · mes messes basses (semaine)</p><p class="hm-t">' + esc(cap(FR_DAY.format(nx[2]))) + ' à ' + hFmt(nx[0].t) + '</p><p class="hm-s"><b>' + esc(nx[0].n) + '</b> · ' + esc(nx[0].a) + '</p>' +
-          '<ul class="hm-agenda">' + mb.map(([x]) => '<li><b>' + cap(JRX[x.d]) + ' ' + hFmt(x.t) + '</b><span>' + esc(x.n) + '</span></li>').join('') + '</ul>' +
+      if (mb.length) { const nx = mb.map(([x, i]) => [x, i, nextOf(x)]).sort((a, b) => a[2] - b[2])[0], lw = litOf(nx[2]);
+        h += '<section class="part hm-mass" data-home-cal="' + iso(nx[2]) + '"' + lw.st + '><p class="hm-k">Mes messes · mes messes basses (semaine)</p><p class="hm-t">' + esc(cap(FR_DAY.format(nx[2]))) + ' à ' + hFmt(nx[0].t) + '</p>' + litLine(lw.r) + '<p class="hm-s"><b>' + esc(nx[0].n) + '</b> · ' + esc(nx[0].a) + '</p>' +
+          '<ul class="hm-agenda">' + mb.map(([x]) => { const w = nextOf(x), r = Calendar1962.computeDay(w);
+            return '<li><button type="button" data-home-cal="' + iso(w) + '" style="--c: var(--lit-' + r.color + ')" aria-label="' + esc(cap(FR_DAY.format(w)) + ' : ' + dayTitle(r)) + '"><i class="dot"></i><b>' + cap(JRX[x.d]) + ' ' + hFmt(x.t) + '</b><span>' + esc(x.n) + '<small>' + esc(dayTitle(r)) + '</small></span></button></li>'; }).join('') + '</ul>' +
           '<div class="hm-row">' + mapLinks(nx[0].a) + '<button data-lieu-rem-sem="1">' + bell + ' Notifications</button><button data-home="lieux">Changer</button></div></section>'; }
       if (!L.length) h += '<section class="part"><p class="hm-k">Mes messes</p><p class="hm-s">Ajoutez vos églises en favori, puis, dans « Mes messes favorites » en bas de « Trouver une messe », choisissez votre grand-messe et votre messe basse : elles s’afficheront ici avec leurs horaires.</p><div class="hm-row"><button data-home="lieux">Choisir mes messes</button></div></section>'; }
     { const mo = { messe: 'Avant la messe', matin: 'Le matin', jour: 'Au fil de la journée', repas: 'Les repas', soir: 'Le soir' }[dayMoment()];
@@ -2669,7 +2674,8 @@
     } catch (e) {}
   }
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-home], [data-home-date], [data-home-open]'); if (!t) return;
+    const t = e.target.closest('[data-home], [data-home-date], [data-home-open], [data-home-cal]'); if (!t) return;
+    if (t.dataset.homeCal) { if (t.matches('section') && e.target.closest('a, button')) return; openCalAt(fromIso(t.dataset.homeCal)); return; }
     if (t.dataset.home === 'messe') { S.view = 'propre'; setSect('messe'); go(new Date()); return; }
     if (t.dataset.home === 'lieux') { openFinder(); return; }
     if (t.dataset.homeDate) { S.view = 'propre'; setSect('messe'); go(fromIso(t.dataset.homeDate)); return; }
@@ -3564,7 +3570,7 @@
     { sect: 'messe', sel: ['#ddBtn', '.tocside'], g: 'tap', a: 'À vous : touchez ce menu.', after: 'dd', t: 'Aller à une partie', p: 'Ce menu mène directement à l’Introït, au Kyrie, à l’Évangile… La recherche trouve un mot dans la messe.' },
     { sect: 'messe', sel: 'main #view .play', g: 'tap', a: 'À vous : touchez « Jouer la partition ».', after: 'play', needScore: true, t: 'Écouter le chant', p: '« Jouer la partition » fait entendre la mélodie, note par note, pour apprendre le chant.' },
     { sect: 'messe', g: 'scroll', a: 'À vous : faites défiler le texte vers le bas.', act: 'scroll', t: 'Faites défiler', p: 'En descendant, les barres se cachent pour laisser toute la place au texte. Remontez un peu : elles reviennent. Chaque page garde l’endroit où vous en étiez.' },
-    { sel: '#calBtn', g: 'tap', a: 'À vous : touchez le calendrier.', after: 'cal', t: 'Le calendrier', p: 'Choisissez un autre jour : toute l’application passe à cette date. « Retour à aujourd’hui » pour revenir.' },
+    { sel: '#calBtn', g: 'tap', a: 'À vous : touchez le calendrier.', after: 'cal', t: 'Le calendrier', p: 'Choisissez un autre jour : toute l’application passe à cette date. « Retour à aujourd’hui » pour revenir. Vos jours de messe y sont entourés.' },
     { sel: '#findBtn', g: 'tap', a: 'À vous : touchez la carte.', after: 'find', t: 'Trouver une messe', p: 'La carte des lieux de messe (touchez une église pour sa fiche et l’ajouter en favori), vos lieux favoris avec votre messe du dimanche et votre messe en semaine, et un rappel la veille au soir et le matin.' },
     { sect: 'prieres', sel: ['main #view .libfeat [data-lib-cat]', 'main #view > :first-child'], g: 'tap', a: 'À vous : touchez « Ma journée de prière ».', t: 'Prières', p: 'En haut : votre journée de prière (matin, repas, soir, examen de conscience) et le chemin de croix. En dessous : les prières par moment.' },
     { sect: 'prieres', list: true, sel: '.libfeat [data-ro-open]', g: 'tap', a: 'À vous : touchez « Chapelet ».', after: 'ro', t: 'Le chapelet', p: 'Les grains à l’écran : touchez-les pour avancer, ou faites-les tourner du doigt. Chaque mystère a son vitrail et sa méditation ; dans les options, choisissez le style du chapelet.' },
@@ -3652,6 +3658,11 @@
     { id: '2026-12-03c', steps: [
       { t: 'Nouveautés', p: 'Une nouvelle carte, plus douce, en clair et en sombre, avec un bouton pour la voir en plein écran. Et vos messes basses deviennent un agenda : cochez les jours et les heures où vous y allez (par exemple lundi et mardi à 10 h).', ic: 'logo' },
       { sel: '#findBtn', g: 'tap', a: 'À vous : touchez la carte.', after: 'find', t: 'Mes messes basses', p: 'Touchez une messe favorite en bas, puis cochez vos jours de messe basse : ils s’affichent sur la page Aujourd’hui.' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-03d', steps: [
+      { t: 'Nouveautés', p: 'Vos messes, sur la page Aujourd’hui, portent maintenant la couleur liturgique du jour et le nom de la fête. Touchez une messe : le calendrier s’ouvre à ce jour-là, où vos jours de messe sont entourés.', ic: 'logo' },
+      { sect: 'accueil', sel: ['main #view .hm-mass[data-home-cal]', 'main #view > :first-child'], g: 'tap', a: 'À vous : touchez une de vos messes.', after: 'cal', t: 'Mes messes dans le calendrier', p: 'Touchez votre grand-messe ou une messe basse : le calendrier s’ouvre au jour de cette messe.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
@@ -3967,6 +3978,12 @@
   $('#gear').onclick = () => openSettings();
   // bouton Calendrier (en haut, sur toutes les pages) : ouvre le calendrier de la messe
   $('#findBtn').onclick = () => openFinder();
+  function openCalAt(d) {
+    S.calSel = new Date(d); S.calMonth = null; S.date = new Date(d); S.view = 'avenir';
+    const hs = '#' + iso(S.date); if (location.hash !== hs) history.replaceState(null, '', hs);
+    if (S.sect !== 'messe') setSect('messe'); else { animView(); showView(); }
+    render(); window.scrollTo({ top: 0 });
+  }
   $('#calBtn').onclick = () => {
     S.calSel = new Date(S.date); S.calMonth = null; S.view = 'avenir';
     if (S.sect !== 'messe') setSect('messe'); else { animView(); showView(); }
