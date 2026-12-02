@@ -2842,12 +2842,21 @@
     RO.steps = roSteps();
     // toujours depuis le début (demande de Ludwig : en quittant le chapelet, on ne garde pas l'endroit où l'on était)
     RO.set = set || roDaySet(); RO.i = 0;
+    roReset(el);
+    // page déjà prête : on la remet au début AVANT l'animation d'ouverture (sinon l'ancienne page se voyait en s'ouvrant)
+    if (RO.d) { roSets(); roShow(true); }
     el.hidden = false; document.documentElement.classList.add('noscroll'); document.body.classList.add('ro-open');
     el.classList.toggle('ro-night', !!o.night); openFrom(el);
     roWake(true);
-    (RO.d ? Promise.resolve(RO.d) : getJSON('data/chapelet.json').then(d => (RO.d = d))).then(() => { roSets(); roShow(true); });
+    if (!RO.d) getJSON('data/chapelet.json').then(d => { RO.d = d; roSets(); roShow(true); });
   }
-  function roClose() { const el = $('#rosary'); if (!el) return; el.hidden = true; document.body.classList.remove('ro-open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll'); roWake(false); }
+  // remise à zéro de l'écran : grande image du mystère ou de la station, options, texte défilé
+  function roReset(el) {
+    const ov = el.querySelector('.ro-intro'); if (ov) { ov.hidden = true; ov.classList.remove('in', 'out'); }
+    const op = el.querySelector('.ro-opts'); if (op) op.hidden = true;
+    el.querySelectorAll('.ro-text, .ro-side, .ro-main').forEach(x => { x.scrollTop = 0; });
+  }
+  function roClose() { const el = $('#rosary'); if (!el) return; RO.i = 0; roReset(el); el.hidden = true; document.body.classList.remove('ro-open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll'); roWake(false); }
   async function roWake(on) {
     try { if (on && 'wakeLock' in navigator) { RO.lock = await navigator.wakeLock.request('screen'); } else if (!on && RO.lock) { await RO.lock.release(); RO.lock = null; } } catch (e) {}
   }
@@ -3032,12 +3041,14 @@
     }
     // toujours depuis le début (demande de Ludwig : en quittant le chemin de croix, on ne garde pas la station où l'on était)
     VX.i = 0;
+    roReset(el);
+    if (VX.it) vxShow(true); // remis à la première page avant l'animation d'ouverture
     el.hidden = false; document.documentElement.classList.add('noscroll'); document.body.classList.add('ro-open');
     el.classList.toggle('ro-night', !!vxOpt().night); openFrom(el);
     roWake(true);
-    (S.prieres || (S.prieres = getJSON('data/prieres.json'))).then(d => { VX.it = d.flatMap(g => g.items).find(x => x.k === 'cheminacroix'); vxShow(true); });
+    if (!VX.it) (S.prieres || (S.prieres = getJSON('data/prieres.json'))).then(d => { VX.it = d.flatMap(g => g.items).find(x => x.k === 'cheminacroix'); vxShow(true); });
   }
-  function vxClose() { const el = $('#viacrucis'); if (!el) return; el.hidden = true; document.body.classList.remove('ro-open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll'); roWake(false); }
+  function vxClose() { const el = $('#viacrucis'); if (!el) return; VX.i = 0; roReset(el); el.hidden = true; document.body.classList.remove('ro-open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll'); roWake(false); }
   function vxShow(first) {
     const el = $('#viacrucis'), o = vxOpt(), v = VX.it.vc, n = v.st.length, k = Math.max(0, Math.min(n + 1, VX.i));
     el.querySelectorAll('.vx-st').forEach(g => { const b = +g.dataset.b; g.classList.toggle('on', b === k); g.classList.toggle('done', b < k); });
