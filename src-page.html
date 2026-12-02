@@ -1235,13 +1235,12 @@ body.eco .open-grow, body.eco .open-back { animation: none; }
 .ro-b.done:not(.medal):not(.cross), .vx .vx-st.done .ro-b { opacity: 1; fill: url(#roBead); stroke: var(--bead-lo); }
 .ro-b.on:not(.medal):not(.cross), .vx .vx-st.on .ro-b { opacity: 1; fill: url(#roBead); stroke: #f3d36b; stroke-width: 3.5; filter: drop-shadow(0 0 8px #f3d36b); }
 /* gros grains (Notre Père, losanges) : toujours bleu marial, quelle que soit la couleur des perles (demande de Ludwig) — foncé en clair, lumineux en sombre */
-.rosary { --ro-big: #1f4fae; --ro-big-lo: #0f2c6b; }
-:root[data-theme="dark"] .rosary, .rosary.ro-night { --ro-big: #7fb2ff; --ro-big-lo: #cfe2ff; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rosary { --ro-big: #7fb2ff; --ro-big-lo: #cfe2ff; } }
-.rosary .ro-b.big:not(.medal):not(.cross) { fill: var(--ro-big); stroke: var(--ro-big-lo); stroke-width: 2; opacity: .85; }
+/* gros grains : la même couleur que les petits grains, en plus foncé (demande de Ludwig), et toujours bien visibles */
+.rosary { --bead-big-hi: color-mix(in srgb, var(--bead) 80%, #000); --bead-big: color-mix(in srgb, var(--bead-lo) 72%, #000); --bead-big-lo: color-mix(in srgb, var(--bead-lo) 45%, #000); }
+.rosary .ro-b.big:not(.medal):not(.cross) { fill: url(#roBeadBig); stroke: var(--bead-big-lo); stroke-width: 2; opacity: .9; }
 .rosary .ro-b.big.done:not(.medal):not(.cross) { opacity: 1; }
-.rosary .ro-stage .ro-b.big:not(.on):not(.medal):not(.cross) { opacity: .85; } /* les losanges restent bien visibles, même estompés */
-.rosary .ro-b.big.on:not(.medal):not(.cross) { opacity: 1; fill: var(--ro-big); stroke: #f3d36b; stroke-width: 3.5; filter: drop-shadow(0 0 8px #f3d36b); }
+.rosary .ro-stage .ro-b.big:not(.on):not(.medal):not(.cross) { opacity: .9; }
+.rosary .ro-b.big.on:not(.medal):not(.cross) { opacity: 1; fill: url(#roBeadBig); stroke: #f3d36b; stroke-width: 3.5; filter: drop-shadow(0 0 8px #f3d36b); }
 .vx .vx-st.done .vx-cr, .vx .vx-st .vx-cr { fill: color-mix(in srgb, #2b2118 75%, transparent); }
 .ro-bg { position: absolute; left: 50%; top: 50%; height: 88%; max-width: 92%; transform: translate(-50%, -50%); opacity: .38; pointer-events: none; z-index: 0; object-fit: contain; }
 .ro-stage .ro-svg { position: relative; z-index: 1; }
@@ -1357,6 +1356,8 @@ body.classic .sugg-scrim { -webkit-backdrop-filter: blur(6px); backdrop-filter: 
 .app-toast { position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 120; max-width: min(420px, calc(100vw - 32px));
   padding: 10px 16px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 88%, transparent); color: var(--paper, #fff); font-size: 15px; text-align: center; animation: fadeIn .25s ease both; }
 .app-toast.out { animation: fadeOut .3s ease both; }
+/* chapelet : pendant les prières du pendentif, pas de libellé au-dessus des grains (la vraie croix est en bas) */
+#rosary .ro-svg:not(.in-loop) ~ .ro-ctr { opacity: 0; }
 @media (max-height: 460px) { .sugg.ask .ask-ic { width: 38px; height: 38px; margin-bottom: 6px; } .sugg.ask .ask-ic svg { width: 20px; height: 20px; }
   .sugg-scrim .sugg.ask.upd-card { padding: 14px 14px 10px; } .sugg.ask .sugg-t { font-size: 18px !important; } .sugg.ask .sugg-p { font-size: 14px !important; } .sugg.ask .sugg-b { margin-top: 10px; } }
 body.classic .sugg-b button:first-child { border-radius: 10px; }

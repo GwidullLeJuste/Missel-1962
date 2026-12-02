@@ -2808,10 +2808,11 @@
   }
   // géométrie : boucle de 54 grains (5 dizaines, 4 gros grains), médaille en bas, pendentif vers le bas
   const RO_R = 195, RO_CY = -40; // grands rayons et gros grains (demande de Ludwig : grains plus gros)
-  const RO_DEFS = '<defs><radialGradient id="roBead" cx="35%" cy="30%" r="75%"><stop offset="0" style="stop-color: var(--bead-hi)"/><stop offset=".55" style="stop-color: var(--bead)"/><stop offset="1" style="stop-color: var(--bead-lo)"/></radialGradient></defs>';
+  const RO_DEFS = '<defs><radialGradient id="roBead" cx="35%" cy="30%" r="75%"><stop offset="0" style="stop-color: var(--bead-hi)"/><stop offset=".55" style="stop-color: var(--bead)"/><stop offset="1" style="stop-color: var(--bead-lo)"/></radialGradient><radialGradient id="roBeadBig" cx="35%" cy="30%" r="75%"><stop offset="0" style="stop-color: var(--bead-big-hi)"/><stop offset=".55" style="stop-color: var(--bead-big)"/><stop offset="1" style="stop-color: var(--bead-big-lo)"/></radialGradient></defs>';
   // pendentif : distance de chaque grain sous la médaille (la croix : son centre)
   const RO_PEND = { medal: 0, pb1: 46, ps2: 76, ps1: 96, ps0: 116, pb0: 146, cross: 196 };
   // place des grains sur la boucle selon leur taille : les gros grains (losanges, ~1,7 fois les ronds) prennent plus de place
+  const RO_PEND_FOCUS = -200; // hauteur du grain en cours dans le pendentif (les grains suivants restent visibles au-dessus)
   const RO_BIG = 26, RO_SMALL = 8; // côté du losange, rayon des petits grains
   const RO_ANG = (() => { const w = i => (i % 11 === 10 ? RO_BIG * 1.42 : RO_SMALL * 2) + 3.5, gap = 26, out = [0];
     for (let i = 1; i < 54; i++) out.push(out[i - 1] + (w(i - 1) + w(i)) / 2);
@@ -2918,8 +2919,9 @@
     const cur = st.b, doneB = new Set(RO.steps.slice(0, RO.i).map(x => x.b));
     el.querySelectorAll('.ro-b').forEach(c => { const b = c.dataset.b; c.classList.toggle('on', b === cur); c.classList.toggle('done', doneB.has(b) && b !== cur); });
     // le cercle tourne pour amener le grain en cours en haut (dans la boucle) ; sinon position de repos
-    // pendentif (prières du début, Salve Regina, fin) : le chapelet est retourné et le grain en cours amené au même endroit, en haut
-    let target = 180, ty = RO_PEND[cur] || 0;
+    // pendentif (prières du début, Salve Regina, fin) : le chapelet reste à l'endroit, la croix en bas (demande de Ludwig :
+    // jamais la croix à l'envers) ; on monte de la croix vers la médaille, le grain en cours amené un peu sous le haut de l'écran
+    let target = 0, ty = RO_PEND_FOCUS - (RO_CY + RO_R + (RO_PEND[cur] || 0));
     if (/^L\d+$/.test(cur)) { const a = roBeadPos(+cur.slice(1))[2] * 180 / Math.PI; target = -90 - a; ty = 0; }
     while (target - RO.rot > 180) target -= 360; while (target - RO.rot < -180) target += 360;
     RO.rot = target; RO.ty = ty;
@@ -3820,7 +3822,7 @@
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-03h', steps: [
-      { t: 'Nouveautés', p: 'Le chemin de croix se prie aussi en latin du début à la fin, avec la prière préparatoire et la prière finale (bulle FR / LA en haut).', ic: 'logo' },
+      { t: 'Nouveautés', p: 'Le chemin de croix se prie aussi en latin du début à la fin, avec la prière préparatoire et la prière finale (bulle FR / LA en haut). Dans le chapelet, la croix reste à l’endroit : on monte de la croix vers la médaille, et les gros grains prennent la couleur du jour, en plus foncé.', ic: 'logo' },
       { sel: '#gear', g: 'tap', a: 'À vous : touchez les réglages.', after: 'settings', t: 'Partager et donner votre avis', p: 'Dans les réglages : « Partager l’application » pour la faire connaître à vos amis et à votre paroisse, et « Donner mon avis » sur l’App Store ou le Play Store. Merci !' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
