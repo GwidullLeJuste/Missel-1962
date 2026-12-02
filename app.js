@@ -2942,11 +2942,24 @@
   // ouverture animée depuis la bulle touchée (catégories, prières, chants, chapelet, chemin de croix)
   let OPEN_AT = null;
   document.addEventListener('pointerdown', e => { const b = e.target.closest('.libcat, .librow, .libfeat button, .libnow button, .hm-row button, [data-ro-open], [data-vc-open], .libback'); OPEN_AT = b ? { r: b.getBoundingClientRect(), back: b.classList.contains('libback'), t: Date.now() } : null; }, true);
+  // la bulle touchée s'agrandit jusqu'à remplir l'écran, puis s'efface sur la page qu'elle ouvre
+  const BUBBLE_SEL = '.hm-row button, .hm-go, .hm-list button, .libcat, .librow, .libfeat button, .libnow button, [data-ro-open], [data-vc-open], .today-card .hm-go';
+  document.addEventListener('click', e => {
+    const b = e.target.closest(BUBBLE_SEL); if (!b || b.closest('.tour, .rosary') || document.body.classList.contains('eco') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const r = b.getBoundingClientRect(), cs = getComputedStyle(b);
+    let bg = cs.backgroundColor; if (!bg || bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent') bg = 'var(--acc-soft)';
+    const d = document.createElement('div'); d.className = 'bubble-open';
+    Object.assign(d.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: cs.borderTopLeftRadius, background: bg });
+    document.body.appendChild(d);
+    requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('grow')));
+    setTimeout(() => d.classList.add('fade'), 330);
+    setTimeout(() => d.remove(), 650);
+  }, true);
   function openFrom(el) {
     if (!el || !OPEN_AT || Date.now() - OPEN_AT.t > 1500 || document.body.classList.contains('eco') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const r = OPEN_AT.r, x = r.left + r.width / 2, y = r.top + r.height / 2, er = el.getBoundingClientRect();
     el.style.setProperty('--ox', (x - er.left) + 'px'); el.style.setProperty('--oy', (y - er.top) + 'px');
-    el.classList.remove('open-grow', 'open-back'); void el.offsetWidth; el.classList.add(OPEN_AT.back ? 'open-back' : 'open-grow');
+    el.classList.remove('open-grow', 'open-back'); void el.offsetWidth; if (OPEN_AT.back) el.classList.add('open-back');
     OPEN_AT = null;
   }
   function openLib(key) { S.libSel[S.sect] = key; window.scrollTo(0, 0); Head.show(); showLib(S.sect); openFrom($('#view')); }
