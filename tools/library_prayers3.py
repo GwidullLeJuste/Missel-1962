@@ -103,11 +103,13 @@ _STATIONS = [
   ('Jésus est mis au tombeau', 'Jesus sepúlchro depónitur', 'Le corps du Seigneur repose dans le tombeau, en attendant la résurrection. Ensevelissez en moi le vieil homme, pour que je ressuscite avec vous.'),
 ]
 # stations détaillées pour le chemin de croix pas à pas (page Prières) ; strophe du Stabat Mater entre les stations
-_VC_INTRO = {'t': 'Prière préparatoire', 'fr': ['Au nom du Père, et du Fils, et du Saint-Esprit. Ainsi soit-il.',
+_VC_INTRO = {'t': 'Prière préparatoire', 'la': ['In nómine Patris, et Fílii, et Spíritus Sancti. Amen.', 'Dómine Jesu, volo te sequi in via Calvárii. Óffero tibi hanc Viam Crucis ad glóriam tuam, pro Ecclésia, pro peccatóribus et pro animábus purgatórii.', 'Da mihi contritiónem peccatórum meórum et grátiam te magis diligéndi. Virgo María, Mater dolorósa, comitáre me.'],
+  'fr': ['Au nom du Père, et du Fils, et du Saint-Esprit. Ainsi soit-il.',
   'Seigneur Jésus, je veux vous suivre sur le chemin du Calvaire. Je vous offre ce chemin de croix pour votre gloire, pour l’Église, pour les pécheurs, et pour les âmes du purgatoire.',
   'Donnez-moi la contrition de mes péchés, et la grâce de vous aimer davantage. Vierge Marie, Mère des douleurs, accompagnez-moi.'],
   'note': 'Le chemin de croix, fait avec piété en passant d’une station à l’autre, permet de gagner une indulgence plénière, aux conditions habituelles (confession, communion, prière aux intentions du Pape).'}
-_VC_FIN = {'t': 'Prière finale', 'fr': ['Seigneur Jésus, par votre douloureuse Passion et par les larmes de votre Mère, ayez pitié de nous et du monde entier.',
+_VC_FIN = {'t': 'Prière finale', 'la': ['Dómine Jesu, per dolorósam Passiónem tuam et per lácrimas Matris tuæ, miserére nobis et totíus mundi.', 'Crux tua sit fortitúdo mea in tribulatiónibus, lux mea in dúbiis, et spes mea in hora mortis meæ.', 'Ad intentiónem Summi Pontíficis : Pater noster, Ave María, Glória Patri.', 'In nómine Patris, et Fílii, et Spíritus Sancti. Amen.'],
+  'fr': ['Seigneur Jésus, par votre douloureuse Passion et par les larmes de votre Mère, ayez pitié de nous et du monde entier.',
   'Que votre Croix soit ma force dans les épreuves, ma lumière dans le doute, et mon espérance à l’heure de ma mort.',
   'Pour les intentions du Souverain Pontife : Notre Père, Je vous salue Marie, Gloire au Père.', 'Au nom du Père, et du Fils, et du Saint-Esprit. Ainsi soit-il.']}
 _STABAT = [('Stabat Mater dolorósa juxta Crucem lacrimósa, dum pendébat Fílius.', 'Debout, la Mère douloureuse se tenait en larmes près de la Croix où pendait son Fils.'),

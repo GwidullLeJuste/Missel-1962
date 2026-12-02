@@ -1350,6 +1350,15 @@ body.classic .sugg-scrim { -webkit-backdrop-filter: blur(6px); backdrop-filter: 
 .sugg-b { display: flex; gap: 8px; margin-top: 14px; }
 .sugg-b button:first-child { border: 1px solid var(--line); background: transparent; color: var(--ink-soft); border-radius: 999px; padding: 10px 14px; font-family: var(--caps); font-size: 14px; cursor: pointer; }
 .sugg-b .upd-ok { margin: 0; flex: 1; padding: 11px; font-size: 15px; }
+.sugg.ask { text-align: center !important; }
+.sugg.ask .sugg-b { justify-content: center; }
+.ask-ic { width: 52px; height: 52px; margin: 0 auto 10px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--acc) 14%, transparent); color: var(--acc); }
+.ask-ic svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.app-toast { position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 120; max-width: min(420px, calc(100vw - 32px));
+  padding: 10px 16px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 88%, transparent); color: var(--paper, #fff); font-size: 15px; text-align: center; animation: fadeIn .25s ease both; }
+.app-toast.out { animation: fadeOut .3s ease both; }
+@media (max-height: 460px) { .sugg.ask .ask-ic { width: 38px; height: 38px; margin-bottom: 6px; } .sugg.ask .ask-ic svg { width: 20px; height: 20px; }
+  .sugg-scrim .sugg.ask.upd-card { padding: 14px 14px 10px; } .sugg.ask .sugg-t { font-size: 18px !important; } .sugg.ask .sugg-p { font-size: 14px !important; } .sugg.ask .sugg-b { margin-top: 10px; } }
 body.classic .sugg-b button:first-child { border-radius: 10px; }
 body.eco .sugg-scrim { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(0, 0, 0, .6); }
 body.eco .sugg-scrim, body.eco .sugg-scrim .sugg { animation: none; }
@@ -1601,6 +1610,8 @@ body.eco .lmap-wrap.full { animation: none; }
       <div class="nt-box"><span class="nt-t">Notifications de prière</span><div id="notifBox"></div></div>
       <button class="guidebtn" data-qz-open="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg><span>Mon guide de prière<small>Vos souhaits et vos moments de prière : le programme de la page Aujourd’hui.</small></span></button>
       <button class="guidebtn" id="tourOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a6 6 0 0 1-4.6-2.2L4.6 15.6a1.5 1.5 0 0 1 2.3-1.9L9 16"/></svg><span>Voir le tutoriel<small>La visite guidée : chaque partie de l’application et les gestes, en bulles.</small></span></button>
+      <button class="guidebtn" data-app-share="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>Partager l’application<small>Faites connaître Missale Fidelium à vos amis et à votre paroisse.</small></span></button>
+      <button class="guidebtn" data-app-rate="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg><span>Donner mon avis<small>Une note sur l’App Store ou le Play Store aide d’autres fidèles à trouver l’application.</small></span></button>
     </div>
   </div>
   <div class="spage-grip" aria-hidden="true"></div>

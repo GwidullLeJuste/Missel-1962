@@ -3082,8 +3082,8 @@
     el.querySelector('.ro-sub').textContent = k === 0 ? 'Pour commencer' : k === n + 1 ? 'Pour finir' : 'station sur ' + n;
     const p = a => a.map(x => '<p class="ro-pr">' + esc(x) + '</p>').join(''), la = o.la;
     let t, body;
-    if (k === 0) { t = v.intro.t; body = p(v.intro.fr) + '<p class="ro-note">' + esc(v.intro.note) + '</p>'; }
-    else if (k === n + 1) { t = v.fin.t; body = p(v.fin.fr) + '<div class="ro-more"><button data-vx-pr="stabat">Stabat Mater (chant)</button><button data-vx="restart">Recommencer</button></div>'; }
+    if (k === 0) { t = v.intro.t; body = p(la && v.intro.la ? v.intro.la : v.intro.fr) + '<p class="ro-note">' + esc(v.intro.note) + '</p>'; }
+    else if (k === n + 1) { t = v.fin.t; body = p(la && v.fin.la ? v.fin.la : v.fin.fr) + '<div class="ro-more"><button data-vx-pr="stabat">Stabat Mater (chant)</button><button data-vx="restart">Recommencer</button></div>'; }
     else { const s = v.st[k - 1];
       t = s.n + '. ' + s.t;
       body = '<p class="ro-note">' + esc(s.la) + '</p>' +
@@ -3228,7 +3228,8 @@
     return SUGG.find(([k]) => !m.includes(k) && now - +(store('missel-sugg-no-' + k) || 0) > 7 * 864e5);
   }
   window.maybeSugg = function () {
-    const P = profil(); if (!P || document.querySelector('.tour, .qz, .upd-scrim, .sugg-scrim') || document.querySelector('dialog[open]')) return;
+    if (document.querySelector('.tour, .qz, .upd-scrim, .sugg-scrim') || document.querySelector('dialog[open]')) return;
+    const P = profil(); if (maybeAsk(P) || !P) return;
     // au hasard, une à deux fois par semaine au plus : 3 jours d'écart au moins, 2 sur 7 jours au plus, et un tirage au sort
     const now = Date.now(), log = (() => { try { return JSON.parse(store('missel-sugg-log') || '[]').filter(t => now - t < 7 * 864e5); } catch (e) { return []; } })();
     if (log.length >= 2 || (log.length && now - Math.max(...log) < 3 * 864e5) || (!window.__suggForce && Math.random() > .3)) return;
@@ -3244,6 +3245,71 @@
       el.classList.add('out'); setTimeout(() => el.remove(), 300); });
   };
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(() => window.maybeSugg && window.maybeSugg(), 1200); });
+  // ------------------------------------------------------------------ pop-ups « Partager l'application » et « Donner mon avis »
+  // (demande de Ludwig) : au centre de l'écran, comme la suggestion de prière ; jamais le même jour qu'une autre bulle.
+  // Partager : après 4 jours d'utilisation ; Avis : après 10 jours, et au moins 7 jours après la bulle Partager.
+  // « Plus tard » : redemandé 30 jours après (3 fois au plus) ; « Partager » / « Donner mon avis » : plus jamais.
+  // Les jours d'utilisation sont comptés dans le téléphone (missel-use-days), rien n'est envoyé.
+  function toast(msg) { const t = document.createElement('div'); t.className = 'app-toast'; t.setAttribute('role', 'status'); t.textContent = msg; document.body.appendChild(t); setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 300); }, 2800); }
+  const APP_URL = 'https://gwidulllejuste.github.io/Missel-1962/';
+  // À REMPLIR à la publication : identifiant App Store (nombre) et nom du paquet Android
+  const STORE = { ios: '', android: '' };
+  const storeUrl = () => { const ua = navigator.userAgent, ios = /iPhone|iPad|iPod|Macintosh/.test(ua) && 'ontouchend' in document, and = /Android/.test(ua);
+    if (ios && STORE.ios) return 'https://apps.apple.com/app/id' + STORE.ios + '?action=write-review';
+    if (and && STORE.android) return 'https://play.google.com/store/apps/details?id=' + STORE.android;
+    return STORE.ios ? 'https://apps.apple.com/app/id' + STORE.ios : STORE.android ? 'https://play.google.com/store/apps/details?id=' + STORE.android : ''; };
+  const canRate = () => !!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.InAppReview) || !!storeUrl();
+  function useDays() {
+    const t = new Date().toISOString().slice(0, 10); let d = [];
+    try { d = JSON.parse(store('missel-use-days') || '[]'); } catch (e) {}
+    if (!d.includes(t)) { d.push(t); if (d.length > 60) d = d.slice(-60); store('missel-use-days', JSON.stringify(d)); }
+    return d.length;
+  }
+  async function appShare() {
+    const data = { title: 'Missale Fidelium', text: 'Le missel de la messe tridentine (1962) : la messe du jour en latin et en français, les chants grégoriens, le chapelet et le chemin de croix.', url: storeUrl() || APP_URL };
+    const Sh = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share;
+    try { if (Sh) { await Sh.share(Object.assign({ dialogTitle: 'Partager Missale Fidelium' }, data)); return true; }
+      if (navigator.share) { await navigator.share(data); return true; } } catch (e) { return false; }
+    try { await navigator.clipboard.writeText(data.text + ' ' + data.url); toast('Lien copié : collez-le dans un message.'); return true; } catch (e) { toast(data.url); return false; }
+  }
+  async function appRate() {
+    const R = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.InAppReview;
+    try { if (R) { await R.requestReview(); return true; } } catch (e) {}
+    const u = storeUrl(); if (u) { window.open(u, '_blank', 'noopener'); return true; }
+    toast('Les avis seront possibles dès que l’application sera sur l’App Store et le Play Store.'); return false;
+  }
+  function askPopup(kind, P) {
+    const share = kind === 'share', nom = P && P.nom ? esc(P.nom) + ', ' : '';
+    const el = document.createElement('div'); el.className = 'sugg-scrim'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+    el.innerHTML = '<div class="sugg upd-card ask"><div class="ask-ic" aria-hidden="true">' + (share
+        ? '<svg viewBox="0 0 24 24"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>'
+        : '<svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>') + '</div>' +
+      '<p class="sugg-t">' + (share ? nom + (nom ? 'n’hésitez' : 'N’hésitez') + ' pas à partager l’application à vos amis' : nom + (nom ? 'l’application' : 'L’application') + ' vous plaît ?') + '</p>' +
+      '<p class="sugg-p">' + (share ? 'Missale Fidelium est fait pour aider les fidèles à suivre la messe de toujours. Faites-le connaître autour de vous, à vos amis et à votre paroisse.'
+        : 'Un petit avis sur ' + (/Android/.test(navigator.userAgent) ? 'le Play Store' : /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) ? 'l’App Store' : 'l’App Store ou le Play Store') + ' aide d’autres fidèles à trouver l’application. Merci !') + '</p>' +
+      '<div class="sugg-b"><button data-ask="no">Plus tard</button><button class="upd-ok" data-ask="yes">' + (share ? 'Partager' : 'Donner mon avis') + '</button></div></div>';
+    document.body.appendChild(el);
+    el.addEventListener('click', e => { const b = e.target.closest('[data-ask]') || (e.target === el ? { dataset: { ask: 'no' } } : null); if (!b) return;
+      const k = 'missel-ask-' + kind;
+      if (b.dataset.ask === 'yes') { store(k, 'done'); share ? appShare() : appRate(); }
+      else { const n = +(String(store(k) || '0|0').split('|')[1] || 0) + 1; store(k, n >= 3 ? 'done' : Date.now() + '|' + n); }
+      el.classList.add('out'); setTimeout(() => el.remove(), 300); });
+  }
+  // renvoie true si une bulle a été montrée (la suggestion de prière attend alors un autre jour)
+  function maybeAsk(P) {
+    const days = useDays(), now = Date.now(), today = new Date().toISOString().slice(0, 10);
+    if (store('missel-ask-last') === today && !window.__askForce) return true;
+    const due = kind => { const v = store('missel-ask-' + kind); if (v === 'done') return false; if (!v) return true; return now - +v.split('|')[0] > 30 * 864e5; };
+    const lastShare = +(store('missel-ask-share-at') || 0);
+    let kind = null;
+    if (window.__askForce) kind = window.__askForce;
+    else if (days >= 4 && due('share')) kind = 'share';
+    else if (days >= 10 && canRate() && due('rate') && now - lastShare > 7 * 864e5) kind = 'rate';
+    if (!kind) return false;
+    store('missel-ask-last', today); if (kind === 'share') store('missel-ask-share-at', String(now));
+    askPopup(kind, P); return true;
+  }
+  document.addEventListener('click', e => { if (e.target.closest('[data-app-share]')) appShare(); else if (e.target.closest('[data-app-rate]')) appRate(); });
   // rappels de prière sur le téléphone (application installée : extension Capacitor LocalNotifications, licence MIT) :
   // aux moments choisis, et chaque soir pour l'examen de conscience
   // notifications de prière (app installée : extension Capacitor LocalNotifications, MIT ; programmées par le téléphone, sans serveur,
@@ -3648,7 +3714,7 @@
     { sect: 'prieres', sel: ['main #view .libfeat [data-lib-cat]', 'main #view > :first-child'], g: 'tap', a: 'À vous : touchez « Ma journée de prière ».', t: 'Prières', p: 'Tout en haut, les bulles du chapelet et du chemin de croix (le chemin de croix est aussi proposé en grand le vendredi et pendant le Carême). Puis votre journée de prière (matin, repas, soir, examen de conscience) et les prières par moment.' },
     { sect: 'prieres', list: true, sel: '#roBtn', g: 'tap', a: 'À vous : touchez le chapelet, en haut.', after: 'ro', t: 'Le chapelet', p: 'Les grains à l’écran : touchez-les pour avancer, ou faites-les tourner du doigt. Chaque mystère a son vitrail et sa méditation ; dans les options, choisissez le style du chapelet.' },
     { sect: 'chants', sel: 'main #view > :first-child', a: 'À vous : touchez « En ce moment » ou une catégorie.', t: 'Chants', p: 'Chants grégoriens et cantiques, avec partition et mélodie. Les bulles en haut affichent ou masquent les traductions et les partitions (en couleur : affichées ; transparentes : masquées). Vous pouvez aussi ajouter vos propres cantiques.' },
-    { sel: '#gear', g: 'tap', a: 'À vous : touchez les réglages.', after: 'settings', t: 'Réglages', p: 'Latin, traduction ou les deux, thème clair ou sombre, style Verre ou Classique, votre fond d’écran, l’icône de l’application, l’économie d’énergie pour les téléphones anciens… Le guide de la messe et ce tutoriel s’y trouvent aussi.' },
+    { sel: '#gear', g: 'tap', a: 'À vous : touchez les réglages.', after: 'settings', t: 'Réglages', p: 'Latin, traduction ou les deux, thème clair ou sombre, style Verre ou Classique, votre fond d’écran, l’icône de l’application, l’économie d’énergie pour les téléphones anciens… Le guide de la messe et ce tutoriel s’y trouvent aussi, avec « Partager l’application » pour la faire connaître à vos amis et « Donner mon avis » sur l’App Store ou le Play Store.' },
     { sect: 'accueil', t: 'Vous êtes prêt', p: 'Bonne prière ! Cette visite reste disponible dans les réglages.', ic: 'ok', last: true },
   ];
   const TOUR_IC = {
@@ -3751,6 +3817,11 @@
     { id: '2026-12-03g', steps: [
       { t: 'Nouveautés', p: 'Le chapelet a de plus gros grains, et pendant les premières prières (Credo, Notre Père, les trois Ave, Gloire au Père) on suit aussi le grain sur le chapelet. En haut du chapelet et du chemin de croix, la bulle FR / LA choisit le français ou le latin. Et chapelet et chemin de croix repartent toujours du début.', ic: 'logo' },
       { sect: 'prieres', sel: '#roBtn', g: 'tap', a: 'À vous : touchez le chapelet.', after: 'ro', t: 'Français ou latin', p: 'Dans le chapelet, touchez la bulle FR en haut pour prier en latin (LA), et touchez-la encore pour revenir au français.' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-03h', steps: [
+      { t: 'Nouveautés', p: 'Le chemin de croix se prie aussi en latin du début à la fin, avec la prière préparatoire et la prière finale (bulle FR / LA en haut).', ic: 'logo' },
+      { sel: '#gear', g: 'tap', a: 'À vous : touchez les réglages.', after: 'settings', t: 'Partager et donner votre avis', p: 'Dans les réglages : « Partager l’application » pour la faire connaître à vos amis et à votre paroisse, et « Donner mon avis » sur l’App Store ou le Play Store. Merci !' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
