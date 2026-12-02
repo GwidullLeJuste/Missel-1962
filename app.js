@@ -1065,6 +1065,48 @@
     if (same(new Date(y, av.getMonth(), av.getDate() - 7))) return 'Journée mondiale de la jeunesse (dans les diocèses)';
     return '';
   }
+  // ------------------------------------------------------------------ obligations du jour (page Aujourd'hui)
+  // Droit de l'Église (Code de 1983, can. 1246-1253) et règles des évêques de France :
+  // messe le dimanche et aux quatre fêtes d'obligation en France (Noël, Ascension, Assomption, Toussaint) ;
+  // abstinence de viande le vendredi (dès 14 ans ; en France, hors Carême, on peut la remplacer par une autre pénitence),
+  // sauf si le vendredi est une solennité ; jeûne et abstinence le mercredi des Cendres et le Vendredi saint (de 18 à 59 ans).
+  // La discipline traditionnelle (avant 1966 : jeûne en semaine de Carême, Quatre-Temps, vigiles) est rappelée à titre facultatif.
+  function holyDayFR(day) {
+    const dt = day.date, m = dt.getMonth() + 1, d = dt.getDate(), t = (day.title || '') + ' ' + (day.winner || '');
+    if (m === 12 && d === 25) return 'Noël';
+    if (m === 8 && d === 15) return 'l’Assomption';
+    if (m === 11 && d === 1) return 'la Toussaint';
+    if (/Ascensione|Pasc5-4/.test(t)) return 'l’Ascension';
+    return '';
+  }
+  function holyDayUniv(day) {
+    const dt = day.date, m = dt.getMonth() + 1, d = dt.getDate(), t = (day.title || '') + ' ' + (day.winner || '');
+    if (m === 1 && d === 1) return 'l’Octave de Noël'; if (m === 1 && d === 6) return 'l’Épiphanie'; if (m === 3 && d === 19 && !/Quad6/.test(day.weekname || '')) return 'la Saint-Joseph';
+    if (m === 6 && d === 29) return 'la Saint-Pierre et Saint-Paul'; if (m === 12 && d === 8) return 'l’Immaculée Conception';
+    if (/Corporis Christi|Pent01-4/.test(t)) return 'la Fête-Dieu';
+    return '';
+  }
+  function obligations(day) {
+    const r = [], dt = day.date, dow = dt.getDay(), w = day.weekname || '', s = day.season || '', t = day.title || '';
+    const goodFriday = /^Quad6/.test(w) && dow === 5, ashWed = w === 'Quadp3' && dow === 3;
+    const lent = w === 'Quadp3' || /Quadragesimae|Passionis/.test(s);
+    const hd = holyDayFR(day);
+    if (dow === 0) r.push([hd ? 'Messe du dimanche — ' + hd : 'Messe du dimanche', 'Le dimanche, on assiste à la messe et l’on s’abstient des travaux qui empêchent de sanctifier le jour du Seigneur.']);
+    else if (hd) r.push(['Fête d’obligation : ' + hd, 'Messe obligatoire, comme un dimanche.']);
+    else { const u = holyDayUniv(day); if (u) r.push(['Fête de ' + u, 'Fête d’obligation dans le droit universel ; en France, la messe n’est pas obligatoire ce jour-là (beaucoup y vont par dévotion).']); }
+    if (ashWed || goodFriday) r.push(['Jeûne et abstinence', (goodFriday ? 'Vendredi saint' : 'Mercredi des Cendres') + ' : un seul vrai repas dans la journée (de 18 à 59 ans) et pas de viande (dès 14 ans). Les malades et les personnes fragiles en sont dispensés.']);
+    else if (dow === 5) {
+      const solemn = day.classe === 'I' && !lent;
+      if (solemn) r.push(['Pas d’abstinence aujourd’hui', 'Ce vendredi est une solennité : l’abstinence de viande ne s’applique pas.']);
+      else r.push(['Abstinence de viande', lent ? 'Vendredi de Carême : pas de viande (dès 14 ans).' : 'Le vendredi, en souvenir de la Passion : pas de viande (dès 14 ans). En France, hors Carême, on peut la remplacer par une autre pénitence (prière, privation, aumône).']);
+    }
+    if (lent && !ashWed && !goodFriday && dow !== 0) r.push(['Carême', 'Selon la discipline traditionnelle, jeûne les jours de semaine du Carême (facultatif aujourd’hui, mais recommandé).']);
+    if (/Quattuor Temporum/.test(t)) r.push(['Quatre-Temps', 'Jours de prière et de pénitence ; selon la discipline traditionnelle, jeûne' + (dow === 5 ? ' et abstinence' : '') + ' (facultatif aujourd’hui).']);
+    // la veille d'une fête d'obligation en semaine : on prévient
+    const tm = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + 1);
+    try { const n = Calendar1962.computeDay(tm), h2 = holyDayFR(n); if (h2 && tm.getDay() !== 0) r.push(['Demain : ' + h2, 'Fête d’obligation : messe obligatoire demain.']); } catch (e) {}
+    return r;
+  }
   function indulgence(day) {
     const w = day.winner || '', dt = day.date, m = dt.getMonth() + 1, d = dt.getDate(), r = [];
     if (/Quad6-4/.test(w)) r.push('Après la messe du soir, pendant la procession au reposoir, réciter ou chanter avec piété le Tantum ergo.');
@@ -2392,7 +2434,9 @@
       (dayTitle(r) !== r.title ? '<p class="hm-s"><i>' + esc(r.title) + '</i></p>' : '') +
       '<div class="cal-sel-m"><span class="chip"><i class="dot"></i>' + COLOR_NAME[r.color] + '</span><span class="chip">' + classLbl(r.classe) + '</span></div>' +
       '<button class="btn primary hm-go" data-home="messe">Voir la messe du jour</button></section>';
-    if (ind.length) h += '<section class="part hm-ind"><p class="hm-k">Indulgence plénière aujourd’hui</p><p class="hm-s">' + esc(ind[0]) + '</p><div class="hm-row"><button data-home="messe">Les conditions</button></div></section>';
+    { const ob = obligations(r); if (ob.length) h += '<section class="part hm-ob"><p class="hm-k">Aujourd’hui, l’Église demande</p><ul class="hm-obl">' +
+        ob.map(([k, s]) => '<li><b>' + esc(k) + '</b><span>' + esc(s) + '</span></li>').join('') + '</ul></section>'; }
+    if (ind.length) h += '<section class="part hm-ind"><p class="hm-k">Indulgence plénière aujourd’hui</p>' + (ind.length > 1 ? '<ul class="hm-obl">' + ind.map(x => '<li><span>' + esc(x) + '</span></li>').join('') + '</ul>' : '<p class="hm-s">' + esc(ind[0]) + '</p>') + '<div class="hm-row"><button data-home="messe">Les conditions</button></div></section>';
     const nm = nextMine();
     h += '<section class="part"><p class="hm-k">Ma prochaine messe</p>' + (nm
       ? '<p class="hm-t">' + esc(cap(FR_DAY.format(nm.when))) + ' à ' + nm.x.t.replace(':', ' h ') + '</p><p class="hm-s">' + esc(nm.x.n) + ' · ' + esc(nm.x.a) + '</p><div class="hm-row">' + mapLinks(nm.x.a) + '<button data-lieu-rem="' + nm.i + '">🔔 Rappels</button></div>'

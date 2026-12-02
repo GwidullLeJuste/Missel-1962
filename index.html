@@ -1286,6 +1286,13 @@ body.eco .ro-intro.in, body.eco .ro-intro.in * { animation: none !important; }
 :is(.libcat, .librow, .libfeat button, .libnow button, .hm-row button, .hm-go, .hm-list button, .btn, .ib, .tabs button, .ro-sets button, .ro-skin, .iconpick button) { transition: transform .45s var(--spring), background .2s, color .2s; }
 :is(.libcat, .librow, .libfeat button, .libnow button, .hm-row button, .hm-go, .hm-list button, .btn, .ib, .ro-sets button, .ro-skin, .iconpick button):active { transform: scale(.96); transition-duration: .12s; }
 body.eco :is(.libcat, .librow, .libfeat button, .btn, .ib):active { transform: none; }
+
+/* ---------- page Aujourd'hui : obligations du jour ---------- */
+.hm-obl { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 10px; }
+.hm-obl li { display: grid; gap: 2px; padding-left: 12px; border-left: 3px solid var(--acc); }
+.hm-obl b { font-family: var(--caps); font-size: 15px; letter-spacing: .03em; color: var(--acc); font-weight: 700; }
+.hm-obl span { font-size: 16px; line-height: 1.4; color: var(--ink); }
+.hm-ind .hm-obl li { border-left-color: var(--gold); }
 </style>
 </head>
 <body>
@@ -1652,9 +1659,9 @@ body.eco :is(.libcat, .librow, .libfeat button, .btn, .ib):active { transform: n
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=c4a90b18d9"></script>
-<script src="./calendar.js?v=c4a90b18d9"></script>
-<script src="./app.js?v=c4a90b18d9"></script>
+<script src="./exsurge.min.js?v=a6071b535e"></script>
+<script src="./calendar.js?v=a6071b535e"></script>
+<script src="./app.js?v=a6071b535e"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
