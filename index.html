@@ -1315,6 +1315,8 @@ body.classic .qz-o, body.classic .qz-in-t { border-radius: 10px; }
 .qz-go { display: grid; gap: 2px; text-align: left; width: 100%; border: 0; background: transparent; padding: 0; font: inherit; color: inherit; cursor: pointer; }
 .hm-plan .hm-obl li { border-left-color: var(--gold); }
 .hm-hello { margin: 2px 4px 10px; font-family: var(--serif, inherit); font-size: 24px; color: var(--ink); }
+/* traduction sous les chants de la messe : cachée si l'utilisateur le choisit dans les réglages */
+body.no-mtr[data-sect="messe"] main #view .trans { display: none; }
 </style>
 </head>
 <body>
@@ -1420,6 +1422,8 @@ body.classic .qz-o, body.classic .qz-in-t { border-radius: 10px; }
       </div>
       <p id="foldState" role="status"></p>
       <label class="ck"><input type="checkbox" id="optRub" checked><span>Rubriques détaillées<small>Les longues indications en rouge sur les gestes du prêtre.</small></span></label>
+      <label class="ck"><input type="checkbox" id="optMsTr" checked><span>Messe : afficher la traduction<small>La traduction sous les chants de la messe (Introït, Graduel…).</small></span></label>
+      <label class="ck"><input type="checkbox" id="optPrTr"><span>Prières et chants : afficher la traduction<small>Le latin sous chaque prière, et la traduction française sous les chants latins.</small></span></label>
       <button class="guidebtn" id="guideOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H10c1.1 0 2 .9 2 2v14c0-1.1-.9-2-2-2H4zM20 5.5c0-.8-.7-1.5-1.5-1.5H14c-1.1 0-2 .9-2 2v14c0-1.1.9-2 2-2h6z"/></svg><span>Découvrir la messe tridentine<small>Le guide pour débuter : déroulement, gestes, communion…</small></span></button>
       <button class="guidebtn" id="bugOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5M7 10h10v4a5 5 0 0 1-10 0v-4zM4 12h3M17 12h3M5 18l2.5-1.5M19 18l-2.5-1.5M5 6.5L7.5 9M19 6.5L16.5 9M12 10v9"/></svg><span>Signaler un bug<small>Un problème, une erreur dans un texte ? Dites-le-nous.</small></span></button>
       <button class="guidebtn" id="ideaOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><span>Proposer une idée<small>Une fonction qui vous manque, une amélioration ? Écrivez-nous.</small></span></button>
@@ -1682,9 +1686,9 @@ body.classic .qz-o, body.classic .qz-in-t { border-radius: 10px; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=9a389e6358"></script>
-<script src="./calendar.js?v=9a389e6358"></script>
-<script src="./app.js?v=9a389e6358"></script>
+<script src="./exsurge.min.js?v=189a366205"></script>
+<script src="./calendar.js?v=189a366205"></script>
+<script src="./app.js?v=189a366205"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

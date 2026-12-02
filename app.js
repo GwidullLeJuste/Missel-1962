@@ -1977,6 +1977,20 @@
   // thème : auto (celui du téléphone / de Claude), clair ou sombre
   const hostTheme = document.documentElement.getAttribute('data-theme');
   // style « verre » (par défaut) ou « classique »
+  // traductions : seulement dans les réglages (plus d'interrupteur en bas des pages)
+  // « Messe : afficher la traduction » (sous les chants de la messe) et « Prières et chants : afficher la traduction »
+  function applyTr() {
+    const ms = store('missel-mtr') !== '0', pr = store('missel-prtr') === '1';
+    document.body.classList.toggle('no-mtr', !ms);
+    document.body.classList.toggle('pr-la', pr); document.body.classList.toggle('ch-tr', pr);
+    const a = $('#optMsTr'), b = $('#optPrTr'); if (a) a.checked = ms; if (b) b.checked = pr;
+  }
+  // ancien réglage : la traduction des chants était affichée par défaut ; on garde le choix « latin des prières » s'il existait
+  if (store('missel-prtr') == null && store('missel-prla') === '1') store('missel-prtr', '1');
+  document.addEventListener('change', e => {
+    if (e.target.id === 'optMsTr') { store('missel-mtr', e.target.checked ? '1' : '0'); applyTr(); }
+    if (e.target.id === 'optPrTr') { store('missel-prtr', e.target.checked ? '1' : '0'); applyTr(); }
+  });
   function setStyle(v) {
     v = v === 'classic' ? 'classic' : 'glass';
     store('missel-style', v);
@@ -1984,6 +1998,7 @@
     document.querySelectorAll('[data-style-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.styleSet === v)));
   }
   setStyle(store('missel-style') || 'glass');
+  applyTr();
   // fond d'écran du style verre : image réduite (JPEG) gardée sur le téléphone
   const WP_KEY = 'missel-wallpaper';
   function applyWallpaper() {
@@ -3015,15 +3030,10 @@
     document.body.classList.toggle('lib-list', !sel);
     if (sel) {
       // un seul texte, avec retour à la liste
-      const on = isCh ? store('missel-chtr') !== '0' : store('missel-prla') === '1';
-      document.body.classList.toggle(isCh ? 'ch-tr' : 'pr-la', on);
       const showTg = !isCh || sel.html().includes('chfr');
       document.body.classList.toggle('no-score', !/class="(chant|poly)\b/.test(sel.html()));
-      h = '<button class="libback" data-lib-back="1">‹ ' + (S.libCat[kind] && !q0 ? esc(S.libCat[kind]) : (isCh ? 'Tous les chants' : 'Toutes les prières')) + '</button>' + sel.html() +
-        (showTg ? '<label class="prtoggle"><span>' + (isCh ? 'Traduction française' : 'Traduction latine') + '<small>' + (isCh ? (sel.html().includes('data-oc="1"') ? 'En gris, sous le texte provençal.' : 'En gris, sous le texte latin.') : 'En gris, sous la prière.') + '</small></span><input type="checkbox" id="libTg" role="switch"' + (on ? ' checked' : '') + '><i aria-hidden="true"></i></label>' : '');
+      h = '<button class="libback" data-lib-back="1">‹ ' + (S.libCat[kind] && !q0 ? esc(S.libCat[kind]) : (isCh ? 'Tous les chants' : 'Toutes les prières')) + '</button>' + sel.html();
       $('#view').innerHTML = h;
-      const tg = $('#libTg');
-      if (tg) tg.onchange = e => { document.body.classList.toggle(isCh ? 'ch-tr' : 'pr-la', e.target.checked); store(isCh ? 'missel-chtr' : 'missel-prla', e.target.checked ? '1' : '0'); };
       afterView();
       setHeadH();
       return;
