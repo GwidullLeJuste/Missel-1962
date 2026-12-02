@@ -6,7 +6,7 @@ const LIGHT = __LIGHT__;
 const HEAVY = __HEAVY__;
 const VFILES = __VFILES__;
 const PDF = __PDF__;
-const isData = u => /\/(data|fonts|pdf)\//.test(new URL(u, self.location).pathname);
+const isData = u => /\/(data|fonts|pdf|lib)\//.test(new URL(u, self.location).pathname);
 
 async function addMissing(cacheName, list) {
   const c = await caches.open(cacheName);

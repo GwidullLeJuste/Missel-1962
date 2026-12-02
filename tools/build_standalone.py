@@ -88,10 +88,10 @@ for f in data:
         vfiles.setdefault(m.group(1), []).append('data/' + f)
 pdf = ['pdf/' + f for f in sorted(os.listdir(os.path.join(ROOT, 'pdf')))]
 sw = open(os.path.join(ROOT, 'tools', 'sw.template.js'), encoding='utf-8').read()
-heavy = [u for u in core if u.startswith(('data/', 'fonts/', 'pdf/'))]
+heavy = [u for u in core if u.startswith(('data/', 'fonts/', 'pdf/', 'lib/'))]  # grosses bibliothèques de la carte : gardées d'une version à l'autre
 light = [u for u in core if u not in heavy]
 dh = hashlib.sha1()
-for d in ('data', 'fonts', 'pdf'):
+for d in ('data', 'fonts', 'pdf', 'lib'):
     for f in sorted(os.listdir(os.path.join(ROOT, d))):
         dh.update(f.encode()); dh.update(open(os.path.join(ROOT, d, f), 'rb').read())
 dver = dh.hexdigest()[:10]
