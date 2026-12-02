@@ -58,7 +58,7 @@ button, select, input { font: inherit; color: inherit; }
 .top .bar #findBtn + #calBtn, .top .bar #calBtn + #gear { margin-left: 6px; }
 .datebtn { position: relative; font-family: var(--caps); font-size: 16px; letter-spacing: .03em; padding: 0 12px; }
 .datebtn input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
-.top { transition: transform .25s ease; will-change: transform; }
+.top { transition: transform .4s var(--spring); will-change: transform; }
 /* barre du haut flottante et arrondie, même style que la barre du bas */
 .top { top: max(8px, env(safe-area-inset-top, 0px)); width: min(calc(100% - 24px), 900px); margin: 8px auto 0; border: 1px solid var(--line); border-radius: 26px; background: color-mix(in srgb, var(--sheet) 86%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); box-shadow: 0 10px 34px rgba(0,0,0,.14), 0 2px 6px rgba(0,0,0,.06); }
 .top .gut { padding-left: 10px; padding-right: 10px; }
@@ -89,7 +89,8 @@ button, select, input { font: inherit; color: inherit; }
 .qb { border: 0; background: var(--acc-soft); color: var(--acc); border-radius: 8px; width: 30px; height: 28px; cursor: pointer; font-size: 15px; flex: none; }
 .ddlist[hidden], .ddbtn[hidden] { display: none; }
 /* ---------- animations à la manière d'iOS (ressort doux, appui qui s'enfonce) ---------- */
-:root { --spring: cubic-bezier(.32, .72, 0, 1); --bounce: cubic-bezier(.34, 1.56, .64, 1); }
+:root { --spring: cubic-bezier(.32, .72, 0, 1); --bounce: cubic-bezier(.3, 1.18, .5, 1); --pop: cubic-bezier(.3, 1.18, .5, 1); }
+/* toutes les animations suivent les courbes d'iOS : --spring (départ vif, arrivée très douce) et --pop (léger rebond pour ce qui surgit) */
 button, .librow, .libcat, label.prtoggle { -webkit-tap-highlight-color: transparent; }
 button { transition: transform .22s var(--spring), background-color .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease; }
 button:active:not(:disabled) { transform: scale(.94); transition-duration: .08s; }
@@ -129,29 +130,29 @@ body:is([data-sect="chants"], [data-sect="prieres"]):not(.lib-list) #view .prtog
 body:is([data-sect="chants"], [data-sect="prieres"]):not(.lib-list) #view .part :is(.poly, .chant) { animation: riseIn .3s var(--spring) both; animation-delay: 90ms; }
 @media (prefers-reduced-motion: reduce) { .libcat, .librow, .libnow button, .libback, .libgrp, .mcadd, .libhint, #view .part, #view .prtoggle, #view .poly, #view .chant { animation: none !important; } }
 /* changement de page : la bulle du haut change de hauteur en douceur, les lignes qui apparaissent arrivent en fondu */
-.top.top-anim { overflow: hidden; transition: transform .25s ease, height .32s cubic-bezier(.2, .8, .25, 1) !important; }
+.top.top-anim { overflow: hidden; transition: transform .4s var(--spring), height .42s var(--spring) !important; }
 .top.top-anim > :not(:first-child) { animation: topRowIn .3s ease both; }
 @keyframes topRowIn { from { opacity: 0; } to { opacity: 1; } }
 /* changement de section : le contenu glisse depuis la gauche ou la droite */
 .swghost { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; }
 html, body, main { touch-action: pan-y pinch-zoom; }
-#view.vin-r, #day.vin-r, .modebar.vin-r, .top.vin-r { animation: slideInR .3s var(--spring); }
-#view.vin-l, #day.vin-l, .modebar.vin-l, .top.vin-l { animation: slideInL .3s var(--spring); }
-@keyframes slideInR { from { opacity: 0; transform: translateX(56px); } to { opacity: 1; transform: none; } }
-@keyframes slideInL { from { opacity: 0; transform: translateX(-56px); } to { opacity: 1; transform: none; } }
+#view.vin-r, #day.vin-r, .modebar.vin-r, .top.vin-r { animation: slideInR .45s var(--spring); }
+#view.vin-l, #day.vin-l, .modebar.vin-l, .top.vin-l { animation: slideInL .45s var(--spring); }
+@keyframes slideInR { from { opacity: .4; transform: translateX(28%); } to { opacity: 1; transform: none; } }
+@keyframes slideInL { from { opacity: .4; transform: translateX(-28%); } to { opacity: 1; transform: none; } }
 #gear svg { transition: transform .45s var(--spring); }
 #gear[aria-expanded="true"] svg { transform: rotate(90deg); }
 /* menu des parties : s'ouvre depuis le bouton */
-.ddlist:not([hidden]) { animation: popIn .32s var(--spring); transform-origin: top left; }
-@keyframes popIn { from { opacity: 0; transform: scale(.92) translateY(-6px); } to { opacity: 1; transform: none; } }
+.ddlist:not([hidden]) { animation: popIn .38s var(--pop); transform-origin: top left; }
+@keyframes popIn { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
 /* fenêtres (guide, cantique) : montent depuis le bas */
-dialog[open] { animation: dlgIn .45s var(--spring); }
+dialog[open] { animation: dlgIn .5s var(--spring); }
 dialog[open]::backdrop { animation: fadeIn .3s ease; }
-@keyframes dlgIn { from { opacity: 0; transform: translateY(40px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes dlgIn { from { opacity: .6; transform: translateY(70%); } to { opacity: 1; transform: none; } }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 /* changement de page : apparition douce */
-#view.vin, #day.vin, .modebar.vin, .top.vin { animation: viewIn .26s var(--spring); }
-@keyframes viewIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+#view.vin, #day.vin, .modebar.vin, .top.vin { animation: viewIn .4s var(--spring); }
+@keyframes viewIn { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
 /* interrupteurs : petit ressort */
 .prtoggle i::after { transition: transform .35s var(--bounce); }
 @media (prefers-reduced-motion: reduce) {
@@ -405,7 +406,7 @@ main { padding-block: 14px calc(130px + var(--pl-h, 0px)); }
 .comm { font-size: 16px; color: var(--ink-soft); margin: 6px 0 0; }
 /* écran « Mise à jour installée » : fond flou + fenêtre au centre avec bouton */
 .upd-scrim { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 24px; background: rgba(0,0,0,.38); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); animation: fadeIn .25s ease both; }
-.upd-card { width: min(340px, 100%); background: var(--sheet); color: var(--ink); border: 1px solid var(--line); border-radius: 28px; padding: 28px 24px 22px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,.3); animation: bubbleGrow .5s cubic-bezier(.2,1.25,.35,1) both; }
+.upd-card { width: min(340px, 100%); background: var(--sheet); color: var(--ink); border: 1px solid var(--line); border-radius: 28px; padding: 28px 24px 22px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,.3); animation: bubbleGrow .5s var(--pop) both; }
 /* les bulles (mise à jour, tutoriel) grandissent de toute petite à normale */
 @keyframes bubbleGrow { from { opacity: 0; transform: scale(.08); } 55% { opacity: 1; } to { opacity: 1; transform: scale(1); } }
 .upd-ic { width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 50%; background: var(--acc-soft); display: grid; place-items: center; color: var(--acc); }
@@ -534,7 +535,7 @@ body:not(.classic) .wv-bar, body:not(.classic) .wv-src { background: var(--glass
 /* rien ne doit dépasser sur les côtés (animation de glissement) : sinon le téléphone élargit la page un instant et tout saute */
 html, body { overflow-x: clip; }
 .tabs { position: fixed; z-index: 24; left: 50%; transform: translateX(-50%); bottom: calc(var(--pl-h, 0px) + max(14px, env(safe-area-inset-bottom, 0px))); width: min(calc(100% - 24px), 460px); margin: 0 !important; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 6px; border-radius: 999px; background: color-mix(in srgb, var(--sheet) 86%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); border: 1px solid var(--line); box-shadow: 0 10px 34px rgba(0,0,0,.16), 0 2px 6px rgba(0,0,0,.06); transition: bottom .2s; }
-.tabs { transition: bottom .2s, transform .28s ease, opacity .2s; }
+.tabs { transition: bottom .35s var(--spring), transform .4s var(--spring), opacity .25s; }
 .tabs.hide { transform: translate(-50%, calc(100% + 40px)); opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .tabs { transition: none; } }
 /* tous les formats sauf le téléphone en portrait (paysage, petits écrans des clapets fermés, tablettes et pliants ouverts) : la barre des onglets entre dans la bulle du haut, entre le titre et les boutons (icônes seules ; app.js la déplace : placeTabs) */
@@ -963,14 +964,14 @@ body.classic .wprow, body.classic .wpnote { opacity: .5; }
 .tour-do.ok { color: #3f9a5a !important; }
 .tour-do[hidden] { display: none; }
 .tour.out { animation: fadeOut .22s ease both; }
-.tour-hole { position: fixed; pointer-events: none; border-radius: 16px; box-shadow: 0 0 0 200vmax rgba(10, 8, 6, .58); transition: left .4s cubic-bezier(.2,.8,.25,1), top .4s cubic-bezier(.2,.8,.25,1), width .4s cubic-bezier(.2,.8,.25,1), height .4s cubic-bezier(.2,.8,.25,1), border-radius .4s; }
+.tour-hole { position: fixed; pointer-events: none; border-radius: 16px; box-shadow: 0 0 0 200vmax rgba(10, 8, 6, .58); transition: left .4s var(--spring), top .4s var(--spring), width .4s var(--spring), height .4s var(--spring), border-radius .4s; }
 .tour.has-hole .tour-hole { outline: 2px solid color-mix(in srgb, var(--acc) 80%, white); outline-offset: 0; }
-.tour-card.upd-card { position: fixed; z-index: 2; max-height: calc(100% - 16px); overflow-y: auto; margin: 0; text-align: center; transition: top .4s cubic-bezier(.2,.8,.25,1); padding: 22px 20px 16px; }
+.tour-card.upd-card { position: fixed; z-index: 2; max-height: calc(100% - 16px); overflow-y: auto; margin: 0; text-align: center; transition: top .4s var(--spring); padding: 22px 20px 16px; }
 .tour-card.upd-card { visibility: hidden; animation: none; }
 .tour-card.tour-placed { visibility: visible; }
 .tour-card.tour-first { transition: none; }
-.tour-card.tour-grow { animation: bubbleGrow .5s cubic-bezier(.2,1.25,.35,1) both; }
-.tour-card.tour-in { animation: tourIn .35s cubic-bezier(.2,.8,.25,1) both; }
+.tour-card.tour-grow { animation: bubbleGrow .5s var(--pop) both; }
+.tour-card.tour-in { animation: tourIn .35s var(--spring) both; }
 /* bulle bien lisible au-dessus du texte : verre plus opaque */
 body:not(.classic) .tour-card.upd-card { background: linear-gradient(160deg, color-mix(in srgb, var(--sheet) 90%, transparent), color-mix(in srgb, var(--sheet) 80%, transparent)); }
 /* écrans bas (téléphone en paysage, clapet fermé) : bulle plus compacte */
@@ -991,7 +992,7 @@ body:not(.classic) .tour-card.upd-card { background: linear-gradient(160deg, col
 body.classic .tour-skip, body.classic .tour-prev { border-radius: 10px; }
 body.classic .tour-hole { border-radius: 10px; }
 /* le doigt : un rond blanc qui touche, glisse ou fait défiler */
-.tour-hand { position: fixed; width: 0; height: 0; pointer-events: none; opacity: 0; transition: left .4s cubic-bezier(.2,.8,.25,1), top .4s cubic-bezier(.2,.8,.25,1); }
+.tour-hand { position: fixed; width: 0; height: 0; pointer-events: none; opacity: 0; transition: left .4s var(--spring), top .4s var(--spring); }
 .tour-hand i { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.85); border: 2px solid var(--acc); box-shadow: 0 6px 18px rgba(0,0,0,.35); }
 .tour-hand.g-tap, .tour-hand.g-swipe, .tour-hand.g-scroll { opacity: 1; }
 .tour-hand.g-tap i { animation: tourTap 1.6s ease-in-out infinite; }
@@ -1089,7 +1090,7 @@ body.classic .ro-sets button { border-radius: 8px; }
 .ro-main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
 .ro-stage { position: relative; overflow: hidden; flex: 1 1 46%; min-height: 160px; display: flex; justify-content: center; align-items: center; cursor: pointer; }
 .ro-svg { height: 100%; max-height: 100%; width: auto; max-width: 100%; overflow: visible; }
-.ro-rot { transition: transform .42s cubic-bezier(.2,.8,.25,1); }
+.ro-rot { transition: transform .42s var(--spring); }
 .ro-pend { transition: opacity .4s; }
 .ro-svg.in-loop .ro-pend { opacity: .3; }
 .ro-opts-in .ck { display: flex; gap: 12px; align-items: flex-start; margin: 0; padding: 10px 0; border-top: 1px solid var(--line); cursor: pointer; }
@@ -1203,9 +1204,9 @@ body.eco .ro-rot { transition: none; }
 @media (min-width: 760px) and (min-height: 700px) { .ro-pr { font-size: 22px; } .ro-t { font-size: 27px; } .ro-note { font-size: 17px; } .ro-myst p { font-size: 21px; } .vx .vx-ador p, .vx .vx-stabat p { font-size: 19px; } }
 
 /* ---------- ouverture animée depuis la bulle touchée ---------- */
-.open-back { animation: openBack .38s cubic-bezier(.32,.72,0,1) both; }
+.open-back { animation: openBack .45s var(--spring) both; }
 @keyframes openGrow { from { transform: scale(.12); opacity: 0; } 35% { opacity: 1; } to { transform: none; opacity: 1; } }
-@keyframes openBack { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
+@keyframes openBack { from { opacity: .4; transform: translateX(-28%); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .open-grow, .open-back { animation: none; } }
 body.eco .open-grow, body.eco .open-back { animation: none; }
 /* ---------- chapelet : perles selon le style choisi (couleur du jour par défaut), vitrail du mystère en fond ---------- */
@@ -1244,7 +1245,7 @@ body.eco .open-grow, body.eco .open-back { animation: none; }
 .ri-go { position: relative; margin: 14px 0 0; font-size: 14px; color: var(--ink-soft); }
 .ro-intro.in { animation: riFade .35s ease both; }
 .ro-intro.in .ri-glow { animation: riSpin 24s linear infinite, riFade 1s ease both; }
-.ro-intro.in .ri-img { animation: riImg .75s cubic-bezier(.2,1.2,.35,1) both; }
+.ro-intro.in .ri-img { animation: riImg .75s var(--pop) both; }
 .ro-intro.in .ri-k { animation: riUp .5s .25s ease both; }
 .ro-intro.in .ri-t { animation: riUp .5s .35s ease both; }
 .ro-intro.in .ri-s { animation: riUp .5s .45s ease both; }
@@ -1270,6 +1271,11 @@ body.eco .ro-intro.in, body.eco .ro-intro.in * { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .ro-intro.in, .ro-intro.in * { animation: none !important; } }
 
 
+
+/* toucher : les bulles et boutons s'enfoncent légèrement puis reviennent avec le ressort iOS */
+:is(.libcat, .librow, .libfeat button, .libnow button, .hm-row button, .hm-go, .hm-list button, .btn, .ib, .tabs button, .ro-sets button, .ro-skin, .iconpick button) { transition: transform .45s var(--spring), background .2s, color .2s; }
+:is(.libcat, .librow, .libfeat button, .libnow button, .hm-row button, .hm-go, .hm-list button, .btn, .ib, .ro-sets button, .ro-skin, .iconpick button):active { transform: scale(.96); transition-duration: .12s; }
+body.eco :is(.libcat, .librow, .libfeat button, .btn, .ib):active { transform: none; }
 </style>
 
 <div id="bgfix" aria-hidden="true"></div>

@@ -2267,11 +2267,11 @@
         const start = dir > 0 ? w + g.dx : -w + g.dx, ms = Math.round(Math.min(320, Math.max(180, (w - Math.abs(g.dx)) / Math.max(v, 1.2))));
         css('transition', 'none'); css('transform', 'translateX(' + start + 'px)'); pageEls().forEach(el => void el.offsetWidth);
         if (g.prev) g.prev.remove(); // la vraie page prend la place de l'aperçu, au même endroit
-        const ease = 'transform ' + ms + 'ms cubic-bezier(.2,.8,.25,1)';
+        const ease = 'transform ' + ms + 'ms cubic-bezier(.32,.72,0,1)';
         requestAnimationFrame(() => { ghost.move(dir > 0 ? -w : w, ease); css('transition', ease); css('transform', 'translateX(0)'); });
         setTimeout(() => { ghost.remove(); reset(); }, ms + 60);
       } else {
-        css('transition', 'transform .45s var(--bounce)');
+        css('transition', 'transform .5s var(--pop)');
         css('transform', 'translateX(0)');
         if (g.prev) { const pv = g.prev; pv.move(g.dx < 0 ? w : -w, 'transform .45s var(--bounce)'); setTimeout(() => pv.remove(), 470); }
         setTimeout(reset, 460);
