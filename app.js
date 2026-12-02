@@ -1218,7 +1218,7 @@
       (list.length ? list.map(([x, i]) => '<div class="ml-item" ' + instStyle(x.i) + '><div class="ml-top"><p class="ml-n">' + esc(x.n) + '</p><span class="ml-i" ' + instStyle(x.i) + '>' + esc(x.i) + '</span></div>' +
         '<p class="ml-a">' + esc(x.a) + '</p>' + (x.h ? '<p class="ml-h">' + esc(x.h) + '</p>' : '') +
         (x.t ? '<p class="ml-fav">★ Ma messe : ' + JOURS[x.d] + ' à ' + x.t.replace(':', ' h ') + '</p>' : '') +
-        '<div class="ml-btns"><a href="https://maps.apple.com/?q=' + q(x.a) + '" target="_blank" rel="noopener">Plans</a><a href="https://www.google.com/maps/search/?api=1&query=' + q(x.a) + '" target="_blank" rel="noopener">Google Maps</a><a href="https://waze.com/ul?q=' + q(x.a) + '&navigate=yes" target="_blank" rel="noopener">Waze</a>' + (x.t ? '<button type="button" class="ml-rem" data-lieu-rem="' + i + '">🔔 Rappels</button>' : '') + '<button type="button" data-lieu-edit="' + i + '">Modifier</button></div></div>').join('')
+        '<div class="ml-btns"><a href="https://maps.apple.com/?q=' + q(x.a) + '" target="_blank" rel="noopener">Plans</a><a href="https://www.google.com/maps/search/?api=1&query=' + q(x.a) + '" target="_blank" rel="noopener">Google Maps</a><a href="https://waze.com/ul?q=' + q(x.a) + '&navigate=yes" target="_blank" rel="noopener">Waze</a>' + (x.t ? '<button type="button" class="ml-rem" data-lieu-rem="' + i + '"><svg class=\"bell\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0\"/></svg> Notifications</button>' : '') + '<button type="button" data-lieu-edit="' + i + '">Modifier</button></div></div>').join('')
         : '<p class="ml-empty">' + (all.length ? 'Aucun lieu pour cet institut.' : 'Enregistrez ici les églises où vous allez à la messe : adresse, horaires, institut. Ils restent sur votre téléphone.') + '</p>') +
       '<button type="button" class="ml-add" data-lieu-new="1">+ Ajouter un lieu de messe</button></section>';
   }
@@ -1226,29 +1226,11 @@
   // rappels : un rendez-vous chaque semaine dans l'agenda du téléphone, avec deux alertes
   // (la veille à 20 h, et le matin : à 8 h si la messe est après 10 h, sinon 1 h avant).
   // Une app web ne peut pas envoyer seule une notification programmée quand elle est fermée : l'agenda le fait.
-  function lieuICS(x) {
-    const [hh, mm] = x.t.split(':').map(Number), now = new Date();
-    const d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm);
-    let add = (x.d - d0.getDay() + 7) % 7; if (add === 0 && d0 < now) add = 7; d0.setDate(d0.getDate() + add);
-    const p2 = n => String(n).padStart(2, '0');
-    const dt = d0.getFullYear() + p2(d0.getMonth() + 1) + p2(d0.getDate()) + 'T' + p2(hh) + p2(mm) + '00';
-    const startMin = hh * 60 + mm, veille = startMin + 24 * 60 - 20 * 60, matin = startMin >= 600 ? startMin - 8 * 60 : 60;
-    const t = s => s.replace(/[\\,;]/g, m => '\\' + m).replace(/\n/g, '\\n');
-    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
-    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Missale Fidelium//FR', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
-      'UID:messe-' + stamp + '-' + Math.random().toString(36).slice(2) + '@missale-fidelium', 'DTSTAMP:' + stamp,
-      'DTSTART:' + dt, 'DURATION:PT1H15M', 'RRULE:FREQ=WEEKLY', 'SUMMARY:' + t('Messe – ' + x.n), 'LOCATION:' + t(x.a),
-      'DESCRIPTION:' + t((x.i ? x.i + '. ' : '') + (x.h || '') + '\n(Missale Fidelium)'),
-      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + t('Demain : messe à ' + x.n), 'TRIGGER:-PT' + veille + 'M', 'END:VALARM',
-      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + t('Aujourd’hui : messe à ' + x.n + ' à ' + x.t.replace(':', ' h ')), 'TRIGGER:-PT' + matin + 'M', 'END:VALARM',
-      'END:VEVENT', 'END:VCALENDAR'].join('\r\n') + '\r\n';
-  }
-  // dans l'app des stores (fabriquée avec Capacitor) : vraies notifications du téléphone, chaque semaine ;
-  // dans le navigateur : fichier agenda (.ics), car une page web ne peut pas programmer de notification.
+  // dans l'app des stores (fabriquée avec Capacitor) : notifications du téléphone, chaque semaine (jamais d'agenda ni de Rappels)
   const LN = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
   async function nativeReminders(x, idx) {
     const ln = LN(); const perm = await ln.requestPermissions();
-    if (perm.display !== 'granted') { alert('Notifications refusées : autorisez-les dans les réglages du téléphone pour recevoir les rappels.'); return; }
+    if (perm.display !== 'granted') { alert('Notifications refusées : autorisez-les dans les réglages du téléphone.'); return; }
     const [hh, mm] = x.t.split(':').map(Number), startMin = hh * 60 + mm;
     const matin = startMin >= 600 ? 8 * 60 : startMin - 60;
     const base = 1000 + idx * 10;   // identifiants des 2 rappels de ce lieu
@@ -1259,16 +1241,13 @@
       { id: base, title: 'Demain : messe', body: x.n + ' à ' + x.t.replace(':', ' h ') + ' — ' + x.a, schedule: { on: { weekday: veilleWd, hour: 20, minute: 0 }, allowWhileIdle: true } },
       { id: base + 1, title: 'Aujourd’hui : messe', body: x.n + ' à ' + x.t.replace(':', ' h ') + ' — ' + x.a, schedule: { on: { weekday: wd, hour: Math.floor(matin / 60), minute: matin % 60 }, allowWhileIdle: true } },
     ] });
-    alert('Rappels activés : la veille à 20 h et le matin, chaque semaine.');
+    alert('Notifications activées : la veille à 20 h et le matin, chaque semaine.');
   }
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-lieu-rem]'); if (!b) return;
     const x = lieux()[+b.dataset.lieuRem]; if (!x || !x.t) return;
-    if (LN()) { nativeReminders(x, +b.dataset.lieuRem).catch(err => alert('Rappels impossibles : ' + err.message)); return; }
-    const blob = new Blob([lieuICS(x)], { type: 'text/calendar;charset=utf-8' });
-    const url = URL.createObjectURL(blob), a = document.createElement('a');
-    a.href = url; a.download = 'messe-' + x.n.normalize('NFD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 40) + '.ics';
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+    if (LN()) { nativeReminders(x, +b.dataset.lieuRem).catch(err => alert('Notifications impossibles : ' + err.message)); return; }
+    alert('Les notifications de messe arrivent dans l’application installée depuis l’App Store ou le Play Store : la veille à 20 h et le matin.');
   });
   // ------------------------------------------------------------------ liste officielle des lieux de messe (data/lieux.json)
   // saisie par l'éditeur après vérification auprès des paroisses ; tri par distance sans internet
@@ -2457,7 +2436,7 @@
     if (ind.length) h += '<section class="part hm-ind"><p class="hm-k">Indulgence plénière aujourd’hui</p>' + (ind.length > 1 ? '<ul class="hm-obl">' + ind.map(x => '<li><span>' + esc(x) + '</span></li>').join('') + '</ul>' : '<p class="hm-s">' + esc(ind[0]) + '</p>') + '<div class="hm-row"><button data-home="messe">Les conditions</button></div></section>';
     const nm = nextMine();
     h += '<section class="part"><p class="hm-k">Ma prochaine messe</p>' + (nm
-      ? '<p class="hm-t">' + esc(cap(FR_DAY.format(nm.when))) + ' à ' + nm.x.t.replace(':', ' h ') + '</p><p class="hm-s">' + esc(nm.x.n) + ' · ' + esc(nm.x.a) + '</p><div class="hm-row">' + mapLinks(nm.x.a) + '<button data-lieu-rem="' + nm.i + '">🔔 Rappels</button></div>'
+      ? '<p class="hm-t">' + esc(cap(FR_DAY.format(nm.when))) + ' à ' + nm.x.t.replace(':', ' h ') + '</p><p class="hm-s">' + esc(nm.x.n) + ' · ' + esc(nm.x.a) + '</p><div class="hm-row">' + mapLinks(nm.x.a) + '<button data-lieu-rem="' + nm.i + '"><svg class="bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/></svg> Notifications</button></div>'
       : '<p class="hm-s">Indiquez l’église et l’heure de votre messe habituelle pour la retrouver ici et recevoir un rappel.</p><div class="hm-row"><button data-home="lieux">Choisir ma messe</button></div>') + '</section>';
     { const mo = { matin: 'Le matin', jour: 'Au fil de la journée', repas: 'Les repas', soir: 'Le soir' }[dayMoment()];
       h += '<section class="part"><p class="hm-k">Ma journée de prière</p><p class="hm-s">Maintenant : ' + mo.toLowerCase() + '</p><div class="hm-row"><button data-home-jour="1">Prières ' + (dayMoment() === 'repas' ? 'des repas' : 'du moment') + '</button>' + (dayMoment() === 'soir' ? '<button data-home-open="prieres|examen">Examen de conscience</button>' : '') + '</div></section>'; }
@@ -2722,6 +2701,7 @@
       sw('fatima', 'Prière de Fatima', '« Ô mon Jésus » après chaque Gloire au Père.') +
       sw('vib', 'Vibration à chaque grain', 'Plus forte à chaque dizaine (selon le téléphone).') +
       sw('night', 'Affichage de nuit', 'Très sombre, pour prier le soir.') +
+      '<div class="ro-skins-t">Notification du chapelet</div><div class="nt-row"><label class="nt-sw"><input type="checkbox" data-nt-on="chapelet"' + (notifCfg().chapelet.on ? ' checked' : '') + '><span>Chaque jour à</span></label><input type="time" class="nt-h" data-nt-h="chapelet" value="' + notifCfg().chapelet.h + '"' + (notifCfg().chapelet.on ? '' : ' disabled') + '></div>' +
       roSkinsHTML(o.skin) +
       '<div class="ro-more"><button data-ro="restart">Recommencer au début</button><button class="btn primary" data-ro="opts">Fermer</button></div></div>';
   }
@@ -2987,18 +2967,45 @@
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(() => window.maybeSugg && window.maybeSugg(), 1200); });
   // rappels de prière sur le téléphone (application installée : extension Capacitor LocalNotifications, licence MIT) :
   // aux moments choisis, et chaque soir pour l'examen de conscience
+  // notifications de prière (app installée : extension Capacitor LocalNotifications, MIT ; programmées par le téléphone, sans serveur,
+  // sans toucher à l'application Rappels ni à l'agenda). Heures au choix dans les réglages (« Notifications de prière »).
+  const NOTIF = [['matin', 'Prière du matin', '07:30', 'Offrez votre journée à Dieu.', 'prieres|matin'], ['midi', 'L’Angélus', '12:00', 'L’ange du Seigneur annonça à Marie…', 'prieres|angelus'],
+    ['repas', 'Bénédicité', '12:25', 'Bénissez-nous, Seigneur, et ce repas…', 'prieres|benedicite'], ['chapelet', 'Le chapelet', '20:30', 'C’est l’heure du chapelet.', 'ro'],
+    ['soir', 'Prière du soir', '21:00', 'Confiez votre nuit à Dieu et à la Vierge Marie.', 'prieres|soir'], ['examen', 'Examen de conscience', '21:30', 'Quelques minutes pour relire votre journée devant Dieu.', 'prieres|examen']];
+  function notifCfg(P) {
+    P = P || profil() || {}; const c = Object.assign({}, P.notif || {});
+    NOTIF.forEach(([k, , h]) => { if (!c[k]) c[k] = { on: k === 'examen' || (P.moments || []).includes(k) || (k === 'chapelet' && (P.buts || []).includes('chapelet')), h }; });
+    return c;
+  }
   async function prayerReminders(P) {
-    const N = LN(); if (!N || !P) return;
+    const N = LN(); P = P || profil(); if (!N || !P) return;
     try {
-      const want = [['matin', 7, 30, 'Prière du matin', 'Offrez votre journée à Dieu.'], ['midi', 12, 0, 'L’Angélus', 'L’ange du Seigneur annonça à Marie…'], ['repas', 12, 25, 'Bénédicité', 'Bénissez-nous, Seigneur, et ce repas…'],
-        ['soir', 21, 0, 'Prière du soir', 'Confiez votre nuit à Dieu et à la Vierge Marie.'], ['examen', 21, 30, 'Examen de conscience', 'Quelques minutes pour relire votre journée devant Dieu.']]
-        .filter(([k]) => k === 'examen' || (P.moments || []).includes(k));
-      const ids = Array.from({ length: 5 }, (_, i) => ({ id: 3000 + i }));
-      await N.cancel({ notifications: ids }).catch(() => {});
+      const c = notifCfg(P);
+      await N.cancel({ notifications: NOTIF.map((_, i) => ({ id: 3000 + i })) }).catch(() => {});
+      const want = NOTIF.map((n, i) => [n, i]).filter(([[k]]) => c[k].on); if (!want.length) return;
       const perm = await N.requestPermissions(); if (perm && perm.display !== 'granted') return;
-      await N.schedule({ notifications: want.map(([k, h, mi, title, body], i) => ({ id: 3000 + ['matin', 'midi', 'repas', 'soir', 'examen'].indexOf(k), title, body, schedule: { on: { hour: h, minute: mi }, repeats: true, allowWhileIdle: true }, extra: { open: k === 'examen' ? 'examen' : k } })) });
+      await N.schedule({ notifications: want.map(([[k, title, , body, open], i]) => { const [h, m] = c[k].h.split(':').map(Number);
+        let b = body; if (k === 'chapelet') { try { b = 'Les mystères ' + roDaySet().replace('x', 'x') + ' du jour vous attendent.'; } catch (e) {} }
+        return { id: 3000 + i, title, body: b, schedule: { on: { hour: h, minute: m }, repeats: true, allowWhileIdle: true }, extra: { open } }; }) });
     } catch (e) {}
   }
+  // toucher la notification ouvre directement la prière, le chapelet…
+  try { const N = LN(); if (N && N.addListener) N.addListener('localNotificationActionPerformed', a => { const o = a && a.notification && a.notification.extra && a.notification.extra.open; if (!o) return;
+    setTimeout(() => { if (o === 'ro') roOpen(); else if (o.startsWith('prieres|')) { setSect('prieres'); setTimeout(() => openLib(o.split('|')[1]), 60); } }, 400); }); } catch (e) {}
+  function notifHTML() {
+    const c = notifCfg(), native = !!LN();
+    return '<div class="nt-list">' + NOTIF.map(([k, t]) => '<div class="nt-row"><label class="nt-sw"><input type="checkbox" data-nt-on="' + k + '"' + (c[k].on ? ' checked' : '') + '><span>' + esc(t) + '</span></label><input type="time" class="nt-h" data-nt-h="' + k + '" value="' + c[k].h + '"' + (c[k].on ? '' : ' disabled') + ' aria-label="Heure : ' + esc(t) + '"></div>').join('') + '</div>' +
+      '<p class="wpnote">' + (native ? 'Les notifications arrivent sur votre téléphone aux heures choisies ; toucher une notification ouvre la prière.' : 'Les notifications arrivent dans l’application installée depuis l’App Store ou le Play Store ; vos heures sont déjà gardées.') + '</p>';
+  }
+  function notifSave(k, field, v) {
+    const P = profil() || { moments: [], buts: [] }, c = notifCfg(P); c[k] = Object.assign({}, c[k], { [field]: v }); P.notif = c;
+    store('missel-profil', JSON.stringify(P)); prayerReminders(P);
+    const box = $('#notifBox'); if (box) box.innerHTML = notifHTML();
+  }
+  document.addEventListener('change', e => {
+    const on = e.target.closest('[data-nt-on]'), h = e.target.closest('[data-nt-h]');
+    if (on) notifSave(on.dataset.ntOn, 'on', on.checked); else if (h && h.value) notifSave(h.dataset.ntH, 'h', h.value);
+  });
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-qz-go], [data-qz-open]'); if (!b) return;
     if (b.dataset.qzOpen) { if (!$('#settings').hidden) closeSettings(); qzOpen(true); return; }
@@ -3643,6 +3650,7 @@
   $('#dateBtn').onclick = e => { const i = $('#datePick'); if (e.target !== i && i.showPicker) { try { i.showPicker(); } catch (x) {} } };
   // réglages : une page à part qui glisse depuis la droite ; le geste « retour » du téléphone la ferme
   function openSettings() {
+    { const box = $('#notifBox'); if (box) box.innerHTML = notifHTML(); }
     const pg = $('#settings'), sc = $('#setScrim');
     if (!pg.hidden && pg.classList.contains('open')) return;
     clearTimeout(pg._t);
