@@ -14,13 +14,17 @@
     "t": [
      "09:00",
      "18:00"
-    ]
+    ],
+    "cel": "Chanoine Rodié",
+    "celI": "ICRSP"
    },
    {
     "j": "Du mardi au jeudi",
     "t": [
      "10:00"
-    ]
+    ],
+    "cel": "Chanoine Rodié",
+    "celI": "ICRSP"
    }
   ]
  },
@@ -39,13 +43,17 @@
     "t": [
      "10:30"
     ],
-    "type": "Grand-messe"
+    "type": "Grand-messe",
+    "cel": "Chanoine Rodié",
+    "celI": "ICRSP"
    },
    {
     "j": "Lundi, vendredi et samedi",
     "t": [
      "10:00"
-    ]
+    ],
+    "cel": "Chanoine Rodié",
+    "celI": "ICRSP"
    }
   ]
  },
