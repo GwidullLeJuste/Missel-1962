@@ -1267,12 +1267,26 @@
       '<p class="ol-note">Messes selon le missel de 1962 vérifiées auprès des paroisses. Horaires indicatifs : vérifiez-les auprès de la paroisse avant de vous déplacer.</p>' +
       (all.length ? '<div class="fm-opt"><span>Institut</span><div class="seg fm-com" role="group" aria-label="Filtrer les lieux">' + [['', 'Tous']].concat(LIEU_I.map(v => [v, v])).filter(([v]) => !v || all.some(x => x.i === v)).map(([v, l]) => '<button type="button" data-off-f="' + v + '" aria-pressed="' + (f === v) + '">' + l + '</button>').join('') + '</div></div>' +
         (myPos ? '<p class="ol-near">Triés par distance' + (myPos.label ? ' depuis ' + esc(myPos.label) : ' autour de vous') + '</p>' : '') : '') +
-      (list.length ? list.map(([x, i, d]) => '<div class="ml-item" ' + instStyle(x.i) + ' id="off-' + i + '"><div class="ml-top"><p class="ml-n">' + esc(x.n) + '</p><span class="ml-i" ' + instStyle(x.i) + '>' + esc(x.i) + '</span></div>' +
+      (list.length ? offGroups(list).map(([gt, gl]) => (gt ? '<h4 class="ol-grp">' + esc(gt) + '</h4>' : '') + (gl.length ? gl.map(([x, i, d]) => '<div class="ml-item" ' + instStyle(x.i) + ' id="off-' + i + '"><div class="ml-top"><p class="ml-n">' + esc(x.n) + '</p><span class="ml-i" ' + instStyle(x.i) + '>' + esc(x.i) + '</span></div>' +
         '<p class="ml-a">' + esc(x.a) + (d !== undefined && fmtD(d) ? ' · <span class="ml-d">' + fmtD(d) + '</span>' : '') + '</p>' + (x.h ? '<p class="ml-h">' + esc(x.h) + '</p>' : '') +
         '<p class="ml-src">Source : ' + esc(x.src || 'paroisse') + (x.verif ? ' · vérifié le ' + fmtV(x.verif) : '') + '</p>' +
-        '<div class="ml-btns">' + (x.lat != null ? '<button type="button" data-off-show="' + i + '">Sur la carte</button>' : '') + mapLinks(x.a) + '<button type="button" data-off-mine="' + i + '">＋ Mes lieux</button><button type="button" data-off-err="' + i + '">Signaler une erreur</button></div></div>').join('')
+        '<div class="ml-btns">' + (x.lat != null ? '<button type="button" data-off-show="' + i + '">Sur la carte</button>' : '') + mapLinks(x.a) + '<button type="button" data-off-mine="' + i + '">＋ Mes lieux</button><button type="button" data-off-err="' + i + '">Signaler une erreur</button></div></div>').join('') : '<p class="ml-empty">Aucun lieu de messe enregistré ici pour l’instant.</p>')).join('')
         : '<p class="ml-empty">' + (all.length ? 'Aucun lieu pour cet institut.' : 'La liste est en cours de constitution. Proposez les lieux que vous connaissez !') + '</p>') +
       '<button type="button" class="ml-add ol-prop" data-prop-new="1">+ Proposer un lieu de messe</button></section>';
+  }
+  // recherche par ville : d'abord les lieux de la ville, puis les villes proches du même département, puis plus loin
+  const normV = s => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  function lieuCP(x) { const m = /\b(\d{5})\s+([^,]+)$/.exec(x.a || ''); if (!m) return null; const cp = m[1];
+    const dep = /^97/.test(cp) ? cp.slice(0, 3) : cp.slice(0, 2) === '20' ? (+cp < 20200 ? '2A' : '2B') : cp.slice(0, 2); return { cp, dep, ville: m[2].trim() }; }
+  function offGroups(list) {
+    if (!myPos || !myPos.dep) return [['', list]];
+    const inCity = [], inDep = [], far = [];
+    for (const e of list) { const c = lieuCP(e[0]);
+      if ((c && normV(c.ville) === normV(myPos.city)) || e[2] < 3) inCity.push(e); else if (c && c.dep === myPos.dep) inDep.push(e); else far.push(e); }
+    const g = [['À ' + myPos.city, inCity]];
+    if (inDep.length || !inCity.length) g.push(['Villes proches' + (myPos.depName ? ' (' + myPos.depName + ')' : ''), inDep]);
+    if (far.length) g.push(['Plus loin', far]);
+    return g;
   }
   function refreshOff() { const box = document.querySelector('.wv-form .offlieux'); if (box) box.outerHTML = offHTML(); drawMarkers(); }
   // ------------------------------------------------------------------ carte (Leaflet, BSD ; fond Plan IGN, Licence Ouverte)
@@ -1311,7 +1325,9 @@
       m.addTo(lmarks); pts.push([x.lat, x.lng]);
     });
     if (myPos) { lme = L.circleMarker([myPos.lat, myPos.lng], { radius: 7, color: '#fff', weight: 3, fillColor: '#2a7de1', fillOpacity: 1 }).addTo(lmap); }
-    if (myPos) lmap.setView([myPos.lat, myPos.lng], 11);
+    const near = myPos && myPos.dep ? (offLieux || []).filter(x => x.lat != null && (!f || x.i === f) && (lieuCP(x) || {}).dep === myPos.dep) : [];
+    if (near.length) lmap.fitBounds(near.map(x => [x.lat, x.lng]).concat([[myPos.lat, myPos.lng]]), { padding: [30, 30], maxZoom: 13 });
+    else if (myPos) lmap.setView([myPos.lat, myPos.lng], 11);
     else if (fit && pts.length) lmap.fitBounds(pts, { padding: [30, 30], maxZoom: 12 });
   }
   document.addEventListener('click', e => {
@@ -1336,7 +1352,8 @@
       const r = await fetch('https://data.geopf.fr/geocodage/search?' + new URLSearchParams({ q, limit: 1, type: 'municipality' }));
       const f = (await r.json()).features[0];
       if (!f) { msg.textContent = 'Ville introuvable.'; return; }
-      myPos = { lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0], label: f.properties.city || f.properties.label };
+      const ctx = (f.properties.context || '').split(',').map(s => s.trim());
+      myPos = { lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0], label: f.properties.city || f.properties.label, city: f.properties.city || f.properties.name || '', dep: f.properties.depcode || ctx[0] || '', depName: ctx[1] || '' };
       msg.textContent = ''; refreshOff();
     } catch (err) { msg.textContent = 'Recherche impossible sans connexion.'; }
   });
