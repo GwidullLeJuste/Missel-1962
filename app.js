@@ -1432,7 +1432,10 @@
   // ------------------------------------------------------------------ carte : MapLibre GL (BSD-3) + Plan IGN vectoriel (Licence Ouverte),
   // style « épuré » de l'IGN repeint aux couleurs de l'app (clair et sombre). Si le téléphone ne sait pas l'afficher (pas de WebGL) :
   // ancienne carte Leaflet (BSD-2) avec les images du Plan IGN. `lmap` = petit adaptateur commun aux deux.
-  let lmap = null, leafletP = null, mlP = null, mlStyle = null;
+  // fond choisi par Ludwig (3 déc. 2026) : VersaTiles (monde entier, données OpenStreetMap) — « Muted » en clair, « Colorful dark » en sombre ;
+  // si leur serveur ne répond pas : Plan IGN vectoriel repeint (France).
+  const VT = { light: 'https://tiles.versatiles.org/assets/styles/muted/style.json', dark: 'https://tiles.versatiles.org/assets/styles/colorful-dark/style.json' };
+  let lmap = null, leafletP = null, mlP = null, mlStyle = null, vtStyle = null;
   const loadCSS = h => { if (!document.querySelector('link[href="' + h + '"]')) { const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = h; document.head.appendChild(c); } };
   const loadJS = s => new Promise((ok, ko) => { const sc = document.createElement('script'); sc.src = s; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); });
   function loadLeaflet() {
@@ -1443,7 +1446,8 @@
   function loadMapLib() {
     if (!webgl()) return loadLeaflet().then(() => 'leaflet');
     loadCSS('lib/maplibre-gl.css');
-    return mlP || (mlP = Promise.all([window.maplibregl ? null : loadJS('lib/maplibre-gl.js'), mlStyle ? null : getJSON('lib/ign-epure.json').then(s => { mlStyle = s; })])
+    const vt = vtStyle ? null : Promise.all([getJSON(VT.light), getJSON(VT.dark)]).then(([l, d]) => { vtStyle = { light: l, dark: d }; }).catch(() => {});
+    return mlP || (mlP = Promise.all([window.maplibregl ? null : loadJS('lib/maplibre-gl.js'), mlStyle ? null : getJSON('lib/ign-epure.json').then(s => { mlStyle = s; }), vt])
       .then(() => 'ml').catch(() => { mlP = null; return loadLeaflet().then(() => 'leaflet'); }));
   }
   // couleurs du style IGN adoucies : clair = papier chaud, peu saturé ; sombre = inversé, très peu saturé
@@ -1464,7 +1468,9 @@
   function mlRecolor(v, dark) { return Array.isArray(v) ? v.map(x => mlRecolor(x, dark)) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, mlRecolor(x, dark)])) : mlColor(v, dark); }
   const isDark = () => document.documentElement.dataset.theme === 'dark' || (document.documentElement.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
   function mlThemed() {
-    const dark = isDark(), s = JSON.parse(JSON.stringify(mlStyle));
+    const dark = isDark();
+    if (vtStyle) return vtStyle[dark ? 'dark' : 'light'];
+    const s = JSON.parse(JSON.stringify(mlStyle));
     s.layers.forEach(L => { if (L.paint) for (const k of Object.keys(L.paint)) if (/color$/.test(k)) L.paint[k] = mlRecolor(L.paint[k], dark);
       if (L.type === 'symbol' && L.paint) { L.paint['text-halo-color'] = dark ? 'rgba(20,18,15,.85)' : 'rgba(251,250,247,.9)'; }
       // carte plus calme : relief et végétation très légers, fond uni
@@ -1480,7 +1486,7 @@
       const m = new maplibregl.Map({ container: el, style: mlThemed(), center: [2.4, 46.6], zoom: 4.3, attributionControl: false, dragRotate: false, pitchWithRotate: false, cooperativeGestures: false });
       m.touchZoomRotate.disableRotation();
       m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
-      m.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: '© <a href="https://www.ign.fr" target="_blank" rel="noopener">IGN</a> – Plan IGN · <a href="https://maplibre.org" target="_blank" rel="noopener">MapLibre</a>' }));
+      m.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: (vtStyle ? '<a href="https://versatiles.org" target="_blank" rel="noopener">VersaTiles</a>' : '© <a href="https://www.ign.fr" target="_blank" rel="noopener">IGN</a> – Plan IGN') + ' · <a href="https://maplibre.org" target="_blank" rel="noopener">MapLibre</a>' }));
       let marks = [], me = null;
       lmap = { kind: 'ml',
         clear() { marks.forEach(x => x.remove()); marks = []; if (me) { me.remove(); me = null; } },
