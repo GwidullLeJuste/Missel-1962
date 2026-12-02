@@ -4157,7 +4157,7 @@
   const home = document.createComment('tabs'); nav.parentNode.insertBefore(home, nav);
   const mq = matchMedia('(orientation: landscape) and (min-width: 560px), (max-height: 480px) and (max-width: 559px), (min-width: 700px)');
   const apply = () => {
-    if (mq.matches) { if (nav.parentNode !== bar) bar.insertBefore(nav, find); requestAnimationFrame(side); }
+    if (mq.matches) { if (nav.parentNode !== bar) bar.insertBefore(nav, document.getElementById('roBtn') || find); requestAnimationFrame(side); }
     else if (nav.parentNode === bar) home.parentNode.insertBefore(nav, home);
     requestAnimationFrame(() => { const t = document.querySelector('.top'); if (t) document.documentElement.style.setProperty('--head-h', t.offsetHeight + 'px'); });
   };
@@ -4166,11 +4166,15 @@
     if (nav.parentNode !== bar || getComputedStyle(nav).position !== 'absolute') return;
     const b = bar.getBoundingClientRect();
     const ttl = [...bar.querySelectorAll('.brand, .secttl')].filter(e => e.offsetWidth).map(e => e.getBoundingClientRect().right - b.left);
-    const left = Math.max(0, ...ttl), right = b.right - find.getBoundingClientRect().left;
+    // boutons de droite : ceux visibles sur cette page (carte, calendrier, partitions, chapelet, traductions, réglages…)
+    const btns = [...bar.querySelectorAll(':scope > .ib.flat')].filter(e => e.offsetWidth).map(e => e.getBoundingClientRect().left);
+    const left = Math.max(0, ...ttl), right = btns.length ? b.right - Math.min(...btns) : 0;
     bar.style.setProperty('--tabs-side', Math.ceil(Math.max(left, right) + 10) + 'px');
   };
   if (window.ResizeObserver) { const ro = new ResizeObserver(() => side()); bar.querySelectorAll('.brand, .secttl, #findBtn').forEach(e => ro.observe(e)); ro.observe(bar); }
   apply(); side();
+  // les boutons de droite changent selon la page (et sur le calendrier) : recalculer la place des onglets
+  new MutationObserver(() => requestAnimationFrame(side)).observe(document.body, { attributes: true, attributeFilter: ['data-sect', 'data-view'] });
   addEventListener('resize', () => setTimeout(() => { apply(); side(); }, 150));
   if (mq.addEventListener) mq.addEventListener('change', apply); else mq.addListener(apply);
 })();
