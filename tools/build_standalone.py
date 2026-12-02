@@ -93,6 +93,7 @@ light = [u for u in core if u not in heavy]
 dh = hashlib.sha1()
 for d in ('data', 'fonts', 'pdf', 'lib'):
     for f in sorted(os.listdir(os.path.join(ROOT, d))):
+        if not os.path.isfile(os.path.join(ROOT, d, f)): continue  # data/office/ : liturgie des heures, gardée au fil des consultations
         dh.update(f.encode()); dh.update(open(os.path.join(ROOT, d, f), 'rb').read())
 dver = dh.hexdigest()[:10]
 sw = sw.replace('__DATAVERSION__', dver).replace('__LIGHT__', json.dumps(light)).replace('__HEAVY__', json.dumps(heavy))

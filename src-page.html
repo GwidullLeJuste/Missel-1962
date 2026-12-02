@@ -1089,6 +1089,90 @@ body.classic .vc .vc-nav .btn { border-radius: 10px; }
 
 /* ---------- chapelet interactif (plein écran) ---------- */
 .libfeat .libfeat-jour { grid-column: 1 / -1; }
+.libfeat .wide { grid-column: 1 / -1; }
+/* guide de la confession (#confess) */
+.spage.cf { z-index: 70; }
+.cf-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 10px 12px; border-bottom: 1px solid var(--line); scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.cf-tabs::-webkit-scrollbar { display: none; }
+.cf-tabs button { flex: none; border: 1px solid var(--line); background: var(--sheet); color: var(--ink-soft); border-radius: 999px; padding: 8px 13px; font-family: var(--caps); font-size: 14px; letter-spacing: .02em; cursor: pointer; white-space: nowrap; }
+.cf-tabs button b { color: var(--acc); margin-right: 2px; }
+.cf-tabs button[aria-pressed="true"] { background: var(--acc); border-color: var(--acc); color: #fff; }
+.cf-tabs button[aria-pressed="true"] b { color: #fff; }
+.cf-in { padding: 6px 18px 0; }
+.cf-h { font-family: var(--caps); color: var(--acc); font-size: 22px; letter-spacing: .03em; margin: 14px 0 8px; }
+.cf-lead { font-size: 17px; line-height: 1.5; margin: 0 0 12px; }
+.cf-ol, .cf-flow { padding-left: 22px; margin: 0 0 14px; }
+.cf-ol li, .cf-flow > li { margin: 0 0 8px; line-height: 1.5; font-size: 17px; }
+.cf-flow > li { margin-bottom: 14px; }
+.cf-box, .cf-pr { border: 1px solid var(--line); border-radius: 16px; padding: 12px 15px; margin: 0 0 14px; background: color-mix(in srgb, var(--acc) 5%, var(--sheet)); }
+.cf-box h4, .cf-pr h4 { margin: 0 0 6px; font-family: var(--caps); font-size: 16px; color: var(--acc); letter-spacing: .03em; }
+.cf-box p, .cf-pr p { margin: 0 0 8px; line-height: 1.5; font-size: 16px; }
+.cf-pr .cf-la { font-style: italic; color: var(--ink-soft); }
+.cf-last { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 14px; font-size: 16px; }
+.cf-last label { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cf-last input, .cf-note input, .cf-note textarea, .cf-cnt { font: inherit; font-size: 16px; color: var(--ink); background: var(--sheet); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; }
+.cf-last span { color: var(--ink-soft); }
+.cf-priv { font-size: 14px; color: var(--ink-soft); line-height: 1.45; margin: 0 0 12px; }
+.cf-g { font-family: var(--caps); font-size: 15px; letter-spacing: .05em; color: var(--ink-soft); margin: 16px 0 6px; text-transform: uppercase; }
+.cf-cmd { border: 1px solid var(--line); border-radius: 14px; margin: 0 0 8px; background: var(--sheet); overflow: hidden; }
+.cf-cmd summary { padding: 12px 14px; cursor: pointer; font-weight: 600; font-size: 16px; list-style: none; display: flex; align-items: center; gap: 8px; }
+.cf-cmd summary::-webkit-details-marker { display: none; }
+.cf-cmd summary::after { content: '›'; margin-left: auto; color: var(--ink-soft); transition: transform .25s; }
+.cf-cmd[open] summary::after { transform: rotate(90deg); }
+.cf-n { background: var(--acc); color: #fff; border-radius: 999px; font-size: 12px; min-width: 20px; height: 20px; display: inline-grid; place-items: center; padding: 0 6px; }
+.cf-q { display: flex; align-items: flex-start; gap: 8px; padding: 9px 14px; border-top: 1px solid var(--line); }
+.cf-q label { display: flex; gap: 10px; align-items: flex-start; flex: 1; font-size: 16px; line-height: 1.45; cursor: pointer; }
+.cf-q input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--acc); flex: none; }
+.cf-cnt { width: 68px; flex: none; padding: 5px 8px; }
+.cf-note { display: grid; gap: 6px; margin: 12px 0 14px; font-size: 15px; color: var(--ink-soft); }
+.cf-note textarea { resize: vertical; }
+.cf-who { display: inline-block; font-family: var(--caps); font-size: 12px; letter-spacing: .05em; background: var(--acc); color: #fff; border-radius: 6px; padding: 2px 7px; margin-right: 6px; vertical-align: 2px; }
+.cf-who.pr { background: var(--ink-soft); }
+.cf-flow q { font-style: italic; quotes: '« ' ' »'; }
+.cf-flow small { display: block; margin-top: 5px; font-size: 14px; color: var(--ink-soft); line-height: 1.45; }
+.cf-flow .cf-abs { margin-top: 8px; padding: 8px 10px; border-left: 3px solid var(--line); }
+.cf-acc { margin: 8px 0 0; padding: 10px 12px 10px 30px; border-radius: 12px; background: color-mix(in srgb, var(--acc) 8%, var(--sheet)); border: 1px solid color-mix(in srgb, var(--acc) 30%, var(--line)); }
+.cf-acc li { margin: 0 0 4px; font-size: 17px; }
+.cf-empty { font-size: 15px; color: var(--ink-soft); margin: 6px 0 0; }
+.cf-done { width: 100%; margin: 6px 0 8px; }
+.cf-nav { display: flex; gap: 10px; padding: 8px 18px 18px; }
+.cf-nav .btn.primary { flex: 1; }
+/* liturgie des heures (#office) */
+.spage.of { z-index: 70; }
+.of-bar { border-bottom: 1px solid var(--line); padding: 8px 12px 10px; display: grid; gap: 8px; }
+.of-day { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; }
+.of-day > button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--sheet); color: var(--acc); font-size: 22px; cursor: pointer; }
+.of-date { text-align: center; display: grid; gap: 1px; min-width: 0; }
+.of-date b { font-size: 15px; text-transform: capitalize; }
+.of-date span { font-size: 14px; color: var(--of-c, var(--acc)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.of-hours { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.of-hours::-webkit-scrollbar { display: none; }
+.of-hours button, .of-lang button { flex: none; border: 1px solid var(--line); background: var(--sheet); color: var(--ink-soft); border-radius: 999px; padding: 7px 12px; font-family: var(--caps); font-size: 14px; letter-spacing: .02em; cursor: pointer; }
+.of-hours button[aria-pressed="true"], .of-lang button[aria-pressed="true"] { background: var(--acc); border-color: var(--acc); color: #fff; }
+.of-lang { display: flex; gap: 6px; justify-content: center; }
+.of-lang button { font-size: 13px; padding: 5px 11px; }
+.of-in { padding: 4px 16px 10px; }
+.of-k { font-family: var(--caps); color: var(--acc); font-size: 22px; letter-spacing: .03em; margin: 14px 0 10px; display: grid; }
+.of-k small { font-family: var(--serif, inherit); font-size: 15px; color: var(--ink-soft); letter-spacing: 0; text-transform: none; }
+.of-part { display: grid; grid-template-columns: 1fr; gap: 6px; padding: 10px 0 12px; border-bottom: 1px solid var(--line); }
+.of-col h4 { margin: 0 0 6px; font-family: var(--caps); font-size: 16px; letter-spacing: .03em; }
+.of-col p { margin: 0 0 4px; font-size: 17px; line-height: 1.5; }
+.of-col.fr { color: var(--ink-soft); }
+.of-part.one .of-col.fr { color: var(--ink); }
+.of-part:not(.one) .of-col.fr { border-left: 2px solid var(--line); padding-left: 10px; }
+.of-t, .of-r { color: var(--acc); }
+.of-r { font-size: .88em; }
+.of-wait { display: flex; align-items: center; gap: 10px; padding: 30px 0; color: var(--ink-soft); justify-content: center; }
+.of-none { padding: 24px 0; color: var(--ink-soft); font-size: 16px; text-align: center; }
+.of-src { font-size: 13px; color: var(--ink-soft); margin: 14px 0 0; }
+@media (min-width: 720px) { .spage.of .of-in { max-width: 1000px; } .of-part:not(.one) { grid-template-columns: 1fr 1fr; gap: 20px; } .of-part:not(.one) .of-col.fr { border-left: 0; padding-left: 0; } .of-hours { justify-content: center; } }
+/* écrans bas (paysage, petit écran du Flip) : la barre (date, heures, langue) défile avec le texte */
+@media (max-height: 520px) { .spage.of { overflow-y: auto; -webkit-overflow-scrolling: touch; } .spage.of .spage-body { flex: none; overflow: visible; }
+  .spage.of .of-bar { padding: 6px 10px 8px; gap: 6px; } .of-day > button { width: 34px; height: 34px; font-size: 19px; } }
+@media (max-width: 300px) { .spage.of .spage-head h2, .spage.cf .spage-head h2 { font-size: 16px; } .spage.of .spage-back span, .spage.cf .spage-back span { display: none; } .of-hours button { padding: 6px 10px; font-size: 13px; } }
+body:not(.classic) .of-hours button:not([aria-pressed="true"]), body:not(.classic) .of-lang button:not([aria-pressed="true"]), body:not(.classic) .of-day > button { background: var(--glass); border-color: var(--glass-edge); }
+body:not(.classic) .cf-tabs button:not([aria-pressed="true"]), body:not(.classic) .cf-cmd, body:not(.classic) .cf-box, body:not(.classic) .cf-pr { background: var(--glass); border-color: var(--glass-edge); }
+body.eco .cf-cmd summary::after { transition: none; }
 .ro-go { width: 100%; margin: 0 0 12px; min-height: 46px; border-radius: 999px; font-family: var(--caps); letter-spacing: .03em; }
 body.classic .ro-go { border-radius: 10px; }
 .rosary { position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; background: var(--paper); color: var(--ink); padding: max(10px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; }

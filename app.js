@@ -3362,6 +3362,283 @@
     else if (a === 'chants') setSect('chants'); else if (a === 'jour') { setSect('prieres'); setTimeout(() => setLibCat(JOUR), 60); }
     else if (a.startsWith('prieres|')) { setSect('prieres'); setTimeout(() => openLib(a.split('|')[1]), 60); }
   });
+  // ------------------------------------------------------------------ guide de la confession (demande de Ludwig, 3 déc. 2026)
+  // Règles traditionnelles (catéchisme, Rituel romain). Textes rédigés pour l'app ; formules du Rituel romain (latin, domaine public).
+  // Les péchés cochés restent SEULEMENT dans ce téléphone (missel-conf), jamais envoyés ; effacés après la confession ou au bout de 30 jours.
+  const CF_EXAM = [
+    ['Envers Dieu', [
+      ['1er commandement : un seul Dieu tu adoreras', [
+        ['c1a', 'Ai-je négligé mes prières du matin et du soir ?', 'J’ai négligé mes prières'],
+        ['c1b', 'Ai-je douté volontairement de la foi, ou l’ai-je reniée ?', 'J’ai douté volontairement de la foi'],
+        ['c1c', 'Ai-je eu honte de ma foi, ou l’ai-je cachée par respect humain ?', 'J’ai eu honte de ma foi'],
+        ['c1d', 'Ai-je pratiqué la superstition, la divination, l’horoscope, le spiritisme ?', 'J’ai pratiqué la superstition ou la divination'],
+        ['c1e', 'Ai-je reçu un sacrement en état de péché mortel (sacrilège) ?', 'J’ai reçu un sacrement en état de péché mortel'],
+        ['c1f', 'Ai-je caché volontairement un péché grave en confession ?', 'J’ai caché un péché grave dans une confession'],
+        ['c1g', 'Ai-je désespéré de la miséricorde de Dieu, ou au contraire péché en comptant sur elle (présomption) ?', 'J’ai désespéré de Dieu ou abusé de sa miséricorde'],
+      ]],
+      ['2e commandement : Dieu en vain tu ne jureras', [
+        ['c2a', 'Ai-je prononcé le nom de Dieu sans respect, par colère ou par habitude ?', 'J’ai prononcé le nom de Dieu sans respect'],
+        ['c2b', 'Ai-je blasphémé contre Dieu, la Sainte Vierge, les saints ou l’Église ?', 'J’ai blasphémé'],
+        ['c2c', 'Ai-je juré faussement, ou sans nécessité ?', 'J’ai juré faussement ou sans nécessité'],
+        ['c2d', 'Ai-je manqué à un vœu ou à une promesse faite à Dieu ?', 'J’ai manqué à un vœu ou à une promesse faite à Dieu'],
+      ]],
+      ['3e commandement : les dimanches tu garderas', [
+        ['c3a', 'Ai-je manqué la messe le dimanche ou un jour de fête d’obligation, sans raison grave ?', 'J’ai manqué la messe le dimanche ou un jour d’obligation'],
+        ['c3b', 'Suis-je arrivé volontairement en retard à la messe, ou parti avant la fin ?', 'Je suis arrivé en retard ou parti avant la fin de la messe'],
+        ['c3c', 'Ai-je été volontairement distrait ou irrespectueux à l’église ?', 'J’ai été irrespectueux à l’église'],
+        ['c3d', 'Ai-je fait sans nécessité des travaux serviles le dimanche ?', 'J’ai travaillé sans nécessité le dimanche'],
+      ]],
+    ]],
+    ['Envers le prochain', [
+      ['4e commandement : tes père et mère honoreras', [
+        ['c4a', 'Ai-je désobéi à mes parents ou à mes supérieurs légitimes ?', 'J’ai désobéi à mes parents ou à mes supérieurs'],
+        ['c4b', 'Ai-je manqué de respect ou d’affection envers mes parents ? Les ai-je aidés dans leurs besoins ?', 'J’ai manqué de respect envers mes parents'],
+        ['c4c', 'Parents : ai-je négligé l’éducation chrétienne de mes enfants, leur prière, leur instruction religieuse, leur exemple ?', 'J’ai négligé l’éducation chrétienne de mes enfants'],
+        ['c4d', 'Ai-je manqué à mes devoirs envers mon conjoint ?', 'J’ai manqué à mes devoirs envers mon conjoint'],
+      ]],
+      ['5e commandement : homicide point ne seras', [
+        ['c5a', 'Me suis-je mis en colère ? Ai-je frappé, blessé, menacé quelqu’un ?', 'Je me suis mis en colère contre le prochain'],
+        ['c5b', 'Ai-je gardé de la haine, de la rancune ; ai-je refusé de pardonner ?', 'J’ai gardé de la rancune et refusé de pardonner'],
+        ['c5c', 'Ai-je souhaité du mal à quelqu’un, ou sa mort ?', 'J’ai souhaité du mal au prochain'],
+        ['c5d', 'Ai-je procuré, conseillé ou aidé un avortement ?', 'J’ai participé à un avortement'],
+        ['c5e', 'Ai-je mis ma vie ou celle des autres en danger (alcool, drogue, conduite imprudente) ?', 'J’ai mis ma vie ou celle des autres en danger'],
+        ['c5f', 'Ai-je donné le scandale, entraîné quelqu’un au péché ?', 'J’ai donné le scandale, entraîné au péché'],
+      ]],
+      ['6e et 9e commandements : la pureté', [
+        ['c6a', 'Me suis-je arrêté volontairement à des pensées ou des désirs impurs ?', 'J’ai consenti à des pensées ou des désirs impurs'],
+        ['c6b', 'Ai-je regardé des images, des films ou des sites impurs ?', 'J’ai regardé des images ou des films impurs'],
+        ['c6c', 'Ai-je eu des paroles ou des conversations impures ?', 'J’ai eu des paroles impures'],
+        ['c6d', 'Ai-je commis des actes impurs, seul ou avec d’autres ?', 'J’ai commis des actes impurs'],
+        ['c6e', 'Marié : ai-je manqué à la fidélité, ou à la sainteté du mariage ?', 'J’ai manqué à la fidélité ou à la sainteté du mariage'],
+        ['c6f', 'Ai-je négligé de fuir les occasions de péché (lieux, personnes, écrans) ?', 'J’ai négligé de fuir les occasions de péché'],
+      ]],
+      ['7e et 10e commandements : le bien d’autrui', [
+        ['c7a', 'Ai-je volé, ou gardé un objet trouvé ou emprunté ?', 'J’ai volé ou gardé le bien d’autrui'],
+        ['c7b', 'Ai-je triché, fraudé, causé du tort au prochain dans ses biens ?', 'J’ai triché ou fait du tort au prochain dans ses biens'],
+        ['c7c', 'Ai-je réparé les torts faits et rendu ce qui n’était pas à moi ?', 'Je n’ai pas réparé le tort que j’ai fait'],
+        ['c7d', 'Ai-je mal fait mon travail, gaspillé le temps ou les biens de mon employeur ?', 'J’ai mal fait mon travail'],
+        ['c7e', 'Ai-je envié le bien des autres, désiré injustement ce qui est à eux ?', 'J’ai envié le bien des autres'],
+        ['c7f', 'Ai-je été dur envers les pauvres, refusé l’aumône que je pouvais faire ?', 'J’ai manqué de charité envers les pauvres'],
+      ]],
+      ['8e commandement : faux témoignage ne diras', [
+        ['c8a', 'Ai-je menti ?', 'J’ai menti'],
+        ['c8b', 'Ai-je dit du mal des autres sans nécessité (médisance) ?', 'J’ai médit du prochain'],
+        ['c8c', 'Ai-je accusé faussement quelqu’un (calomnie) ?', 'J’ai calomnié le prochain'],
+        ['c8d', 'Ai-je jugé témérairement, soupçonné sans raison ?', 'J’ai jugé témérairement le prochain'],
+        ['c8e', 'Ai-je révélé un secret confié ?', 'J’ai révélé un secret'],
+      ]],
+    ]],
+    ['Les commandements de l’Église', [
+      ['Les six commandements de l’Église', [
+        ['e1', 'Ai-je manqué la messe les dimanches et les fêtes d’obligation ?', 'J’ai manqué la messe un jour d’obligation'],
+        ['e2', 'Ai-je négligé de me confesser au moins une fois par an ?', 'J’ai passé plus d’un an sans me confesser'],
+        ['e3', 'Ai-je négligé de communier au temps de Pâques ?', 'Je n’ai pas fait mes Pâques'],
+        ['e4', 'Ai-je mangé de la viande le vendredi ou un autre jour d’abstinence ?', 'Je n’ai pas observé l’abstinence'],
+        ['e5', 'Ai-je négligé le jeûne aux jours prescrits (mercredi des Cendres, vendredi saint…) ?', 'Je n’ai pas observé le jeûne prescrit'],
+        ['e6', 'Ai-je communié sans respecter le jeûne eucharistique ?', 'J’ai communié sans respecter le jeûne eucharistique'],
+      ]],
+    ]],
+    ['Les péchés capitaux', [
+      ['Les sept péchés capitaux', [
+        ['p1', 'Orgueil : me suis-je vanté, cru meilleur que les autres, ai-je méprisé quelqu’un ?', 'J’ai péché par orgueil'],
+        ['p2', 'Avarice : suis-je trop attaché à l’argent, aux biens ?', 'J’ai été trop attaché à l’argent'],
+        ['p3', 'Envie : me suis-je attristé du bien des autres, réjoui de leur mal ?', 'J’ai été envieux'],
+        ['p4', 'Colère : me suis-je emporté, ai-je été impatient ?', 'J’ai été impatient et coléreux'],
+        ['p5', 'Gourmandise : ai-je mangé ou bu avec excès, me suis-je enivré ?', 'J’ai péché par gourmandise'],
+        ['p6', 'Paresse : ai-je négligé mes devoirs, mes prières, mon travail ?', 'J’ai été paresseux dans mes devoirs'],
+      ]],
+    ]],
+  ];
+  const CF_STEPS = ['Se préparer', 'Examen', 'Contrition', 'Au confessionnal', 'Après'];
+  const CF = { i: 0 };
+  function cfData() {
+    let d = {}; try { d = JSON.parse(store('missel-conf') || '{}'); } catch (e) {}
+    if (d.t && Date.now() - d.t > 30 * 864e5) { d = {}; try { localStorage.removeItem('missel-conf'); } catch (e) {} }
+    d.c = d.c || {}; return d;
+  }
+  function cfSave(d) { d.t = Date.now(); store('missel-conf', JSON.stringify(d)); }
+  function cfSince() {
+    const l = store('missel-conf-last'); if (!l) return '';
+    const n = Math.round((Date.now() - new Date(l + 'T12:00').getTime()) / 864e5);
+    if (n < 1) return 'aujourd’hui'; if (n < 14) return n + ' jour' + (n > 1 ? 's' : '');
+    if (n < 60) return Math.round(n / 7) + ' semaines'; if (n < 730) return Math.round(n / 30.4) + ' mois';
+    return Math.round(n / 365) + ' ans';
+  }
+  const cfP = a => a.map(x => '<p>' + x + '</p>').join('');
+  const cfPr = (t, la, fr) => '<div class="cf-pr"><h4>' + t + '</h4>' + (la ? '<p class="cf-la">' + la + '</p>' : '') + '<p>' + fr + '</p></div>';
+  function cfList(d) {
+    const out = [];
+    CF_EXAM.forEach(([, gs]) => gs.forEach(([, qs]) => qs.forEach(([id, , acc]) => { if (d.c[id]) out.push(acc + (d.c[id] > 1 ? ' (environ ' + d.c[id] + ' fois)' : '')); })));
+    if (d.note && d.note.trim()) out.push(esc(d.note.trim()));
+    return out;
+  }
+  function cfStep(i) {
+    const d = cfData(), since = cfSince();
+    if (i === 0) return '<h3 class="cf-h">Se préparer</h3>' +
+      '<p class="cf-lead">La confession est le sacrement où Jésus-Christ lui-même, par le prêtre, pardonne les péchés commis après le baptême. Pour bien se confesser, le catéchisme demande <b>cinq choses</b> :</p>' +
+      '<ol class="cf-ol"><li><b>Examiner sa conscience</b> : rechercher ses péchés depuis la dernière bonne confession.</li><li><b>Avoir la contrition</b> : regretter ses péchés parce qu’ils offensent Dieu.</li><li><b>Prendre la ferme résolution</b> de ne plus les commettre et d’en fuir les occasions.</li><li><b>Les accuser au prêtre</b>, humblement et sincèrement.</li><li><b>Faire la pénitence</b> donnée par le prêtre.</li></ol>' +
+      '<div class="cf-box"><h4>Ce qu’il faut dire</h4>' + cfP([
+        'Tous les <b>péchés mortels</b> dont on se souvient, avec leur <b>espèce</b> (ce qu’on a fait) et leur <b>nombre</b> (au moins à peu près), et les circonstances qui changent la nature du péché.',
+        'Un péché est <b>mortel</b> quand il y a à la fois : une matière grave, la pleine connaissance, et le plein consentement.',
+        'Les <b>péchés véniels</b> n’obligent pas, mais il est très bon de les confesser.',
+        'Cacher volontairement un péché mortel rend la confession sacrilège. Un péché <b>oublié de bonne foi</b> est pardonné avec les autres ; on le dira à la confession suivante.',
+        'L’Église demande de se confesser <b>au moins une fois par an</b>, et avant de communier si l’on a un péché mortel sur la conscience.']) + '</div>' +
+      '<div class="cf-last"><label>Ma dernière confession <input type="date" data-cf-last value="' + (store('missel-conf-last') || '') + '"></label>' + (since ? '<span>il y a ' + since + '</span>' : '') + '</div>' +
+      cfPr('Prière avant l’examen', 'Veni, Sancte Spíritus, reple tuórum corda fidélium, et tui amóris in eis ignem accénde.', 'Venez, Esprit-Saint, remplissez les cœurs de vos fidèles, et allumez en eux le feu de votre amour.<br><br>Esprit-Saint, lumière des cœurs, éclairez-moi : faites-moi connaître mes péchés comme vous les voyez, donnez-moi le regret de vous avoir offensé et la force de m’en corriger. Vierge Marie, refuge des pécheurs, priez pour moi. Ainsi soit-il.');
+    if (i === 1) {
+      let h = '<h3 class="cf-h">Examen de conscience</h3><p class="cf-lead">Lisez les questions lentement, devant Dieu. Cochez ce que vous avez à confesser ; vous pouvez noter le nombre de fois.</p>' +
+        '<p class="cf-priv">🔒 Ce que vous cochez reste uniquement dans ce téléphone : rien n’est envoyé, personne d’autre n’y a accès. Tout est effacé quand vous touchez « Ma confession est faite », ou de lui-même au bout de 30 jours.</p>';
+      CF_EXAM.forEach(([g, gs]) => { h += '<h4 class="cf-g">' + g + '</h4>';
+        gs.forEach(([t, qs]) => { const n = qs.filter(q => d.c[q[0]]).length;
+          h += '<details class="cf-cmd"' + (n ? ' open' : '') + '><summary>' + t + (n ? ' <b class="cf-n">' + n + '</b>' : '') + '</summary>' +
+            qs.map(([id, q]) => '<div class="cf-q"><label><input type="checkbox" data-cf-q="' + id + '"' + (d.c[id] ? ' checked' : '') + '><span>' + q + '</span></label>' +
+              (d.c[id] ? '<input type="number" min="1" inputmode="numeric" class="cf-cnt" data-cf-n="' + id + '" value="' + (d.c[id] > 1 ? d.c[id] : '') + '" placeholder="fois" aria-label="Nombre de fois">' : '') + '</div>').join('') + '</details>'; }); });
+      h += '<label class="cf-note"><span>Autre chose à dire (gardé seulement dans ce téléphone)</span><textarea data-cf-note rows="3">' + esc(d.note || '') + '</textarea></label>';
+      return h;
+    }
+    if (i === 2) return '<h3 class="cf-h">La contrition</h3>' +
+      '<p class="cf-lead">La contrition est le regret d’avoir offensé Dieu, avec la ferme résolution de ne plus pécher. Elle est <b>parfaite</b> quand on regrette ses péchés par amour de Dieu, infiniment bon ; <b>imparfaite</b> (attrition) quand on les regrette surtout par crainte de l’enfer ou à cause de leur laideur : elle suffit avec l’absolution du prêtre.</p>' +
+      '<p class="cf-lead">Sans ferme propos, il n’y a pas de vraie contrition : choisissez un point précis sur lequel vous corriger, et une occasion de péché à fuir.</p>' +
+      cfPr('Acte de contrition', '', 'Mon Dieu, j’ai un très grand regret de vous avoir offensé, parce que vous êtes infiniment bon, infiniment aimable, et que le péché vous déplaît. Je prends la ferme résolution, avec le secours de votre sainte grâce, de ne plus vous offenser et de faire pénitence.') +
+      cfPr('Actus contritionis', 'Deus meus, ex toto corde pǽnitet me ómnium meórum peccatórum, eáque detéstor, quia peccándo non solum pœnas a te juste statútas promértus sum, sed præsértim quia offéndi te, summum bonum, ac dignum qui super ómnia dilígaris. Ideo fírmiter propóno, adjuvánte grátia tua, de cétero me non peccatúrum peccandíque occasiónes próximas fugitúrum. Amen.', 'Mon Dieu, je regrette de tout mon cœur tous mes péchés et je les déteste, parce qu’en péchant j’ai mérité les peines que vous avez justement établies, mais surtout parce que je vous ai offensé, vous le bien suprême, digne d’être aimé par-dessus toute chose. C’est pourquoi je prends la ferme résolution, avec le secours de votre grâce, de ne plus pécher et de fuir les occasions prochaines de péché. Ainsi soit-il.');
+    if (i === 3) { const list = cfList(d);
+      return '<h3 class="cf-h">Au confessionnal</h3><p class="cf-lead">À genoux, on attend que le prêtre ouvre la grille. Voici le déroulement traditionnel.</p>' +
+        '<ol class="cf-flow">' +
+        '<li><span class="cf-who">Vous</span> Faites le signe de croix et dites : <q>Bénissez-moi, mon Père, parce que j’ai péché.</q><small>Benedic mihi, Pater, quia peccávi.</small></li>' +
+        '<li><span class="cf-who pr">Le prêtre</span> vous bénit : <i>Dóminus sit in corde tuo et in lábiis tuis, ut digne et competénter confiteáris peccáta tua. In nómine Patris, et Fílii ✠, et Spíritus Sancti. Amen.</i><small>Que le Seigneur soit dans votre cœur et sur vos lèvres, pour que vous confessiez vos péchés dignement et comme il faut.</small></li>' +
+        '<li><span class="cf-who">Vous</span> Dites la première partie du Confiteor : <q>Je confesse à Dieu tout-puissant, à la bienheureuse Marie toujours Vierge, à saint Michel Archange, à saint Jean-Baptiste, aux saints Apôtres Pierre et Paul, à tous les Saints, et à vous, mon Père, que j’ai beaucoup péché, en pensées, en paroles et en actions : c’est ma faute, c’est ma faute, c’est ma très grande faute.</q></li>' +
+        '<li><span class="cf-who">Vous</span> <q>Ma dernière confession remonte à ' + (since ? since : '…') + '. Depuis, je m’accuse de :</q>' +
+          (list.length ? '<ul class="cf-acc">' + list.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '<p class="cf-empty">Votre liste est vide : cochez vos péchés dans l’étape « Examen », ou dites-les simplement de mémoire.</p>') + '</li>' +
+        '<li><span class="cf-who">Vous</span> Terminez : <q>Je m’accuse de ces péchés et de tous ceux dont je ne me souviens pas. J’en demande pardon à Dieu, et à vous, mon Père, la pénitence et l’absolution.</q><small>Puis, si l’on veut, la fin du Confiteor : « C’est pourquoi je supplie la bienheureuse Marie toujours Vierge… de prier pour moi le Seigneur notre Dieu. »</small></li>' +
+        '<li><span class="cf-who pr">Le prêtre</span> donne des conseils et une <b>pénitence</b>. Écoutez-la bien (vous pouvez la noter après : « Ma pénitence » dans l’étape suivante).</li>' +
+        '<li><span class="cf-who">Vous</span> Pendant que le prêtre donne l’absolution, dites l’<b>acte de contrition</b> à voix basse.' +
+          '<small class="cf-abs"><i>Misereátur tui omnípotens Deus, et dimíssis peccátis tuis, perdúcat te ad vitam ætérnam. Amen. Indulgéntiam, absolutiónem et remissiónem peccatórum tuórum tríbuat tibi omnípotens et miséricors Dóminus. Amen. Dóminus noster Jesus Christus te absólvat ; et ego auctoritáte ipsíus te absólvo ab omni vínculo excommunicatiónis et interdícti, in quantum possum et tu índiges. Deínde ego te absólvo a peccátis tuis, in nómine Patris, et Fílii ✠, et Spíritus Sancti. Amen.</i><br>Que Dieu tout-puissant ait pitié de vous, qu’il vous pardonne vos péchés et vous conduise à la vie éternelle. Que le Seigneur tout-puissant et miséricordieux vous accorde le pardon, l’absolution et la rémission de vos péchés. Que notre Seigneur Jésus-Christ vous absolve ; et moi, par son autorité, je vous délie de tout lien d’excommunication et d’interdit, autant que je le peux et que vous en avez besoin. Et ensuite je vous absous de vos péchés, au nom du Père, et du Fils ✠, et du Saint-Esprit. Ainsi soit-il.</small>' +
+          '<small class="cf-abs"><i>Pássio Dómini nostri Jesu Christi, mérita beátæ Maríæ Vírginis et ómnium Sanctórum, quidquid boni féceris et mali sustinúeris, sint tibi in remissiónem peccatórum, augméntum grátiæ et prǽmium vitæ ætérnæ. Amen.</i><br>Que la Passion de notre Seigneur Jésus-Christ, les mérites de la bienheureuse Vierge Marie et de tous les Saints, tout le bien que vous ferez et tout le mal que vous supporterez, vous obtiennent la rémission des péchés, l’accroissement de la grâce et la récompense de la vie éternelle. Ainsi soit-il.</small></li>' +
+        '<li><span class="cf-who pr">Le prêtre</span> <i>Vade in pace.</i> (Allez en paix.) <span class="cf-who">Vous</span> <q>Deo grátias</q> ou <q>Merci, mon Père.</q> Puis retirez-vous pour faire votre pénitence.</li>' +
+        '</ol>';
+    }
+    return '<h3 class="cf-h">Après la confession</h3>' +
+      '<label class="cf-note"><span>Ma pénitence</span><input type="text" data-cf-pen value="' + esc(d.pen || '') + '" placeholder="Ex. : une dizaine de chapelet"></label>' +
+      '<p class="cf-lead">Faites votre pénitence dès que possible, avec attention. Remerciez Dieu de son pardon, et gardez votre bonne résolution.</p>' +
+      cfPr('Action de grâces après la confession', '', 'Mon Dieu, je vous remercie de tout mon cœur de m’avoir pardonné par votre infinie miséricorde. Me voici réconcilié avec vous : gardez-moi dans votre grâce. Je renouvelle ma résolution de ne plus vous offenser et de fuir les occasions de péché. Sainte Vierge Marie, mon ange gardien, mon saint patron, aidez-moi à être fidèle. Ainsi soit-il.') +
+      '<button class="btn primary cf-done" data-cf="done">Ma confession est faite</button><p class="cf-priv">Enregistre la date d’aujourd’hui comme dernière confession et efface votre liste (la pénitence reste notée jusqu’à ce que vous l’effaciez).</p>';
+  }
+  function cfShow() {
+    const el = $('#confess'); if (!el) return;
+    el.querySelectorAll('.cf-tabs button').forEach((b, i) => b.setAttribute('aria-pressed', i === CF.i));
+    el.querySelector('.cf-in').innerHTML = cfStep(CF.i);
+    el.querySelector('[data-cf="prev"]').disabled = CF.i === 0;
+    const nx = el.querySelector('[data-cf="next"]'); nx.hidden = CF.i === CF_STEPS.length - 1; nx.textContent = (CF_STEPS[CF.i + 1] || '') + ' ›';
+    el.querySelector('.spage-body').scrollTop = 0;
+    const t = el.querySelector('.cf-tabs [aria-pressed="true"]'); if (t && t.scrollIntoView) try { t.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {}
+  }
+  function cfOpen(step) {
+    let el = $('#confess');
+    if (!el) {
+      el = document.createElement('section'); el.id = 'confess'; el.className = 'spage cf'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Se confesser'); el.hidden = true;
+      el.innerHTML = '<div class="spage-head"><button class="spage-back" data-cf="close" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2>Se confesser</h2></div>' +
+        '<div class="cf-tabs" role="tablist">' + CF_STEPS.map((s, i) => '<button data-cf-step="' + i + '"><b>' + (i + 1) + '</b> ' + s + '</button>').join('') + '</div>' +
+        '<div class="spage-body"><div class="sheet-in cf-in"></div><div class="sheet-in cf-nav"><button class="btn" data-cf="prev" aria-label="Étape précédente">‹</button><button class="btn primary" data-cf="next"></button></div></div>';
+      document.body.appendChild(el);
+      el.addEventListener('click', e => {
+        const b = e.target.closest('[data-cf], [data-cf-step]'); if (!b) return;
+        if (b.dataset.cfStep) { CF.i = +b.dataset.cfStep; cfShow(); return; }
+        const a = b.dataset.cf;
+        if (a === 'close') cfClose(); else if (a === 'prev') { CF.i = Math.max(0, CF.i - 1); cfShow(); } else if (a === 'next') { CF.i = Math.min(CF_STEPS.length - 1, CF.i + 1); cfShow(); }
+        else if (a === 'done') { const d = cfData(); store('missel-conf-last', new Date().toISOString().slice(0, 10)); cfSave({ c: {}, note: '', pen: d.pen || '' }); toast('Deo gratias ! Votre liste est effacée.'); cfShow(); }
+      });
+      el.addEventListener('change', e => {
+        const t = e.target, d = cfData();
+        if (t.dataset.cfQ) { if (t.checked) d.c[t.dataset.cfQ] = 1; else delete d.c[t.dataset.cfQ]; cfSave(d);
+          const st = el.querySelector('.spage-body').scrollTop; cfShow(); el.querySelector('.spage-body').scrollTop = st; }
+        else if (t.dataset.cfN) { const n = Math.max(1, parseInt(t.value, 10) || 1); if (d.c[t.dataset.cfN]) { d.c[t.dataset.cfN] = n; cfSave(d); } }
+        else if (t.hasAttribute('data-cf-last')) { if (t.value) store('missel-conf-last', t.value); else try { localStorage.removeItem('missel-conf-last'); } catch (er) {} }
+      });
+      el.addEventListener('input', e => { const t = e.target; if (t.hasAttribute('data-cf-note')) { const d = cfData(); d.note = t.value; cfSave(d); } else if (t.hasAttribute('data-cf-pen')) { const d = cfData(); d.pen = t.value; cfSave(d); } });
+      document.addEventListener('keydown', e => { if (!el.hidden && e.key === 'Escape') cfClose(); });
+    }
+    CF.i = step || 0; cfShow();
+    el.hidden = false; void el.offsetWidth; el.classList.add('open'); document.documentElement.classList.add('noscroll');
+  }
+  function cfClose() { const el = $('#confess'); if (!el || el.hidden) return; el.classList.remove('open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll');
+    setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); }
+  window.cfOpen = cfOpen;
+  document.addEventListener('click', e => { const b = e.target.closest('[data-cf-open]'); if (!b) return; e.preventDefault(); cfOpen(); });
+  // ------------------------------------------------------------------ liturgie des heures (demande de Ludwig, 3 déc. 2026)
+  // Bréviaire romain, rubriques de 1960, latin + français : textes de Divinum Officium (licence MIT), préparés à l'avance
+  // par tools/office_build.py (data/office/). Les jours consultés sont gardés par le service worker (hors ligne ensuite).
+  const OF_HOURS = [['matines', 'Matines'], ['laudes', 'Laudes'], ['prime', 'Prime'], ['tierce', 'Tierce'], ['sexte', 'Sexte'], ['none', 'None'], ['vepres', 'Vêpres'], ['complies', 'Complies']];
+  const OF = { d: null, h: null, idx: null, months: {}, packs: {} };
+  const ofLang = () => store('missel-office-lang') || 'both';
+  function ofHourNow(d = new Date()) {
+    const h = d.getHours();
+    return h < 5 ? 'matines' : h < 8 ? 'laudes' : h < 9 ? 'prime' : h < 12 ? 'tierce' : h < 14 ? 'sexte' : h < 17 ? 'none' : h < 20 ? 'vepres' : 'complies';
+  }
+  const ofJSON = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  async function ofLoad(isoD, hour) {
+    if (!OF.idx) OF.idx = await ofJSON('data/office/index.json');
+    if (isoD < OF.idx.from || isoD > OF.idx.to) return null;
+    const m = isoD.slice(0, 7);
+    if (!OF.months[m]) OF.months[m] = ofJSON('data/office/jours/' + m + '.json').catch(e => { delete OF.months[m]; throw e; });
+    const day = (await OF.months[m])[isoD]; if (!day) return null;
+    // paquet commun (psaumes, hymnes, ordinaire : chargé une fois) + paquet du mois (propre)
+    for (const k of ['commun', m]) if (!OF.packs[k]) OF.packs[k] = ofJSON('data/office/parts/' + k + '.json').catch(e => { delete OF.packs[k]; throw e; });
+    const [c, pm] = await Promise.all([OF.packs.commun, OF.packs[m]]);
+    return { t: day.t, parts: (day.h[hour] || []).map(id => pm[id] || c[id]).filter(Boolean) };
+  }
+  // balisage préparé par l'outil : <r>…</r> rubrique rouge, <t>…</t> titre ; tout le reste est déjà échappé
+  const ofLine = l => l.replace(/<t>(.*?)<\/t>/g, '<span class="of-t">$1</span>').replace(/<r>(.*?)<\/r>/g, '<span class="of-r">$1</span>');
+  function ofPart(p, lang) {
+    const col = (a, cls) => '<div class="of-col ' + cls + '">' + a.map(l => /^<t>/.test(l) ? '<h4>' + ofLine(l) + '</h4>' : '<p>' + ofLine(l) + '</p>').join('') + '</div>';
+    if (lang === 'la') return '<section class="of-part one">' + col(p.la, 'la') + '</section>';
+    if (lang === 'fr') return '<section class="of-part one">' + col(p.fr.length ? p.fr : p.la, 'fr') + '</section>';
+    return '<section class="of-part">' + col(p.la, 'la') + col(p.fr, 'fr') + '</section>';
+  }
+  async function ofShow() {
+    const el = $('#office'); if (!el) return;
+    const d = OF.d, isoD = iso(d), lang = ofLang();
+    el.querySelectorAll('.of-hours button').forEach(b => b.setAttribute('aria-pressed', b.dataset.ofH === OF.h));
+    el.querySelectorAll('.of-lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.ofL === lang));
+    let feast = ''; try { const c = Calendar1962.computeDay(d); feast = c.titleFr || c.title || ''; el.style.setProperty('--of-c', 'var(--lit-' + (c.color || 'blanc') + ', var(--acc))'); } catch (e) {}
+    el.querySelector('.of-date').innerHTML = '<b>' + esc(d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })) + '</b>' + (feast ? '<span>' + esc(feast) + '</span>' : '');
+    const box = el.querySelector('.of-in'); box.innerHTML = '<div class="of-wait"><span class="pdf-spin"></span> Préparation de l’office…</div>';
+    const want = isoD + OF.h + lang;
+    let r = null, err = false; try { r = await ofLoad(isoD, OF.h); } catch (e) { err = true; }
+    if (want !== iso(OF.d) + OF.h + ofLang()) return; // l'utilisateur a changé d'heure entre-temps
+    if (!r) { box.innerHTML = '<p class="of-none">' + (err ? 'L’office n’a pas pu être chargé. Vérifiez la connexion : une fois ouvert, chaque jour reste disponible hors ligne.' : 'L’office de ce jour n’est pas encore dans l’application.') + '</p>'; return; }
+    const hn = OF_HOURS.find(x => x[0] === OF.h)[1];
+    box.innerHTML = '<p class="of-k">' + esc(hn) + '<small>' + esc(r.t) + '</small></p>' + r.parts.map(p => ofPart(p, lang)).join('') +
+      '<p class="of-src">Textes : Divinum Officium (Bréviaire romain, rubriques de 1960), licence MIT.</p>';
+    el.querySelector('.spage-body').scrollTop = 0;
+  }
+  function ofOpen(hour) {
+    let el = $('#office');
+    if (!el) {
+      el = document.createElement('section'); el.id = 'office'; el.className = 'spage of'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Liturgie des heures'); el.hidden = true;
+      el.innerHTML = '<div class="spage-head"><button class="spage-back" data-of="close" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2>Liturgie des heures</h2></div>' +
+        '<div class="of-bar"><div class="of-day"><button data-of="prev" aria-label="Jour précédent">‹</button><div class="of-date"></div><button data-of="next" aria-label="Jour suivant">›</button></div>' +
+        '<div class="of-hours" role="tablist">' + OF_HOURS.map(([k, t]) => '<button data-of-h="' + k + '">' + t + '</button>').join('') + '</div>' +
+        '<div class="of-lang" role="group" aria-label="Langue"><button data-of-l="la">Latin</button><button data-of-l="both">Les deux</button><button data-of-l="fr">Français</button></div></div>' +
+        '<div class="spage-body"><div class="sheet-in of-in"></div></div>';
+      document.body.appendChild(el);
+      el.addEventListener('click', e => {
+        const b = e.target.closest('[data-of], [data-of-h], [data-of-l]'); if (!b) return;
+        if (b.dataset.ofH) { OF.h = b.dataset.ofH; ofShow(); return; }
+        if (b.dataset.ofL) { store('missel-office-lang', b.dataset.ofL); ofShow(); return; }
+        const a = b.dataset.of;
+        if (a === 'close') ofClose();
+        else if (a === 'prev' || a === 'next') { const d = new Date(OF.d); d.setDate(d.getDate() + (a === 'next' ? 1 : -1)); OF.d = d; ofShow(); }
+      });
+      document.addEventListener('keydown', e => { if (!el.hidden && e.key === 'Escape') ofClose(); });
+    }
+    OF.d = new Date(); OF.h = hour || ofHourNow(); ofShow();
+    el.hidden = false; void el.offsetWidth; el.classList.add('open'); document.documentElement.classList.add('noscroll');
+    const t = el.querySelector('.of-hours [aria-pressed="true"]'); if (t && t.scrollIntoView) try { t.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {}
+  }
+  function ofClose() { const el = $('#office'); if (!el || el.hidden) return; el.classList.remove('open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll');
+    setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); }
+  window.ofOpen = ofOpen;
+  document.addEventListener('click', e => { const b = e.target.closest('[data-office-open]'); if (!b) return; e.preventDefault(); ofOpen(); });
   const JOUR = 'Ma journée de prière';
   const DAY_PLAN = [
     // « Avant la messe » : seulement si l'utilisateur a choisi sa messe habituelle (Mes lieux) ; en tête dans l'heure qui précède
@@ -3483,7 +3760,9 @@
         // Le chemin de croix garde en plus sa grande carte les jours où l'Église le recommande : le vendredi et pendant le Carême.
         const vcNow = vcSuggest();
         h += '<div class="libfeat"><button class="libfeat-jour" data-lib-cat="' + JOUR + '"><b>Ma journée de prière</b><span>Matin, journée, repas, soir et examen de conscience</span></button>' +
-          (vcNow ? '<button data-vc-open="1"><b>Chemin de croix<span class="nowtag">' + vcNow + '</span></b><span>Les 14 stations à l’écran</span></button>' : '') + '</div>';
+          (vcNow ? '<button data-vc-open="1"><b>Chemin de croix<span class="nowtag">' + vcNow + '</span></b><span>Les 14 stations à l’écran</span></button>' : '') +
+          '<button data-cf-open="1"' + (vcNow ? '' : ' class="wide"') + '><b>Se confesser</b><span>Examen de conscience et déroulement de la confession</span></button>' +
+          '<button data-office-open="1" class="wide"><b>Liturgie des heures</b><span>Le bréviaire du jour, en latin et en français : Laudes, Vêpres, Complies…</span></button></div>';
         // trois grands moments : pendant la messe, après la messe, chez soi (choix de Ludwig)
         const MOM = [['messe', 'Pendant la messe', 'Préparation, avant et après la communion, chapelet'], ['apres', 'Après la messe', 'Action de grâces'], ['maison', 'Chez soi et hors de la messe', 'Matin, soir, Vierge Marie, litanies…']];
         let ci = 0;
@@ -3713,7 +3992,7 @@
     { sect: 'messe', g: 'scroll', a: 'À vous : faites défiler le texte vers le bas.', act: 'scroll', t: 'Faites défiler', p: 'En descendant, les barres se cachent pour laisser toute la place au texte. Remontez un peu : elles reviennent. Chaque page garde l’endroit où vous en étiez.' },
     { sect: 'messe', sel: '#calBtn', g: 'tap', a: 'À vous : touchez le calendrier.', after: 'cal', t: 'Le calendrier', p: 'Choisissez un autre jour : toute l’application passe à cette date. « Retour à aujourd’hui » pour revenir. Vos jours de messe y sont entourés ; l’icône PDF à côté de « Voir la messe » crée le PDF du jour choisi.' },
     { sect: 'messe', sel: '#findBtn', g: 'tap', a: 'À vous : touchez la carte.', after: 'find', t: 'Trouver une messe', p: 'La carte des lieux de messe (touchez une église pour sa fiche et l’ajouter en favori), vos lieux favoris avec votre messe du dimanche et votre messe en semaine, et un rappel la veille au soir et le matin.' },
-    { sect: 'prieres', sel: ['main #view .libfeat [data-lib-cat]', 'main #view > :first-child'], g: 'tap', a: 'À vous : touchez « Ma journée de prière ».', t: 'Prières', p: 'Tout en haut, les bulles du chapelet et du chemin de croix (le chemin de croix est aussi proposé en grand le vendredi et pendant le Carême). Puis votre journée de prière (matin, repas, soir, examen de conscience) et les prières par moment.' },
+    { sect: 'prieres', sel: ['main #view .libfeat [data-lib-cat]', 'main #view > :first-child'], g: 'tap', a: 'À vous : touchez « Ma journée de prière ».', t: 'Prières', p: 'Tout en haut, les bulles du chapelet et du chemin de croix (le chemin de croix est aussi proposé en grand le vendredi et pendant le Carême). Puis votre journée de prière (matin, repas, soir, examen de conscience), le guide pour se confesser, la liturgie des heures (le bréviaire du jour, en latin et en français) et les prières par moment.' },
     { sect: 'prieres', list: true, sel: '#roBtn', g: 'tap', a: 'À vous : touchez le chapelet, en haut.', after: 'ro', t: 'Le chapelet', p: 'Les grains à l’écran : touchez-les pour avancer, ou faites-les tourner du doigt. Chaque mystère a son vitrail et sa méditation ; dans les options, choisissez le style du chapelet.' },
     { sect: 'chants', sel: 'main #view > :first-child', a: 'À vous : touchez « En ce moment » ou une catégorie.', t: 'Chants', p: 'Chants grégoriens et cantiques, avec partition et mélodie. Les bulles en haut affichent ou masquent les traductions et les partitions (en couleur : affichées ; transparentes : masquées). Vous pouvez aussi ajouter vos propres cantiques.' },
     { sel: '#gear', g: 'tap', a: 'À vous : touchez les réglages.', after: 'settings', t: 'Réglages', p: 'Latin, traduction ou les deux, thème clair ou sombre, style Verre ou Classique, votre fond d’écran, l’icône de l’application, l’économie d’énergie pour les téléphones anciens… Le guide de la messe et ce tutoriel s’y trouvent aussi, avec « Partager l’application » pour la faire connaître à vos amis et « Donner mon avis » sur l’App Store ou le Play Store.' },
@@ -3824,6 +4103,12 @@
     { id: '2026-12-03h', steps: [
       { t: 'Nouveautés', p: 'Le chemin de croix se prie aussi en latin du début à la fin, avec la prière préparatoire et la prière finale (bulle FR / LA en haut). Dans le chapelet, la croix reste à l’endroit : on monte de la croix vers la médaille, et les gros grains prennent la couleur du jour, en plus foncé.', ic: 'logo' },
       { sel: '#gear', g: 'tap', a: 'À vous : touchez les réglages.', after: 'settings', t: 'Partager et donner votre avis', p: 'Dans les réglages : « Partager l’application » pour la faire connaître à vos amis et à votre paroisse, et « Donner mon avis » sur l’App Store ou le Play Store. Merci !' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-03i', steps: [
+      { t: 'Nouveautés', p: 'Deux nouveautés dans la page Prières : un guide pour se confesser (examen de conscience, contrition, déroulement au confessionnal) et la liturgie des heures, le bréviaire du jour en latin et en français.', ic: 'logo' },
+      { sect: 'prieres', list: true, sel: ['.libfeat [data-cf-open]'], g: 'tap', a: 'À vous : touchez « Se confesser ».', t: 'Se confesser', p: 'Cinq étapes : se préparer, l’examen de conscience (cochez ce que vous avez à dire : ça reste dans votre téléphone et s’efface après la confession), la contrition, ce que l’on dit au confessionnal, et après.' },
+      { sect: 'prieres', list: true, sel: ['.libfeat [data-office-open]'], g: 'tap', a: 'À vous : touchez « Liturgie des heures ».', t: 'Liturgie des heures', p: 'Matines, Laudes, Prime, Tierce, Sexte, None, Vêpres et Complies du jour, selon le Bréviaire romain de 1962. L’heure qui correspond au moment s’ouvre d’elle-même ; choisissez latin, français ou les deux.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
