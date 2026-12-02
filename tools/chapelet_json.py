@@ -25,7 +25,7 @@ SETS = {
    m('La Pentecôte', 'l’amour de Dieu et les dons du Saint-Esprit', 'Ac 2, 1-13', 'Descénsus Spíritus Sancti', 'L’Esprit Saint descend en langues de feu sur Marie et les Apôtres réunis au Cénacle.'),
    m('L’Assomption de la Vierge Marie', 'la grâce d’une bonne mort', 'Ap 12, 1', 'Assúmptio B. M. V.', 'Au terme de sa vie terrestre, Marie est élevée au ciel avec son âme et son corps.'),
    m('Le Couronnement de la Vierge Marie au ciel', 'la persévérance finale et la confiance en Marie', 'Ap 12, 1', 'Coronátio B. M. V.', 'Marie est couronnée Reine du ciel et de la terre ; elle intercède pour ses enfants.')]},
- 'lumineux': {'t': 'Mystères lumineux', 'la': 'Mysteria luminosa', 'opt': True, 'my': [
+ 'lumineux': {'t': 'Mystères lumineux', 'la': 'Mysteria luminosa', 'my': [
    m('Le Baptême de Jésus au Jourdain', 'la fidélité aux promesses du baptême', 'Mt 3, 13-17', 'Baptísmus in Jordáne', 'Jésus est baptisé par Jean ; le Père déclare : « Celui-ci est mon Fils bien-aimé. »'),
    m('Les Noces de Cana', 'la confiance en Marie', 'Jn 2, 1-12', 'Núptiæ in Cana', 'À la demande de sa Mère, Jésus change l’eau en vin : « Faites tout ce qu’il vous dira. »'),
    m('L’Annonce du Royaume de Dieu', 'la conversion', 'Mc 1, 14-15', 'Prædicátio Regni Dei', 'Jésus proclame : « Le Royaume de Dieu est proche ; convertissez-vous et croyez à l’Évangile. »'),
@@ -33,6 +33,7 @@ SETS = {
    m('L’Institution de l’Eucharistie', 'l’adoration et l’amour de l’Eucharistie', 'Lc 22, 14-20', 'Institútio Eucharístiæ', 'Au soir de la Cène, Jésus se donne en nourriture : « Ceci est mon Corps, livré pour vous. »')]},
 }
 SIGNE = ('Au nom du Père, et du Fils, et du Saint-Esprit. Ainsi soit-il.', 'In nómine Patris, et Fílii, et Spíritus Sancti. Amen.')
+SETS = {k: SETS[k] for k in ('joyeux', 'lumineux', 'douloureux', 'glorieux')}
 out = {
   'pr': {'signe': SIGNE, 'credo': (L.CREDO_FR, L.CREDO_LA), 'pater': (L.PATER_FR, L.PATER_LA), 'ave': (L.AVE_FR, L.AVE_LA),
          'gloria': (L.GLORIA_FR, L.GLORIA_LA), 'fatima': (L.FATIMA_FR, L.FATIMA_LA), 'salve': (L.SALVE_FR, L.SALVE_LA),

@@ -1034,7 +1034,7 @@ body.classic .iconpick img { border-radius: 18%; box-shadow: none; border: 1px s
 .libfeat button { display: grid; gap: 4px; text-align: left; padding: 14px 14px 13px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--acc) 45%, var(--line)); background: color-mix(in srgb, var(--acc) 12%, var(--sheet)); color: var(--ink); cursor: pointer; font: inherit; }
 .libfeat b { font-family: var(--caps); font-size: 16px; letter-spacing: .03em; color: var(--acc); display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
 .libfeat span:not(.nowtag) { font-size: 14px; line-height: 1.3; color: var(--ink-soft); }
-@media (max-width: 380px) { .libfeat { grid-template-columns: 1fr; } }
+
 body:not(.classic) .libfeat button { background: color-mix(in srgb, var(--acc) 14%, var(--glass)); border-color: var(--glass-edge); box-shadow: inset 0 1px 0 var(--glass-hi); -webkit-backdrop-filter: blur(12px) saturate(1.5); backdrop-filter: blur(12px) saturate(1.5); }
 body.classic .libfeat button { border-radius: 10px; }
 .libday { margin-bottom: 14px; }
@@ -1070,7 +1070,7 @@ body.classic .vc .vc-nav .btn { border-radius: 10px; }
 .lit .prl .lit-i { color: var(--ink-soft); }
 
 /* ---------- chapelet interactif (plein écran) ---------- */
-.libfeat .libfeat-ro { grid-column: 1 / -1; }
+.libfeat .libfeat-jour { grid-column: 1 / -1; }
 .ro-go { width: 100%; margin: 0 0 12px; min-height: 46px; border-radius: 999px; font-family: var(--caps); letter-spacing: .03em; }
 body.classic .ro-go { border-radius: 10px; }
 .rosary { position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; background: var(--paper); color: var(--ink); padding: max(10px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; }
@@ -1201,6 +1201,35 @@ body.eco .ro-rot { transition: none; }
   .vx .vx-stabat p { font-size: 18px; }
 }
 @media (min-width: 760px) and (min-height: 700px) { .ro-pr { font-size: 22px; } .ro-t { font-size: 27px; } .ro-note { font-size: 17px; } .ro-myst p { font-size: 21px; } .vx .vx-ador p, .vx .vx-stabat p { font-size: 19px; } }
+
+/* ---------- ouverture animée depuis la bulle touchée ---------- */
+.open-grow { animation: openGrow .42s cubic-bezier(.2,.8,.25,1) both; }
+.open-back { animation: openBack .3s cubic-bezier(.2,.8,.25,1) both; }
+@keyframes openGrow { from { clip-path: circle(0 at var(--ox, 50%) var(--oy, 0)); opacity: .5; } to { clip-path: circle(160% at var(--ox, 50%) var(--oy, 0)); opacity: 1; } }
+@keyframes openBack { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .open-grow, .open-back { animation: none; } }
+body.eco .open-grow, body.eco .open-back { animation: none; }
+/* ---------- chapelet : perles selon le style choisi (couleur du jour par défaut), vitrail du mystère en fond ---------- */
+.rosary { --bead-hi: #ffffff; --bead: #efe6cf; --bead-lo: #b9a675; }
+.ro-b:not(.medal):not(.cross):not(.vx-hill), .vx .vx-st .ro-b { fill: url(#roBead); stroke: var(--bead-lo); opacity: .6; }
+.ro-b.done:not(.medal):not(.cross), .vx .vx-st.done .ro-b { opacity: 1; fill: url(#roBead); stroke: var(--bead-lo); }
+.ro-b.on:not(.medal):not(.cross), .vx .vx-st.on .ro-b { opacity: 1; fill: url(#roBead); stroke: #f3d36b; stroke-width: 3.5; filter: drop-shadow(0 0 8px #f3d36b); }
+.vx .vx-st.done .vx-cr, .vx .vx-st .vx-cr { fill: color-mix(in srgb, #2b2118 75%, transparent); }
+.ro-bg { position: absolute; left: 50%; top: 50%; height: 88%; max-width: 92%; transform: translate(-50%, -50%); opacity: .38; pointer-events: none; z-index: 0; object-fit: contain; }
+.ro-stage .ro-svg { position: relative; z-index: 1; }
+.ro-stage .ro-ctr { z-index: 2; }
+@media (orientation: portrait) and (max-width: 699px), (max-height: 480px) and (max-width: 559px) {
+  .ro-bg { top: 0; transform: translateX(-50%); height: 62%; opacity: .5; }
+  .ro-stage .ro-b:not(.on):not(.medal):not(.cross), .ro-stage .vx-st:not(.on) { opacity: .4; }
+}
+.rosary.ro-night .ro-bg { opacity: .14; filter: saturate(.4); }
+.ro-skins-t { font-family: var(--caps); font-size: 14px; letter-spacing: .04em; color: var(--ink-soft); margin: 14px 0 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+.ro-skins { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 10px 6px; }
+.ro-skin { display: grid; justify-items: center; gap: 5px; border: 0; background: transparent; color: var(--ink); cursor: pointer; font: inherit; padding: 2px; }
+.ro-skin i { width: 34px; height: 34px; border-radius: 50%; box-shadow: inset 0 -2px 4px rgba(0,0,0,.25), 0 2px 5px rgba(0,0,0,.2); outline: 2px solid transparent; outline-offset: 3px; }
+.ro-skin span { font-size: 12.5px; line-height: 1.15; text-align: center; color: var(--ink-soft); }
+.ro-skin[aria-pressed="true"] i { outline-color: var(--acc); }
+.ro-skin[aria-pressed="true"] span { color: var(--acc); font-weight: 700; }
 </style>
 
 <div id="bgfix" aria-hidden="true"></div>

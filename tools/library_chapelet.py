@@ -21,10 +21,10 @@ ORAISON_LA = 'Orémus. Deus, cujus Unigénitus per vitam, mortem et resurrectió
 GUIDE_FR = [
  'Le chapelet est la prière à la Vierge Marie la plus aimée des catholiques. On récite des prières simples tout en méditant les grands moments de la vie de Jésus et de Marie : les mystères. Un chapelet compte cinq dizaines ; trois chapelets (quinze mystères) forment le Rosaire.',
  '!!Quels mystères aujourd’hui ?',
- 'Lundi et jeudi : les mystères joyeux.',
+ 'Lundi et samedi : les mystères joyeux.',
+ 'Jeudi : les mystères lumineux.',
  'Mardi et vendredi : les mystères douloureux.',
- 'Mercredi, samedi et dimanche : les mystères glorieux.',
- '!Selon l’usage traditionnel, on prend aussi les mystères joyeux les dimanches de l’Avent et les mystères douloureux les dimanches de Carême.',
+ 'Mercredi et dimanche : les mystères glorieux.',
  '!!1. Sur la croix',
  '!Faire le signe de croix, puis réciter le Credo.',
  'Au nom du Père, et du Fils, et du Saint-Esprit. Ainsi soit-il.',
@@ -80,22 +80,28 @@ JOY = mysteres(['l’Annonciation', 'la Visitation', 'la Nativité', 'la Présen
                ['l’humilité', 'la charité envers le prochain', 'l’esprit de pauvreté', 'l’obéissance et la pureté', 'la recherche de Dieu en toutes choses'],
                ['Lc 1, 26-38', 'Lc 1, 39-56', 'Lc 2, 1-20', 'Lc 2, 22-40', 'Lc 2, 41-52'],
                ['Annuntiátio', 'Visitátio', 'Natívitas Dómini', 'Præsentátio in Templo', 'Invéntio in Templo'],
-               'On les médite le lundi et le jeudi (et les dimanches de l’Avent).')
+               'On les médite le lundi et le samedi.')
 SOR = mysteres(['l’Agonie de Jésus au jardin des Oliviers', 'la Flagellation', 'le Couronnement d’épines', 'le Portement de la Croix', 'le Crucifiement et la mort de Jésus'],
                ['la contrition de nos péchés', 'la mortification', 'l’humilité et le courage', 'la patience dans les épreuves', 'l’amour de Dieu et le salut des âmes'],
                ['Mt 26, 36-46', 'Jn 19, 1', 'Mt 27, 27-31', 'Jn 19, 16-17', 'Lc 23, 33-46'],
                ['Agonía in horto', 'Flagellátio', 'Coronátio spinis', 'Bajulátio Crucis', 'Crucifíxio et mors Dómini'],
-               'On les médite le mardi et le vendredi (et les dimanches de Carême).')
+               'On les médite le mardi et le vendredi.')
 GLO = mysteres(['la Résurrection', 'l’Ascension', 'la Pentecôte', 'l’Assomption de la Vierge Marie', 'le Couronnement de la Vierge Marie au ciel'],
                ['la foi', 'l’espérance et le désir du ciel', 'l’amour de Dieu et les dons du Saint-Esprit', 'la grâce d’une bonne mort', 'la persévérance finale et la confiance en Marie'],
                ['Mt 28, 1-10', 'Ac 1, 6-11', 'Ac 2, 1-13', 'Ap 12, 1', 'Ap 12, 1'],
                ['Resurréctio', 'Ascénsio', 'Descénsus Spíritus Sancti', 'Assúmptio B. M. V.', 'Coronátio B. M. V.'],
-               'On les médite le mercredi, le samedi et le dimanche.')
+               'On les médite le mercredi et le dimanche.')
 
+LUM = mysteres(['le Baptême de Jésus au Jourdain', 'les Noces de Cana', 'l’Annonce du Royaume de Dieu', 'la Transfiguration', 'l’Institution de l’Eucharistie'],
+               ['la fidélité aux promesses du baptême', 'la confiance en Marie', 'la conversion', 'le désir de la sainteté', 'l’adoration et l’amour de l’Eucharistie'],
+               ['Mt 3, 13-17', 'Jn 2, 1-12', 'Mc 1, 14-15', 'Lc 9, 28-36', 'Lc 22, 14-20'],
+               ['Baptísmus in Jordáne', 'Núptiæ in Cana', 'Prædicátio Regni Dei', 'Transfigurátio', 'Institútio Eucharístiæ'],
+               'On les médite le jeudi (saint Jean-Paul II, 2002).')
 CHAPELET = {'sec': 'Le chapelet', 'items': [
   {'key': 'chapelet', 't': {'fr': 'Comment prier le chapelet'}, 'la_t': 'Rosarium', 'fr': GUIDE_FR, 'la': GUIDE_LA},
-  {'key': 'myst-joyeux', 't': {'fr': 'Les mystères joyeux'}, 'la_t': 'Mysteria gaudiosa', 'fr': JOY[0], 'la': JOY[1], 'days': [1, 4]},
+  {'key': 'myst-joyeux', 't': {'fr': 'Les mystères joyeux'}, 'la_t': 'Mysteria gaudiosa', 'fr': JOY[0], 'la': JOY[1], 'days': [1, 6]},
+  {'key': 'myst-lumineux', 't': {'fr': 'Les mystères lumineux'}, 'la_t': 'Mysteria luminosa', 'fr': LUM[0], 'la': LUM[1], 'days': [4]},
   {'key': 'myst-douloureux', 't': {'fr': 'Les mystères douloureux'}, 'la_t': 'Mysteria dolorosa', 'fr': SOR[0], 'la': SOR[1], 'days': [2, 5]},
-  {'key': 'myst-glorieux', 't': {'fr': 'Les mystères glorieux'}, 'la_t': 'Mysteria gloriosa', 'fr': GLO[0], 'la': GLO[1], 'days': [0, 3, 6]},
+  {'key': 'myst-glorieux', 't': {'fr': 'Les mystères glorieux'}, 'la_t': 'Mysteria gloriosa', 'fr': GLO[0], 'la': GLO[1], 'days': [0, 3]},
   {'key': 'fatima', 't': {'fr': 'Prière de Fatima (« Ô mon Jésus »)'}, 'la_t': 'Oratio Fatimæ', 'fr': ['!À dire après le Gloire au Père de chaque dizaine. Notre-Dame l’a enseignée aux enfants de Fatima le 13 juillet 1917.', FATIMA_FR], 'la': [FATIMA_LA]},
 ]}
