@@ -2438,8 +2438,8 @@
     h += '<section class="part"><p class="hm-k">Ma prochaine messe</p>' + (nm
       ? '<p class="hm-t">' + esc(cap(FR_DAY.format(nm.when))) + ' à ' + nm.x.t.replace(':', ' h ') + '</p><p class="hm-s">' + esc(nm.x.n) + ' · ' + esc(nm.x.a) + '</p><div class="hm-row">' + mapLinks(nm.x.a) + '<button data-lieu-rem="' + nm.i + '"><svg class="bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/></svg> Notifications</button></div>'
       : '<p class="hm-s">Indiquez l’église et l’heure de votre messe habituelle pour la retrouver ici et recevoir un rappel.</p><div class="hm-row"><button data-home="lieux">Choisir ma messe</button></div>') + '</section>';
-    { const mo = { matin: 'Le matin', jour: 'Au fil de la journée', repas: 'Les repas', soir: 'Le soir' }[dayMoment()];
-      h += '<section class="part"><p class="hm-k">Ma journée de prière</p><p class="hm-s">Maintenant : ' + mo.toLowerCase() + '</p><div class="hm-row"><button data-home-jour="1">Prières ' + (dayMoment() === 'repas' ? 'des repas' : 'du moment') + '</button>' + (dayMoment() === 'soir' ? '<button data-home-open="prieres|examen">Examen de conscience</button>' : '') + '</div></section>'; }
+    { const mo = { messe: 'Avant la messe', matin: 'Le matin', jour: 'Au fil de la journée', repas: 'Les repas', soir: 'Le soir' }[dayMoment()];
+      h += '<section class="part"><p class="hm-k">Ma journée de prière</p><p class="hm-s">Maintenant : ' + mo.toLowerCase() + '</p><div class="hm-row"><button data-home-jour="1">Prières ' + (dayMoment() === 'repas' ? 'des repas' : dayMoment() === 'messe' ? 'avant la messe' : 'du moment') + '</button>' + (dayMoment() === 'soir' ? '<button data-home-open="prieres|examen">Examen de conscience</button>' : '') + '</div></section>'; }
     { const vc = vcToday(); if (vc) h += '<section class="part hm-vc"><p class="hm-k">Le chemin de croix · ' + vc + '</p><p class="hm-s">' +
       (vc === 'Vendredi saint' ? 'Aujourd’hui, jour de la mort du Seigneur, on fait le chemin de croix, en union avec sa Passion.' : 'Chaque vendredi de Carême, on suit Jésus sur le chemin du Calvaire, station par station.') +
       '</p><div class="hm-row"><button data-home-vc="1">Prier le chemin de croix</button></div></section>'; }
@@ -3017,13 +3017,19 @@
   });
   const JOUR = 'Ma journée de prière';
   const DAY_PLAN = [
+    // « Avant la messe » : seulement si l'utilisateur a choisi sa messe habituelle (Mes lieux) ; en tête dans l'heure qui précède
+    ['messe', 'Avant la messe', '', [['actiones', 'En arrivant à l’église'], ['intention', 'Offrir la messe à une intention'], ['marie-messe', ''], ['joseph-messe', ''], ['thomasante', 'Si vous allez communier'], ['nonsum', 'Juste avant la communion']]],
     ['matin', 'Le matin', 'Au lever', [['signe', 'En se levant'], ['matin', ''], ['offrande', 'Offrir sa journée à Dieu'], ['pater', ''], ['ave', ''], ['credo', ''], ['foi', 'Actes de foi, d’espérance et de charité'], ['angele', 'À son ange gardien']]],
     ['jour', 'Au fil de la journée', 'Angélus à 6 h, à midi et à 18 h ; chapelet', [['angelus', 'À 6 h, à midi et à 18 h (Reine du ciel au temps pascal)'], ['travail', 'Avant le travail ou les études'], ['chapelet', 'Le chapelet, si possible chaque jour'], ['jesus-priere', 'À répéter dans la journée'], ['misericorde-15h', 'À 15 h, l’heure de la mort du Christ']]],
     ['repas', 'Les repas', 'Avant et après', [['benedicite', 'Avant le repas'], ['graces', 'Après le repas']]],
     ['soir', 'Le soir', 'Avant de dormir', [['examen', 'D’abord, quelques minutes'], ['contrition', 'Demander pardon'], ['soir', ''], ['subtuum', 'Se confier à la Vierge Marie'], ['nunc-dimittis', ''], ['visita', 'Au moment de s’endormir']]],
   ];
   // moment de la journée selon l'heure : matin jusqu'à 10 h, repas vers midi et vers 19 h 30, soir après 20 h 30
+  // messe habituelle dans moins d'une heure (heure choisie par l'utilisateur dans « Mes lieux »)
+  function massSoon(now = new Date()) { const nm = nextMine(); return nm && nm.when - now <= 3600000 ? nm : null; }
+  const massSub = () => { const nm = nextMine(); return nm ? 'Ma messe : ' + JOURS[nm.x.d] + ' à ' + nm.x.t.replace(':', ' h ') + ' · ' + nm.x.n : ''; };
   function dayMoment(d = new Date()) {
+    if (massSoon(d)) return 'messe';
     const m = d.getHours() * 60 + d.getMinutes();
     if (m < 600) return 'matin'; if (m >= 690 && m < 810) return 'repas'; if (m >= 1140 && m < 1230) return 'repas'; if (m >= 1230 || m < 240) return 'soir'; return 'jour';
   }
@@ -3102,7 +3108,7 @@
       h = '<button class="libback" data-lib-cat="">‹ Toutes les prières</button><h2 class="libgrp">' + JOUR + '</h2>' +
         '<p class="libnote">Les prières que fait chaque jour un catholique. Le moment de la journée est signalé.</p>' +
         // le moment présent en premier, puis les autres dans l'ordre de la journée
-        DAY_PLAN.slice().sort((a, b) => (b[0] === dayMoment()) - (a[0] === dayMoment())).map(([id, t, sub, keys]) => { const list = keys.map(([k, hint]) => { const x = by(k); return x ? Object.assign({}, x, { sub: hint || x.sub }) : null; }).filter(Boolean);
+        DAY_PLAN.filter(p => p[0] !== 'messe' || nextMine()).map(p => p[0] === 'messe' ? [p[0], p[1], massSub(), p[3]] : p).sort((a, b) => (b[0] === dayMoment()) - (a[0] === dayMoment())).map(([id, t, sub, keys]) => { const list = keys.map(([k, hint]) => { const x = by(k); return x ? Object.assign({}, x, { sub: hint || x.sub }) : null; }).filter(Boolean);
           return '<section class="libday' + (id === dayMoment() ? ' now' : '') + '"><h3 class="libgrp libday-h">' + t + (id === dayMoment() ? '<span class="nowtag">Maintenant</span>' : '') + '<small>' + sub + '</small></h3>' + rows(list) + '</section>'; }).join('');
     } else if (cat) {
       const list = items.filter(x => x.grp === cat);
@@ -3395,6 +3401,11 @@
     { id: '2026-12-02d', steps: [
       { t: 'Nouveautés', p: 'Sur la page Aujourd’hui : ce que l’Église demande ce jour-là (messe du dimanche, fêtes d’obligation, abstinence, jeûne), et le chemin de croix les vendredis de Carême.', ic: 'logo' },
       { sel: '.tabs button[data-sect="accueil"]', g: 'tap', a: 'À vous : touchez « Aujourd’hui ».', t: 'Mon guide de prière', p: 'Un programme du jour composé selon vos souhaits et vos moments de prière. Vous pouvez le modifier dans les réglages.' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-02e', steps: [
+      { t: 'Nouveauté : avant la messe', p: 'Si vous avez choisi votre messe habituelle (Trouver une messe › Mes lieux de messe), les prières pour se préparer à la messe passent en tête dans l’heure qui précède : à la Vierge Marie et à saint Joseph, offrir la messe à une intention, avant la communion.', ic: 'logo' },
+      { sel: '.tabs button[data-sect="prieres"]', g: 'tap', a: 'À vous : touchez « Prières ».', t: 'Ma journée de prière', p: 'Le moment « Avant la messe » y apparaît, avec le jour et l’heure de votre messe.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
