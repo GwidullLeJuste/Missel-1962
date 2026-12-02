@@ -1932,6 +1932,7 @@
     S.mode = m === 'texte' ? 'texte' : 'chant';
     store('missel-mode', S.mode);
     document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === S.mode)));
+    { const sb = $('#chScBtn'); if (sb) { sb.setAttribute('aria-pressed', String(S.mode === 'chant')); sb.setAttribute('aria-label', S.mode === 'chant' ? 'Masquer les partitions' : 'Afficher les partitions'); } }
     if (rerender && S.ctx) { const y = window.scrollY; showView(); window.scrollTo(0, Math.min(y, document.body.scrollHeight)); }
   }
   function setLang(l, rerender) {
@@ -2163,6 +2164,7 @@
     const ms = store('missel-mtr') !== '0', pr = store('missel-prtr') === '1', ch = store('missel-chtr') !== '0';
     document.body.classList.toggle('no-mtr', !ms); document.body.classList.toggle('pr-la', pr); document.body.classList.toggle('ch-tr', ch);
     const a = $('#optMsTr'), b = $('#optPrTr'), c = $('#optChTr'); if (a) a.checked = ms; if (b) b.checked = pr; if (c) c.checked = ch;
+    const tb = $('#chTrBtn'); if (tb) { tb.setAttribute('aria-pressed', String(ch)); tb.setAttribute('aria-label', ch ? 'Masquer les traductions' : 'Afficher les traductions'); }
   }
   // ancien réglage : on garde le choix « latin des prières » s'il existait
   if (store('missel-prtr') == null && store('missel-prla') === '1') store('missel-prtr', '1');
@@ -2170,6 +2172,10 @@
     const k = { optMsTr: 'missel-mtr', optPrTr: 'missel-prtr', optChTr: 'missel-chtr' }[e.target.id];
     if (k) { store(k, e.target.checked ? '1' : '0'); applyTr(); }
   });
+  // bulle « traductions » en haut de la page Chants : même réglage que « Prières et chants : afficher la traduction » des chants
+  { const tb = $('#chTrBtn'); if (tb) tb.onclick = () => { store('missel-chtr', store('missel-chtr') !== '0' ? '0' : '1'); applyTr(); }; }
+  // bulle « partitions » en haut de la page Chants : même réglage que Partitions / Texte seul
+  { const sb = $('#chScBtn'); if (sb) sb.onclick = () => setMode(S.mode === 'chant' ? 'texte' : 'chant', true); }
   function setStyle(v) {
     v = v === 'classic' ? 'classic' : 'glass';
     store('missel-style', v);
@@ -3603,11 +3609,11 @@
     { sect: 'messe', sel: ['#ddBtn', '.tocside'], g: 'tap', a: 'À vous : touchez ce menu.', after: 'dd', t: 'Aller à une partie', p: 'Ce menu mène directement à l’Introït, au Kyrie, à l’Évangile… La recherche trouve un mot dans la messe.' },
     { sect: 'messe', sel: 'main #view .play', g: 'tap', a: 'À vous : touchez « Jouer la partition ».', after: 'play', needScore: true, t: 'Écouter le chant', p: '« Jouer la partition » fait entendre la mélodie, note par note, pour apprendre le chant.' },
     { sect: 'messe', g: 'scroll', a: 'À vous : faites défiler le texte vers le bas.', act: 'scroll', t: 'Faites défiler', p: 'En descendant, les barres se cachent pour laisser toute la place au texte. Remontez un peu : elles reviennent. Chaque page garde l’endroit où vous en étiez.' },
-    { sel: '#calBtn', g: 'tap', a: 'À vous : touchez le calendrier.', after: 'cal', t: 'Le calendrier', p: 'Choisissez un autre jour : toute l’application passe à cette date. « Retour à aujourd’hui » pour revenir. Vos jours de messe y sont entourés ; l’icône PDF à côté de « Voir la messe » crée le PDF du jour choisi.' },
-    { sel: '#findBtn', g: 'tap', a: 'À vous : touchez la carte.', after: 'find', t: 'Trouver une messe', p: 'La carte des lieux de messe (touchez une église pour sa fiche et l’ajouter en favori), vos lieux favoris avec votre messe du dimanche et votre messe en semaine, et un rappel la veille au soir et le matin.' },
+    { sect: 'messe', sel: '#calBtn', g: 'tap', a: 'À vous : touchez le calendrier.', after: 'cal', t: 'Le calendrier', p: 'Choisissez un autre jour : toute l’application passe à cette date. « Retour à aujourd’hui » pour revenir. Vos jours de messe y sont entourés ; l’icône PDF à côté de « Voir la messe » crée le PDF du jour choisi.' },
+    { sect: 'messe', sel: '#findBtn', g: 'tap', a: 'À vous : touchez la carte.', after: 'find', t: 'Trouver une messe', p: 'La carte des lieux de messe (touchez une église pour sa fiche et l’ajouter en favori), vos lieux favoris avec votre messe du dimanche et votre messe en semaine, et un rappel la veille au soir et le matin.' },
     { sect: 'prieres', sel: ['main #view .libfeat [data-lib-cat]', 'main #view > :first-child'], g: 'tap', a: 'À vous : touchez « Ma journée de prière ».', t: 'Prières', p: 'En haut : votre journée de prière (matin, repas, soir, examen de conscience) et le chemin de croix. En dessous : les prières par moment.' },
     { sect: 'prieres', list: true, sel: '.libfeat [data-ro-open]', g: 'tap', a: 'À vous : touchez « Chapelet ».', after: 'ro', t: 'Le chapelet', p: 'Les grains à l’écran : touchez-les pour avancer, ou faites-les tourner du doigt. Chaque mystère a son vitrail et sa méditation ; dans les options, choisissez le style du chapelet.' },
-    { sect: 'chants', sel: 'main #view > :first-child', a: 'À vous : touchez « En ce moment » ou une catégorie.', t: 'Chants', p: 'Chants grégoriens et cantiques, avec partition et mélodie. Vous pouvez aussi ajouter vos propres cantiques.' },
+    { sect: 'chants', sel: 'main #view > :first-child', a: 'À vous : touchez « En ce moment » ou une catégorie.', t: 'Chants', p: 'Chants grégoriens et cantiques, avec partition et mélodie. Les bulles en haut affichent ou masquent les traductions et les partitions (en couleur : affichées ; transparentes : masquées). Vous pouvez aussi ajouter vos propres cantiques.' },
     { sel: '#gear', g: 'tap', a: 'À vous : touchez les réglages.', after: 'settings', t: 'Réglages', p: 'Latin, traduction ou les deux, thème clair ou sombre, style Verre ou Classique, votre fond d’écran, l’icône de l’application, l’économie d’énergie pour les téléphones anciens… Le guide de la messe et ce tutoriel s’y trouvent aussi.' },
     { sect: 'accueil', t: 'Vous êtes prêt', p: 'Bonne prière ! Cette visite reste disponible dans les réglages.', ic: 'ok', last: true },
   ];
@@ -3680,17 +3686,17 @@
     ] },
     { id: '2026-12-03a', steps: [
       { t: 'Nouveautés : trouver une messe', p: 'Touchez une église sur la carte ou dans la liste : sa fiche s’ouvre avec ses messes (grand-messe ou messe basse, célébrant), « Ajouter en favori », puis Plans, Google Maps ou Waze.', ic: 'logo' },
-      { sel: '#findBtn', g: 'tap', a: 'À vous : touchez la carte.', after: 'find', t: 'Mes lieux favoris', p: 'Tout en bas, ★ Mes messes favorites : choisissez votre grand-messe et votre messe basse ; elles s’affichent sur la page Aujourd’hui avec leurs horaires. Vous pouvez aussi n’afficher qu’un institut, chercher une ville ou le nom d’une église, et proposer une messe.' },
+      { sect: 'messe', sel: '#findBtn', g: 'tap', a: 'À vous : touchez la carte.', after: 'find', t: 'Mes lieux favoris', p: 'Tout en bas, ★ Mes messes favorites : choisissez votre grand-messe et votre messe basse ; elles s’affichent sur la page Aujourd’hui avec leurs horaires. Vous pouvez aussi n’afficher qu’un institut, chercher une ville ou le nom d’une église, et proposer une messe.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-03b', steps: [
       { t: 'Nouveauté : mes messes favorites', p: 'Dans « Trouver une messe », vos messes favorites sont maintenant toujours visibles, tout en bas de l’écran.', ic: 'logo' },
-      { sel: '#findBtn', g: 'tap', a: 'À vous : touchez la carte.', after: 'find', t: 'Grand-messe et messe basse', p: 'Touchez une messe favorite en bas pour en faire votre grand-messe ou votre messe basse : elle s’affiche alors sur la page Aujourd’hui.' },
+      { sect: 'messe', sel: '#findBtn', g: 'tap', a: 'À vous : touchez la carte.', after: 'find', t: 'Grand-messe et messe basse', p: 'Touchez une messe favorite en bas pour en faire votre grand-messe ou votre messe basse : elle s’affiche alors sur la page Aujourd’hui.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-03c', steps: [
       { t: 'Nouveautés', p: 'Une nouvelle carte, plus douce, en clair et en sombre, avec un bouton pour la voir en plein écran. Et vos messes basses deviennent un agenda : cochez les jours et les heures où vous y allez (par exemple lundi et mardi à 10 h).', ic: 'logo' },
-      { sel: '#findBtn', g: 'tap', a: 'À vous : touchez la carte.', after: 'find', t: 'Mes messes basses', p: 'Touchez une messe favorite en bas, puis cochez vos jours de messe basse : ils s’affichent sur la page Aujourd’hui.' },
+      { sect: 'messe', sel: '#findBtn', g: 'tap', a: 'À vous : touchez la carte.', after: 'find', t: 'Mes messes basses', p: 'Touchez une messe favorite en bas, puis cochez vos jours de messe basse : ils s’affichent sur la page Aujourd’hui.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-03d', steps: [
@@ -3701,6 +3707,11 @@
     { id: '2026-12-03e', steps: [
       { t: 'Nouveautés', p: 'Sur la page Aujourd’hui, une petite icône à côté de « Voir la messe du jour » crée le PDF de la messe du jour : téléchargez-le, partagez-le ou imprimez-le.', ic: 'logo' },
       { sect: 'accueil', sel: ['main #view #hmPdf', 'main #view .today-card'], g: 'tap', a: 'À vous : touchez l’icône PDF.', t: 'PDF de la messe', p: 'Touchez l’icône : le PDF de la messe du jour se prépare, puis choisissez Télécharger, Partager ou Imprimer.' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-03f', steps: [
+      { t: 'Nouveautés', p: 'La barre du haut change selon la page : la carte des messes et le calendrier sont dans Messe ; le chapelet et le chemin de croix dans Prières ; dans Chants, deux bulles pour afficher ou masquer les traductions et les partitions (en couleur : affichées ; transparentes : masquées).', ic: 'logo' },
+      { sect: 'prieres', sel: '#roBtn', g: 'tap', a: 'À vous : touchez le chapelet.', after: 'ro', t: 'Chapelet et chemin de croix', p: 'En haut de la page Prières : le chapelet (les grains) et le chemin de croix (la croix), toujours à portée de main.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
