@@ -1213,9 +1213,8 @@ body.eco .ro-rot { transition: none; }
 @media (min-width: 760px) and (min-height: 700px) { .ro-pr { font-size: 22px; } .ro-t { font-size: 27px; } .ro-note { font-size: 17px; } .ro-myst p { font-size: 21px; } .vx .vx-ador p, .vx .vx-stabat p { font-size: 19px; } }
 
 /* ---------- ouverture animée depuis la bulle touchée ---------- */
-.open-grow { animation: openGrow .42s cubic-bezier(.2,.8,.25,1) both; }
-.open-back { animation: openBack .3s cubic-bezier(.2,.8,.25,1) both; }
-@keyframes openGrow { from { clip-path: circle(0 at var(--ox, 50%) var(--oy, 0)); opacity: .5; } to { clip-path: circle(160% at var(--ox, 50%) var(--oy, 0)); opacity: 1; } }
+.open-back { animation: openBack .38s cubic-bezier(.32,.72,0,1) both; }
+@keyframes openGrow { from { transform: scale(.12); opacity: 0; } 35% { opacity: 1; } to { transform: none; opacity: 1; } }
 @keyframes openBack { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .open-grow, .open-back { animation: none; } }
 body.eco .open-grow, body.eco .open-back { animation: none; }
@@ -1280,11 +1279,7 @@ body.eco .open-grow, body.eco .open-back { animation: none; }
 body.eco .ro-intro.in, body.eco .ro-intro.in * { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .ro-intro.in, .ro-intro.in * { animation: none !important; } }
 
-/* ---------- bulle qui s'ouvre en grand sur la page qu'elle annonce ---------- */
-.bubble-open { position: fixed; z-index: 90; pointer-events: none; box-shadow: 0 10px 40px rgba(0,0,0,.18);
-  transition: left .34s cubic-bezier(.2,.8,.25,1), top .34s cubic-bezier(.2,.8,.25,1), width .34s cubic-bezier(.2,.8,.25,1), height .34s cubic-bezier(.2,.8,.25,1), border-radius .34s, background-color .34s, opacity .3s ease; }
-.bubble-open.grow { left: 0 !important; top: 0 !important; width: 100vw !important; height: 100vh !important; height: 100dvh !important; border-radius: 0 !important; background: var(--paper) !important; }
-.bubble-open.fade { opacity: 0; }
+
 </style>
 </head>
 <body>
@@ -1651,9 +1646,9 @@ body.eco .ro-intro.in, body.eco .ro-intro.in * { animation: none !important; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=1adc15ce25"></script>
-<script src="./calendar.js?v=1adc15ce25"></script>
-<script src="./app.js?v=1adc15ce25"></script>
+<script src="./exsurge.min.js?v=8bc6aad334"></script>
+<script src="./calendar.js?v=8bc6aad334"></script>
+<script src="./app.js?v=8bc6aad334"></script>
 
 <script>
 if ('serviceWorker' in navigator) {

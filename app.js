@@ -2942,25 +2942,30 @@
   // ouverture animée depuis la bulle touchée (catégories, prières, chants, chapelet, chemin de croix)
   let OPEN_AT = null;
   document.addEventListener('pointerdown', e => { const b = e.target.closest('.libcat, .librow, .libfeat button, .libnow button, .hm-row button, [data-ro-open], [data-vc-open], .libback'); OPEN_AT = b ? { r: b.getBoundingClientRect(), back: b.classList.contains('libback'), t: Date.now() } : null; }, true);
-  // la bulle touchée s'agrandit jusqu'à remplir l'écran, puis s'efface sur la page qu'elle ouvre
+  // la nouvelle page sort de la bulle touchée et grandit jusqu'à sa taille (le fond d'écran reste visible)
   const BUBBLE_SEL = '.hm-row button, .hm-go, .hm-list button, .libcat, .librow, .libfeat button, .libnow button, [data-ro-open], [data-vc-open], .today-card .hm-go';
   document.addEventListener('click', e => {
-    const b = e.target.closest(BUBBLE_SEL); if (!b || b.closest('.tour, .rosary') || document.body.classList.contains('eco') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const r = b.getBoundingClientRect(), cs = getComputedStyle(b);
-    let bg = cs.backgroundColor; if (!bg || bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent') bg = 'var(--acc-soft)';
-    const d = document.createElement('div'); d.className = 'bubble-open';
-    Object.assign(d.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: cs.borderTopLeftRadius, background: bg });
-    document.body.appendChild(d);
-    requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('grow')));
-    setTimeout(() => d.classList.add('fade'), 330);
-    setTimeout(() => d.remove(), 650);
+    const b = e.target.closest(BUBBLE_SEL); if (!b || b.closest('.tour, .rosary')) return;
+    // une fois la nouvelle page dessinée : chapelet / chemin de croix s'ils s'ouvrent, sinon la page
+    setTimeout(() => { const ov = ['#rosary', '#viacrucis'].map(s => $(s)).find(x => x && !x.hidden); openFrom(ov || $('#view')); }, 90);
   }, true);
+  // ouverture « à la manière d'iOS » : la nouvelle page s'ouvre depuis la bulle touchée — la fenêtre part du cadre de la bulle
+  // (coins arrondis) et s'agrandit jusqu'à l'écran avec un léger ressort ; le contenu grossit un peu en même temps ; le fond reste visible
   function openFrom(el) {
-    if (!el || !OPEN_AT || Date.now() - OPEN_AT.t > 1500 || document.body.classList.contains('eco') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const r = OPEN_AT.r, x = r.left + r.width / 2, y = r.top + r.height / 2, er = el.getBoundingClientRect();
-    el.style.setProperty('--ox', (x - er.left) + 'px'); el.style.setProperty('--oy', (y - er.top) + 'px');
-    el.classList.remove('open-grow', 'open-back'); void el.offsetWidth; if (OPEN_AT.back) el.classList.add('open-back');
-    OPEN_AT = null;
+    if (!el || !OPEN_AT || Date.now() - OPEN_AT.t > 1500 || document.body.classList.contains('eco') || matchMedia('(prefers-reduced-motion: reduce)').matches) { OPEN_AT = null; return; }
+    const r = OPEN_AT.r, back = OPEN_AT.back; OPEN_AT = null;
+    if (back) { el.classList.remove('open-back'); void el.offsetWidth; el.classList.add('open-back'); return; }
+    if (!el.animate) return;
+    const e = el.getBoundingClientRect(), vh = window.innerHeight, rad = 22;
+    const top = Math.max(0, r.top - e.top), left = Math.max(0, r.left - e.left), right = Math.max(0, e.right - r.right), bottom = Math.max(0, e.height - (r.bottom - e.top));
+    // on n'anime que la partie visible : le bas de la page hors écran est révélé d'un coup
+    const vb = Math.max(0, e.height - (vh - e.top));
+    const ease = 'cubic-bezier(.32,.72,0,1)';
+    el.animate([
+      { clipPath: `inset(${top}px ${right}px ${bottom}px ${left}px round ${rad}px)`, transform: 'scale(.94)', opacity: .35, transformOrigin: `${r.left + r.width / 2 - e.left}px ${r.top + r.height / 2 - e.top}px` },
+      { clipPath: `inset(0px 0px ${vb}px 0px round 0px)`, transform: 'scale(1)', opacity: 1, transformOrigin: `${r.left + r.width / 2 - e.left}px ${r.top + r.height / 2 - e.top}px`, offset: .999 },
+      { clipPath: 'none', transform: 'none', opacity: 1 },
+    ], { duration: 520, easing: ease });
   }
   function openLib(key) { S.libSel[S.sect] = key; window.scrollTo(0, 0); Head.show(); showLib(S.sect); openFrom($('#view')); }
   function setLibCat(c) { S.libCat[S.sect] = c || null; S.libSel[S.sect] = null; window.scrollTo(0, 0); Head.show(); showLib(S.sect); openFrom($('#view')); }
