@@ -1155,6 +1155,25 @@ body.classic .ro-opts-in { border-radius: 12px; }
 @media (max-height: 480px) { .ro-sets { margin: 2px 0; } .ro-hint { display: none; } .ro-n { font-size: 30px; } .ro-t { font-size: 18px; } .ro-pr { font-size: 15px; } }
 body.eco .ro-rot { transition: none; }
 @media (prefers-reduced-motion: reduce) { .ro-rot, .ro-b { transition: none; } }
+
+/* ---------- chemin de croix interactif (mêmes styles que le chapelet) ---------- */
+.vx .vx-st .ro-b { stroke-width: 2; }
+.vx .vx-cr { fill: color-mix(in srgb, var(--ink) 55%, transparent); }
+.vx .vx-num { font-family: var(--caps); font-size: 11px; text-anchor: middle; fill: var(--ink-soft); }
+.vx .vx-st.done .ro-b { fill: color-mix(in srgb, var(--acc) 55%, var(--sheet)); stroke: var(--acc); }
+.vx .vx-st.done .vx-cr { fill: var(--acc-ink); }
+.vx .vx-st.on .ro-b { fill: var(--gold); stroke: var(--acc); stroke-width: 3; filter: drop-shadow(0 0 7px color-mix(in srgb, var(--gold) 80%, transparent)); }
+.vx .vx-st.on .vx-cr { fill: var(--ink); }
+.vx .vx-st.on .vx-num { fill: var(--acc); font-weight: 700; }
+.vx .vx-hill { fill: color-mix(in srgb, var(--gold) 30%, var(--sheet)); stroke: var(--gold); }
+.vx .vx-hill.on { fill: var(--gold); }
+.vx .vx-path { stroke-dasharray: 3 4; }
+.vx .vx-ador { border-left: 3px solid var(--rubric); padding: 2px 0 2px 10px; margin: 6px 0 8px; }
+.vx .vx-ador p { margin: 0 0 3px; font-size: 16px; }
+.vx .vx-gen { color: var(--rubric); font-style: italic; font-size: 14px !important; }
+.vx .vx-stabat { margin-top: 8px; padding: 8px 10px; border-radius: 12px; background: var(--acc-soft); font-style: italic; }
+.vx .vx-stabat p { margin: 0; font-size: 15px; }
+.vx .ro-myst { text-align: left; }
 </style>
 </head>
 <body>
@@ -1521,9 +1540,9 @@ body.eco .ro-rot { transition: none; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=56252e6572"></script>
-<script src="./calendar.js?v=56252e6572"></script>
-<script src="./app.js?v=56252e6572"></script>
+<script src="./exsurge.min.js?v=d234f344b7"></script>
+<script src="./calendar.js?v=d234f344b7"></script>
+<script src="./app.js?v=d234f344b7"></script>
 
 <script>
 if ('serviceWorker' in navigator) {
