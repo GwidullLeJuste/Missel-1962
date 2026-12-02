@@ -2217,7 +2217,7 @@
     document.addEventListener('touchstart', e => {
       if (e.touches.length !== 1) { sw = null; return; }
       if (window.tourAllowsSwipe && !window.tourAllowsSwipe()) { sw = null; return; }
-      if (document.body.classList.contains('wv-open') || e.target.closest('input, select, textarea, .poly-v, .ddlist, .player, dialog, .spage, .top, .tabs, .tocside, .webview, .lmap')) { sw = null; return; }
+      if (document.body.classList.contains('wv-open') || e.target.closest('input, select, textarea, .poly-v, .ddlist, .player, dialog, .spage, .top, .tabs, .tocside, .webview, .lmap, .rosary')) { sw = null; return; }
       const t = e.touches[0];
       sw = { x: X(t), y: Y(t), t: performance.now(), dx: 0, mode: null };
     }, { passive: true });
@@ -2360,6 +2360,8 @@
   }
   function prayerHTML(it) {
     if (it.vc) return vcHTML(it);
+    if (it.k === 'chapelet' || /^myst-/.test(it.k)) { const set = { 'myst-joyeux': 'joyeux', 'myst-douloureux': 'douloureux', 'myst-glorieux': 'glorieux' }[it.k] || '1';
+      return '<button class="btn primary ro-go" data-ro-open="' + set + '">Prier le chapelet pas à pas</button>' + prayerHTML(Object.assign({}, it, { k: '_' + it.k })); }
     if (it.lit && it.lit.fr && it.lit.fr.length && S.vl === 'fr') {
       return '<section class="part prayer lit" data-toc="' + esc(pick(it.t)) + '"><div class="ph"><h3>' + esc(pick(it.t)) + '</h3></div>' +
         '<div class="prv" lang="fr">' + litHTML(it.lit.fr) + '</div>' +
@@ -2407,7 +2409,7 @@
     try {
       const pr = await (S.prieres || (S.prieres = getJSON('data/prieres.json')));
       const today = libItems('prieres', pr).filter(x => x.now);
-      const box = document.querySelector('.hm-pr'); if (box && today.length) { box.hidden = false; box.querySelector('.hm-row').innerHTML = today.map(x => '<button data-home-open="prieres|' + esc(x.key) + '">' + esc(x.title) + '</button>').join(''); }
+      const box = document.querySelector('.hm-pr'); if (box && today.length) { box.hidden = false; box.querySelector('.hm-row').innerHTML = '<button class="hm-ro" data-ro-open="1">Prier le chapelet</button>' + today.map(x => '<button data-home-open="prieres|' + esc(x.key) + '">' + esc(x.title) + '</button>').join(''); }
     } catch (e) {}
     try {
       const cl = await (S.chantLib || (S.chantLib = getJSON('data/chants_lib.json')));
@@ -2485,6 +2487,180 @@
   const flat = v => Array.isArray(v) ? v.map(flat).join(' ') : String(v || '');
   // si le téléphone a encore l'ancienne liste de prières (sans « mom ») : on range quand même chaque rubrique
   const PR_MOM = { 'Le chapelet': 'messe', 'Avant la communion': 'messe', 'Après la communion': 'messe', 'Prières de chaque jour': 'maison', 'À la Vierge et aux saints': 'maison' };
+  // ------------------------------------------------------------------ chapelet interactif
+  // Les grains en cercle : toucher l'écran = grain suivant ; faire tourner le cercle du doigt = avancer ou revenir.
+  // Vibration à chaque grain (plus forte à chaque dizaine), écran gardé allumé, mode nuit, reprise là où on s'était arrêté.
+  // Mystères du jour selon l'usage traditionnel ; mystères lumineux (Jean-Paul II, 2002) seulement si l'option est choisie.
+  const RO = { d: null, i: 0, set: 'joyeux', steps: [], rot: 0, lock: null };
+  const RO_DEF = { full: true, la: false, fatima: true, vib: true, night: false, lum: false };
+  const roOpt = () => { try { return Object.assign({}, RO_DEF, JSON.parse(store('missel-ro-opt') || '{}')); } catch (e) { return Object.assign({}, RO_DEF); } };
+  const roSaveOpt = o => store('missel-ro-opt', JSON.stringify(o));
+  function roDaySet(d = new Date()) {
+    const o = roOpt(), w = d.getDay();
+    if (o.lum) return ['glorieux', 'joyeux', 'douloureux', 'glorieux', 'lumineux', 'douloureux', 'joyeux'][w];
+    if (w === 0) { let s = ''; try { s = Calendar1962.computeDay(d).season || ''; } catch (e) {}
+      if (/Adventus/.test(s)) return 'joyeux'; if (/Quadragesimae|Passionis/.test(s)) return 'douloureux'; return 'glorieux'; }
+    return { 1: 'joyeux', 4: 'joyeux', 2: 'douloureux', 5: 'douloureux', 3: 'glorieux', 6: 'glorieux' }[w];
+  }
+  // la suite des étapes : chaque étape est posée sur un grain (b) — croix, pendentif, médaille ou boucle (L0…L53)
+  function roSteps() {
+    const s = [{ b: 'cross', k: 'debut' }, { b: 'pb0', k: 'pater', intro: 1 }, { b: 'ps0', k: 'ave', v: 0 }, { b: 'ps1', k: 'ave', v: 1 }, { b: 'ps2', k: 'ave', v: 2 }, { b: 'pb1', k: 'gloria', intro: 1 }];
+    for (let d = 0; d < 5; d++) {
+      s.push({ b: d === 0 ? 'pb1' : 'L' + (d * 11 - 1), k: 'myst', d });
+      for (let n = 0; n < 10; n++) s.push({ b: 'L' + (d * 11 + n), k: 'ave', d, n });
+      s.push({ b: d < 4 ? 'L' + (d * 11 + 10) : 'medal', k: 'gloria', d });
+    }
+    s.push({ b: 'medal', k: 'salve' }, { b: 'cross', k: 'fin' });
+    return s;
+  }
+  // géométrie : boucle de 54 grains (5 dizaines, 4 gros grains), médaille en bas, pendentif vers le bas
+  const RO_R = 150, RO_CY = -40;
+  function roBeadPos(i) { const gap = 26, a = (90 + gap / 2 + i * (360 - gap) / 53) * Math.PI / 180; return [RO_R * Math.cos(a), RO_CY + RO_R * Math.sin(a), a]; }
+  function roSVG() {
+    let h = '<svg class="ro-svg" viewBox="-200 -215 400 520" aria-hidden="true"><g class="ro-rot">';
+    const pts = []; for (let i = 0; i < 54; i++) pts.push(roBeadPos(i));
+    const my = RO_CY + RO_R;
+    h += '<path class="ro-cord" d="M0 ' + my + ' ' + pts.map(p => 'L' + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ') + ' Z M0 ' + my + ' L0 ' + (my + 134) + '"/>';
+    pts.forEach((p, i) => { const big = i % 11 === 10; h += '<circle class="ro-b' + (big ? ' big' : '') + '" data-b="L' + i + '" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (big ? 9.5 : 6.5) + '"/>'; });
+    h += '<g class="ro-pend"><ellipse class="ro-b medal" data-b="medal" cx="0" cy="' + my + '" rx="11" ry="14"/>' +
+      '<circle class="ro-b big" data-b="pb1" cx="0" cy="' + (my + 34) + '" r="9.5"/>' +
+      '<circle class="ro-b" data-b="ps2" cx="0" cy="' + (my + 58) + '" r="6.5"/><circle class="ro-b" data-b="ps1" cx="0" cy="' + (my + 76) + '" r="6.5"/><circle class="ro-b" data-b="ps0" cx="0" cy="' + (my + 94) + '" r="6.5"/>' +
+      '<circle class="ro-b big" data-b="pb0" cx="0" cy="' + (my + 118) + '" r="9.5"/>' +
+      '<path class="ro-b cross" data-b="cross" d="M-5 ' + (my + 134) + 'h10v14h12v10h-12v30h-10v-30h-12v-10h12z"/></g>';
+    return h + '</g></svg>';
+  }
+  function roOpen(set) {
+    const o = roOpt();
+    let el = $('#rosary');
+    if (!el) {
+      el = document.createElement('section'); el.id = 'rosary'; el.className = 'rosary'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Chapelet');
+      el.innerHTML = '<div class="ro-head"><button class="ro-x" data-ro="close">‹ Retour</button><h2>Chapelet</h2><button class="ro-gear" data-ro="opts" aria-label="Options du chapelet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div>' +
+        '<div class="ro-sets" role="group" aria-label="Mystères"></div>' +
+        '<div class="ro-main"><div class="ro-stage">' + roSVG() + '<div class="ro-ctr"><b class="ro-n"></b><span class="ro-sub"></span></div></div>' +
+        '<div class="ro-side"><div class="ro-text" aria-live="polite"></div>' +
+        '<div class="ro-nav"><button class="btn" data-ro="prev" aria-label="Grain précédent">‹</button><button class="btn primary" data-ro="next">Grain suivant</button></div>' +
+        '<p class="ro-hint">Touchez les grains pour avancer, ou faites-les tourner du doigt.</p></div></div>' +
+        '<div class="ro-opts" hidden></div>';
+      document.body.appendChild(el);
+      roBind(el);
+    }
+    const saved = (() => { try { return JSON.parse(store('missel-ro') || 'null'); } catch (e) { return null; } })();
+    RO.steps = roSteps();
+    // reprise : moins de 12 heures depuis la dernière prière, et pas de mystères demandés
+    if (!set && saved && Date.now() - (saved.at || 0) < 432e5 && RO.steps[saved.i]) { RO.set = saved.set; RO.i = saved.i; }
+    else { RO.set = set || roDaySet(); RO.i = 0; }
+    if (RO.set === 'lumineux' && !o.lum) RO.set = roDaySet();
+    el.hidden = false; document.documentElement.classList.add('noscroll'); document.body.classList.add('ro-open');
+    el.classList.toggle('ro-night', !!o.night);
+    roWake(true);
+    (RO.d ? Promise.resolve(RO.d) : getJSON('data/chapelet.json').then(d => (RO.d = d))).then(() => { roSets(); roShow(true); });
+  }
+  function roClose() { const el = $('#rosary'); if (!el) return; el.hidden = true; document.body.classList.remove('ro-open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll'); roWake(false); }
+  async function roWake(on) {
+    try { if (on && 'wakeLock' in navigator) { RO.lock = await navigator.wakeLock.request('screen'); } else if (!on && RO.lock) { await RO.lock.release(); RO.lock = null; } } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && $('#rosary') && !$('#rosary').hidden) roWake(true); });
+  function roVib(strong) {
+    if (!roOpt().vib) return;
+    try { const H = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics; if (H) { H.impact({ style: strong ? 'HEAVY' : 'LIGHT' }); return; } } catch (e) {}
+    try { if (navigator.vibrate) navigator.vibrate(strong ? [35, 40, 35] : 18); } catch (e) {}
+  }
+  function roSets() {
+    const o = roOpt(), day = roDaySet();
+    $('#rosary .ro-sets').innerHTML = Object.entries(RO.d.sets).filter(([k, v]) => !v.opt || o.lum).map(([k, v]) =>
+      '<button data-ro-set="' + k + '" aria-pressed="' + (k === RO.set) + '">' + esc(v.t.replace('Mystères ', '')) + (k === day ? ' <small>du jour</small>' : '') + '</button>').join('');
+  }
+  const RO_ORD = ['Premier', 'Deuxième', 'Troisième', 'Quatrième', 'Cinquième'];
+  function roShow(first) {
+    const el = $('#rosary'), o = roOpt(), st = RO.steps[RO.i], P = RO.d.pr, S0 = RO.d.sets[RO.set], L = o.la ? 1 : 0;
+    store('missel-ro', JSON.stringify({ set: RO.set, i: RO.i, at: Date.now() }));
+    // grains : faits, en cours, à venir
+    const cur = st.b, doneB = new Set(RO.steps.slice(0, RO.i).map(x => x.b));
+    el.querySelectorAll('.ro-b').forEach(c => { const b = c.dataset.b; c.classList.toggle('on', b === cur); c.classList.toggle('done', doneB.has(b) && b !== cur); });
+    // le cercle tourne pour amener le grain en cours en haut (dans la boucle) ; sinon position de repos
+    let target = 0;
+    if (/^L\d+$/.test(cur)) { const a = roBeadPos(+cur.slice(1))[2] * 180 / Math.PI; target = -90 - a; }
+    while (target - RO.rot > 180) target -= 360; while (target - RO.rot < -180) target += 360;
+    RO.rot = target;
+    el.querySelector('.ro-svg').classList.toggle('in-loop', /^L\d+$/.test(cur));  // dans les dizaines, le pendentif s'efface un peu
+    const g = el.querySelector('.ro-rot'); g.style.transition = first ? 'none' : ''; g.style.transformOrigin = '0px ' + RO_CY + 'px'; g.style.transform = 'rotate(' + RO.rot + 'deg)';
+    // compteur au centre
+    const dz = st.d != null ? st.d : -1;
+    el.querySelector('.ro-n').textContent = st.k === 'ave' && st.d != null ? (st.n + 1) : st.k === 'ave' ? (st.v + 1) : dz >= 0 ? (dz + 1) : '✝';
+    el.querySelector('.ro-sub').textContent = st.k === 'ave' && st.d != null ? (dz ? (dz + 1) + 'e' : '1re') + ' dizaine' : st.k === 'ave' ? 'sur 3' : dz >= 0 ? (dz ? (dz + 1) + 'e' : '1re') + ' dizaine' : st.k === 'salve' || st.k === 'fin' ? 'Pour finir' : 'Pour commencer';
+    // texte de l'étape
+    const tx = k => '<p class="ro-pr">' + esc(P[k][L]) + '</p>';
+    let t = '', body = '';
+    if (st.k === 'debut') { t = 'Signe de croix et Credo'; body = tx('signe') + tx('credo'); }
+    else if (st.k === 'pater') { t = 'Notre Père'; body = tx('pater'); }
+    else if (st.k === 'ave') { t = 'Je vous salue Marie · ' + (st.d != null ? (st.n + 1) + '/10' : (st.v + 1) + '/3');
+      body = (st.d == null ? '<p class="ro-note">Pour demander ' + esc(RO.d.vertus[st.v]) + '.</p>' : '<p class="ro-note">En méditant : ' + esc(S0.my[st.d].n) + '.</p>') + tx('ave'); }
+    else if (st.k === 'gloria') { t = 'Gloire au Père' + (o.fatima && !st.intro ? ' et « Ô mon Jésus »' : ''); body = tx('gloria') + (o.fatima && !st.intro ? tx('fatima') : ''); }
+    else if (st.k === 'myst') { const m = S0.my[st.d];
+      t = RO_ORD[st.d] + ' mystère ' + S0.t.replace('Mystères ', '');
+      body = '<div class="ro-myst"><b>' + esc(m.n) + '</b><span class="ro-la">' + esc(m.la) + ' · ' + esc(m.r) + '</span><p>' + esc(m.med) + '</p><p class="ro-fruit">Fruit du mystère : ' + esc(m.f) + '</p></div>' +
+        (o.full ? '<p class="ro-note">Puis, sur le gros grain :</p>' + tx('pater') : '<p class="ro-note">Notre Père</p>'); }
+    else if (st.k === 'salve') { t = 'Salve Regina'; body = tx('salve') + tx('vr') + tx('oraison'); }
+    else { t = 'Fin du chapelet'; body = tx('signe') + '<p class="ro-note">On peut ajouter :</p><div class="ro-more"><button data-ro-pr="lit-lorette">Litanies de la Sainte Vierge</button><button data-ro-pr="michel">Prière à saint Michel</button><button data-ro="restart">Recommencer</button></div>'; }
+    el.querySelector('.ro-text').innerHTML = '<p class="ro-k">' + esc(S0.t) + '</p><h3 class="ro-t">' + esc(t) + '</h3>' + (o.full || st.k === 'myst' || st.k === 'fin' ? body : '');
+    el.classList.toggle('ro-short', !o.full);
+    el.querySelector('[data-ro="prev"]').disabled = RO.i === 0;
+    const nx = el.querySelector('[data-ro="next"]'); nx.disabled = RO.i === RO.steps.length - 1;
+    nx.textContent = RO.i === RO.steps.length - 1 ? 'Terminé' : st.k === 'gloria' && st.d === 4 ? 'Salve Regina ›' : 'Grain suivant ›';
+  }
+  function roGo(n) {
+    const j = Math.max(0, Math.min(RO.steps.length - 1, RO.i + n)); if (j === RO.i) return;
+    RO.i = j; const st = RO.steps[j];
+    roVib(st.k === 'myst' || st.k === 'gloria' || st.k === 'salve'); roShow();
+  }
+  function roOptsHTML() {
+    const o = roOpt(), sw = (k, t, sub) => '<label class="ck"><input type="checkbox" data-ro-opt="' + k + '"' + (o[k] ? ' checked' : '') + '><span>' + t + (sub ? '<small>' + sub + '</small>' : '') + '</span></label>';
+    return '<div class="ro-opts-in"><h3>Options du chapelet</h3>' +
+      sw('full', 'Texte des prières', 'Décochez pour n’avoir que le nom de la prière (« juste les grains »).') +
+      sw('la', 'En latin', 'Les prières en latin au lieu du français.') +
+      sw('fatima', 'Prière de Fatima', '« Ô mon Jésus » après chaque Gloire au Père.') +
+      sw('vib', 'Vibration à chaque grain', 'Plus forte à chaque dizaine (selon le téléphone).') +
+      sw('night', 'Affichage de nuit', 'Très sombre, pour prier le soir.') +
+      sw('lum', 'Mystères lumineux (option)', 'Ajoutés par saint Jean-Paul II en 2002 : proposés le jeudi.') +
+      '<div class="ro-more"><button data-ro="restart">Recommencer au début</button><button class="btn primary" data-ro="opts">Fermer</button></div></div>';
+  }
+  function roBind(el) {
+    el.addEventListener('click', e => {
+      const b = e.target.closest('[data-ro], [data-ro-set], [data-ro-pr]');
+      if (!b) return;
+      e.stopPropagation();
+      const a = b.dataset.ro;
+      if (a === 'close') roClose();
+      else if (a === 'next') roGo(1);
+      else if (a === 'prev') roGo(-1);
+      else if (a === 'restart') { RO.i = 0; el.querySelector('.ro-opts').hidden = true; roShow(); }
+      else if (a === 'opts') { const op = el.querySelector('.ro-opts'); op.hidden = !op.hidden; if (!op.hidden) op.innerHTML = roOptsHTML(); }
+      else if (b.dataset.roSet) { RO.set = b.dataset.roSet; RO.i = 0; roSets(); roShow(); }
+      else if (b.dataset.roPr) { const k = b.dataset.roPr; roClose(); setSect('prieres'); setTimeout(() => openLib(k), 60); }
+    });
+    el.addEventListener('change', e => {
+      const c = e.target.closest('[data-ro-opt]'); if (!c) return;
+      const o = roOpt(); o[c.dataset.roOpt] = c.checked; roSaveOpt(o);
+      el.classList.toggle('ro-night', !!o.night);
+      if (c.dataset.roOpt === 'lum') { if (!o.lum && RO.set === 'lumineux') { RO.set = roDaySet(); RO.i = 0; } roSets(); }
+      roShow();
+    });
+    // toucher les grains : grain suivant ; faire tourner le cercle du doigt : un grain par cran
+    const stage = el.querySelector('.ro-stage'); let drag = null;
+    const ang = ev => { const r = stage.querySelector('svg').getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * ((RO_CY + 215) / 520); return Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI; };
+    stage.addEventListener('pointerdown', ev => { drag = { a: ang(ev), x: ev.clientX, y: ev.clientY, acc: 0, moved: false }; try { stage.setPointerCapture(ev.pointerId); } catch (e) {} });
+    stage.addEventListener('pointermove', ev => {
+      if (!drag) return; if (Math.hypot(ev.clientX - drag.x, ev.clientY - drag.y) > 12) drag.moved = true; if (!drag.moved) return;
+      let a = ang(ev), d = a - drag.a; if (d > 180) d -= 360; if (d < -180) d += 360; drag.a = a; drag.acc += d;
+      const STEP = 14; // degrés de rotation du doigt pour un grain
+      while (drag.acc <= -STEP) { drag.acc += STEP; roGo(1); }
+      while (drag.acc >= STEP) { drag.acc -= STEP; roGo(-1); }
+    });
+    stage.addEventListener('pointerup', () => { if (drag && !drag.moved) roGo(1); drag = null; });
+    stage.addEventListener('pointercancel', () => { drag = null; });
+    document.addEventListener('keydown', e => { if (el.hidden) return; if (e.key === 'Escape') roClose(); else if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); roGo(1); } else if (e.key === 'ArrowLeft') roGo(-1); });
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-ro-open]'); if (!b) return; e.preventDefault(); roOpen(b.dataset.roOpen && b.dataset.roOpen !== '1' ? b.dataset.roOpen : null); });
   const JOUR = 'Ma journée de prière';
   const DAY_PLAN = [
     ['matin', 'Le matin', 'Au lever', [['signe', 'En se levant'], ['matin', ''], ['offrande', 'Offrir sa journée à Dieu'], ['pater', ''], ['ave', ''], ['credo', ''], ['foi', 'Actes de foi, d’espérance et de charité'], ['angele', 'À son ange gardien']]],
@@ -2589,7 +2765,7 @@
       else {
         // en tête : la journée de prière du catholique, et le chemin de croix (signalé le vendredi et en Carême)
         const vcNow = vcToday();
-        h += '<div class="libfeat"><button data-lib-cat="' + JOUR + '"><b>Ma journée de prière</b><span>Matin, journée, repas, soir et examen de conscience</span></button>' +
+        h += '<div class="libfeat"><button class="libfeat-ro" data-ro-open="1"><b>Prier le chapelet</b><span>Les grains à l’écran : touchez pour avancer, faites tourner du doigt</span></button><button data-lib-cat="' + JOUR + '"><b>Ma journée de prière</b><span>Matin, journée, repas, soir et examen de conscience</span></button>' +
           '<button data-vc-open="1"><b>Chemin de croix' + (vcNow ? '<span class="nowtag">' + vcNow + '</span>' : '') + '</b><span>Les 14 stations, pas à pas</span></button></div>';
         // trois grands moments : pendant la messe, après la messe, chez soi (choix de Ludwig)
         const MOM = [['messe', 'Pendant la messe', 'Préparation, avant et après la communion, chapelet'], ['apres', 'Après la messe', 'Action de grâces'], ['maison', 'Chez soi et hors de la messe', 'Matin, soir, Vierge Marie, litanies…']];
@@ -2775,6 +2951,7 @@
     { sel: '#calBtn', g: 'tap', a: 'À vous : touchez le calendrier.', after: 'cal', t: 'Le calendrier', p: 'Choisissez un autre jour : toute l’application passe à cette date. « Retour à aujourd’hui » pour revenir.' },
     { sel: '#findBtn', g: 'tap', a: 'À vous : touchez la carte.', after: 'find', t: 'Trouver une messe', p: 'La carte des lieux de messe, vos lieux habituels avec leurs horaires, et un rappel la veille au soir et le matin.' },
     { sect: 'prieres', sel: ['main #view .libfeat [data-lib-cat]', 'main #view > :first-child'], g: 'tap', a: 'À vous : touchez « Ma journée de prière ».', t: 'Prières', p: 'En haut : votre journée de prière (matin, repas, soir, examen de conscience) et le chemin de croix. En dessous : les prières par moment.' },
+    { sect: 'prieres', list: true, sel: '.libfeat [data-ro-open]', g: 'tap', a: 'À vous : touchez « Prier le chapelet ».', after: 'ro', t: 'Le chapelet', p: 'Les grains à l’écran : touchez-les pour avancer, ou faites-les tourner du doigt. Les mystères du jour sont proposés, avec une courte méditation.' },
     { sect: 'chants', sel: 'main #view > :first-child', a: 'À vous : touchez « En ce moment » ou une catégorie.', t: 'Chants', p: 'Chants grégoriens et cantiques, avec partition et mélodie. Vous pouvez aussi ajouter vos propres cantiques.' },
     { sel: '#gear', g: 'tap', a: 'À vous : touchez les réglages.', after: 'settings', t: 'Réglages', p: 'Latin, traduction ou les deux, thème clair ou sombre, style Verre ou Classique, votre fond d’écran, l’icône de l’application, l’économie d’énergie pour les téléphones anciens… Le guide de la messe et ce tutoriel s’y trouvent aussi.' },
     { sect: 'accueil', t: 'Vous êtes prêt', p: 'Bonne prière ! Cette visite reste disponible dans les réglages.', ic: 'ok', last: true },
@@ -2815,7 +2992,10 @@
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-02', steps: [
-      { t: 'Le nom du pape', p: 'Dans la messe (au Canon, le Vendredi saint) et dans la prière pour le Pape, le nom du pape actuel, Léon XIV, remplace « N. ». S’il y a un nouveau pape, l’application le met à jour toute seule dès qu’elle est en ligne.', ic: 'logo', last: true },
+      { t: 'Nouveautés', p: 'Un chapelet à l’écran, et le nom du pape dans les prières.', ic: 'logo' },
+      { sel: '.tabs button[data-sect="prieres"]', g: 'tap', a: 'À vous : touchez « Prières ».', t: 'Le chapelet interactif', p: 'En haut des Prières, « Prier le chapelet » : les grains défilent, touchez-les pour avancer ou faites-les tourner du doigt. Vibration à chaque grain, écran toujours allumé, affichage de nuit. Les mystères lumineux sont en option.' },
+      { sect: 'prieres', list: true, sel: '.libfeat [data-ro-open]', g: 'tap', a: 'À vous : touchez « Prier le chapelet ».', after: 'ro', t: 'Essayez', p: 'Touchez les grains, ou faites-les tourner. Le bouton en haut à droite ouvre les options.' },
+      { t: 'Le nom du pape', p: 'Dans la messe et dans la prière pour le Pape, le nom du pape actuel, Léon XIV, remplace « N. ». S’il y a un nouveau pape, l’application le met à jour toute seule.', ic: 'ok', last: true },
     ] },
   ];
   const NEWS_ID = NEWS.length ? NEWS[NEWS.length - 1].id : '';
@@ -2845,6 +3025,7 @@
     tourCleanup(Tour.steps[Tour.i]);
     Tour.i = i; Tour.done = false; const st = Tour.steps[i], el = Tour.el;
     if (st.sect && st.sect !== S.sect) { setSect(st.sect); window.scrollTo(0, 0); }
+    if (st.list && S.sect === 'prieres' && (S.libCat.prieres || S.libSel.prieres)) { S.libCat.prieres = null; S.libSel.prieres = null; showLib('prieres'); window.scrollTo(0, 0); }
     // l'étape « Écouter le chant » a besoin des partitions (on a pu choisir « texte seul » juste avant)
     if (st.needScore) { const b = document.querySelector('.modebar [data-mode="chant"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); }
     Head.show();
@@ -2930,6 +3111,7 @@
       if (st.after === 'cal' && S.view === 'avenir') { S.view = 'propre'; if (S.sect === 'messe') showView(); }
       if (st.after === 'find' && document.body.classList.contains('wv-open')) closeWebView();
       if (st.after === 'settings' && !$('#settings').hidden) closeSettings();
+      if (st.after === 'ro') roClose();
     } catch (e) {}
   }
   // pendant la visite : on ne peut toucher que l'élément montré (ou la bulle) ; le toucher fait avancer la visite
