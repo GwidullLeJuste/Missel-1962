@@ -1308,20 +1308,23 @@ body.classic .qz-o, body.classic .qz-in-t { border-radius: 10px; }
 /* traduction sous les chants de la messe : cachée si l'utilisateur le choisit dans les réglages */
 body.no-mtr[data-sect="messe"] main #view .trans { display: none; }
 
-/* ---------- suggestion de prière à la réouverture ---------- */
-.sugg.upd-card { position: fixed; z-index: 95; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); width: min(400px, calc(100% - 24px)); transform: translateX(-50%); padding: 16px 16px 12px; text-align: left; animation: suggIn .55s var(--pop) both; }
-body:not(.classic) .sugg.upd-card { background: linear-gradient(160deg, color-mix(in srgb, var(--sheet) 92%, transparent), color-mix(in srgb, var(--sheet) 82%, transparent)); }
-.sugg.out { animation: suggOut .3s var(--spring) both; }
-@keyframes suggIn { from { opacity: 0; transform: translate(-50%, 40px) scale(.9); } to { opacity: 1; transform: translate(-50%, 0); } }
-@keyframes suggOut { to { opacity: 0; transform: translate(-50%, 30px) scale(.95); } }
-.sugg-t { margin: 0 0 4px !important; font-family: var(--serif, inherit); font-size: 19px !important; color: var(--ink) !important; }
-.sugg-p { margin: 0 !important; font-size: 15.5px !important; color: var(--ink-soft) !important; }
-.sugg-b { display: flex; gap: 8px; margin-top: 12px; }
+/* ---------- suggestion de prière : fond assombri et flou, bulle au centre de l'écran ---------- */
+.sugg-scrim { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: max(20px, env(safe-area-inset-top, 0px)) 16px max(20px, env(safe-area-inset-bottom, 0px));
+  background: rgba(0, 0, 0, .45); -webkit-backdrop-filter: blur(12px) saturate(1.2); backdrop-filter: blur(12px) saturate(1.2); animation: fadeIn .3s ease both; }
+.sugg-scrim.out { animation: fadeOut .3s ease both; }
+.sugg-scrim .sugg.upd-card { width: min(380px, 100%); margin: 0; padding: 20px 18px 14px; text-align: left; animation: bubbleGrow .5s var(--pop) both; }
+.sugg-scrim.out .sugg { animation: suggOut .3s var(--spring) both; }
+@keyframes suggOut { to { opacity: 0; transform: scale(.92); } }
+body:not(.classic) .sugg-scrim .sugg.upd-card { background: linear-gradient(160deg, color-mix(in srgb, var(--sheet) 94%, transparent), color-mix(in srgb, var(--sheet) 86%, transparent)); }
+body.classic .sugg-scrim { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.sugg-t { margin: 0 0 6px !important; font-family: var(--serif, inherit); font-size: 21px !important; line-height: 1.3; color: var(--ink) !important; }
+.sugg-p { margin: 0 !important; font-size: 16px !important; color: var(--ink-soft) !important; }
+.sugg-b { display: flex; gap: 8px; margin-top: 14px; }
 .sugg-b button:first-child { border: 1px solid var(--line); background: transparent; color: var(--ink-soft); border-radius: 999px; padding: 10px 14px; font-family: var(--caps); font-size: 14px; cursor: pointer; }
-.sugg-b .upd-ok { margin: 0; flex: 1; padding: 10px; font-size: 15px; }
+.sugg-b .upd-ok { margin: 0; flex: 1; padding: 11px; font-size: 15px; }
 body.classic .sugg-b button:first-child { border-radius: 10px; }
-@media (orientation: landscape) and (min-width: 560px), (max-height: 480px) and (max-width: 559px), (min-width: 700px) { .sugg.upd-card { bottom: calc(var(--head-h, 90px) + 20px); } }
-body.eco .sugg, body.eco .sugg.out { animation: none; }
+body.eco .sugg-scrim { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(0, 0, 0, .6); }
+body.eco .sugg-scrim, body.eco .sugg-scrim .sugg { animation: none; }
 
 /* ---------- notifications de prière (réglages, options du chapelet) ---------- */
 .nt-box { padding: 12px 0 4px; }

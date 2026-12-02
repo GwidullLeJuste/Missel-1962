@@ -2949,17 +2949,17 @@
     return SUGG.find(([k]) => !m.includes(k) && now - +(store('missel-sugg-no-' + k) || 0) > 7 * 864e5);
   }
   window.maybeSugg = function () {
-    const P = profil(); if (!P || document.querySelector('.tour, .qz, .upd-scrim, .sugg') || document.querySelector('dialog[open]')) return;
+    const P = profil(); if (!P || document.querySelector('.tour, .qz, .upd-scrim, .sugg-scrim') || document.querySelector('dialog[open]')) return;
     // au hasard, une à deux fois par semaine au plus : 3 jours d'écart au moins, 2 sur 7 jours au plus, et un tirage au sort
     const now = Date.now(), log = (() => { try { return JSON.parse(store('missel-sugg-log') || '[]').filter(t => now - t < 7 * 864e5); } catch (e) { return []; } })();
     if (log.length >= 2 || (log.length && now - Math.max(...log) < 3 * 864e5) || (!window.__suggForce && Math.random() > .3)) return;
     const s = suggPick(P); if (!s) return;
     store('missel-sugg-log', JSON.stringify(log.concat(now)));
-    const el = document.createElement('div'); el.className = 'sugg upd-card'; el.setAttribute('role', 'status');
-    el.innerHTML = '<p class="sugg-t">' + (P.nom ? esc(P.nom) + ', ' + s[1].charAt(0).toLowerCase() + s[1].slice(1) : esc(s[1])) + '</p><p class="sugg-p">' + esc(s[2]) + '</p>' +
-      '<div class="sugg-b"><button data-sugg="no">Plus tard</button><button class="upd-ok" data-sugg="yes">' + esc(s[3]) + '</button></div>';
+    const el = document.createElement('div'); el.className = 'sugg-scrim'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+    el.innerHTML = '<div class="sugg upd-card"><p class="sugg-t">' + (P.nom ? esc(P.nom) + ', ' + s[1].charAt(0).toLowerCase() + s[1].slice(1) : esc(s[1])) + '</p><p class="sugg-p">' + esc(s[2]) + '</p>' +
+      '<div class="sugg-b"><button data-sugg="no">Plus tard</button><button class="upd-ok" data-sugg="yes">' + esc(s[3]) + '</button></div></div>';
     document.body.appendChild(el);
-    el.addEventListener('click', e => { const b = e.target.closest('[data-sugg]'); if (!b) return;
+    el.addEventListener('click', e => { const b = e.target.closest('[data-sugg]') || (e.target === el ? { dataset: { sugg: 'no' } } : null); if (!b) return;
       if (b.dataset.sugg === 'yes') { P.moments = (P.moments || []).concat(s[0]); store('missel-profil', JSON.stringify(P)); prayerReminders(P); if (S.sect === 'accueil') showAccueil(); }
       else store('missel-sugg-no-' + s[0], String(Date.now()));
       el.classList.add('out'); setTimeout(() => el.remove(), 300); });
