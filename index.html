@@ -721,7 +721,11 @@ body[data-sect="messe"][data-view="avenir"] .top .tools, body[data-sect="messe"]
 .hm-gorow { display: flex; align-items: center; gap: 10px; margin-top: 12px; } .hm-gorow .hm-go { margin: 0; }
 .hm-pdf { flex: none; width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--acc); color: var(--acc); background: var(--sheet); display: grid; place-items: center; cursor: pointer; padding: 0; }
 .hm-pdf svg { width: 20px; height: 20px; } .hm-pdf[disabled] { opacity: .6; cursor: progress; }
-.hm-pdfmsg:empty { display: none; } .hm-pdfmsg { margin: 8px 0 0; } .hm-pdfchoice { margin-top: 8px; }
+.pdf-stw { display: flex; align-items: center; gap: 10px; margin: 12px 0 10px; } .pdf-body .pdf-st { margin: 0; }
+.pdf-body .pdfchoice { flex-direction: column; } .pdf-body .pdfopt { flex: none; width: 100%; padding: 13px 14px; font-size: 16px; }
+.pdf-spin { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid var(--line); border-top-color: var(--acc); animation: spin .9s linear infinite; flex: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+body.eco .pdf-spin { animation: none; }
 body:not(.classic) .hm-pdf { background: var(--glass); border-color: color-mix(in srgb, var(--acc) 45%, transparent); box-shadow: inset 0 1px 0 var(--glass-hi); }
 .offscreen { position: absolute; left: -10000px; top: 0; width: 760px; }
 @media (max-width: 360px) {
@@ -1831,9 +1835,9 @@ body.eco .lmap-wrap.full { animation: none; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=60e04676c5"></script>
-<script src="./calendar.js?v=60e04676c5"></script>
-<script src="./app.js?v=60e04676c5"></script>
+<script src="./exsurge.min.js?v=fbb60769a9"></script>
+<script src="./calendar.js?v=fbb60769a9"></script>
+<script src="./app.js?v=fbb60769a9"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

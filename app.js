@@ -1892,7 +1892,7 @@
       h += '<div class="variants" role="group" aria-label="Choix de la messe">' + ctx.variants.map((r, k) => '<button class="btn' + (r === ctx.rel ? ' primary' : '') + '" data-variant="' + (k + 1) + '">' + names[k] + '</button>').join('') + '</div>';
     }
     h += indulgenceHTML(day);
-    h += '<div class="actions"><button class="pdfbtn" id="pdfBtn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h7l3 3v11H3zM9 2v3h3M5 8h6M5 10.5h6M5 13h4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>PDF de la messe</button><span class="pdfmsg" id="pdfMsg" role="status"></span><div class="pdfchoice" id="pdfChoice" hidden></div></div>';
+    h += '<div class="actions"><button class="pdfbtn" id="pdfBtn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h7l3 3v11H3zM9 2v3h3M5 8h6M5 10.5h6M5 13h4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>PDF de la messe</button></div>';
     dIn.innerHTML = h;
     showView();
   }
@@ -2066,7 +2066,7 @@
 
   async function exportPDF(ui) {
     // ui : boutons de la page Aujourd'hui (icône PDF) ; sinon ceux de l'en-tête de la messe
-    const btn = ui ? ui.btn : $('#pdfBtn'), msg = ui ? ui.msg : $('#pdfMsg');
+    const btn = ui.btn, msg = ui.msg;
     const say = t => { if (msg) msg.textContent = t; };
     if (!S.ctx) return;
     const downloads = window.claude && window.claude.use ? await window.claude.use('downloads').catch(() => null) : null;
@@ -2139,8 +2139,8 @@
       const file = typeof File === 'function' ? new File([blob], fname, { type: 'application/pdf' }) : null;
       const canShare = !downloads && !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
       const canPrint = !downloads;
-      say('PDF prêt (' + Math.round(blob.size / 1024) + ' Ko) :');
-      const box = ui ? ui.box : $('#pdfChoice');
+      say('PDF prêt (' + Math.round(blob.size / 1024) + ' Ko).');
+      const box = ui.box;
       box.innerHTML = '<button class="pdfopt" data-pdf="dl">Télécharger</button>' + (canShare ? '<button class="pdfopt" data-pdf="share">Partager</button>' : '') + (canPrint ? '<button class="pdfopt" data-pdf="print">Imprimer</button>' : '');
       box.hidden = false;
     } catch (e) {
@@ -2149,6 +2149,7 @@
     } finally {
       off.remove();
       btn.disabled = false;
+      { const sp = msg && msg.parentNode && msg.parentNode.querySelector('.pdf-spin'); if (sp) sp.remove(); }
     }
   }
 
@@ -2216,10 +2217,22 @@
   }
   setTheme(store('missel-theme') || 'auto');
 
+  // pop-up du PDF (demande de Ludwig) : s'ouvre quand on touche « PDF », montre la préparation puis Télécharger / Partager / Imprimer
+  function pdfDlg(btn, d0) {
+    let d = $('#pdfDlg');
+    if (!d) { d = document.createElement('dialog'); d.id = 'pdfDlg'; d.className = 'mcdlg offdlg pdfdlg'; d.setAttribute('aria-labelledby', 'pdfTtl');
+      d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-pdf-close]')) d.close(); }); document.body.appendChild(d); }
+    const day = Calendar1962.computeDay(d0 || S.date);
+    d.innerHTML = '<div class="os-body pdf-body"><p class="os-k">PDF de la messe</p><div class="os-head"><h2 id="pdfTtl">' + esc(dayTitle(day)) + '</h2></div>' +
+      '<p class="os-a">' + esc(cap(FR_DATE.format(d0 || S.date))) + '</p>' +
+      '<div class="pdf-stw"><span class="pdf-spin" aria-hidden="true"></span><p class="pdfmsg pdf-st" role="status">Préparation…</p></div><div class="pdfchoice" hidden></div>' +
+      '<div class="os-small"><button type="button" class="os-close" data-pdf-close="1">Fermer</button></div></div>';
+    if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
+    return { btn, msg: d.querySelector('.pdf-st'), box: d.querySelector('.pdfchoice') };
+  }
   // PDF de la messe du jour depuis la page Aujourd'hui (sans quitter la page)
   async function homePdf(btn) {
-    const card = btn.closest('section'), ui = { btn, msg: card.querySelector('.hm-pdfmsg'), box: card.querySelector('.hm-pdfchoice') };
-    ui.box.hidden = true;
+    const ui = pdfDlg(btn, new Date());
     const td = new Date();
     if (S.ctx && S.day && iso(S.date) === iso(td)) return exportPDF(ui);
     // la messe affichée est d'un autre jour : on prépare celle d'aujourd'hui sans toucher à la page Messe
@@ -2235,7 +2248,7 @@
   }
   async function pdfAction(kind) {
     const P = S.pdf; if (!P) return;
-    const msg = P.msg || $('#pdfMsg');
+    const msg = P.msg;
     const say = t => { if (msg) msg.textContent = t; };
     if (kind === 'dl') {
       if (P.downloads) {
@@ -2645,8 +2658,7 @@
       (dayTitle(r) !== r.title ? '<p class="hm-s"><i>' + esc(r.title) + '</i></p>' : '') +
       '<div class="cal-sel-m"><span class="chip"><i class="dot"></i>' + COLOR_NAME[r.color] + '</span><span class="chip">' + classLbl(r.classe) + '</span></div>' +
       '<div class="hm-gorow"><button class="btn primary hm-go" data-home="messe">Voir la messe du jour</button>' +
-      '<button class="hm-pdf" id="hmPdf" aria-label="PDF de la messe du jour (télécharger, partager, imprimer)" title="PDF de la messe du jour"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h7l3 3v11H3zM9 2v3h3M5 8h6M5 10.5h6M5 13h4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button></div>' +
-      '<p class="pdfmsg hm-pdfmsg" role="status"></p><div class="pdfchoice hm-pdfchoice" hidden></div></section>';
+      '<button class="hm-pdf" id="hmPdf" aria-label="PDF de la messe du jour (télécharger, partager, imprimer)" title="PDF de la messe du jour"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h7l3 3v11H3zM9 2v3h3M5 8h6M5 10.5h6M5 13h4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button></div></section>';
     { const ob = obligations(r); if (ob.length) h += '<section class="part hm-ob"><p class="hm-k">Aujourd’hui, l’Église demande</p><ul class="hm-obl">' +
         ob.map(([k, s]) => '<li><b>' + esc(k) + '</b><span>' + esc(s) + '</span></li>').join('') + '</ul></section>'; }
     { const P = profil(); if (P) { const it = qzPlan(P); if (it.length) h += '<section class="part hm-plan"><p class="hm-k">Mon programme du jour</p>' + qzPlanHTML(P) + '<div class="hm-row"><button data-qz-open="1">Modifier</button></div></section>'; }
@@ -3881,7 +3893,7 @@
     if (t.id === 'ddBtn') { const open = $('#toc').hidden; $('#toc').hidden = !open; t.setAttribute('aria-expanded', String(open)); if (open) { Head.show(); const c = $('#toc .cur'); if (c) c.scrollIntoView({ block: 'nearest' }); } return; }
     if (t.id === 'qNext') { stepSearch(1); return; }
     if (t.id === 'qPrev') { stepSearch(-1); return; }
-    if (t.id === 'pdfBtn') { $('#pdfChoice').hidden = true; exportPDF(); return; }
+    if (t.id === 'pdfBtn') { exportPDF(pdfDlg(t)); return; }
     if (t.id === 'hmPdf') { homePdf(t); return; }
     if (t.dataset.pdf) { pdfAction(t.dataset.pdf); return; }
     if (t.dataset.themeSet) { setTheme(t.dataset.themeSet); return; }
