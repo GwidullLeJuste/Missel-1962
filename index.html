@@ -1317,6 +1317,21 @@ body.classic .qz-o, body.classic .qz-in-t { border-radius: 10px; }
 .hm-hello { margin: 2px 4px 10px; font-family: var(--serif, inherit); font-size: 24px; color: var(--ink); }
 /* traduction sous les chants de la messe : cachée si l'utilisateur le choisit dans les réglages */
 body.no-mtr[data-sect="messe"] main #view .trans { display: none; }
+
+/* ---------- suggestion de prière à la réouverture ---------- */
+.sugg.upd-card { position: fixed; z-index: 95; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); width: min(400px, calc(100% - 24px)); transform: translateX(-50%); padding: 16px 16px 12px; text-align: left; animation: suggIn .55s var(--pop) both; }
+body:not(.classic) .sugg.upd-card { background: linear-gradient(160deg, color-mix(in srgb, var(--sheet) 92%, transparent), color-mix(in srgb, var(--sheet) 82%, transparent)); }
+.sugg.out { animation: suggOut .3s var(--spring) both; }
+@keyframes suggIn { from { opacity: 0; transform: translate(-50%, 40px) scale(.9); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes suggOut { to { opacity: 0; transform: translate(-50%, 30px) scale(.95); } }
+.sugg-t { margin: 0 0 4px !important; font-family: var(--serif, inherit); font-size: 19px !important; color: var(--ink) !important; }
+.sugg-p { margin: 0 !important; font-size: 15.5px !important; color: var(--ink-soft) !important; }
+.sugg-b { display: flex; gap: 8px; margin-top: 12px; }
+.sugg-b button:first-child { border: 1px solid var(--line); background: transparent; color: var(--ink-soft); border-radius: 999px; padding: 10px 14px; font-family: var(--caps); font-size: 14px; cursor: pointer; }
+.sugg-b .upd-ok { margin: 0; flex: 1; padding: 10px; font-size: 15px; }
+body.classic .sugg-b button:first-child { border-radius: 10px; }
+@media (orientation: landscape) and (min-width: 560px), (max-height: 480px) and (max-width: 559px), (min-width: 700px) { .sugg.upd-card { bottom: calc(var(--head-h, 90px) + 20px); } }
+body.eco .sugg, body.eco .sugg.out { animation: none; }
 </style>
 </head>
 <body>
@@ -1687,9 +1702,9 @@ body.no-mtr[data-sect="messe"] main #view .trans { display: none; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=d92ebd4aaf"></script>
-<script src="./calendar.js?v=d92ebd4aaf"></script>
-<script src="./app.js?v=d92ebd4aaf"></script>
+<script src="./exsurge.min.js?v=d30a590ce9"></script>
+<script src="./calendar.js?v=d30a590ce9"></script>
+<script src="./app.js?v=d30a590ce9"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

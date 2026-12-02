@@ -2919,7 +2919,7 @@
       const inp = body.querySelector('.qz-in-t'); if (inp) { inp.addEventListener('input', () => { P.nom = inp.value.trim(); }); inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); i++; show(); } }); }
     };
     const close = save => {
-      if (save) { P.at = Date.now(); store('missel-profil', JSON.stringify(P)); if (P.texte && P.texte !== (store('missel-lang') || 'both')) setLang(P.texte, true);
+      if (save) { P.at = Date.now(); store('missel-profil', JSON.stringify(P)); prayerReminders(P); if (P.texte && P.texte !== (store('missel-lang') || 'both')) setLang(P.texte, true);
         if (P.niveau === 'decouvre' && $('#optRub')) { $('#optRub').checked = true; document.body.classList.remove('no-rub'); store('missel-rub', '1'); } }
       else store('missel-profil-later', String(Date.now()));
       el.classList.add('out'); setTimeout(() => { el.remove(); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll'); if (S.sect === 'accueil') showAccueil(); if (!fromSettings && window.maybeTour) window.maybeTour(); }, 240);
@@ -2944,7 +2944,9 @@
     if (m.includes('repas')) it.push(['Aux repas', 'Bénédicité et grâces', 'prieres|benedicite']);
     if (b.includes('chapelet')) it.push(['Le chapelet', 'Une dizaine ou un chapelet entier, avec les mystères du jour', 'ro']);
     if (b.includes('croix') && vcToday(d)) it.push(['Le chemin de croix', vcToday(d), 'vc']);
-    if (m.includes('soir')) it.push(['Le soir', 'Examen de conscience et prière du soir', 'prieres|examen']);
+    if (m.includes('soir')) it.push(['Le soir', 'Prière du soir et confiance à la Vierge', 'prieres|soir']);
+    // l'examen de conscience : chaque soir, pour tous (même sans avoir choisi « le soir »)
+    it.push(['Examen de conscience', 'Chaque soir, quelques minutes devant Dieu', 'prieres|examen']);
     if (b.includes('messe') || b.includes('comprendre')) it.push([d.getDay() === 0 ? 'La messe du dimanche' : 'La messe du jour', 'Lire le Propre avant d’y aller', 'messe']);
     if (b.includes('chants')) it.push(['Un chant', 'Apprendre un chant du moment, avec sa partition', 'chants']);
     if (b.includes('comprendre') || P.niveau === 'decouvre') it.push(['Découvrir', 'Le guide de la messe tridentine', 'guide']);
@@ -2955,6 +2957,45 @@
     const it = qzPlan(P);
     if (!it.length) return '<p class="qz-p">Choisissez au moins un souhait ou un moment pour composer votre programme.</p>';
     return '<ul class="hm-obl qz-plan">' + it.map(([k, s, a]) => '<li>' + (preview ? '<b>' + esc(k) + '</b><span>' + esc(s) + '</span>' : '<button class="qz-go" data-qz-go="' + a + '"><b>' + esc(k) + '</b><span>' + esc(s) + '</span></button>') + '</li>').join('') + '</ul>';
+  }
+  // à la réouverture : une petite bulle propose d'ajouter un moment de prière (au plus une fois par jour ;
+  // « Plus tard » ne repropose pas ce moment avant une semaine)
+  const SUGG = [['matin', 'Et si vous commenciez la journée avec Dieu ?', 'Une prière du matin et l’offrande de la journée : deux minutes au réveil.', 'Ajouter le matin'],
+    ['soir', 'Et le soir, avant de dormir ?', 'La prière du soir et se confier à la Vierge Marie.', 'Ajouter le soir'],
+    ['midi', 'L’Angélus à midi ?', 'Une minute pour saluer la Vierge Marie au milieu de la journée.', 'Ajouter midi'],
+    ['repas', 'Prier aux repas ?', 'Le bénédicité avant, les grâces après.', 'Ajouter les repas']];
+  function suggPick(P) {
+    const m = P.moments || [], now = Date.now();
+    return SUGG.find(([k]) => !m.includes(k) && now - +(store('missel-sugg-no-' + k) || 0) > 7 * 864e5);
+  }
+  window.maybeSugg = function () {
+    const P = profil(); if (!P || document.querySelector('.tour, .qz, .upd-scrim, .sugg') || document.querySelector('dialog[open]')) return;
+    const day = new Date().toDateString(); if (store('missel-sugg-day') === day) return;
+    const s = suggPick(P); if (!s) return;
+    store('missel-sugg-day', day);
+    const el = document.createElement('div'); el.className = 'sugg upd-card'; el.setAttribute('role', 'status');
+    el.innerHTML = '<p class="sugg-t">' + (P.nom ? esc(P.nom) + ', ' + s[1].charAt(0).toLowerCase() + s[1].slice(1) : esc(s[1])) + '</p><p class="sugg-p">' + esc(s[2]) + '</p>' +
+      '<div class="sugg-b"><button data-sugg="no">Plus tard</button><button class="upd-ok" data-sugg="yes">' + esc(s[3]) + '</button></div>';
+    document.body.appendChild(el);
+    el.addEventListener('click', e => { const b = e.target.closest('[data-sugg]'); if (!b) return;
+      if (b.dataset.sugg === 'yes') { P.moments = (P.moments || []).concat(s[0]); store('missel-profil', JSON.stringify(P)); prayerReminders(P); if (S.sect === 'accueil') showAccueil(); }
+      else store('missel-sugg-no-' + s[0], String(Date.now()));
+      el.classList.add('out'); setTimeout(() => el.remove(), 300); });
+  };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(() => window.maybeSugg && window.maybeSugg(), 1200); });
+  // rappels de prière sur le téléphone (application installée : extension Capacitor LocalNotifications, licence MIT) :
+  // aux moments choisis, et chaque soir pour l'examen de conscience
+  async function prayerReminders(P) {
+    const N = LN(); if (!N || !P) return;
+    try {
+      const want = [['matin', 7, 30, 'Prière du matin', 'Offrez votre journée à Dieu.'], ['midi', 12, 0, 'L’Angélus', 'L’ange du Seigneur annonça à Marie…'], ['repas', 12, 25, 'Bénédicité', 'Bénissez-nous, Seigneur, et ce repas…'],
+        ['soir', 21, 0, 'Prière du soir', 'Confiez votre nuit à Dieu et à la Vierge Marie.'], ['examen', 21, 30, 'Examen de conscience', 'Quelques minutes pour relire votre journée devant Dieu.']]
+        .filter(([k]) => k === 'examen' || (P.moments || []).includes(k));
+      const ids = Array.from({ length: 5 }, (_, i) => ({ id: 3000 + i }));
+      await N.cancel({ notifications: ids }).catch(() => {});
+      const perm = await N.requestPermissions(); if (perm && perm.display !== 'granted') return;
+      await N.schedule({ notifications: want.map(([k, h, mi, title, body], i) => ({ id: 3000 + ['matin', 'midi', 'repas', 'soir', 'examen'].indexOf(k), title, body, schedule: { on: { hour: h, minute: mi }, repeats: true, allowWhileIdle: true }, extra: { open: k === 'examen' ? 'examen' : k } })) });
+    } catch (e) {}
   }
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-qz-go], [data-qz-open]'); if (!b) return;
@@ -3497,6 +3538,7 @@
   window.maybeTour = function () {
     if (Tour.el || document.querySelector('.upd-scrim') || document.querySelector('dialog[open]') || !S.cal) return;
     if (!profil() && !store('missel-profil-later') && !document.querySelector('.qz')) { qzOpen(false); return; }
+    setTimeout(() => window.maybeSugg && window.maybeSugg(), 2500);
     if (!store('missel-tour')) startTour();
     else if (NEWS_ID && store('missel-news') !== NEWS_ID) { const n = NEWS[NEWS.length - 1]; startTour(n.steps); }
   };
