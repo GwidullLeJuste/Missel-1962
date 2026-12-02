@@ -1197,6 +1197,7 @@
       '<div class="cal-sel-m"><span class="chip"><i class="dot"></i>' + COLOR_NAME[rs.color] + '</span><span class="chip">' + classLbl(rs.classe) + '</span>' + (indulgence(rs).length ? '<span class="chip ind">Indulgence plénière</span>' : '') + '</div>' +
       (mineOf(S.calSel).length ? '<ul class="tdc-mine">' + mineOf(S.calSel).map(x => '<li><b>' + (x.kind === 'dim' ? 'Ma grand-messe' : 'Ma messe basse') + ' · ' + hFmt(x.t) + '</b><span>' + esc(x.n) + '</span></li>').join('') + '</ul>' : '') +
       '<div class="tdc-btns"><button class="btn cal-open" data-date="' + selIso + '">' + (isToday ? 'Voir la messe du jour' : 'Voir la messe') + '</button>' +
+      '<button class="hm-pdf" data-pdf-day="' + selIso + '" aria-label="PDF de la messe du ' + esc(FR_DATE.format(S.calSel)) + ' (télécharger, partager, imprimer)" title="PDF de la messe"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h7l3 3v11H3zM9 2v3h3M5 8h6M5 10.5h6M5 13h4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>' +
       (isToday ? '' : '<button class="btn tdc-go" data-today-mass="1">Retour à aujourd’hui</button>') + '</div></section>';
     return topCard + '<section class="part calendar" data-toc="Calendrier">' +
       '<div class="cal-head"><button class="ib" data-calnav="-1" aria-label="Mois précédent">‹</button><h3>' + cap(FR_MONTH.format(m0)) + '</h3><button class="ib" data-calnav="1" aria-label="Mois suivant">›</button></div>' +
@@ -1876,7 +1877,7 @@
       return;
     }
     if (id !== S.renderId) return;
-    ctx.kyriale = kyriale(day, ctx.m, ctx);
+    ctx.kyriale = kyriale(day, ctx.m, ctx); ctx.iso = iso(S.date);
     S.ctx = ctx; S.day = day;
     const m = ctx.m;
     const titleLa = m.title || day.title;
@@ -2230,11 +2231,11 @@
     if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
     return { btn, msg: d.querySelector('.pdf-st'), box: d.querySelector('.pdfchoice') };
   }
-  // PDF de la messe du jour depuis la page Aujourd'hui (sans quitter la page)
-  async function homePdf(btn) {
-    const ui = pdfDlg(btn, new Date());
-    const td = new Date();
-    if (S.ctx && S.day && iso(S.date) === iso(td)) return exportPDF(ui);
+  // PDF de la messe d'un jour (aujourd'hui depuis la page Aujourd'hui, ou le jour choisi dans le calendrier) sans quitter la page
+  async function homePdf(btn, d) {
+    const td = d || new Date();
+    const ui = pdfDlg(btn, td);
+    if (S.ctx && S.day && S.ctx.iso === iso(td) && iso(S.date) === iso(td)) return exportPDF(ui);
     // la messe affichée est d'un autre jour : on prépare celle d'aujourd'hui sans toucher à la page Messe
     const keep = { ctx: S.ctx, day: S.day, date: S.date };
     try {
@@ -3602,7 +3603,7 @@
     { sect: 'messe', sel: ['#ddBtn', '.tocside'], g: 'tap', a: 'À vous : touchez ce menu.', after: 'dd', t: 'Aller à une partie', p: 'Ce menu mène directement à l’Introït, au Kyrie, à l’Évangile… La recherche trouve un mot dans la messe.' },
     { sect: 'messe', sel: 'main #view .play', g: 'tap', a: 'À vous : touchez « Jouer la partition ».', after: 'play', needScore: true, t: 'Écouter le chant', p: '« Jouer la partition » fait entendre la mélodie, note par note, pour apprendre le chant.' },
     { sect: 'messe', g: 'scroll', a: 'À vous : faites défiler le texte vers le bas.', act: 'scroll', t: 'Faites défiler', p: 'En descendant, les barres se cachent pour laisser toute la place au texte. Remontez un peu : elles reviennent. Chaque page garde l’endroit où vous en étiez.' },
-    { sel: '#calBtn', g: 'tap', a: 'À vous : touchez le calendrier.', after: 'cal', t: 'Le calendrier', p: 'Choisissez un autre jour : toute l’application passe à cette date. « Retour à aujourd’hui » pour revenir. Vos jours de messe y sont entourés.' },
+    { sel: '#calBtn', g: 'tap', a: 'À vous : touchez le calendrier.', after: 'cal', t: 'Le calendrier', p: 'Choisissez un autre jour : toute l’application passe à cette date. « Retour à aujourd’hui » pour revenir. Vos jours de messe y sont entourés ; l’icône PDF à côté de « Voir la messe » crée le PDF du jour choisi.' },
     { sel: '#findBtn', g: 'tap', a: 'À vous : touchez la carte.', after: 'find', t: 'Trouver une messe', p: 'La carte des lieux de messe (touchez une église pour sa fiche et l’ajouter en favori), vos lieux favoris avec votre messe du dimanche et votre messe en semaine, et un rappel la veille au soir et le matin.' },
     { sect: 'prieres', sel: ['main #view .libfeat [data-lib-cat]', 'main #view > :first-child'], g: 'tap', a: 'À vous : touchez « Ma journée de prière ».', t: 'Prières', p: 'En haut : votre journée de prière (matin, repas, soir, examen de conscience) et le chemin de croix. En dessous : les prières par moment.' },
     { sect: 'prieres', list: true, sel: '.libfeat [data-ro-open]', g: 'tap', a: 'À vous : touchez « Chapelet ».', after: 'ro', t: 'Le chapelet', p: 'Les grains à l’écran : touchez-les pour avancer, ou faites-les tourner du doigt. Chaque mystère a son vitrail et sa méditation ; dans les options, choisissez le style du chapelet.' },
@@ -3895,6 +3896,7 @@
     if (t.id === 'qPrev') { stepSearch(-1); return; }
     if (t.id === 'pdfBtn') { exportPDF(pdfDlg(t)); return; }
     if (t.id === 'hmPdf') { homePdf(t); return; }
+    if (t.dataset.pdfDay) { homePdf(t, fromIso(t.dataset.pdfDay)); return; }
     if (t.dataset.pdf) { pdfAction(t.dataset.pdf); return; }
     if (t.dataset.themeSet) { setTheme(t.dataset.themeSet); return; }
     if (t.dataset.styleSet) { setStyle(t.dataset.styleSet); return; }
