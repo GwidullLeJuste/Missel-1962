@@ -12,7 +12,8 @@ async function addMissing(cacheName, list) {
   const c = await caches.open(cacheName);
   for (const u of list) {
     if (await c.match(u)) continue;
-    try { await c.add(u); } catch (err) {}
+    // « reload » : ne pas reprendre une vieille copie gardée par le navigateur (sinon une nouvelle liste de lieux restait vide)
+    try { const r = await fetch(new Request(u, { cache: 'reload' })); if (r.ok) await c.put(u, r); } catch (err) {}
   }
 }
 self.addEventListener('install', e => {
@@ -51,6 +52,12 @@ self.addEventListener('fetch', e => {
     const page = /montre\.html$/.test(url.pathname) ? 'montre.html' : /confidentialite\.html$/.test(url.pathname) ? 'confidentialite.html' : 'index.html';
     e.respondWith(fetch(req).then(r => { const cp = r.clone(); caches.open(VERSION).then(c => c.put(page, cp)); return r; })
       .catch(() => caches.match(page)));
+    return;
+  }
+  // liste des lieux de messe : petite et mise à jour souvent → réseau d'abord, sinon la copie gardée
+  if (/\/data\/lieux\.json$/.test(url.pathname)) {
+    e.respondWith(fetch(new Request(req, { cache: 'no-cache' })).then(r => { if (r && r.ok) { const cp = r.clone(); caches.open(DATA).then(c => c.put(req, cp)); } return r; })
+      .catch(() => caches.match(req)));
     return;
   }
   // le reste : la copie gardée d'abord, sinon le réseau (et on garde la réponse)

@@ -1252,7 +1252,7 @@
   // ------------------------------------------------------------------ liste officielle des lieux de messe (data/lieux.json)
   // saisie par l'éditeur après vérification auprès des paroisses ; tri par distance sans internet
   let offLieux = null, myPos = null;
-  async function loadOffLieux() { if (!offLieux) { try { offLieux = await getJSON('data/lieux.json'); } catch (e) { offLieux = []; } } return offLieux; }
+  async function loadOffLieux() { if (!offLieux || !offLieux.length) { try { offLieux = await getJSON('data/lieux.json'); } catch (e) { offLieux = []; } } return offLieux; }
   function distKm(a, b) { const R = 6371, r = Math.PI / 180, dLa = (b.lat - a.lat) * r, dLo = (b.lng - a.lng) * r;
     const h = Math.sin(dLa / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
   const mapLinks = a => { const q = encodeURIComponent(a); return '<a href="https://maps.apple.com/?q=' + q + '" target="_blank" rel="noopener">Plans</a><a href="https://www.google.com/maps/search/?api=1&query=' + q + '" target="_blank" rel="noopener">Google Maps</a><a href="https://waze.com/ul?q=' + q + '&navigate=yes" target="_blank" rel="noopener">Waze</a>'; };
