@@ -1980,16 +1980,15 @@
   // traductions : seulement dans les réglages (plus d'interrupteur en bas des pages)
   // « Messe : afficher la traduction » (sous les chants de la messe) et « Prières et chants : afficher la traduction »
   function applyTr() {
-    const ms = store('missel-mtr') !== '0', pr = store('missel-prtr') === '1';
-    document.body.classList.toggle('no-mtr', !ms);
-    document.body.classList.toggle('pr-la', pr); document.body.classList.toggle('ch-tr', pr);
-    const a = $('#optMsTr'), b = $('#optPrTr'); if (a) a.checked = ms; if (b) b.checked = pr;
+    const ms = store('missel-mtr') !== '0', pr = store('missel-prtr') === '1', ch = store('missel-chtr') !== '0';
+    document.body.classList.toggle('no-mtr', !ms); document.body.classList.toggle('pr-la', pr); document.body.classList.toggle('ch-tr', ch);
+    const a = $('#optMsTr'), b = $('#optPrTr'), c = $('#optChTr'); if (a) a.checked = ms; if (b) b.checked = pr; if (c) c.checked = ch;
   }
-  // ancien réglage : la traduction des chants était affichée par défaut ; on garde le choix « latin des prières » s'il existait
+  // ancien réglage : on garde le choix « latin des prières » s'il existait
   if (store('missel-prtr') == null && store('missel-prla') === '1') store('missel-prtr', '1');
   document.addEventListener('change', e => {
-    if (e.target.id === 'optMsTr') { store('missel-mtr', e.target.checked ? '1' : '0'); applyTr(); }
-    if (e.target.id === 'optPrTr') { store('missel-prtr', e.target.checked ? '1' : '0'); applyTr(); }
+    const k = { optMsTr: 'missel-mtr', optPrTr: 'missel-prtr', optChTr: 'missel-chtr' }[e.target.id];
+    if (k) { store(k, e.target.checked ? '1' : '0'); applyTr(); }
   });
   function setStyle(v) {
     v = v === 'classic' ? 'classic' : 'glass';
