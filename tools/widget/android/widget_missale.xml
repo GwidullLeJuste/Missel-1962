@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/wg_racine"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal"
+    android:background="@android:drawable/dialog_holo_light_frame" android:padding="10dp">
+  <View android:id="@+id/wg_bande" android:layout_width="6dp" android:layout_height="match_parent" android:layout_marginEnd="10dp" />
+  <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
+    <TextView android:id="@+id/wg_date" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="#6b6152" />
+    <TextView android:id="@+id/wg_titre" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="16sp" android:textColor="#2b2620" android:fontFamily="serif" android:maxLines="3" android:ellipsize="end" />
+    <TextView android:id="@+id/wg_sous" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="#6b6152" />
+  </LinearLayout>
+</LinearLayout>

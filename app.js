@@ -4039,6 +4039,21 @@
     setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); }
   window.cfOpen = cfOpen;
   document.addEventListener('click', e => { const b = e.target.closest('[data-cf-open]'); if (!b) return; e.preventDefault(); cfOpen(); });
+  // ------------------------------------------------------------------ widget de l'écran d'accueil (app des stores seulement ; préparé le 5 déc. 2026)
+  // L'app donne au widget les 14 prochains jours (fête, couleur, classe) ; le widget (code natif dans tools/widget/) les affiche
+  // sans rien calculer. Extension Capacitor maison « MissaleWidget » (à ajouter à l'emballage) ; sur le site, rien ne se passe.
+  const WG_COL = { blanc: '#efe4c8', or: '#b8912e', rouge: '#b0201f', vert: '#2f7a4b', violet: '#6a3d8f', rose: '#b94c78', noir: '#2b2b2b' };
+  function widgetSync() {
+    const W = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.MissaleWidget; if (!W) return;
+    try {
+      const t = new Date(), jours = [];
+      for (let k = 0; k < 14; k++) { const d = new Date(t.getFullYear(), t.getMonth(), t.getDate() + k), r = Calendar1962.computeDay(d);
+        jours.push({ d: iso(d), t: dayTitle(r), c: r.color, hex: WG_COL[r.color] || '#7a6a4a', cl: classLbl(r.classe), nom: COLOR_NAME[r.color] }); }
+      W.set({ json: JSON.stringify({ v: 1, jours }) }).catch(() => {});
+    } catch (e) {}
+  }
+  setTimeout(widgetSync, 3000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) widgetSync(); });
   // ------------------------------------------------------------------ vie du saint du jour (demande de Ludwig, 5 déc. 2026)
   // Leçons historiques du Bréviaire romain (latin + français), tirées de Divinum Officium (MIT) par tools/saints.py → data/saints/MM.json
   const ST = { m: {} };
