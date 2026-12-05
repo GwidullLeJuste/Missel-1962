@@ -2810,7 +2810,8 @@
         '<div class="prv" lang="fr">' + litHTML(it.lit.fr) + '</div>' +
         (it.lit.la && it.lit.la.length ? '<div class="prl">' + (it.lt ? '<div class="prl-t">' + esc(it.lt) + '</div>' : '') + litHTML(it.lit.la) + '</div>' : '') + '</section>';
     }
-    return (it.k === 'angelus' ? angSungHTML() : '') + '<section class="part prayer" data-toc="' + esc(pick(it.t)) + '"><div class="ph"><h3>' + esc(pick(it.t)) + '</h3></div>' +
+    const vid = { pater: 'p_pater', ave: 'p_ave', credo: 'p_credo', gloria: 'p_gloria', signe: 'p_signe', angelus: 'ang', reginacaeli: 'reg' }[it.k];
+    return (it.k === 'angelus' ? angSungHTML() : '') + '<section class="part prayer" data-toc="' + esc(pick(it.t)) + '"><div class="ph"><h3>' + esc(pick(it.t)) + '</h3>' + (vid ? voixBtn(vid) : '') + '</div>' +
       '<div class="prv" lang="' + vlAttr() + '">' + fmt(pick(it.tr), { lang: 'fr' }) + '</div>' +
       (it.la ? '<div class="prl">' + (it.lt ? '<div class="prl-t">' + esc(it.lt) + '</div>' : '') + fmt(it.la, { lang: 'la' }) + '</div>' : '') + '</section>';
   }
@@ -3029,7 +3030,7 @@
     const op = el.querySelector('.ro-opts'); if (op) op.hidden = true;
     el.querySelectorAll('.ro-text, .ro-side, .ro-main').forEach(x => { x.scrollTop = 0; });
   }
-  function roClose() { const el = $('#rosary'); if (!el) return; RO.i = 0; roReset(el); el.hidden = true; document.body.classList.remove('ro-open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll'); roWake(false); }
+  function roClose() { const el = $('#rosary'); if (!el) return; voixStop(); RO.i = 0; roReset(el); el.hidden = true; document.body.classList.remove('ro-open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll'); roWake(false); }
   async function roWake(on) {
     try { if (on && 'wakeLock' in navigator) { RO.lock = await navigator.wakeLock.request('screen'); } else if (!on && RO.lock) { await RO.lock.release(); RO.lock = null; } } catch (e) {}
   }
@@ -3075,6 +3076,7 @@
     b.setAttribute('aria-label', 'Langue des prières : ' + (la ? 'latin (toucher pour le français)' : 'français (toucher pour le latin)')); }
   function roShow(first) {
     const el = $('#rosary'), o = roOpt(), st = RO.steps[RO.i], P = RO.d.pr, S0 = RO.d.sets[RO.set], L = o.la ? 1 : 0;
+    if (VP.btn && VP.chain === 'ro') voixStop();   // on a avancé à la main pendant la lecture
     // grains : faits, en cours, à venir
     roLangBtn(el, o.la);
     const cur = st.b, doneB = new Set(RO.steps.slice(0, RO.i).map(x => x.b));
@@ -3119,7 +3121,9 @@
     let sung = '';
     if (st.k === 'salve') { const on = store('missel-salve-chant') === '1';
       sung = '<button class="btn ang-tg" data-salve-chant="1" aria-pressed="' + on + '">' + PLAY_SVG + '<span>' + (on ? 'Masquer la partition' : 'Chanter le Salve Regina avec la partition') + '</span></button>' + (on ? chantBlock(2435, 'Salve Regina', 0, 1) : ''); }
-    el.querySelector('.ro-text').innerHTML = '<p class="ro-k">' + esc(S0.t) + '</p><h3 class="ro-t">' + esc(t) + '</h3>' + sung + (o.full || st.k === 'myst' || st.k === 'fin' ? body : '');
+    const vids = { debut: ['pr_signe', 'pr_credo'], pater: ['pr_pater'], ave: ['pr_ave'], gloria: ['pr_gloria'].concat(o.fatima && !st.intro ? ['pr_fatima'] : []),
+      myst: ['my_' + RO.set + '_' + st.d, 'pr_pater'], salve: ['pr_salve', 'pr_vr', 'pr_oraison'], fin: ['pr_signe'] }[st.k];
+    el.querySelector('.ro-text').innerHTML = '<p class="ro-k">' + esc(S0.t) + '</p><h3 class="ro-t">' + esc(t) + '</h3>' + voixBtn(vids, { l: L ? 'la' : 'fr', chain: 'ro' }) + sung + (o.full || st.k === 'myst' || st.k === 'fin' ? body : '');
     el.querySelectorAll('.ro-text .chant').forEach(b => renderScore(b));
     // la partition du Salve Regina s'ouvre en plein écran pour être lisible en entier ; on revient à l'affichage d'avant en quittant l'étape
     if (st.k === 'salve' && sung.includes('class="chant"')) { if (RO.fullBefore == null) RO.fullBefore = el.classList.contains('ro-full'); roFull(el, true); }
@@ -3257,9 +3261,10 @@
     roWake(true);
     if (!VX.it) (S.prieres || (S.prieres = getJSON('data/prieres.json'))).then(d => { VX.it = d.flatMap(g => g.items).find(x => x.k === 'cheminacroix'); vxShow(true); });
   }
-  function vxClose() { const el = $('#viacrucis'); if (!el) return; VX.i = 0; roReset(el); el.hidden = true; document.body.classList.remove('ro-open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll'); roWake(false); }
+  function vxClose() { const el = $('#viacrucis'); if (!el) return; voixStop(); VX.i = 0; roReset(el); el.hidden = true; document.body.classList.remove('ro-open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll'); roWake(false); }
   function vxShow(first) {
-    const el = $('#viacrucis'), o = vxOpt(); roLangBtn(el, o.la); const v = VX.it.vc, n = v.st.length, k = Math.max(0, Math.min(n + 1, VX.i));
+    const el = $('#viacrucis'), o = vxOpt(); roLangBtn(el, o.la);
+    if (VP.btn && VP.chain === 'vx') voixStop(); const v = VX.it.vc, n = v.st.length, k = Math.max(0, Math.min(n + 1, VX.i));
     el.querySelectorAll('.vx-st').forEach(g => { const b = +g.dataset.b; g.classList.toggle('on', b === k); g.classList.toggle('done', b < k); });
     el.querySelector('.vx-hill').classList.toggle('on', k === 0 || k === n + 1);
     let target = 0; if (k >= 1 && k <= n) target = -90 - vxPos(k - 1)[2] * 180 / Math.PI;
@@ -3283,7 +3288,7 @@
         '<div class="ro-myst"><p>' + esc(s.m) + '</p></div>' +
         '<p class="ro-note">Notre Père, Je vous salue Marie, Gloire au Père.</p>' +
         (o.stabat ? '<div class="vx-stabat"><p>' + esc(s.stabat[la ? 0 : 1]) + '</p></div>' : ''); }
-    el.querySelector('.ro-text').innerHTML = '<p class="ro-k">' + (k >= 1 && k <= n ? 'Station ' + k + ' sur ' + n : 'Chemin de croix') + '</p><h3 class="ro-t">' + esc(t) + '</h3>' + (o.full || k === 0 || k === n + 1 ? body : '');
+    el.querySelector('.ro-text').innerHTML = '<p class="ro-k">' + (k >= 1 && k <= n ? 'Station ' + k + ' sur ' + n : 'Chemin de croix') + '</p><h3 class="ro-t">' + esc(t) + '</h3>' + voixBtn('vc_' + k, { l: la ? 'la' : 'fr', chain: 'vx' }) + (o.full || k === 0 || k === n + 1 ? body : '');
     el.classList.toggle('ro-short', !o.full);
     el.querySelector('[data-vx="prev"]').disabled = k === 0;
     const nx = el.querySelector('[data-vx="next"]'); nx.disabled = k === n + 1;
@@ -4108,11 +4113,181 @@
   async function lcRefs(d) { const r = await lcLoad(d); return { ep: lcRef(r.ep && (r.ep.la || r.ep.fr)), ev: lcRef(r.ev && (r.ev.la || r.ev.fr)) }; }
   function lcPart(title, s, lang) {
     if (!s) return '';
-    const head = '<p class="of-k">' + esc(title) + '</p>';
+    const head = '<p class="of-k">' + esc(title) + voixBtn(voixKey(s.la)) + '</p>';
     let fr = s.fr || s.la;
     if (lang === 'fr') return head + '<section class="of-part one lc-txt"><div class="of-col fr">' + fmt(fr, { lang: 'fr' }) + '</div></section>';
     return head + '<section class="of-part lc-txt"><div class="of-col fr">' + fmt(fr, { lang: 'fr' }) + '</div><div class="of-col la" lang="la">' + fmt(s.la || '', { lang: 'la' }) + '</div></section>';
   }
+  // ------------------------------------------------------------------ voix de synthèse (demande de Ludwig, 5 déc. 2026)
+  // Lectures audio fabriquées hors ligne (tools/voix/, moteur Chatterbox, 2 voix d'homme, français et latin) et publiées dans voix/
+  // sur le site (index : voix/index.json). On ne télécharge que ce qu'on choisit (Réglages › Voix) : les fichiers restent dans le
+  // téléphone (Cache Storage « missel-voix », gardé par le service worker) et marchent sans internet. Les essais (voix/essai/) sont
+  // dans l'application. Un bouton « Écouter » n'apparaît que si le texte est téléchargé. Plus tard (stores) : paquets du store,
+  // derrière la même fonction voixTelecharger.
+  const VOIX_CACHE = 'missel-voix';
+  const VOIX_NOMS = { basse: ['Voix de basse', 'Homme, voix très grave'], chaude: ['Voix chaude', 'Homme, voix grave et chaleureuse'] };
+  const voixBase = () => { const b = store('missel-voix-base'); return b != null ? b : (/github\.io$/.test(location.hostname) ? '' : APP_URL); };
+  const voixCfg = () => { try { return Object.assign({ v: 'basse', l: 'fr' }, JSON.parse(store('missel-voix') || '{}')); } catch (e) { return { v: 'basse', l: 'fr' }; } };
+  const voixSet = o => store('missel-voix', JSON.stringify(Object.assign(voixCfg(), o)));
+  const voixLangs = (c = voixCfg()) => c.l === 'fr+la' ? ['fr', 'la'] : [c.l];
+  const voixOk = () => { try { return JSON.parse(store('missel-voix-ok') || '{}') || {}; } catch (e) { return {}; } };
+  const voixUrl = (v, l, id) => voixBase() + 'voix/' + v + '/' + l + '/' + id + '.mp3';
+  // même empreinte que tools/voix/textes.py : FNV-1a 32 bits sur le texte latin brut de la lecture
+  function voixKey(s) { let h = 0x811c9dc5; s = String(s || ''); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return 'l' + h.toString(16).padStart(8, '0'); }
+  const VOIX = { idx: null, map: null, sel: new Set(), busy: null };
+  function voixIdxSet(d) {
+    VOIX.idx = d; VOIX.map = {};
+    if (d) for (const [p, x] of Object.entries(d.packs || {})) for (const id of x.ids) (VOIX.map[id] || (VOIX.map[id] = [])).push(p);
+  }
+  try { voixIdxSet(JSON.parse(store('missel-voix-idx') || 'null')); } catch (e) {}
+  async function voixIndex() {
+    try {
+      const r = await fetch(voixBase() + 'voix/index.json', { cache: 'no-cache' });
+      if (r.ok) { const d = await r.json(); voixIdxSet(d); store('missel-voix-idx', JSON.stringify(d)); }
+    } catch (e) {}
+    return VOIX.idx;
+  }
+  // le texte id est-il téléchargé pour cette voix et cette langue ?
+  function voixHas(id, v, l) { const ok = voixOk()[v + '/' + l] || [], ps = (VOIX.map && VOIX.map[id]) || []; return ps.some(p => ok.includes(p)); }
+  // bouton « Écouter » (ou « Français » / « Latin » si les deux langues sont choisies) ; ids : un texte ou une suite de textes
+  function voixBtn(ids, o = {}) {
+    if (!VOIX.map) return '';
+    const c = voixCfg(), list = [].concat(ids).filter(Boolean); if (!list.length) return '';
+    let ls = o.l ? [o.l] : voixLangs(c);
+    ls = ls.filter(l => list.every(id => voixHas(id, c.v, l)));
+    if (!ls.length && o.l) ls = voixLangs(c).filter(l => list.every(id => voixHas(id, c.v, l))).slice(0, 1);
+    if (!ls.length) return '';
+    return '<span class="vxp">' + ls.map(l => '<button class="vxp-b" data-voix="' + list.join(',') + '" data-voix-l="' + l + '"' + (o.chain ? ' data-voix-chain="' + o.chain + '"' : '') +
+      ' aria-label="Écouter' + (l === 'la' ? ' en latin' : ' en français') + ' (voix de synthèse)">' + PLAY_SVG + '<span>' + (ls.length > 1 ? (l === 'fr' ? 'Français' : 'Latin') : 'Écouter') + '</span></button>').join('') + '</span>';
+  }
+  // lecture : un seul son à la fois ; « chain » : à la fin, le chapelet ou le chemin de croix passe à l'étape suivante et la lit
+  const VP = { a: null, btn: null, q: [], l: 'fr', v: 'basse', url: null, chain: null };
+  function voixStop() {
+    if (VP.a) { VP.a.onended = null; VP.a.pause(); }
+    if (VP.btn) { VP.btn.classList.remove('on'); VP.btn.setAttribute('aria-pressed', 'false'); }
+    VP.btn = null; VP.q = []; VP.chain = null;
+    if (VP.url) { URL.revokeObjectURL(VP.url); VP.url = null; }
+  }
+  function voixAudio(src) {
+    if (!VP.a) VP.a = new Audio();
+    VP.a.onended = voixNext; VP.a.src = src;
+    return VP.a.play();
+  }
+  async function voixNext() {
+    const id = VP.q.shift();
+    if (!id) { const ch = VP.chain; voixStop(); if (ch) voixChain(ch); return; }
+    let blob = null;
+    try { const r = await (await caches.open(VOIX_CACHE)).match(voixUrl(VP.v, VP.l, id)); if (r) blob = await r.blob(); } catch (e) {}
+    if (!VP.btn) return;
+    if (!blob) return voixNext();
+    if (VP.url) URL.revokeObjectURL(VP.url);
+    VP.url = URL.createObjectURL(blob);
+    voixAudio(VP.url).catch(() => voixStop());
+  }
+  function voixPlay(btn) {
+    const same = VP.btn === btn; voixStop(); if (same) return;
+    VP.btn = btn; btn.classList.add('on'); btn.setAttribute('aria-pressed', 'true');
+    VP.q = btn.dataset.voix.split(','); VP.l = btn.dataset.voixL; VP.v = voixCfg().v; VP.chain = btn.dataset.voixChain || null;
+    voixNext();
+  }
+  function voixChain(ch) {
+    const el = ch === 'ro' ? $('#rosary') : $('#viacrucis'); if (!el || el.hidden) return;
+    const before = ch === 'ro' ? RO.i : VX.i;
+    if (ch === 'ro') roGo(1); else vxGo(1);
+    if ((ch === 'ro' ? RO.i : VX.i) === before) return;
+    setTimeout(() => { const b = el.querySelector('.ro-text [data-voix]'); if (b && !el.hidden) voixPlay(b); }, 700);
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-voix]'); if (b) { e.preventDefault(); e.stopPropagation(); voixPlay(b); return; }
+    const t = e.target.closest('[data-voix-essai]'); if (t) { e.preventDefault(); const same = VP.btn === t; voixStop(); if (same) return;
+      VP.btn = t; t.classList.add('on'); voixAudio('voix/essai/' + t.dataset.voixEssai + '.mp3').catch(() => voixStop()); VP.a.onended = () => voixStop(); }
+  }, true);
+
+  // ---- Réglages › Voix
+  const voixMo = n => n >= 1e9 ? (n / 1e9).toFixed(1).replace('.', ',') + ' Go' : Math.max(1, Math.round(n / 1e6)) + ' Mo';
+  const VOIX_GR = [['Prières', ['prieres', 'chapelet', 'croix']], ['Épîtres et évangiles', ['avent', 'noel', 'careme', 'paques', 'pentecote', 'saints']]];
+  const voixTaille = (p, c = voixCfg()) => { const x = VOIX.idx && VOIX.idx.packs[p]; return x ? voixLangs(c).reduce((a, l) => a + ((x.size || {})[c.v + '/' + l] || 0), 0) : 0; };
+  const voixPret = (p, c = voixCfg()) => voixLangs(c).every(l => (voixOk()[c.v + '/' + l] || []).includes(p));
+  function voixHTML() {
+    const c = voixCfg(), I = VOIX.idx;
+    let h = '<p class="vo-note"><b>Voix de synthèse</b> : les textes sont lus par un ordinateur, avec deux voix d’homme, en français et en latin (latin à la romaine). Téléchargez seulement ce que vous voulez écouter : tout reste dans le téléphone et marche ensuite sans internet. Le bouton « Écouter » apparaît alors à côté des textes.</p>';
+    h += '<div class="vo-t">Voix</div><div class="vo-vs">' + Object.entries(VOIX_NOMS).map(([k, [t, d]]) =>
+      '<div class="vo-v' + (c.v === k ? ' on' : '') + '"><button class="vo-pick" data-vo-v="' + k + '" aria-pressed="' + (c.v === k) + '"><b>' + t + '</b><small>' + d + '</small></button>' +
+      (I ? '<div class="vo-es"><button class="vo-essai" data-voix-essai="' + k + '-fr" aria-label="Essai en français">' + PLAY_SVG + 'Essai</button><button class="vo-essai" data-voix-essai="' + k + '-la" aria-label="Essai en latin">' + PLAY_SVG + 'Latin</button></div>' : '') + '</div>').join('') + '</div>';
+    h += '<div class="vo-t">Langue</div><div class="vo-seg">' + [['fr', 'Français'], ['la', 'Latin'], ['fr+la', 'Les deux']].map(([k, t]) => '<button data-vo-l="' + k + '" aria-pressed="' + (c.l === k) + '">' + t + '</button>').join('') + '</div>';
+    if (!I) return h + '<p class="vo-none">Les voix ne sont pas encore disponibles : elles arriveront dans une prochaine mise à jour. Vous pourrez alors les essayer, puis choisir quoi télécharger.</p>';
+    const all = VOIX_GR[1][1], allOn = all.every(p => VOIX.sel.has(p) || voixPret(p, c));
+    h += '<div class="vo-t">Contenu à télécharger</div>';
+    for (const [g, ps] of VOIX_GR) {
+      h += '<div class="vo-g"><div class="vo-gt">' + g + '</div>';
+      if (g !== 'Prières') h += '<label class="vo-pk vo-all"><input type="checkbox" data-vo-all="1"' + (allOn ? ' checked' : '') + '><span>Toute l’année<small>' + voixMo(all.reduce((a, p) => a + voixTaille(p, c), 0)) + '</small></span></label>';
+      for (const p of ps) { const x = I.packs[p]; if (!x) continue; const ok = voixPret(p, c);
+        h += '<label class="vo-pk' + (ok ? ' ok' : '') + '"><input type="checkbox" data-vo-pk="' + p + '"' + (VOIX.sel.has(p) ? ' checked' : '') + '><span>' + esc(x.t.replace(/^Lectures · /, '')) +
+          '<small>' + voixMo(voixTaille(p, c)) + (ok ? ' · <em>téléchargé</em>' : '') + '</small></span></label>'; }
+      h += '</div>';
+    }
+    const sel = [...VOIX.sel], dl = sel.filter(p => !voixPret(p, c)), del = sel.filter(p => voixLangs(c).some(l => (voixOk()[c.v + '/' + l] || []).includes(p)));
+    if (VOIX.busy) h += '<div class="vo-prog"><progress max="1" value="' + VOIX.busy.f + '"></progress><span>' + esc(VOIX.busy.t) + '</span><button class="btn" data-vo-stop="1">Arrêter</button></div>';
+    else h += '<div class="vo-act"><button class="btn primary" data-vo-dl="1"' + (dl.length ? '' : ' disabled') + '>Télécharger' + (dl.length ? ' (' + voixMo(dl.reduce((a, p) => a + voixTaille(p, c), 0)) + ')' : '') + '</button>' +
+      '<button class="btn" data-vo-del="1"' + (del.length ? '' : ' disabled') + '>Supprimer</button></div>';
+    const used = Object.entries(voixOk()).reduce((a, [vl, ps]) => a + ps.reduce((b, p) => b + (((I.packs[p] || {}).size || {})[vl] || 0), 0), 0);
+    h += '<p class="vo-foot">' + (used ? 'Voix dans le téléphone : environ ' + voixMo(used) + '.' : 'Aucune voix téléchargée pour l’instant.') + ' Cochez puis touchez « Télécharger » ou « Supprimer ».</p>';
+    return h;
+  }
+  function voixRender() { const b = $('#voixBox'); if (b) b.innerHTML = voixHTML(); }
+  async function voixOuvrir() { voixRender(); await voixIndex(); voixRender(); }
+  // télécharger les paquets choisis (voix et langues du réglage) ; un fichier déjà là n'est pas repris
+  async function voixTelecharger(packs) {
+    const c = voixCfg(), I = VOIX.idx; if (!I || VOIX.busy) return;
+    let cache; try { cache = await caches.open(VOIX_CACHE); } catch (e) { alert('Ce téléphone ne permet pas de garder les voix.'); return; }
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+    const jobs = [];
+    for (const p of packs) for (const l of voixLangs(c)) jobs.push([p, l, I.packs[p].ids]);
+    const tot = jobs.reduce((a, j) => a + j[2].length, 0); let n = 0, err = 0;
+    VOIX.busy = { f: 0, t: 'Préparation…', stop: false }; voixRender();
+    for (const [p, l, ids] of jobs) {
+      let bad = 0, i = 0;
+      const one = async id => {
+        const u = voixUrl(c.v, l, id);
+        if (await cache.match(u)) return;
+        try { const r = await fetch(u, { cache: 'no-store' }); if (r.ok) await cache.put(u, r); else if (r.status !== 404) bad++; } catch (e) { bad++; }
+      };
+      const work = async () => { while (i < ids.length && !VOIX.busy.stop) { const id = ids[i++]; await one(id); n++;
+        VOIX.busy.f = n / tot; VOIX.busy.t = (I.packs[p].t || p).replace(/^Lectures · /, '') + ' · ' + (l === 'fr' ? 'français' : 'latin') + ' · ' + Math.round(100 * n / tot) + ' %';
+        const pr = $('#voixBox progress'), sp = $('#voixBox .vo-prog span'); if (pr) pr.value = VOIX.busy.f; if (sp) sp.textContent = VOIX.busy.t; } };
+      await Promise.all([work(), work(), work(), work()]);
+      if (VOIX.busy.stop) break;
+      if (bad) { err += bad; continue; }
+      const ok = voixOk(), k = c.v + '/' + l; ok[k] = [...new Set((ok[k] || []).concat(p))]; store('missel-voix-ok', JSON.stringify(ok));
+    }
+    const stopped = VOIX.busy.stop; VOIX.busy = null; if (!stopped && !err) VOIX.sel.clear(); voixRender();
+    if (err) alert('Certaines voix n’ont pas pu être téléchargées (connexion ?). Touchez de nouveau « Télécharger » : ce qui est déjà là est gardé.');
+  }
+  // supprimer : on garde les fichiers encore utiles à un autre paquet téléchargé (une lecture peut servir à plusieurs temps)
+  async function voixSupprimer(packs) {
+    const c = voixCfg(), I = VOIX.idx; if (!I) return;
+    let cache; try { cache = await caches.open(VOIX_CACHE); } catch (e) { return; }
+    const ok = voixOk();
+    for (const l of voixLangs(c)) {
+      const k = c.v + '/' + l, rest = (ok[k] || []).filter(p => !packs.includes(p)), keep = new Set(rest.flatMap(p => (I.packs[p] || {}).ids || []));
+      for (const p of packs) for (const id of (I.packs[p] || {}).ids || []) if (!keep.has(id)) await cache.delete(voixUrl(c.v, l, id));
+      ok[k] = rest;
+    }
+    store('missel-voix-ok', JSON.stringify(ok)); VOIX.sel.clear(); voixRender();
+  }
+  document.addEventListener('click', e => {
+    const t = e.target.closest('#voixBox [data-vo-v], #voixBox [data-vo-l], #voixBox [data-vo-dl], #voixBox [data-vo-del], #voixBox [data-vo-stop]'); if (!t) return;
+    if (t.dataset.voV) { voixSet({ v: t.dataset.voV }); voixRender(); }
+    else if (t.dataset.voL) { voixSet({ l: t.dataset.voL }); voixRender(); }
+    else if (t.dataset.voDl) voixTelecharger([...VOIX.sel].filter(p => !voixPret(p)));
+    else if (t.dataset.voDel) { const ps = [...VOIX.sel]; if (confirm('Supprimer du téléphone les voix cochées ?')) voixSupprimer(ps); }
+    else if (t.dataset.voStop && VOIX.busy) VOIX.busy.stop = true;
+  });
+  document.addEventListener('change', e => {
+    const t = e.target; if (!t.closest || !t.closest('#voixBox')) return;
+    if (t.dataset.voPk) { t.checked ? VOIX.sel.add(t.dataset.voPk) : VOIX.sel.delete(t.dataset.voPk); voixRender(); }
+    else if (t.dataset.voAll) { for (const p of VOIX_GR[1][1]) { if (t.checked) { if (!voixPret(p)) VOIX.sel.add(p); } else VOIX.sel.delete(p); } voixRender(); }
+  });
   async function lcShow(focus) {
     const el = $('#lectures'); if (!el) return;
     const d = LC.d, lang = lcLang(), want = iso(d) + lang;
@@ -4518,6 +4693,7 @@
     { sel: '#gear', g: 'tap', a: 'À vous : touchez les réglages.', after: 'settings', t: 'Réglages', p: 'Latin, traduction ou les deux, thème clair ou sombre, style Verre ou Classique, votre fond d’écran, l’icône de l’application, l’économie d’énergie pour les téléphones anciens… Le guide de la messe et ce tutoriel s’y trouvent aussi, avec « Partager l’application » pour la faire connaître à vos amis et « Donner mon avis » sur l’App Store ou le Play Store.' },
     { sect: 'accueil', sel: ['main #view .hm-lc [data-lc-open="ev"]', 'main #view .hm-lc'], g: 'tap', a: 'À vous : touchez « Évangile ».', t: 'Lectures du jour', p: 'Touchez « Épître » ou « Évangile » pour les lire, en français ; « Français et latin » ajoute le texte latin. Les flèches passent au jour d’avant ou d’après.' },
     { sect: 'accueil', sel: ['main #view .dn-ck', 'main #view .hm-lc'], t: 'Prières faites et hauts faits', p: 'Touchez la case ronde à côté d’une prière ou d’une lecture quand c’est fait : la barre dorée avance, et des hauts faits s’obtiennent (« Mes hauts faits »).' },
+    { t: 'Écouter avec les voix', p: 'Dans Réglages › Voix : choisissez une voix d’homme (voix de basse ou voix chaude), le français, le latin ou les deux, puis ce que vous voulez écouter (prières, chapelet, chemin de croix, épîtres et évangiles par temps de l’année). Une fois téléchargé, un bouton « Écouter » apparaît à côté des textes ; dans le chapelet, la lecture enchaîne les grains toute seule. Ce sont des voix de synthèse.', ic: 'logo' },
     { sect: 'accueil', t: 'Vous êtes prêt', p: 'Bonne prière ! Cette visite reste disponible dans les réglages.', ic: 'ok', last: true },
   ];
   const TOUR_IC = {
@@ -4659,6 +4835,11 @@
       { sect: 'accueil', sel: ['main #view .today-card .hm-gomap', 'main #view .today-card'], t: 'Y aller, dès le haut', p: 'Le même petit bouton est aussi dans la première bulle, à côté du PDF : il mène à la prochaine de vos messes.' },
       { t: 'Barres toujours visibles', p: 'Les barres du haut et du bas restent maintenant à l’écran. Elles ne se cachent qu’en lisant la messe, ou un chant ouvert avec sa partition.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne messe avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-05e', steps: [
+      { sel: '#gear', g: 'tap', a: 'À vous : touchez les réglages.', after: 'settings', t: 'Les voix', p: 'Nouvelle rubrique « Voix » dans les réglages : faites lire les prières, le chapelet, le chemin de croix et les lectures du jour par une voix d’homme, en français ou en latin. Vous ne téléchargez que ce que vous voulez ; tout reste dans le téléphone. Les voix arrivent dans une prochaine mise à jour.' },
+      { t: 'Le français partout', p: 'Toutes les messes de l’année ont maintenant leur traduction française complète, comme le Christ-Roi ou les saints papes.', ic: 'logo' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
   const NEWS_ID = NEWS.length ? NEWS[NEWS.length - 1].id : '';
@@ -4916,6 +5097,7 @@
   // réglages : une page à part qui glisse depuis la droite ; le geste « retour » du téléphone la ferme
   function openSettings() {
     { const box = $('#notifBox'); if (box) box.innerHTML = notifHTML(); }
+    if (document.querySelector('#settings .sgrp[data-sgrp="voix"][open]')) voixOuvrir();
     const pg = $('#settings'), sc = $('#setScrim');
     if (!pg.hidden && pg.classList.contains('open')) return;
     clearTimeout(pg._t);
@@ -4991,7 +5173,7 @@
   // réglages : les rubriques ouvertes restent ouvertes d'une fois sur l'autre (sur ce téléphone seulement)
   { let op = []; try { op = JSON.parse(store('missel-set-open') || '[]'); } catch (e) {}
     document.querySelectorAll('#settings .sgrp').forEach(d => { if (op.includes(d.dataset.sgrp)) d.open = true;
-      d.addEventListener('toggle', () => { store('missel-set-open', JSON.stringify([...document.querySelectorAll('#settings .sgrp[open]')].map(x => x.dataset.sgrp))); }); }); }
+      d.addEventListener('toggle', () => { if (d.open && d.dataset.sgrp === 'voix') voixOuvrir(); store('missel-set-open', JSON.stringify([...document.querySelectorAll('#settings .sgrp[open]')].map(x => x.dataset.sgrp))); }); }); }
   // à côté de « PDF de la messe » : afficher ou masquer les usages des fidèles (même réglage que dans les réglages)
   const EYE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8s2.6-4.5 7-4.5S15 8 15 8s-2.6 4.5-7 4.5S1 8 1 8z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8" r="2"/></svg>';
   const EYE_OFF = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8s2.6-4.5 7-4.5S15 8 15 8s-2.6 4.5-7 4.5S1 8 1 8zM2.5 13.5l11-11" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>';

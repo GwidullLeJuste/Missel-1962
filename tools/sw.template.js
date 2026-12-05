@@ -27,8 +27,9 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     const ks = await caches.keys();
-    const hadOld = ks.some(k => k.startsWith('missel-') && !k.startsWith('missel-data-') && k !== VERSION);
-    await Promise.all(ks.filter(k => k !== VERSION && k !== DATA).map(k => caches.delete(k)));
+    // « missel-voix » : les voix téléchargées par l'utilisateur (Réglages › Voix) ne sont jamais effacées par une mise à jour
+    const hadOld = ks.some(k => k.startsWith('missel-') && !k.startsWith('missel-data-') && k !== 'missel-voix' && k !== VERSION);
+    await Promise.all(ks.filter(k => k !== VERSION && k !== DATA && k !== 'missel-voix').map(k => caches.delete(k)));
     await self.clients.claim();
     // prévenir les pages ouvertes qu'une nouvelle version est prête
     if (hadOld) (await self.clients.matchAll({ type: 'window' })).forEach(c => c.postMessage({ type: 'updated' }));
@@ -52,6 +53,11 @@ self.addEventListener('fetch', e => {
     const page = /montre\.html$/.test(url.pathname) ? 'montre.html' : /confidentialite\.html$/.test(url.pathname) ? 'confidentialite.html' : 'index.html';
     e.respondWith(fetch(req).then(r => { const cp = r.clone(); caches.open(VERSION).then(c => c.put(page, cp)); return r; })
       .catch(() => caches.match(page)));
+    return;
+  }
+  // voix : l'application les range elle-même (cache « missel-voix ») ; l'index est pris sur le réseau d'abord ; les essais sont dans l'application
+  if (/\/voix\//.test(url.pathname) && !/\/voix\/essai\//.test(url.pathname)) {
+    if (/\/voix\/index\.json$/.test(url.pathname)) e.respondWith(fetch(req).catch(() => caches.match(req)));
     return;
   }
   // liste des lieux de messe : petite et mise à jour souvent → réseau d'abord, sinon la copie gardée
