@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fabrique les fichiers audio des voix de Missale Fidelium (demande de Ludwig, 5 déc. 2026).
 
-Lancé par « Fabriquer les voix.exe » (Windows, voir lanceur.c et paquet.py), sans compte ni serveur :
+Lancé par « Fabriquer les voix.exe » (Windows, voir lanceur.c et paquet.py) ou « Fabriquer les voix.command » (Mac, voir mac.command), sans compte ni serveur :
 - moteur Chatterbox multilingue (Resemble AI, licence MIT), téléchargé une fois depuis Hugging Face ;
 - deux voix d'homme, imitées à partir de courts enregistrements du corpus CML-TTS (CC BY 4.0) : ref/*.wav ;
 - français et latin (le latin est lu à l'italienne : prononciation romaine).
@@ -55,7 +55,8 @@ def index(T):
                 size[v + '/' + l] = sum(os.path.getsize(f) for f in ok)
                 done[v + '/' + l] = len(ok) == len(fs) and len(fs) > 0
         packs[p] = {'t': titre, 'ids': ids, 'size': size, 'done': done}
-    data = {'v': 1, 'date': time.strftime('%Y-%m-%d'), 'voix': {k: {'t': a, 'd': b} for k, (a, b) in VOIX.items()},
+    faites = [k for k in VOIX if os.path.isdir(os.path.join(OUT, k))] or list(VOIX)   # une seule voix fabriquée (choix sur Mac) : l'app ne propose qu'elle
+    data = {'v': 1, 'date': time.strftime('%Y-%m-%d'), 'voix': {k: {'t': a, 'd': b} for k, (a, b) in VOIX.items() if k in faites},
             'moteur': 'Chatterbox (Resemble AI, MIT) · voix de référence CML-TTS (CC BY 4.0)', 'packs': packs}
     os.makedirs(OUT, exist_ok=True)
     tmp = os.path.join(OUT, 'index.json.part')
@@ -64,6 +65,9 @@ def index(T):
 
 # ------------------------------------------------------------------ partage du PC (demande de Ludwig) : le programme passe après tout le reste
 WIN = sys.platform == 'win32'
+MAC = sys.platform == 'darwin'
+LANCEUR = 'Fabriquer les voix.exe' if not MAC else 'Fabriquer les voix.command'
+if MAC: os.environ.setdefault('PYTORCH_ENABLE_MPS_FALLBACK', '1')   # opérations pas encore faites sur la puce Apple : sur le processeur
 JEUX = {'wow.exe', 'wowclassic.exe', 'wow-64.exe', 'battle.net.exe', 'overwatch.exe', 'diablo iv.exe', 'league of legends.exe',
         'valorant-win64-shipping.exe', 'cs2.exe', 'fortniteclient-win64-shipping.exe', 'eldenring.exe', 'gta5.exe', 'rocketleague.exe',
         'r5apex.exe', 'cod.exe', 'destiny2.exe', 'bg3.exe', 'cyberpunk2077.exe', 'starfield.exe', 'minecraft.windows.exe'}
@@ -116,6 +120,12 @@ def pas_de_veille(on):
     """Empêche Windows de se mettre en veille pendant le travail (l'écran, lui, peut s'éteindre)."""
     if WIN:
         try: import ctypes; ctypes.windll.kernel32.SetThreadExecutionState(0x80000001 if on else 0x80000000)
+        except Exception: pass
+    elif MAC:   # Mac : « caffeinate » empêche la mise en veille tant que ce programme tourne
+        try:
+            import subprocess
+            if on and not getattr(pas_de_veille, 'p', None): pas_de_veille.p = subprocess.Popen(['caffeinate', '-i', '-w', str(os.getpid())])
+            elif not on and getattr(pas_de_veille, 'p', None): pas_de_veille.p.terminate(); pas_de_veille.p = None
         except Exception: pass
 
 def bureau():
@@ -176,7 +186,7 @@ def expliquer(e):
     if 'outofmemory' in tl or 'out of memory' in tl:
         return ('La carte graphique n’a plus de mémoire libre.',
                 'Un autre programme l’utilise beaucoup (jeu, montage vidéo, navigateur avec beaucoup d’onglets…).',
-                'Fermez ce programme, puis relancez « Fabriquer les voix.exe ». Le travail déjà fait est gardé.')
+                'Fermez ce programme, puis relancez « ' + LANCEUR + ' ». Le travail déjà fait est gardé.')
     if getattr(e, 'errno', None) == 28 or 'no space left' in tl or 'espace insuffisant' in tl or 'disk full' in tl:
         return ('Le disque est plein.',
                 'Il faut environ 12 Go libres sur le disque C: pendant la fabrication.',
@@ -185,11 +195,11 @@ def expliquer(e):
                               'localentrynotfound', 'offline', 'proxy', 'remote end closed', 'connexion')):
         return ('Pas de connexion internet.',
                 'La première fois, le programme doit télécharger le moteur de voix (environ 3 Go). Internet est coupé, ou un antivirus / pare-feu bloque huggingface.co.',
-                'Vérifiez internet, puis relancez « Fabriquer les voix.exe ». Ensuite, il n’aura plus besoin d’internet.')
+                'Vérifiez internet, puis relancez « ' + LANCEUR + ' ». Ensuite, il n’aura plus besoin d’internet.')
     if isinstance(e, PermissionError) or 'access is denied' in tl or 'accès refusé' in tl or 'permission' in tl:
         return ('Windows refuse l’accès à un fichier.',
                 'Un antivirus, OneDrive ou un autre programme bloque un fichier du programme.',
-                'Redémarrez le PC, puis relancez « Fabriquer les voix.exe ». Si ça recommence, mettez le dossier sur le Bureau ou dans Documents.')
+                'Redémarrez le PC, puis relancez « ' + LANCEUR + ' ». Si ça recommence, mettez le dossier sur le Bureau ou dans Documents.')
     if 'cuda' in tl or 'cudnn' in tl or 'nvidia' in tl:
         return ('Problème avec la carte graphique NVIDIA.',
                 'Le pilote de la carte graphique est peut-être trop ancien.',
@@ -197,9 +207,9 @@ def expliquer(e):
     if isinstance(e, (ImportError, ModuleNotFoundError)):
         return ('L’installation est incomplète.',
                 'Un morceau du moteur de voix manque (installation interrompue ?).',
-                'Supprimez le dossier %s, puis relancez « Fabriquer les voix.exe » : la préparation sera refaite.' % (os.environ.get('MFW') or 'MFvoix'))
+                'Supprimez le dossier %s, puis relancez « %s » : la préparation sera refaite.' % (os.environ.get('MFW') or 'MFvoix', LANCEUR))
     return ('Une erreur inattendue est survenue.', '%s : %s' % (n, t[:300]),
-            'Fermez puis relancez « Fabriquer les voix.exe » (le travail déjà fait est gardé). Si ça recommence, faites une capture de cette fenêtre pour Ludwig.')
+            'Fermez puis relancez « ' + LANCEUR + ' » (le travail déjà fait est gardé). Si ça recommence, faites une capture de cette fenêtre pour Ludwig.')
 
 # ------------------------------------------------------------------ le travail (dans un fil à part, la fenêtre reste libre)
 class Travail:
@@ -210,13 +220,21 @@ class Travail:
         import torch
         from chatterbox.mtl_tts import ChatterboxMultilingualTTS
         s.ui('etat', 'Chargement du moteur de voix (la première fois : téléchargement d’environ 3 Go)…')
-        s.m = ChatterboxMultilingualTTS.from_pretrained(device=s.dev); s.sr = s.m.sr
+        try: s.m = ChatterboxMultilingualTTS.from_pretrained(device=s.dev)
+        except Exception:
+            if s.dev != 'mps': raise
+            s.dev = 'cpu'; s.ui('materiel', 'Calcul sur : le processeur (la puce Apple n’a pas pu servir)')
+            s.m = ChatterboxMultilingualTTS.from_pretrained(device='cpu')
+        s.sr = s.m.sr
 
     def liberer(s):
         if s.m is None: return
         import gc, torch
         s.m = None; gc.collect()
         if s.dev == 'cuda': torch.cuda.empty_cache()
+        elif s.dev == 'mps':
+            try: torch.mps.empty_cache()
+            except Exception: pass
 
     def attendre(s):
         """Pause demandée, ou jeu / plein écran : on libère la carte graphique et on attend."""
@@ -244,11 +262,12 @@ class Travail:
         for ch, besoin in ((os.environ.get('MFW') or HERE, 4), (OUT if os.path.isdir(OUT) else ROOT, 1.5), (os.path.dirname(ZIP), 1)):
             if place_libre_go(ch) < besoin:
                 s.ui('erreur', ('Le disque est presque plein.', 'Il reste %.1f Go libres là où le programme travaille (%s) ; il en faut au moins %d.' % (place_libre_go(ch), os.path.splitdrive(os.path.abspath(ch))[0] or ch, besoin),
-                                'Libérez de la place (Corbeille, Téléchargements…), puis relancez « Fabriquer les voix.exe ». Le travail déjà fait est gardé.'))
+                                'Libérez de la place (Corbeille, Téléchargements…), puis relancez « ' + LANCEUR + ' ». Le travail déjà fait est gardé.'))
                 return
-        s.dev = 'cuda' if torch.cuda.is_available() else 'cpu'
+        mps = MAC and getattr(torch.backends, 'mps', None) is not None and torch.backends.mps.is_available()
+        s.dev = 'cuda' if torch.cuda.is_available() else 'mps' if mps else 'cpu'
         if s.dev == 'cpu': torch.set_num_threads(max(1, (os.cpu_count() or 2) // 2))
-        s.ui('materiel', 'Calcul sur : ' + ('la carte graphique NVIDIA (rapide)' if s.dev == 'cuda' else 'le processeur (lent : pas de carte NVIDIA trouvée)'))
+        s.ui('materiel', 'Calcul sur : ' + ('la carte graphique NVIDIA (rapide)' if s.dev == 'cuda' else 'la puce Apple (M1, M2…)' if s.dev == 'mps' else 'le processeur (lent : pas de carte graphique trouvée)'))
 
         def lire(txt, lang, ref, quoi):
             a = []
@@ -266,7 +285,7 @@ class Travail:
                 if inactif_depuis() < 120:
                     s.ui('mode', 'Ralenti : quelqu’un utilise le PC, le programme laisse la place.')
                     time.sleep(min(30, 2 * (time.time() - t1)))
-                else: s.ui('mode', 'Plein régime : le PC n’est pas utilisé.')
+                else: s.ui('mode', 'Plein régime : le ' + ('Mac' if MAC else 'PC') + ' n’est pas utilisé.')
             x = np.concatenate(a); return x / max(1e-6, float(np.abs(x).max())) * 0.89
 
         def mp3(x, dst):
@@ -332,9 +351,15 @@ def fenetre(o, T):
     root.configure(bg=BG)
     st = ttk.Style(); st.theme_use('clam')
     st.configure('TProgressbar', thickness=18, troughcolor='#e6dfd2', background=ACC)
-    F = ('Segoe UI', 11); FB = ('Segoe UI Semibold', 13)
-    tk.Label(root, text='Missale Fidelium — fabrication des voix', font=('Segoe UI Semibold', 16), bg=BG, fg=ACC).pack(anchor='w', padx=18, pady=(16, 2))
+    SG, SB = ('Helvetica Neue', 'Helvetica Neue') if MAC else ('Segoe UI', 'Segoe UI Semibold')
+    F = (SG, 13 if MAC else 11); FB = (SB, 15 if MAC else 13, 'bold') if MAC else (SB, 13)
+    tk.Label(root, text='Missale Fidelium — fabrication des voix', font=(SB, 18 if MAC else 16), bg=BG, fg=ACC).pack(anchor='w', padx=18, pady=(16, 2))
     tk.Label(root, justify='left', wraplength=640, font=F, bg=BG, fg='#333', text=(
+        'Ce programme fabrique, sur ce Mac, les lectures audio de l’application Missale Fidelium (deux voix d’homme, en français et en latin). '
+        'Rien n’est envoyé sur internet.\n'
+        '• Il passe après vos autres programmes : quand vous utilisez le Mac, il ralentit. Le Mac ne se met pas en veille tant qu’il travaille (branchez-le sur le secteur).\n'
+        '• Vous pouvez le fermer ou éteindre le Mac quand vous voulez : rien n’est perdu, il reprend où il en était.\n'
+        '• À la fin, il crée le fichier « Voix Missale Fidelium.zip » sur votre Bureau, puis supprime tout ce qu’il avait installé.') if MAC else (
         'Ce programme fabrique, sur ce PC, les lectures audio de l’application Missale Fidelium (deux voix d’homme, en français et en latin). '
         'Rien n’est envoyé sur internet.\n'
         '• Il passe toujours après vos autres programmes : quand vous utilisez le PC il ralentit, et pendant un jeu ou un film en plein écran il se met en pause tout seul.\n'
@@ -342,13 +367,13 @@ def fenetre(o, T):
         '• À la fin, il crée le fichier « Voix Missale Fidelium.zip » sur votre Bureau, puis supprime tout ce qu’il avait installé. '
         'Il suffira d’envoyer ce fichier à Ludwig.')).pack(anchor='w', padx=18)
     box = tk.Frame(root, bg='white', highlightbackground='#ddd', highlightthickness=1); box.pack(fill='x', padx=18, pady=14)
-    pct = tk.Label(box, text='0 %', font=('Segoe UI Semibold', 26), bg='white', fg=ACC); pct.pack(anchor='w', padx=14, pady=(10, 0))
+    pct = tk.Label(box, text='0 %', font=(SB, 28 if MAC else 26), bg='white', fg=ACC); pct.pack(anchor='w', padx=14, pady=(10, 0))
     bar = ttk.Progressbar(box, maximum=1000); bar.pack(fill='x', padx=14, pady=6)
     eta = tk.Label(box, text='Temps restant : calcul en cours…', font=FB, bg='white'); eta.pack(anchor='w', padx=14)
     quoi = tk.Label(box, text='', font=F, bg='white', fg='#333', wraplength=620, justify='left'); quoi.pack(anchor='w', padx=14, pady=(8, 0))
-    phrase = tk.Label(box, text='', font=('Segoe UI', 10), bg='white', fg='#777', wraplength=620, justify='left'); phrase.pack(anchor='w', padx=14, pady=(2, 0))
+    phrase = tk.Label(box, text='', font=(SG, 12 if MAC else 10), bg='white', fg='#777', wraplength=620, justify='left'); phrase.pack(anchor='w', padx=14, pady=(2, 0))
     mode = tk.Label(box, text='', font=F, bg='white', fg='#2a6b3a', wraplength=620, justify='left'); mode.pack(anchor='w', padx=14, pady=(8, 2))
-    mat = tk.Label(box, text='', font=('Segoe UI', 10), bg='white', fg='#777'); mat.pack(anchor='w', padx=14, pady=(0, 10))
+    mat = tk.Label(box, text='', font=(SG, 12 if MAC else 10), bg='white', fg='#777'); mat.pack(anchor='w', padx=14, pady=(0, 10))
     auto = tk.BooleanVar(value=True)
     tk.Checkbutton(root, text='Reprendre tout seul quand Windows redémarre', variable=auto, font=F, bg=BG, activebackground=BG,
                    command=lambda: demarrage_auto(auto.get())).pack(anchor='w', padx=14)
@@ -361,12 +386,14 @@ def fenetre(o, T):
         if WIN:
             if os.path.exists(ZIP): subprocess.Popen(['explorer', '/select,', ZIP])
             else: subprocess.Popen(['explorer', d])
+        elif MAC:
+            subprocess.Popen(['open', '-R', ZIP] if os.path.exists(ZIP) else ['open', d])
     def fermer():
         w.stop = True; root.after(300, root.destroy)
     bp = tk.Button(row, text='Mettre en pause', font=F, command=basculer, padx=12, pady=6); bp.pack(side='left')
     tk.Button(row, text='Ouvrir le dossier du fichier zip', font=F, command=ouvrir, padx=12, pady=6).pack(side='left', padx=8)
     tk.Button(row, text='Fermer (reprendra plus tard)', font=F, command=fermer, padx=12, pady=6).pack(side='right')
-    tk.Label(root, text='Le fichier zip sera ici : ' + ZIP, font=('Segoe UI', 9), bg=BG, fg='#777', wraplength=640, justify='left').pack(anchor='w', padx=18)
+    tk.Label(root, text='Le fichier zip sera ici : ' + ZIP, font=(SG, 11 if MAC else 9), bg=BG, fg='#777', wraplength=640, justify='left').pack(anchor='w', padx=18)
     root.protocol('WM_DELETE_WINDOW', fermer)
 
     def tick():
@@ -374,7 +401,7 @@ def fenetre(o, T):
             k, v = q.get()
             if k == 'progres':
                 p, r = v; bar['value'] = p * 1000; pct.config(text='%.1f %%' % (100 * p))
-                if r is not None: eta.config(text='Temps restant : environ %d h %02d min (si le PC n’est pas utilisé)' % (r // 3600, r % 3600 // 60) if r >= 60 else 'Temps restant : moins d’une minute')
+                if r is not None: eta.config(text='Temps restant : environ %d h %02d min (si le %s n’est pas utilisé)' % (r // 3600, r % 3600 // 60, 'Mac' if MAC else 'PC') if r >= 60 else 'Temps restant : moins d’une minute')
             elif k == 'quoi': quoi.config(text='En cours : ' + v)
             elif k == 'phrase': phrase.config(text=v)
             elif k == 'mode': mode.config(text=v, fg='#a05a00' if 'pause' in v.lower() or 'Ralenti' in v else '#2a6b3a')
