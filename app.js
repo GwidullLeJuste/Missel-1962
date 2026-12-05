@@ -2821,15 +2821,44 @@
   }
   // carte de prière en plein écran, tirée du paquet comme une carte d'un jeu (demande de Ludwig, 5 déc. 2026) :
   // elle prend toute la hauteur libre (au-dessus de la barre d'onglets) ; on voit derrière le bord du paquet
+  // même entrée que les pages « Se confesser », « Catéchèse »… : l'écran descend du haut, avec le même rebond (demande de Ludwig)
+  function pgDown() { const v = $('#view'); if (!v || !v.animate || document.body.classList.contains('eco')) return;
+    const spring = getComputedStyle(document.documentElement).getPropertyValue('--spring').trim() || 'cubic-bezier(.32,.72,0,1)';
+    v.animate([{ transform: 'translateY(-105vh)' }, { transform: 'none' }], { duration: 450, easing: spring }); }
   function pcDeal(anim = true) {
     const cards = [...document.querySelectorAll('#view .pcard')]; if (!cards.length) return;
     const tabs = document.querySelector('.tabs'), tr = tabs && getComputedStyle(tabs).display !== 'none' ? tabs.getBoundingClientRect() : null;
-    const bottom = tr && tr.top > innerHeight / 2 ? tr.top - 14 : innerHeight - 14, top0 = cards[0].getBoundingClientRect().top;
-    cards.forEach((c, j) => c.style.setProperty('--pc-h', Math.max(300, bottom - (j ? 80 : top0) - 22) + 'px'));
+    const ft = document.querySelector('#view .pr-foot'), bottom = (tr && tr.top > innerHeight / 2 ? tr.top - 14 : innerHeight - 14) - (ft ? ft.offsetHeight + 4 : 0), top0 = cards[0].getBoundingClientRect().top;
+    cards.forEach((c, j) => c.style.setProperty('--pc-h', Math.max(150, bottom - (j ? 80 : top0) - 22) + 'px'));
     if (!anim || document.body.classList.contains('eco') || !cards[0].animate) return;
+    if (anim === 'down') { pgDown(); return; }
+    if (anim === 'dk') { cards[0].animate([{ transform: 'translateY(16px) scale(.94)', opacity: .6 }, { transform: 'none', opacity: 1 }], { duration: 480, easing: 'cubic-bezier(.3,.7,.2,1)' }); return; }
     cards.slice(0, 3).forEach((c, j) => c.animate([{ transform: 'translate(40px, 60vh) rotate(' + (10 + j * 4) + 'deg)', opacity: 0 }, { opacity: 1, offset: .35 }, { transform: 'none', opacity: 1 }],
       { duration: 650, delay: j * 90, easing: 'cubic-bezier(.25,.8,.25,1)', fill: 'backwards' }));
   }
+  // passer à la prière suivante / précédente : la carte est jetée de côté (ou repart dans le paquet), la suivante sort du paquet
+  function prGo(d) {
+    const L = S.prSib || [], k = L.indexOf(S.libSel.prieres), j = k + d; if (k < 0 || j < 0 || j >= L.length) return;
+    const c = document.querySelector('#view .pcard'), go = () => { S.prDir = d; S.libSel.prieres = L[j]; window.scrollTo(0, 0); showLib('prieres'); };
+    if (!c || document.body.classList.contains('eco') || !c.animate) return go();
+    const cur = getComputedStyle(c).transform, to = d > 0 ? 'translate(-118%, -30px) rotate(-13deg)' : 'translateY(40px) scale(.9)';
+    c.animate([{ transform: cur === 'none' ? 'none' : cur }, { transform: to, opacity: d > 0 ? 1 : 0 }], { duration: 360, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' }).onfinish = go;
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-pr-go]'); if (b) prGo(+b.dataset.prGo); });
+  (() => { let g = null; const atBot = () => scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
+    document.addEventListener('touchstart', e => { const c = e.touches.length === 1 && S.sect === 'prieres' && e.target.closest('#view, main') && document.querySelector('#view .pcard'); if (!c || e.target.closest('button, a, input, .tabs, .top')) { g = null; return; }
+      const t = e.touches[0]; g = { c, x: t.clientX, y: t.clientY, top: scrollY <= 2, bot: atBot(), mode: null, dy: 0, t: performance.now() }; }, { passive: true });
+    document.addEventListener('touchmove', e => { if (!g) return; const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
+      if (!g.mode) { if (Math.abs(dy) < 10 || Math.abs(dy) < Math.abs(dx) * 1.2) { if (Math.abs(dx) > 10) g = null; return; }
+        const L = S.prSib || [], k = L.indexOf(S.libSel.prieres);
+        if ((dy < 0 && g.bot && k < L.length - 1) || (dy > 0 && g.top && k > 0)) { g.mode = 'v'; g.y = t.clientY; } else { g = null; return; } }
+      if (e.cancelable) e.preventDefault(); g.dy = t.clientY - g.y;
+      g.c.style.transform = g.dy < 0 ? 'translate(' + g.dy * .5 + 'px, ' + g.dy * .6 + 'px) rotate(' + g.dy * .04 + 'deg)' : 'translateY(' + g.dy * .5 + 'px) scale(' + (1 - Math.min(g.dy, 200) / 2000) + ')'; }, { passive: false });
+    const end = () => { if (!g) return; const k = g; g = null; if (k.mode !== 'v') return;
+      const v = Math.abs(k.dy) / Math.max(1, performance.now() - k.t), go = Math.abs(k.dy) > 70 || (v > .4 && Math.abs(k.dy) > 25);
+      if (go) prGo(k.dy < 0 ? 1 : -1); else { k.c.style.transition = 'transform .35s cubic-bezier(.3,.7,.2,1)'; k.c.style.transform = ''; setTimeout(() => { k.c.style.transition = ''; }, 380); } };
+    document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);
+  })();
   addEventListener('resize', () => { clearTimeout(pcDeal.t); pcDeal.t = setTimeout(() => pcDeal(false), 150); });
   // retourner la carte (sauf en touchant un bouton, un lien, ou en sélectionnant du texte)
   document.addEventListener('click', e => { const c = e.target.closest('.pcard.pc-two'); if (!c || e.target.closest('button, a, input, select, label, audio')) return;
@@ -3237,6 +3266,8 @@
   // sur téléphone, le texte est par-dessus les grains : le toucher (sans le faire défiler) avance aussi
   // texte du chapelet en plein écran : glisser la partie basse vers le haut (et vers le bas pour revenir), ou toucher la poignée
   function roFull(el, on) { const was = el.classList.contains('ro-full'); el.classList.toggle('ro-full', !!on);
+    // la carte de prière sort du paquet quand on agrandit le texte
+    if (!was && on && !document.body.classList.contains('eco')) { const tx = el.querySelector('.ro-text'); if (tx && tx.animate) tx.animate([{ transform: 'translateY(45%) rotate(4deg) scale(.92)', opacity: .4 }, { transform: 'none', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.25,.8,.25,1)' }); }
     if (was !== !!on) setTimeout(() => el.querySelectorAll('.ro-text .chant').forEach(b => { b._score = null; renderScore(b); }), 480); const g = el.querySelector('.ro-grip'); if (g) g.setAttribute('aria-label', on ? 'Réduire le texte' : 'Agrandir le texte en plein écran'); }
   function roSwipe(el) {
     const side = el.querySelector('.ro-side'), tx = el.querySelector('.ro-text'); let t0 = null;
@@ -4790,8 +4821,9 @@
   // élément, quand la police est prête et à chaque changement de taille du texte (ResizeObserver).
   function lvPaginate() {
     const el = $('#livre'), fl = el && el.querySelector('.lv-flow'), col = fl && fl.querySelector('.lv-col'); if (!col) return;
-    const w = fl.clientWidth, h = fl.clientHeight; col.style.columnWidth = w + 'px'; col.style.height = h + 'px';
-    const gap = parseFloat(getComputedStyle(col).columnGap) || 0; LVR.w = w + gap;
+    // grand écran en largeur (Fold ouvert en position livre, iPad en paysage) : deux pages côte à côte, comme un livre ouvert
+    const w = fl.clientWidth, h = fl.clientHeight, gap = parseFloat(getComputedStyle(col).columnGap) || 0, two = w >= 760 && w > h;
+    el.classList.toggle('lv-two', two); col.style.columnWidth = (two ? (w - gap) / 2 : w) + 'px'; col.style.height = h + 'px'; LVR.w = w + gap;
     const x0 = col.getBoundingClientRect().left, last = col.lastElementChild, lr = last ? last.getBoundingClientRect() : null;
     const byLast = lr ? Math.floor((lr.right - x0 - 1) / LVR.w) + 1 : 1, bySw = Math.round((col.scrollWidth + gap) / LVR.w);
     LVR.n = Math.max(1, byLast, bySw);
@@ -5341,7 +5373,7 @@
     document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);
     document.addEventListener('keydown', e => { const box = document.querySelector('.spage.open .deck'); if (!box) return; if (e.key === 'ArrowDown' || e.key === 'PageDown') deckGo(box, 1); else if (e.key === 'ArrowUp' || e.key === 'PageUp') deckGo(box, -1); });
   })();
-  function ofDeck(el) { const body = el.querySelector('.spage-body'); el.style.setProperty('--dh', Math.max(240, body.clientHeight - 74) + 'px'); }
+  function ofDeck() {} // hauteur des cartes : mise en page en colonne (CSS), plus de calcul (il bouclait en paysage)
   function ofOpen(hour, pv) {
     let el = $('#office');
     if (!el) {
@@ -5354,7 +5386,6 @@
         '<div class="of-lang" role="group" aria-label="Recto des cartes"><span>Recto</span><button data-of-l="fr">Français</button><button data-of-l="la">Latin</button></div><p class="of-src"></p></div></div></div>' +
         '<div class="spage-body"><div class="sheet-in of-in"></div></div>';
       document.body.appendChild(el);
-      if (window.ResizeObserver) new ResizeObserver(() => { if (!el.hidden) ofDeck(el); }).observe(el.querySelector('.spage-body'));
       el.addEventListener('click', e => {
         const b = e.target.closest('[data-of], [data-of-h], [data-of-l], [data-of-k]'); if (!b) return;
         if (b.dataset.ofK) { OF.pv = b.dataset.ofK === '1'; store('missel-office-pv', OF.pv ? '1' : '0'); ofShow(OF.pv ? 1 : -1); return; }
@@ -5700,10 +5731,13 @@
       const showTg = !isCh || sel.html().includes('chfr');
       document.body.classList.toggle('no-score', !/class="(chant|poly)\b/.test(sel.html()));
       h = '<button class="libback" data-lib-back="1">‹ ' + (S.libFrom && S.libFrom.lib === kind ? 'Aujourd’hui' : S.libCat[kind] && !q0 ? esc(S.libCat[kind]) : (isCh ? 'Tous les chants' : 'Toutes les prières')) + '</button>' + sel.html();
+      // prières de la même rubrique : on passe de l'une à l'autre comme dans un jeu de cartes (glisser haut / bas, flèches)
+      if (!isCh) { const sib = items.filter(x => x.grp === sel.grp), k = sib.indexOf(sel); S.prSib = sib.map(x => x.key);
+        if (sib.length > 1) h += '<div class="dk-foot pr-foot"><button class="dk-arr" data-pr-go="-1" aria-label="Prière précédente"' + (k ? '' : ' disabled') + '>‹</button><span class="dk-n">' + (k + 1) + ' / ' + sib.length + '</span><button class="dk-arr" data-pr-go="1" aria-label="Prière suivante"' + (k < sib.length - 1 ? '' : ' disabled') + '>›</button></div>'; }
       $('#view').innerHTML = h;
       afterView();
       setHeadH();
-      pcDeal();
+      pcDeal(S.prDir === 'down' ? 'down' : S.prDir ? 'dk' : true); S.prDir = 0;
       return;
     }
     // sans recherche : les catégories (quelques boutons) ; dans une catégorie : ses titres ; avec recherche : les résultats
@@ -5809,8 +5843,13 @@
     ], { duration: D, easing: ease });
   }
   // ouverte depuis « Aujourd'hui » (mon programme du jour…) : « Retour » ramène à Aujourd'hui, au même endroit (demande de Ludwig, 5 déc. 2026)
-  function openLib(key, from) { S.libFrom = from ? { sect: from, lib: S.sect } : null; S.libSel[S.sect] = key; window.scrollTo(0, 0); Head.show(); Promise.resolve(showLib(S.sect)).then(() => openFrom($('#view'))); }
-  function setLibCat(c) { S.libCat[S.sect] = c || null; S.libSel[S.sect] = null; window.scrollTo(0, 0); Head.show(); Promise.resolve(showLib(S.sect)).then(() => openFrom($('#view'))); }
+  // prières : plus de « bulle » qui s'ouvre (Ludwig trouvait ça bizarre) : l'écran glisse de haut en bas, comme les autres pages
+  function openLib(key, from) { S.libFrom = from ? { sect: from, lib: S.sect } : null; S.libSel[S.sect] = key; window.scrollTo(0, 0); Head.show();
+    if (S.sect === 'prieres') { OPEN_AT = null; S.prDir = 'down'; Promise.resolve(showLib(S.sect)); return; }
+    Promise.resolve(showLib(S.sect)).then(() => openFrom($('#view'))); }
+  function setLibCat(c) { S.libCat[S.sect] = c || null; S.libSel[S.sect] = null; window.scrollTo(0, 0); Head.show();
+    if (S.sect === 'prieres') { OPEN_AT = null; Promise.resolve(showLib(S.sect)).then(pgDown); return; }
+    Promise.resolve(showLib(S.sect)).then(() => openFrom($('#view'))); }
   function backLib() { if (S.libFrom && S.libFrom.lib === S.sect) { const f = S.libFrom; S.libFrom = null; S.libSel[S.sect] = null; setSect(f.sect); return; }
     S.libSel[S.sect] = null; window.scrollTo(0, 0); Head.show(); Promise.resolve(showLib(S.sect)).then(() => openFrom($('#view'))); }
 
@@ -6221,6 +6260,12 @@
     { id: '2026-12-05y', steps: [
       { sect: 'prieres', list: true, sel: ['.tabs [data-sect="prieres"]'], t: 'Cartes en plein écran', p: 'Chaque prière est maintenant une grande carte qui prend tout l’écran. Elle arrive comme une carte qu’on tire d’un jeu. Touchez-la ou glissez de côté pour la retourner en latin.' },
       { t: 'L’Office en jeu de cartes', p: 'La Liturgie des heures et le Petit Office de la Vierge sont maintenant un jeu de cartes : une carte par partie (psaume, capitule, Magnificat, oraison…). Glissez vers le haut ou touchez › pour tirer la carte suivante. « Changer » en haut permet de choisir l’heure et le jour.', ic: 'logo' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-05z', steps: [
+      { sect: 'prieres', list: true, sel: ['.tabs [data-sect="prieres"]'], t: 'D’une prière à l’autre', p: 'Dans une rubrique (pendant la messe, après la messe…), glissez vers le haut ou vers le bas pour passer à la prière suivante ou précédente, comme on tire une carte du jeu. Les flèches en dessous font la même chose.' },
+      { t: 'Le chapelet en carte', p: 'Dans le chapelet pas à pas, quand vous faites glisser le texte vers le haut, la prière s’affiche en grande carte de prière.', ic: 'logo' },
+      { t: 'Deux pages sur grand écran', p: 'Sur un téléphone pliable ouvert ou une tablette en largeur, les livres s’ouvrent sur deux pages, comme un vrai livre.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
