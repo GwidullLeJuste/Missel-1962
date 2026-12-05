@@ -1370,8 +1370,6 @@ body.classic .vc .vc-nav .btn { border-radius: 10px; }
 .img-sh { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: var(--sheet); color: var(--acc); cursor: pointer; margin-left: 6px; }
 .img-sh svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .bi-v { cursor: pointer; border-radius: 4px; } .bi-v.sel { background: color-mix(in srgb, var(--acc) 18%, transparent); text-decoration: underline; text-decoration-color: var(--acc); }
-.bi-bar { position: absolute; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); display: flex; gap: 8px; justify-content: center; padding: 10px; border-radius: 16px; background: var(--sheet); border: 1px solid var(--line); box-shadow: 0 6px 24px rgba(0,0,0,.18); z-index: 5; }
-.bi-bar .btn { min-height: 44px; }
 .rt-e { margin: 0 0 6px; } .rt-e .rub { margin: 0 0 6px; }
 .rt .of-part { border-bottom: 0; padding-top: 4px; }
 .hm-st .hm-st-x { color: var(--ink-soft); }
@@ -1791,6 +1789,21 @@ body.classic .sugg-scrim { -webkit-backdrop-filter: blur(6px); backdrop-filter: 
 body.eco .dg { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--paper); }
 body.eco .dg *, body.eco .dg { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .dg *, .dg { animation: none !important; } }
+:root { --hl-or: rgba(230,180,60,.38); --hl-rose: rgba(225,120,150,.32); --hl-vert: rgba(110,180,110,.32); --hl-bleu: rgba(100,150,220,.32); }
+.bi-v[data-hl], .lv-pa[data-hl] { background: var(--hl-or); border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.bi-v[data-hl="rose"], .lv-pa[data-hl="rose"] { background: var(--hl-rose); } .bi-v[data-hl="vert"], .lv-pa[data-hl="vert"] { background: var(--hl-vert); } .bi-v[data-hl="bleu"], .lv-pa[data-hl="bleu"] { background: var(--hl-bleu); }
+.lv-pa { cursor: pointer; border-radius: 4px; } .lv-pa.sel, .lv .bi-v.sel { text-decoration: underline; text-decoration-color: var(--rib); text-underline-offset: 3px; background-color: color-mix(in srgb, var(--rib) 14%, transparent); }
+.vs-q { margin: 8px 0 12px; padding: 8px 12px; border-left: 3px solid var(--gold); font-style: italic; font-size: 15px; line-height: 1.45; max-height: 7.5em; overflow: hidden; color: var(--ink2, inherit); }
+.vs-l { margin: 0 0 6px; font-size: 13px; color: var(--mut, #8a8178); }
+.vs-cols { display: flex; gap: 10px; margin-bottom: 12px; } .vs-c { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--line); background: var(--hl); padding: 0; }
+.vs-c.vs-none { background: none; font-size: 16px; color: var(--mut, #8a8178); }
+.vs-act { display: grid; gap: 8px; margin-bottom: 6px; } .vs-act button { min-height: 44px; border-radius: 14px; border: 1px solid var(--line); background: var(--sheet); font: inherit; font-weight: 600; color: inherit; }
+.vs-act button:disabled { opacity: .7; color: var(--gold); }
+#passages { z-index: 74; } .lx-ps { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; min-height: 48px; margin: 0 0 12px; padding: 10px 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--sheet); font: inherit; color: inherit; text-align: left; }
+.lx-ps span { font-weight: 700; color: var(--gold); } .lx-ps small { color: var(--mut, #8a8178); font-size: 13px; }
+.ps-it { background: var(--sheet); border-radius: 16px; padding: 12px 14px 8px; margin: 0 0 12px; box-shadow: 0 4px 14px rgba(0,0,0,.06); }
+.ps-r { margin: 0 0 4px; font-weight: 700; color: var(--gold); } .ps-it blockquote { margin: 0 0 8px; font-style: italic; line-height: 1.5; white-space: pre-line; }
+.ps-b { display: flex; gap: 8px; } .ps-b button { flex: 1; min-height: 40px; border-radius: 12px; border: 1px solid var(--line); background: none; font: inherit; color: inherit; }
 .lx-today { background: var(--sheet); border-radius: 18px; padding: 12px 14px 4px; margin: 4px 0 14px; box-shadow: 0 4px 14px rgba(0,0,0,.06); }
 .lx-today .hm-k { margin: 0 0 2px; color: var(--gold); }
 .lx-today button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 6px 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; font: inherit; font-size: 17px; color: var(--ink); text-align: left; cursor: pointer; }
@@ -1818,7 +1831,14 @@ body.eco .dg *, body.eco .dg { animation: none !important; }
 .lv-rib { position: absolute; right: 64px; top: 0; width: 20px; height: calc(env(safe-area-inset-top, 0px) + 52px); background: var(--rib); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%); box-shadow: 0 2px 4px rgba(0,0,0,.2); pointer-events: none; z-index: 2; }
 .lv-page { flex: 1; min-height: 0; position: relative; overflow: hidden; padding: 4px 26px 0; }
 .lv-flow { height: 100%; overflow: hidden; }
-.lv-col { column-gap: 52px; column-fill: auto; transition: transform .45s cubic-bezier(.3,.7,.2,1); will-change: transform; }
+.spage.lv { top: 0 !important; bottom: 0 !important; left: 0 !important; right: 0 !important; width: auto !important; max-width: none !important; height: auto !important; border-radius: 0 !important; z-index: 72; }
+.lv-page { perspective: 1800px; }
+.lv-sheet { position: absolute; z-index: 3; background: linear-gradient(90deg, var(--parch2, #efe4cc), var(--parch, #f6eedb) 8%); transform-origin: left center; backface-visibility: hidden; -webkit-backface-visibility: hidden; pointer-events: none; overflow: hidden; box-shadow: 0 0 18px rgba(60,40,20,.18); }
+.lv-sheet.go { transition: transform .55s cubic-bezier(.35,.6,.25,1); }
+.lv-sheet .lv-flow { height: 100%; }
+.lv-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.25), rgba(0,0,0,.05) 40%, rgba(255,255,255,.15)); opacity: 0; pointer-events: none; }
+.lv-sheet.go .lv-shade { transition: opacity .55s; }
+.lv-col { column-gap: 52px; column-fill: auto; }
 .lv-ref { margin: 4px 0 0; text-align: center; font-family: var(--caps); font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
 .lv-t { margin: 6px 6px 2px; text-align: center; font-family: var(--serif, inherit); font-weight: 400; font-size: 25px; line-height: 1.18; color: #1d1b1a; break-after: avoid; }
 .lv-au { margin: 0; text-align: center; font-style: italic; font-size: 15px; color: #6b6158; }
