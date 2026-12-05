@@ -1937,10 +1937,7 @@
       body += ordoHTML(ctx, day);
     } else body = propreHTML(ctx, day);
     // chants de l'ordinaire choisis : tout en haut de la messe (demande de Ludwig, 5 déc. 2026), Propre et messe entière
-    // à côté : afficher ou masquer les usages des fidèles (positions et gestes), le même réglage que dans les réglages
-    if (v !== 'avenir' && !ctx.special) { const tg = '<button type="button" class="btn ges-tg" data-ges-tg="1" aria-pressed="' + gestesOn() + '" title="Positions et gestes des fidèles">Usages des fidèles : ' + (gestesOn() ? 'affichés' : 'masqués') + '</button>';
-      const ch = kyChip(ctx.kyriale);
-      body = (ch ? ch.replace('class="kychip"', 'class="kychip kychip-top"').replace(/<\/div>$/, '') + '<span class="kychip-bs">' + tg + '</span></div>' : '<div class="kychip kychip-top">' + tg + '</div>') + body; }
+    if (v !== 'avenir' && !ctx.special) body = kyChip(ctx.kyriale).replace('class="kychip"', 'class="kychip kychip-top"') + body;
     Player.stop();
     $('#view').innerHTML = body;
     afterView();
@@ -1983,7 +1980,7 @@
       h += '<div class="variants" role="group" aria-label="Choix de la messe">' + ctx.variants.map((r, k) => '<button class="btn' + (r === ctx.rel ? ' primary' : '') + '" data-variant="' + (k + 1) + '">' + names[k] + '</button>').join('') + '</div>';
     }
     h += indulgenceHTML(day);
-    h += '<div class="actions"><button class="pdfbtn" id="pdfBtn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h7l3 3v11H3zM9 2v3h3M5 8h6M5 10.5h6M5 13h4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>PDF de la messe</button></div>';
+    h += '<div class="actions"><button class="pdfbtn" id="pdfBtn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h7l3 3v11H3zM9 2v3h3M5 8h6M5 10.5h6M5 13h4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span>PDF<span class="lg"> de la messe</span></span></button>' + gesBtn() + '</div>';
     dIn.innerHTML = h;
     showView();
   }
@@ -4683,10 +4680,14 @@
   { let op = []; try { op = JSON.parse(store('missel-set-open') || '[]'); } catch (e) {}
     document.querySelectorAll('#settings .sgrp').forEach(d => { if (op.includes(d.dataset.sgrp)) d.open = true;
       d.addEventListener('toggle', () => { store('missel-set-open', JSON.stringify([...document.querySelectorAll('#settings .sgrp[open]')].map(x => x.dataset.sgrp))); }); }); }
+  // à côté de « PDF de la messe » : afficher ou masquer les usages des fidèles (même réglage que dans les réglages)
+  const EYE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8s2.6-4.5 7-4.5S15 8 15 8s-2.6 4.5-7 4.5S1 8 1 8z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8" r="2"/></svg>';
+  const EYE_OFF = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8s2.6-4.5 7-4.5S15 8 15 8s-2.6 4.5-7 4.5S1 8 1 8zM2.5 13.5l11-11" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>';
+  function gesBtn() { const on = gestesOn(); return '<button class="pdfbtn ges-tg" data-ges-tg="1" aria-pressed="' + on + '" title="Positions et gestes des fidèles (debout, assis, à genoux…)">' + (on ? EYE : EYE_OFF) + '<span>Usages<span class="lg"> des fidèles</span></span></button>'; }
   document.addEventListener('click', e => { const b = e.target.closest('[data-ges-tg]'); if (!b) return;
     const on = !gestesOn(); store('missel-gestes', on ? '1' : '0'); if ($('#optGestes')) $('#optGestes').checked = on;
-    const y = window.scrollY; showView(); window.scrollTo(0, y); });
-  $('#optGestes').onchange = e => { store('missel-gestes', e.target.checked ? '1' : '0'); showView(); };
+    b.outerHTML = gesBtn(); const y = window.scrollY; showView(); window.scrollTo(0, y); });
+  $('#optGestes').onchange = e => { store('missel-gestes', e.target.checked ? '1' : '0'); document.querySelectorAll('[data-ges-tg]').forEach(x => { x.outerHTML = gesBtn(); }); showView(); };
   $('#optRub').onchange = e => { document.body.classList.toggle('no-rub', !e.target.checked); store('missel-rub', e.target.checked ? '1' : '0'); };
   $('#optCredo').onchange = e => { store('missel-credo', e.target.value); showView(); };
   $('#vlang').onchange = e => setVl(e.target.value);
