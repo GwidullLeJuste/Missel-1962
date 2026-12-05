@@ -2840,7 +2840,8 @@
       '<button class="hm-pdf" id="hmPdf" aria-label="PDF de la messe du jour (télécharger, partager, imprimer)" title="PDF de la messe du jour"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h7l3 3v11H3zM9 2v3h3M5 8h6M5 10.5h6M5 13h4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>' + goNextBtn(td) + '</div></section>';
     h += '<div class="hm-cn-slot"></div><div class="hm-st-slot"></div>';
     { const ob = obligations(r); if (ob.length) h += '<section class="part hm-ob"><p class="hm-k">Aujourd’hui, l’Église demande</p><ul class="hm-obl">' +
-        ob.map(([k, s]) => '<li><b>' + esc(k) + '</b><span>' + esc(s) + '</span></li>').join('') + '</ul></section>'; }
+        ob.map(([k, s]) => '<li><b>' + esc(k) + '</b><span>' + esc(s) + '</span></li>').join('') + '</ul><div class="hm-row"><button data-rg-open="1">Les règles</button></div></section>'; }
+    h += moisHTML(td);
     { const P = profil(); if (P) { const it = qzPlan(P); if (it.length) h += '<section class="part hm-plan"><p class="hm-k">Mon programme du jour</p>' + dnBarHTML() + qzPlanHTML(P) + '<div class="hm-row"><button data-qz-open="1">Modifier</button><button data-dn-open="1">Mes hauts faits</button></div></section>'; }
       else h += '<section class="part hm-plan"><p class="hm-k">Mon guide de prière</p><p class="hm-s">Répondez à quelques questions pour recevoir chaque jour un programme de prière qui vous ressemble.</p><div class="hm-row"><button data-qz-open="1">Composer mon guide</button></div></section>'; }
     // lectures du jour : épître et évangile de la messe du jour (références chargées ensuite)
@@ -3784,10 +3785,14 @@
     ['of_matines', 'Matines', '06:00', 'L’office de Matines.', 'of|matines'], ['of_laudes', 'Laudes', '06:45', 'L’office de Laudes : louez le Seigneur dès l’aurore.', 'of|laudes'],
     ['of_prime', 'Prime', '08:00', 'L’office de Prime.', 'of|prime'], ['of_tierce', 'Tierce', '09:00', 'L’office de Tierce.', 'of|tierce'],
     ['of_sexte', 'Sexte', '12:15', 'L’office de Sexte.', 'of|sexte'], ['of_none', 'None', '15:15', 'L’office de None.', 'of|none'],
-    ['of_vepres', 'Vêpres', '18:00', 'L’office des Vêpres.', 'of|vepres'], ['of_complies', 'Complies', '21:15', 'L’office de Complies, avant la nuit.', 'of|complies']];
+    ['of_vepres', 'Vêpres', '18:00', 'L’office des Vêpres.', 'of|vepres'], ['of_complies', 'Complies', '21:15', 'L’office de Complies, avant la nuit.', 'of|complies'],
+    // programmés à part (penReminders) : la veille des jeûnes et fêtes d'obligation, le jeudi soir pour le vendredi, le 1er du mois (demande de Ludwig, 5 déc. 2026)
+    ['veille', 'La veille des jeûnes et des fêtes d’obligation', '20:00', '', 'regles'], ['vendredi', 'L’abstinence du vendredi (le jeudi soir)', '20:00', '', 'regles'],
+    ['mois', 'Le mois du moment (le 1er du mois)', '09:00', '', 'mois']];
+  const NOTIF_SP = ['veille', 'vendredi', 'mois'];
   function notifCfg(P) {
     P = P || profil() || {}; const c = Object.assign({}, P.notif || {});
-    NOTIF.forEach(([k, , h]) => { if (!c[k]) c[k] = { on: k === 'examen' || (k === 'midi' || k === 'angm' || k === 'angs' ? angSet(P).includes({ midi: 'midi', angm: 'matin', angs: 'soir' }[k]) : (P.moments || []).includes(k)) || (k === 'chapelet' && (P.buts || []).includes('chapelet')) || k === 'ev' || k === 'vc' || (k === 'messe' && lieux().some(x => x.t && (x.kind === 'dim' || x.kind === 'sem'))) || (k.startsWith('of_') && (P.heures || []).includes(k.slice(3))), h }; });
+    NOTIF.forEach(([k, , h]) => { if (!c[k]) c[k] = { on: k === 'examen' || (k === 'midi' || k === 'angm' || k === 'angs' ? angSet(P).includes({ midi: 'midi', angm: 'matin', angs: 'soir' }[k]) : (P.moments || []).includes(k)) || (k === 'chapelet' && (P.buts || []).includes('chapelet')) || k === 'ev' || k === 'vc' || (k === 'messe' && lieux().some(x => x.t && (x.kind === 'dim' || x.kind === 'sem'))) || (k.startsWith('of_') && (P.heures || []).includes(k.slice(3))) || NOTIF_SP.includes(k), h }; });
     return c;
   }
   async function prayerReminders(P) {
@@ -3798,7 +3803,8 @@
       await N.cancel({ notifications: NOTIF.map((_, i) => ({ id: 3000 + i })) }).catch(() => {});
       const L = lieux(), masses = L.map((x, i) => [x, i]).filter(([x]) => x.t && (x.kind === 'dim' || x.kind === 'sem'));
       if (!c.messe.on) await N.cancel({ notifications: L.flatMap((_, i) => [0, 1, 2].map(j => ({ id: 1000 + i * 10 + j }))) }).catch(() => {});
-      const want = NOTIF.map((n, i) => [n, i]).filter(([[k]]) => c[k].on && k !== 'messe'); if (!want.length && !(c.messe.on && masses.length)) return;
+      penReminders(c);
+      const want = NOTIF.map((n, i) => [n, i]).filter(([[k]]) => c[k].on && k !== 'messe' && !NOTIF_SP.includes(k)); if (!want.length && !(c.messe.on && masses.length)) return;
       const perm = await N.requestPermissions(); if (perm && perm.display !== 'granted') return;
       if (want.length) await N.schedule({ notifications: want.map(([[k, title, , body, open, wd], i]) => { const [h, m] = c[k].h.split(':').map(Number);
         let b = body; if (k === 'chapelet') { try { b = 'Les mystères ' + roDaySet().replace('x', 'x') + ' du jour vous attendent.'; } catch (e) {} }
@@ -3809,7 +3815,7 @@
   }
   // toucher la notification ouvre directement la prière, le chapelet…
   try { const N = LN(); if (N && N.addListener) N.addListener('localNotificationActionPerformed', a => { const o = a && a.notification && a.notification.extra && a.notification.extra.open; if (!o) return;
-    setTimeout(() => { if (o === 'ro') roOpen(); else if (o === 'ev') lcOpen('ev'); else if (o === 'vc') vxOpen(); else if (o.startsWith('of|')) ofOpen(o.slice(3)); else if (o === 'im') imOpen(); else if (o === 'bi') biOpen(); else if (o.startsWith('nv|')) nvOpen(o.slice(3)); else if (o.startsWith('pat|')) stOpen(null, o.slice(4)); else if (o.startsWith('cn|')) cnOpen(o.slice(3));
+    setTimeout(() => { if (o === 'ro') roOpen(); else if (o === 'ev') lcOpen('ev'); else if (o === 'vc') vxOpen(); else if (o.startsWith('of|')) ofOpen(o.slice(3)); else if (o === 'im') imOpen(); else if (o === 'bi') biOpen(); else if (o === 'regles') rgOpen(); else if (o === 'mois') setSect('accueil'); else if (o.startsWith('nv|')) nvOpen(o.slice(3)); else if (o.startsWith('pat|')) stOpen(null, o.slice(4)); else if (o.startsWith('cn|')) cnOpen(o.slice(3));
       else if (o === 'messe') { S.view = 'propre'; setSect('messe'); } else if (o.startsWith('prieres|')) { setSect('prieres'); setTimeout(() => openLib(o.split('|')[1]), 60); } }, 400); }); } catch (e) {}
   // à chaque ouverture de l'app installée : les rappels sont reprogrammés (messes favorites changées, heures de l'office…)
   setTimeout(() => { try { if (LN() && profil()) prayerReminders(); } catch (e) {} }, 2500);
@@ -4270,6 +4276,75 @@
   window.imOpen = imOpen;
   document.addEventListener('click', e => { const b = e.target.closest('[data-im-open]'); if (!b) return; e.preventDefault(); imOpen(); });
 
+  // ------------------------------------------------------------------ le mois du moment (carte de l'accueil, rappel le 1er du mois)
+  // [titre, explication, bouton, ouverture] ; ouverture = clé d'une prière (data-home-open « prieres|… ») ou « ro » (chapelet)
+  var MOIS = [
+    ['Le mois du saint Nom de Jésus', 'Janvier honore le saint Nom de Jésus, donné à l’Enfant le jour de sa circoncision : « Il n’y a pas sous le ciel d’autre nom par lequel nous devions être sauvés. »', 'Litanies du saint Nom de Jésus', 'lit-nomjesus'],
+    ['Le mois de la Sainte Famille', 'Février regarde la maison de Nazareth : Jésus, Marie et Joseph, modèle de toutes les familles chrétiennes.', 'Prière pour la famille', 'famille'],
+    ['Le mois de saint Joseph', 'Mars est consacré à saint Joseph, protecteur de l’Église, patron de la bonne mort et des pères de famille.', 'Litanies de saint Joseph', 'lit-joseph'],
+    ['Le mois du Saint-Sacrement', 'Avril, au temps de Pâques, honore la sainte Eucharistie, que le Seigneur nous a laissée le Jeudi saint.', 'Âme du Christ', 'anima'],
+    ['Le mois de Marie', 'Mai est le mois de la Vierge Marie : on fleurit ses statues, on dit chaque jour le chapelet ou les litanies de Lorette.', 'Litanies de la Sainte Vierge', 'lit-lorette'],
+    ['Le mois du Sacré-Cœur', 'Juin est consacré au Cœur de Jésus, qui a tant aimé les hommes ; c’est le mois de la fête du Sacré-Cœur.', 'Litanies du Sacré-Cœur', 'lit-sacrecoeur'],
+    ['Le mois du Précieux Sang', 'Juillet honore le Sang de Jésus, versé pour notre salut ; sa fête est le 1er juillet.', 'Âme du Christ', 'anima'],
+    ['Le mois du Cœur immaculé de Marie', 'Août, mois de l’Assomption, honore le Cœur immaculé de Marie ; on lui consacre sa vie et sa famille.', 'Consécration à Marie', 'montfort'],
+    ['Le mois de Notre-Dame des Douleurs', 'Septembre médite les sept douleurs de la Vierge Marie au pied de la Croix ; sa fête est le 15 septembre.', 'Litanies de Notre-Dame des Douleurs', 'lit-douleurs'],
+    ['Le mois du Rosaire', 'Octobre est le mois du Rosaire : l’Église demande de dire le chapelet chaque jour, en famille si possible.', 'Dire le chapelet', 'ro'],
+    ['Le mois des défunts', 'Novembre est consacré aux âmes du purgatoire : on prie pour ses défunts, on visite les cimetières, on fait dire des messes.', 'De profundis', 'deprofundis'],
+    ['Le mois de l’Immaculée Conception', 'Décembre, au temps de l’Avent, honore l’Immaculée Conception de la Vierge Marie, fêtée le 8 décembre.', 'Souvenez-vous', 'memorare']];
+  function moisHTML(d) {
+    const [t, x, b, k] = MOIS[d.getMonth()];
+    return '<section class="part hm-mois"><p class="hm-k">' + esc(t) + '</p><p class="hm-s">' + esc(x) + '</p><div class="hm-row">' +
+      (k === 'ro' ? '<button data-ro-open="1">' : '<button data-home-open="prieres|' + k + '">') + esc(b) + '</button>' + (d.getMonth() === 10 ? '<button data-cn-open="def">Mes défunts</button>' : '') + '</div></section>';
+  }
+  // ------------------------------------------------------------------ rappels de pénitence et du mois (ids 6000-6099 et 6100-6111)
+  async function penReminders(c) {
+    const N = LN(); if (!N) return; c = c || notifCfg();
+    await N.cancel({ notifications: Array.from({ length: 112 }, (_, i) => ({ id: 6000 + i })) }).catch(() => {});
+    const L = [], now = new Date(), at = (d, h) => { const [H, M] = h.split(':').map(Number); return new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1, H, M); };
+    for (let k = 1; k <= 60 && L.length < 90; k++) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + k); let day; try { day = Calendar1962.computeDay(d); } catch (e) { continue; }
+      const ob = obligations(day), has = re => ob.find(([t]) => re.test(t)); let msg = null, key = 'veille';
+      const fo = has(/^Fête d’obligation/), je = has(/^Jeûne et abstinence/), qt = has(/^Quatre-Temps/), ab = has(/^Abstinence de viande/);
+      if (fo) msg = ['Demain : ' + fo[0].replace(/^Fête d’obligation : /, ''), 'Fête d’obligation : la messe est obligatoire, comme un dimanche.'];
+      else if (je) msg = ['Demain : jeûne et abstinence', je[1]];
+      else if (qt) msg = ab ? ['Demain : Quatre-Temps et abstinence', ab[1] + ' ' + qt[1]] : ['Demain : Quatre-Temps', qt[1]];
+      else if (ab) { key = 'vendredi'; msg = ['Demain, vendredi : abstinence', ab[1]]; }
+      if (!msg || !c[key] || !c[key].on) continue;
+      const w = at(d, c[key].h); if (w > now) L.push({ id: 6000 + L.length, title: msg[0], body: msg[1], schedule: { at: w, allowWhileIdle: true }, extra: { open: 'regles' } });
+    }
+    if (c.mois && c.mois.on) for (let k = 1; k <= 12; k++) {
+      const d = new Date(now.getFullYear(), now.getMonth() + k, 1), [H, M] = c.mois.h.split(':').map(Number), m = MOIS[d.getMonth()];
+      L.push({ id: 6100 + k - 1, title: m[0], body: m[1], schedule: { at: new Date(d.getFullYear(), d.getMonth(), 1, H, M), allowWhileIdle: true }, extra: { open: m[3] === 'ro' ? 'ro' : 'prieres|' + m[3] } });
+    }
+    if (!L.length) return;
+    try { const perm = await N.requestPermissions(); if (perm && perm.display !== 'granted') return; await N.schedule({ notifications: L }); } catch (e) {}
+  }
+  // ------------------------------------------------------------------ « Les règles » : jeûne, abstinence, fêtes d'obligation (même droit que obligations())
+  function rgOpen() {
+    let el = $('#regles');
+    if (!el) {
+      el = document.createElement('section'); el.id = 'regles'; el.className = 'spage cf of rg'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Les règles'); el.hidden = true;
+      const sec = (t, L) => '<h4 class="bi-h">' + t + '</h4>' + L.map(p => '<p class="rg-p">' + p + '</p>').join('');
+      el.innerHTML = '<div class="spage-head"><button class="spage-back" data-rg="close" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2>Les règles</h2></div>' +
+        '<div class="spage-body"><div class="sheet-in cf-in"><p class="cf-lead">Ce que l’Église demande à tous les catholiques, simplement expliqué. Les malades, les femmes enceintes, les travailleurs de force et les personnes fragiles sont dispensés du jeûne ; en cas de doute, demandez à un prêtre.</p>' +
+        sec('La messe le dimanche et les fêtes d’obligation', ['Chaque dimanche, on assiste à la messe et l’on s’abstient des travaux qui empêchent de sanctifier le jour du Seigneur.', 'En France, quatre fêtes sont d’obligation comme un dimanche : <b>Noël</b>, <b>l’Ascension</b>, <b>l’Assomption</b> (15 août) et <b>la Toussaint</b> (1er novembre).', 'Dans le droit universel, il y en a dix : s’y ajoutent le 1er janvier, l’Épiphanie, la Saint-Joseph, la Fête-Dieu, la Saint-Pierre et Saint-Paul et l’Immaculée Conception. En France, la messe n’y est pas obligatoire, mais beaucoup y vont par dévotion.']) +
+        sec('L’abstinence', ['S’abstenir de viande (le poisson, les œufs et le laitage sont permis), <b>dès 14 ans</b>.', 'Chaque <b>vendredi</b>, en souvenir de la Passion, sauf si c’est une grande fête. En France, hors Carême, on peut la remplacer par une autre pénitence : une prière, une privation, une aumône.', 'Et le <b>mercredi des Cendres</b> et le <b>Vendredi saint</b>.']) +
+        sec('Le jeûne', ['Ne prendre qu’<b>un seul vrai repas</b> dans la journée ; une petite collation le matin et le soir est permise. Pour les personnes <b>de 18 à 59 ans</b>.', 'Il est obligatoire le <b>mercredi des Cendres</b> et le <b>Vendredi saint</b>.', 'Selon la discipline traditionnelle (avant 1966), beaucoup le gardent aussi tous les jours de semaine du <b>Carême</b>, aux <b>Quatre-Temps</b> et aux vigiles de grandes fêtes : c’est facultatif aujourd’hui, mais recommandé.']) +
+        sec('Le jeûne avant la communion', ['Pour communier, ne rien manger ni boire, sauf de l’eau, pendant <b>une heure</b> avant la communion. Selon la règle de Pie XII (1957), souvent gardée dans les communautés traditionnelles : trois heures pour la nourriture, une heure pour les boissons.']) +
+        sec('Se confesser et communier', ['Se confesser <b>au moins une fois par an</b>, et communier <b>au moins une fois au temps de Pâques</b>.']) +
+        '<p class="of-src">Droit de l’Église (Code de droit canonique, canons 1246 à 1253) et règles des évêques de France.</p></div></div>';
+      document.body.appendChild(el);
+      el.addEventListener('click', e => { if (e.target.closest('[data-rg]')) rgClose(); });
+      document.addEventListener('keydown', e => { if (!el.hidden && e.key === 'Escape') rgClose(); });
+    }
+    el.querySelector('.spage-body').scrollTop = 0;
+    el.hidden = false; void el.offsetWidth; el.classList.add('open'); document.documentElement.classList.add('noscroll');
+  }
+  function rgClose() { const el = $('#regles'); if (!el || el.hidden) return; el.classList.remove('open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll');
+    setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); }
+  window.rgOpen = rgOpen;
+  document.addEventListener('click', e => { const b = e.target.closest('[data-rg-open]'); if (!b) return; e.preventDefault(); rgOpen(); });
+
   // Sacrements et bénédictions (data/rituel.json, fait par tools/rituel.py : Rituel romain 1952, traduction de l'app) : un guide pour suivre les rites.
   const RT = { data: null, k: null };
   const rtLoad = () => RT.data || (RT.data = getJSON('data/rituel.json').catch(e => { RT.data = null; throw e; }));
@@ -4280,7 +4355,8 @@
     const r = RT.k && D.rites.find(x => x.k === RT.k); bar.hidden = !r;
     if (!r) {
       box.innerHTML = '<p class="cf-lead">Le déroulement des sacrements et des bénédictions selon le Rituel romain, avec les paroles du prêtre en latin et en français : pour suivre, et pour savoir quoi préparer.</p><div class="libfeat rt-l">' +
-        D.rites.map(x => '<button class="wide" data-rt-k="' + x.k + '"><b>' + esc(x.t) + '</b><span>' + esc(x.s) + '</span></button>').join('') + '</div>';
+        D.rites.map(x => '<button class="wide" data-rt-k="' + x.k + '"><b>' + esc(x.t) + '</b><span>' + esc(x.s) + '</span></button>').join('') +
+        '<button class="wide" data-rg-open="1"><b>Les règles de l’Église</b><span>La messe du dimanche, les fêtes d’obligation, le jeûne et l’abstinence</span></button></div>';
       el.querySelector('.spage-body').scrollTop = 0; return;
     }
     const L = store('missel-rit-lang') || 'both';
@@ -5376,6 +5452,7 @@
       { sect: 'prieres', list: true, sel: ['.libfeat [data-im-open]'], g: 'tap', a: 'À vous : touchez « L’Imitation de Jésus-Christ ».', t: 'L’Imitation de Jésus-Christ', p: 'Le grand livre de la vie intérieure, un chapitre chaque jour avec la réflexion qui le suit. « J’ai lu ce chapitre » vous garde la page : demain, le suivant. « Tous les chapitres » montre ce que vous avez lu.' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-bi-open]'], g: 'tap', a: 'À vous : touchez « La Bible en un an ».', t: 'La Bible en un an', p: 'Toute la Bible en 365 jours (traduction Crampon) : chaque jour quelques chapitres de l’Ancien Testament et un passage du Nouveau Testament ou des Psaumes. « J’ai lu ce jour » vous garde la page. « Tous les livres » pour lire n’importe quel chapitre.' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-rt-open]'], g: 'tap', a: 'À vous : touchez « Sacrements et bénédictions ».', t: 'Sacrements et bénédictions', p: 'Le déroulement du baptême (et comment baptiser en cas d’urgence), de la confirmation, du mariage, des sacrements des malades, des funérailles et de la bénédiction d’une maison, avec les paroles du prêtre en latin et en français, et ce qu’il faut préparer.' },
+      { sect: 'accueil', sel: ['main #view .hm-mois'], t: 'Le mois du moment', p: 'Chaque mois a sa dévotion : saint Joseph en mars, Marie en mai, le Sacré-Cœur en juin, le Rosaire en octobre, les défunts en novembre… L’accueil vous la rappelle, avec la prière qui va avec ; une notification l’annonce le 1er du mois.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-05a', steps: [
@@ -5433,6 +5510,11 @@
     { id: '2026-12-05m', steps: [
       { sect: 'prieres', list: true, sel: ['.libfeat [data-office-open]'], g: 'tap', a: 'À vous : touchez « Bréviaire ».', t: 'Le bréviaire', p: 'Matines, Laudes, Prime, Tierce, Sexte, None, Vêpres et Complies du jour, selon le Bréviaire romain de 1962 ; l’heure du moment s’ouvre d’elle-même. En haut, passez de « Office du jour » à « Petit Office de la Vierge », l’office marial plus court que prient beaucoup de fidèles.' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-rt-open]'], g: 'tap', a: 'À vous : touchez « Sacrements et bénédictions ».', t: 'Sacrements et bénédictions', p: 'Le déroulement du baptême (et comment baptiser en cas d’urgence), de la confirmation, du mariage, des sacrements des malades, des funérailles et de la bénédiction d’une maison, avec les paroles du prêtre en latin et en français, et ce qu’il faut préparer.' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-05n', steps: [
+      { sect: 'accueil', sel: ['main #view .hm-mois'], t: 'Le mois du moment', p: 'Chaque mois a sa dévotion : saint Joseph en mars, Marie en mai, le Sacré-Cœur en juin, le Rosaire en octobre, les défunts en novembre… L’accueil vous la rappelle, avec la prière qui va avec ; une notification l’annonce le 1er du mois.' },
+      { t: 'Jeûnes et fêtes d’obligation', p: 'La veille d’un jour de jeûne, d’abstinence ou d’une fête d’obligation, une notification vous prévient le soir (le jeudi soir pour le vendredi). « Les règles », sur l’accueil ou dans « Sacrements et bénédictions », explique simplement ce que l’Église demande. Les rappels se règlent dans les notifications.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
