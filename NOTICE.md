@@ -53,3 +53,9 @@ Avant une publication sur les stores, il est prudent de prévenir les responsabl
 
 ## Rubriques de la Semaine sainte en français
 `data/t_rub_fr.json` : traduction française des rubriques latines (Ordo de la Semaine sainte, 1955-1962, texte latin dans le domaine public), faite pour Missale Fidelium. Aucune traduction protégée n'a été copiée.
+
+## Programme de fabrication des voix (`tools/voix/`, pas dans l'application)
+- Moteur de voix **Chatterbox** multilingue (Resemble AI), licence MIT, téléchargé à l'installation sur le PC qui fabrique les voix.
+- Voix de référence `tools/voix/ref/basse.wav` (CML-TTS, enregistrement 4193_3103_000004-0001) et `chaude.wav` (1406_1028_000009-0003) : corpus [CML-TTS](https://huggingface.co/datasets/ylacombe/cml-tts), licence CC BY 4.0 (usage commercial permis en citant la source).
+- Outils installés au besoin : uv (Astral, MIT/Apache 2.0), Python (PSF), PyTorch (BSD), lameenc (LGPL, utilisé tel quel).
+- Lanceur `Fabriquer les voix.exe` : code écrit pour l'application (`lanceur.c`), icône de l'application.
