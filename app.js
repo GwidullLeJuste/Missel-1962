@@ -2646,7 +2646,7 @@
     document.addEventListener('touchstart', e => {
       if (e.touches.length !== 1) { sw = null; return; }
       if (window.tourAllowsSwipe && !window.tourAllowsSwipe()) { sw = null; return; }
-      if (document.body.classList.contains('wv-open') || e.target.closest('input, select, textarea, .poly-v, .ddlist, .player, dialog, .spage, .top, .tabs, .tocside, .webview, .lmap, .rosary, .pcard.pc-two, .deck')) { sw = null; return; }
+      if (document.body.classList.contains('wv-open') || e.target.closest('input, select, textarea, .poly-v, .ddlist, .player, dialog, .spage, .top, .tabs, .tocside, .webview, .lmap, .rosary, .pcard, .deck')) { sw = null; return; }
       const t = e.touches[0];
       sw = { x: X(t), y: Y(t), t: performance.now(), dx: 0, mode: null };
     }, { passive: true });
@@ -2834,8 +2834,8 @@
     const face = (cls, title, body, lg, hint) => '<div class="pc-face ' + cls + '"><div class="ph"><h3>' + esc(title) + '</h3>' + (cls === 'pc-fr' ? (vid ? voixBtn(vid) : '') + IMG_BTN : IMG_BTN) + '</div><span class="pc-rule" aria-hidden="true"></span>' +
       '<div class="' + (cls === 'pc-fr' ? 'prv' : 'prl') + '" lang="' + lg + '">' + body + '</div>' + (hint ? '<p class="pc-hint">' + hint + '</p>' : '') + '</div>';
     return (it.k === 'angelus' ? angSungHTML() : '') + '<section class="part prayer pcard' + (lit ? ' lit' : '') + (short ? ' pc-short' : '') + (la ? ' pc-two' : '') + '" data-toc="' + esc(t) + '"><div class="pc-in">' +
-      face('pc-fr', t, fr, lit ? 'fr' : vlAttr(), la ? '<span class="pc-flip">↻</span> Touchez ou glissez pour le latin' : '') +
-      (la ? face('pc-la', it.lt || t, la, 'la', '<span class="pc-flip">↻</span> Touchez ou glissez pour le français') : '') + '</div></section>';
+      face('pc-fr', t, fr, lit ? 'fr' : vlAttr(), la ? '<span class="pc-flip">↻</span> Touchez pour le latin' : '') +
+      (la ? face('pc-la', it.lt || t, la, 'la', '<span class="pc-flip">↻</span> Touchez pour le français') : '') + '</div></section>';
   }
   // carte de prière en plein écran, tirée du paquet comme une carte d'un jeu (demande de Ludwig, 5 déc. 2026) :
   // elle prend toute la hauteur libre (au-dessus de la barre d'onglets) ; on voit derrière le bord du paquet
@@ -2859,67 +2859,44 @@
     const L = S.prSib || [], k = L.indexOf(S.libSel.prieres), j = k + d; if (k < 0 || j < 0 || j >= L.length) return;
     const c = document.querySelector('#view .pcard'), go = () => { S.prDir = d; S.libSel.prieres = L[j]; window.scrollTo(0, 0); showLib('prieres'); };
     if (!c || document.body.classList.contains('eco') || !c.animate) return go();
-    const cur = getComputedStyle(c).transform, to = d > 0 ? 'translate(-118%, -30px) rotate(-13deg)' : 'translateY(40px) scale(.9)';
-    c.animate([{ transform: cur === 'none' ? 'none' : cur }, { transform: to, opacity: d > 0 ? 1 : 0 }], { duration: 360, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' }).onfinish = go;
+    const cur = getComputedStyle(c).transform, to = d > 0 ? 'translate(-118%, -30px) rotate(-13deg)' : 'translate(118%, -30px) rotate(13deg)';
+    c.animate([{ transform: cur === 'none' ? 'none' : cur }, { transform: to, opacity: 1 }], { duration: 360, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' }).onfinish = go;
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-pr-go]'); if (b) prGo(+b.dataset.prGo); });
-  (() => { let g = null; const atBot = () => scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
-    document.addEventListener('touchstart', e => { const c = e.touches.length === 1 && S.sect === 'prieres' && e.target.closest('#view, main') && document.querySelector('#view .pcard'); if (!c || e.target.closest('button, a, input, .tabs, .top')) { g = null; return; }
-      const t = e.touches[0]; g = { c, x: t.clientX, y: t.clientY, top: scrollY <= 2, bot: atBot(), mode: null, dy: 0, t: performance.now() }; }, { passive: true });
-    document.addEventListener('touchmove', e => { if (!g) return; const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
-      if (!g.mode) { if (Math.abs(dy) < 10 || Math.abs(dy) < Math.abs(dx) * 1.2) { if (Math.abs(dx) > 10) g = null; return; }
-        const L = S.prSib || [], k = L.indexOf(S.libSel.prieres);
-        if ((dy < 0 && g.bot && k < L.length - 1) || (dy > 0 && g.top && k > 0)) { g.mode = 'v'; g.y = t.clientY; } else { g = null; return; } }
-      if (e.cancelable) e.preventDefault(); g.dy = t.clientY - g.y;
-      g.c.style.transform = g.dy < 0 ? 'translate(' + g.dy * .5 + 'px, ' + g.dy * .6 + 'px) rotate(' + g.dy * .04 + 'deg)' : 'translateY(' + g.dy * .5 + 'px) scale(' + (1 - Math.min(g.dy, 200) / 2000) + ')'; }, { passive: false });
-    const end = () => { if (!g) return; const k = g; g = null; if (k.mode !== 'v') return;
-      const v = Math.abs(k.dy) / Math.max(1, performance.now() - k.t), go = Math.abs(k.dy) > 70 || (v > .4 && Math.abs(k.dy) > 25);
-      if (go) prGo(k.dy < 0 ? 1 : -1); else { k.c.style.transition = 'transform .35s cubic-bezier(.3,.7,.2,1)'; k.c.style.transform = ''; setTimeout(() => { k.c.style.transition = ''; }, 380); } };
-    document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);
-  })();
   addEventListener('resize', () => { clearTimeout(pcDeal.t); pcDeal.t = setTimeout(() => pcDeal(false), 150); });
   // retourner la carte (sauf en touchant un bouton, un lien, ou en sélectionnant du texte)
   document.addEventListener('click', e => { const c = e.target.closest('.pcard.pc-two'); if (!c || e.target.closest('button, a, input, select, label, audio')) return;
     const sel = window.getSelection && String(window.getSelection()); if (sel && sel.length > 2) return;
     c.classList.toggle('flip'); const f = c.classList.contains('flip');
     c.querySelector('.pc-fr').setAttribute('aria-hidden', f); c.querySelector('.pc-la').setAttribute('aria-hidden', !f); });
-  // retourner la carte en la faisant glisser du doigt : elle suit le doigt, puis finit de tourner (ou revient)
+  // gestes des cartes (demande de Ludwig, 6 déc. 2026), pour TOUTES les cartes (messe, Office, prières) :
+  // glisser vers la gauche = carte suivante, vers la droite = carte précédente, toucher = retourner ; rien vers le haut ou le bas
   (() => {
     let g = null;
-    const aria = c => { const f = c.classList.contains('flip'); c.querySelector('.pc-fr').setAttribute('aria-hidden', f); c.querySelector('.pc-la').setAttribute('aria-hidden', !f); };
+    const target = el => { const d = el.closest('.deck .dk-card.dk-cur'); if (d) return { c: d, box: d.closest('.deck') };
+      const p = S.sect === 'prieres' && el.closest('#view .pcard'); return p ? { c: p, box: null } : null; };
     document.addEventListener('touchstart', e => {
-      const c = e.touches.length === 1 && e.target.closest('.pcard.pc-two');
-      if (!c || e.target.closest('button, a, input, select, label, audio')) { g = null; return; }
-      const t = e.touches[0];
-      g = { c, in: c.querySelector('.pc-in'), x: t.clientX, y: t.clientY, t: performance.now(), base: c.classList.contains('flip') ? 180 : 0, dx: 0, mode: null };
+      const T = e.touches.length === 1 && target(e.target);
+      if (!T || e.target.closest('button, a, input, select, label, audio')) { g = null; return; }
+      const t = e.touches[0]; g = Object.assign(T, { x: t.clientX, y: t.clientY, t: performance.now(), dx: 0, mode: null });
     }, { passive: true });
     document.addEventListener('touchmove', e => {
       if (!g || e.touches.length !== 1) return;
       const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
-      if (!g.mode) {
-        if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) { g.mode = 'h'; g.x = t.clientX; g.in.style.transition = 'none'; }
-        else if (Math.abs(dy) > 10) { g = null; return; } else return;
-      }
+      if (!g.mode) { if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) { g.mode = 'h'; g.x = t.clientX; g.c.style.transition = 'none'; } else if (Math.abs(dy) > 10) { g = null; return; } else return; }
       if (e.cancelable) e.preventDefault();
-      g.dx = t.clientX - g.x;
-      const a = Math.max(-180, Math.min(180, g.dx / Math.min(g.c.offsetWidth, 420) * 200));
-      g.in.style.transform = 'rotateY(' + (g.base + a) + 'deg)';
+      g.dx = t.clientX - g.x; g.c.style.transform = 'translateX(' + g.dx + 'px) rotate(' + g.dx * .035 + 'deg)';
     }, { passive: false });
-    const end = e => {
-      if (!g) return;
-      const k = g; g = null;
-      if (k.mode !== 'h') return;
-      const v = Math.abs(k.dx) / Math.max(1, performance.now() - k.t), go = e.type !== 'touchcancel' && (Math.abs(k.dx) > 70 || (v > 0.3 && Math.abs(k.dx) > 25));
-      const fast = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-      k.in.style.transition = fast ? 'transform .45s cubic-bezier(.3,.7,.2,1)' : 'none';
-      k.in.style.transform = 'rotateY(' + (k.base + (go ? (k.dx < 0 ? -180 : 180) : 0)) + 'deg)';
-      setTimeout(() => {
-        k.in.style.transition = 'none'; if (go) k.c.classList.toggle('flip'); k.in.style.transform = '';
-        void k.in.offsetWidth; k.in.style.transition = ''; aria(k.c);
-      }, fast ? 470 : 0);
+    const end = () => {
+      if (!g) return; const k = g; g = null; if (k.mode !== 'h') return;
+      const v = Math.abs(k.dx) / Math.max(1, performance.now() - k.t), go = Math.abs(k.dx) > 70 || (v > .4 && Math.abs(k.dx) > 30), d = k.dx < 0 ? 1 : -1;
+      k.c.style.transition = '';
+      if (k.box) { if (go) deckGo(k.box, d); else deckLay(k.box); return; }
+      const L = S.prSib || [], i = L.indexOf(S.libSel.prieres);
+      if (go && i >= 0 && i + d >= 0 && i + d < L.length) prGo(d);
+      else { k.c.style.transition = 'transform .35s cubic-bezier(.3,.7,.2,1)'; k.c.style.transform = ''; setTimeout(() => { k.c.style.transition = ''; }, 380); }
     };
-    document.addEventListener('touchend', end);
-    document.addEventListener('touchcancel', end);
+    document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);
   })();
   const showPrieres = () => showLib('prieres');
   // ------------------------------------------------------------------ écran « Aujourd'hui » (accueil)
@@ -3304,12 +3281,12 @@
   function roSwipe(el) {
     const side = el.querySelector('.ro-side'), tx = el.querySelector('.ro-text'); let t0 = null;
     side.addEventListener('touchstart', e => { if (e.target.closest('.ro-nav')) return; const t = e.touches[0]; t0 = { y: t.clientY, x: t.clientX, s: tx.scrollTop }; }, { passive: true });
-    // carte agrandie : glisser de côté la retourne (comme les cartes de prière) et passe à l'autre langue ; elle suit le doigt
+    // carte agrandie (6 déc. 2026, mêmes gestes que toutes les cartes) : glisser à gauche = grain suivant, à droite = précédent ; toucher = retourner
     side.addEventListener('touchmove', e => { if (!t0 || !el.classList.contains('ro-full')) return; const t = e.touches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y;
       if (!t0.h) { if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.3) t0.h = 1; else return; }
-      if (e.cancelable) e.preventDefault(); tx.style.transition = 'none'; tx.style.transform = 'perspective(1400px) rotateY(' + Math.max(-90, Math.min(90, dx / tx.offsetWidth * 160)) + 'deg)'; }, { passive: false });
+      if (e.cancelable) e.preventDefault(); tx.style.transition = 'none'; tx.style.transform = 'translateX(' + dx + 'px) rotate(' + dx * .035 + 'deg)'; }, { passive: false });
     side.addEventListener('touchend', e => { if (!t0) return; const t = e.changedTouches[0], dy = t.clientY - t0.y, dx = t.clientX - t0.x, full = el.classList.contains('ro-full');
-      if (t0.h) { t0 = null; if (Math.abs(dx) > 60) roFlip(el, dx < 0 ? -1 : 1, true); else { tx.style.transition = 'transform .3s'; tx.style.transform = ''; setTimeout(() => { tx.style.transition = ''; }, 320); } return; }
+      if (t0.h) { t0 = null; if (Math.abs(dx) > 60) { tx.style.transition = ''; tx.style.transform = ''; roGo(dx < 0 ? 1 : -1); } else { tx.style.transition = 'transform .3s'; tx.style.transform = ''; setTimeout(() => { tx.style.transition = ''; }, 320); } return; }
       if (Math.abs(dy) > 45 && Math.abs(dy) > Math.abs(dx) * 1.3) {
         if (dy < 0 && !full) roFull(el, true);
         else if (dy > 0 && full && t0.s <= 2) { roFull(el, false); RO.fullBefore = null; }
@@ -3321,7 +3298,7 @@
     const tx = el.querySelector('.ro-text'); let t0 = null;
     tx.addEventListener('pointerdown', e => { t0 = { x: e.clientX, y: e.clientY, s: tx.scrollTop }; });
     tx.addEventListener('pointerup', e => { if (!t0 || e.target.closest('button, a, input, .chant')) { t0 = null; return; }
-      if (Math.hypot(e.clientX - t0.x, e.clientY - t0.y) < 10 && Math.abs(tx.scrollTop - t0.s) < 4) next(); t0 = null; });
+      if (Math.hypot(e.clientX - t0.x, e.clientY - t0.y) < 10 && Math.abs(tx.scrollTop - t0.s) < 4) { if (el.classList.contains('ro-full')) roFlip(el); else next(); } t0 = null; });
   }
   function roBind(el) {
     el.addEventListener('click', e => {
@@ -5350,7 +5327,7 @@
     const body = a => a.map(l => /^<t>/.test(l) ? '<h4>' + ofLine(l) + '</h4>' : '<p>' + ofLine(l) + '</p>').join('');
     const face = (cls, t, a, lg, hint) => '<div class="pc-face ' + cls + '"><div class="ph"><h3>' + esc(t || (lg === 'la' ? 'Oratio' : 'Prière')) + '</h3></div><span class="pc-rule" aria-hidden="true"></span>' +
       '<div class="of-col ' + lg + '" lang="' + lg + '">' + body(a) + '</div><p class="pc-hint"><span class="pc-flip">↻</span> ' + hint + '</p></div>';
-    const F = ['fr', fr.t, fr.a, 'Touchez ou glissez pour le latin'], L = ['la', la.t, la.a, 'Touchez ou glissez pour le français'], [A, B] = lang === 'la' ? [L, F] : [F, L];
+    const F = ['fr', fr.t, fr.a, 'Touchez pour le latin'], L = ['la', la.t, la.a, 'Touchez pour le français'], [A, B] = lang === 'la' ? [L, F] : [F, L];
     return '<section class="pcard pc-two of-card"><div class="pc-in">' + face('pc-fr', A[1], A[2], A[0], A[3]) + face('pc-la', B[1], B[2], B[0], B[3]) + '</div></section>';
   }
   async function ofShow(dir) {
@@ -5378,7 +5355,7 @@
     ofDeck(el);
   }
   // ------------------------------------------------------------------ jeu de cartes (demande de Ludwig, 5 déc. 2026)
-  // Les cartes sont empilées comme un jeu : on voit le bord des suivantes ; « suivante » (glisser vers le haut, flèche ›)
+  // Les cartes sont empilées comme un jeu : on voit le bord des suivantes ; « suivante » (glisser vers la gauche, flèche ›)
   // jette la carte du dessus sur le côté et tire la suivante du paquet ; « précédente » la reprend de la défausse.
   // Glisser de côté retourne toujours la carte (français / latin). À l'ouverture, les cartes sont distribuées.
   function deckBuild(box, html, i0) {
@@ -5405,18 +5382,7 @@
   const deckGo = (box, d) => { if (!box || !box._dk) return; const n = box.querySelectorAll('.dk-stack > .dk-card').length, i = box._dk.i + d; if (i < 0 || i >= n) return deckLay(box); box._dk.i = i; deckLay(box); };
   document.addEventListener('click', e => { const b = e.target.closest('[data-dk]'); if (b) deckGo(b.closest('.deck'), b.dataset.dk === 'next' ? 1 : -1); });
   (() => { let g = null;
-    document.addEventListener('touchstart', e => { const c = e.touches.length === 1 && e.target.closest('.deck .dk-card.dk-cur'); if (!c) { g = null; return; }
-      const f = c.classList.contains('flip') ? c.querySelector('.pc-la') : c.querySelector('.pc-fr'), t = e.touches[0];
-      g = { c, f, box: c.closest('.deck'), x: t.clientX, y: t.clientY, top: f.scrollTop <= 1, bot: f.scrollTop + f.clientHeight >= f.scrollHeight - 2, mode: null, dy: 0, t: performance.now() }; }, { passive: true });
-    document.addEventListener('touchmove', e => { if (!g) return; const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
-      if (!g.mode) { if (Math.abs(dy) < 10 || Math.abs(dy) < Math.abs(dx) * 1.2) { if (Math.abs(dx) > 10) g = null; return; }
-        const n = g.box.querySelectorAll('.dk-card').length; if ((dy < 0 && g.bot && g.box._dk.i < n - 1) || (dy > 0 && g.top && g.box._dk.i > 0)) { g.mode = 'v'; g.y = t.clientY; g.c.style.transition = 'none'; } else { g = null; return; } }
-      if (e.cancelable) e.preventDefault(); g.dy = t.clientY - g.y;
-      g.c.style.transform = g.dy < 0 ? 'translate(' + (g.dy * .5) + 'px, ' + g.dy * .6 + 'px) rotate(' + (g.dy * .04) + 'deg)' : 'translateY(' + g.dy * .5 + 'px) scale(' + (1 - Math.min(g.dy, 200) / 2000) + ')'; }, { passive: false });
-    const end = () => { if (!g) return; const k = g; g = null; if (k.mode !== 'v') return; k.c.style.transition = '';
-      const v = Math.abs(k.dy) / Math.max(1, performance.now() - k.t), go = Math.abs(k.dy) > 70 || (v > .4 && Math.abs(k.dy) > 25); deckGo(k.box, go ? (k.dy < 0 ? 1 : -1) : 0); };
-    document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);
-    document.addEventListener('keydown', e => { const box = document.querySelector('.spage.open .deck'); if (!box) return; if (e.key === 'ArrowDown' || e.key === 'PageDown') deckGo(box, 1); else if (e.key === 'ArrowUp' || e.key === 'PageUp') deckGo(box, -1); });
+    document.addEventListener('keydown', e => { const box = document.querySelector('.spage.open .deck') || document.querySelector('#view .mc-deck'); if (!box) return; if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown') deckGo(box, 1); else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') deckGo(box, -1); });
   })();
   // ------------------------------------------------------------------ la messe en cartes (demande de Ludwig, 6 déc. 2026)
   // option des réglages : après le rappel « mode avion », l'ordinaire et le propre du jour défilent carte par carte, écran allumé
@@ -5433,7 +5399,7 @@
     if (was !== now) { if (S.sect === 'prieres' && S.libSel.prieres) showLib('prieres'); if ($('#office') && !$('#office').hidden) ofShow(); } }, 250); });
   // ------------------------------------------------------------------ la messe en cartes (demande de Ludwig, 6 déc. 2026)
   // option à part (bouton en haut de la page Messe, et Réglages › Messe) : chaque bulle de la messe devient une carte ;
-  // recto = latin + traduction, verso = la partition (s'il y en a une). On glisse vers le haut pour la partie suivante.
+  // recto = latin + traduction, verso = la partition (s'il y en a une). On glisse vers la gauche pour la partie suivante, vers la droite pour revenir ; toucher retourne la carte.
   const msCards = () => store('missel-mscartes') === '1';
   // découpage en cartes, groupe par groupe, sans figer l'écran (la messe entière fait plus de 200 cartes) :
   // les premières cartes s'affichent tout de suite, la suite est préparée pendant qu'on lit
@@ -5455,7 +5421,7 @@
     const face = meas.querySelector('.pc-fr'), body = face.querySelector('.mc-body'), over = () => face.scrollHeight > face.clientHeight + 1;
     const cardHTML = p => { const sc = p.k === 0 && p.g.sc.length, t = p.g.t + (p.n > 1 ? ' (' + (p.k + 1) + '/' + p.n + ')' : '');
       return '<section class="pcard mc-card' + (sc ? ' pc-two' : '') + '"' + (p.k === 0 ? ' id="r' + p.gi + '" data-toc="' + esc(p.g.toc) + '"' : '') + ' data-g="' + p.gi + '"><div class="pc-in"><div class="pc-face pc-fr">' + head(t, p.k === 0 ? p.g.a : '') + '<div class="mc-body"></div>' +
-        (sc ? hint('Touchez ou glissez pour la partition') + '</div><div class="pc-face pc-la" aria-hidden="true">' + head(p.g.t, p.g.a) + '<div class="mc-body mc-sc"></div>' + hint('Touchez ou glissez pour le texte') : '') + '</div></div></section>'; };
+        (sc ? hint('Touchez pour la partition') + '</div><div class="pc-face pc-la" aria-hidden="true">' + head(p.g.t, p.g.a) + '<div class="mc-body mc-sc"></div>' + hint('Touchez pour le texte') : '') + '</div></div></section>'; };
     const fill = (card, p) => { card.querySelector('.pc-fr .mc-body').appendChild(p.f); if (p.k === 0 && p.g.sc.length) { const b = card.querySelector('.pc-la .mc-body'); p.g.sc.forEach(c => b.appendChild(c)); } };
     let built = false, waiting = [];
     const flush = () => {
@@ -6417,6 +6383,10 @@
       { sect: 'messe', sel: '#msCdBtn', t: 'La messe en cartes', p: 'Le nouveau bouton en haut de la page Messe (ou Réglages › Messe) affiche la messe en cartes : une carte par partie, le latin et sa traduction au recto ; retournez la carte pour voir la partition. Glissez vers le haut pour la partie suivante. Touchez-le encore pour revenir à la page habituelle.' },
       { t: 'Cartes ou page simple', p: 'Dans Réglages › Affichage, « Affichage en cartes » permet de choisir : prières et Liturgie des heures en cartes, ou en page simple. Les cartes ne s’affichent que sur le téléphone tenu droit ; en largeur, c’est la page simple.', ic: 'logo' },
       { sect: 'accueil', sel: '#gear', t: 'Les réglages', p: 'Le bouton des réglages est maintenant seulement en haut de la page Aujourd’hui.' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-06c', steps: [
+      { t: 'Les gestes des cartes', p: 'Pour toutes les cartes (messe, prières, Liturgie des heures) : glissez vers la gauche pour la carte suivante, vers la droite pour la précédente, et touchez la carte pour la retourner (latin, traduction ou partition).', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
