@@ -27,6 +27,9 @@
   const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); if (window.__cloudSoon && k !== 'missel-cloud') window.__cloudSoon(); } catch (e) { return null; } }
+  // à chaque lancement de l'appli, la messe s'ouvre en cartes, sans plein écran, à la première carte (Ludwig, 7 déc. 2026)
+  function msReset() { try { localStorage.setItem('missel-mscartes', '1'); localStorage.setItem('missel-msplein', '0'); } catch (e) {} }
+  msReset();
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function fromIso(s) { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
@@ -2011,9 +2014,10 @@
     const deck = S.sect === 'messe' && v !== 'avenir' && msCards() && cardsOK();
     document.body.classList.toggle('ms-deck', deck); msFullSync(deck, v); if (S.sect === 'messe' && !$('#msBarBtn')) { const b = document.createElement('button'); b.id = 'msBarBtn'; b.className = 'ib'; b.setAttribute('aria-label', 'Quitter le plein écran'); b.title = 'Quitter le plein écran'; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
       b.addEventListener('click', () => msFullSet(false)); document.body.appendChild(b); } { const sb = $('#chScBtn'); if (sb) { sb.disabled = deck; sb.title = deck ? 'Partitions : au dos de chaque carte' : 'Partitions'; } } document.documentElement.classList.toggle('ms-lock', deck && S.sect === 'messe');
-    if (deck) msDeck();
+    S.deckP = deck ? msDeck() : null;
     afterView();
-    if (($('#q').value || '').trim().length >= 2) runSearch(false);
+    if (($('#q').value || '').trim().length >= 2) { if (S.deckP) S.deckP.then(() => runSearch(!!S.qJump)); else runSearch(!!S.qJump); }
+    S.qJump = false;
 
   }
 
@@ -2341,7 +2345,7 @@
     document.body.classList.toggle('classic', v === 'classic');
     document.querySelectorAll('[data-style-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.styleSet === v)));
   }
-  setStyle(store('missel-style') || 'glass');
+  setStyle('classic');   // style « verre » retiré (Ludwig, 7 déc. 2026) : toujours le style classique
   applyTr();
   // fond d'écran du style verre : image réduite (JPEG) gardée sur le téléphone
   const WP_KEY = 'missel-wallpaper';
@@ -2484,6 +2488,8 @@
       node.replaceWith(frag);
     }
     show(Q.hits.length);
+    // mot absent du Propre (Confiteor, Credo…) : on passe à la messe entière, qui contient l'ordinaire (Ludwig, 7 déc. 2026)
+    if (!Q.hits.length && jump && S.sect === 'messe' && S.view === 'propre' && !(S.ctx && S.ctx.special)) { S.view = 'messe'; S.qJump = true; showView(); return; }
     if (!Q.hits.length) { qn.textContent = 'Aucun résultat'; return; }
     Q.i = -1;
     if (jump) stepSearch(1); else qn.textContent = Q.hits.length + ' résultat' + (Q.hits.length > 1 ? 's' : '');
@@ -2495,6 +2501,20 @@
     const m = Q.hits[Q.i];
     m.classList.add('now');
     const det = m.closest('details'); if (det && !det.open) det.open = true;
+    $('#qn').textContent = (Q.i + 1) + '/' + Q.hits.length;
+    // messe en cartes (Ludwig, 7 déc. 2026) : la page ne défile pas, on va à la carte du mot trouvé, côté texte, et on fait défiler le texte dans la carte
+    const card = m.closest('.dk-card'), box = card && card.closest('.deck');
+    if (box && box._dk) {
+      const cards = [...box.querySelectorAll('.dk-stack > .dk-card')], j = cards.indexOf(card);
+      if (j >= 0 && j !== box._dk.i) { box._dk.i = j; deckLay(box); }
+      const face = m.closest('.pc-face'), onBack = face && face.classList.contains('pc-la');
+      if (card.classList.contains('flip') !== !!onBack) pcFlip(card);
+      const put = () => { if (!face) return; let y = 0, e = m; while (e && e !== face && face.contains(e)) { y += e.offsetTop; e = e.offsetParent; }
+        if (e !== face) y = m.getBoundingClientRect().top - face.getBoundingClientRect().top + face.scrollTop;
+        face.scrollTo({ top: Math.max(0, y - face.clientHeight / 3), behavior: 'smooth' }); };
+      requestAnimationFrame(put); setTimeout(put, 500);
+      return;
+    }
     Head.lock(900);
     const y = m.getBoundingClientRect().top + window.scrollY - window.innerHeight / 3;
     window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
@@ -2754,6 +2774,8 @@
     // chaque page garde l'endroit où on en était : en y revenant (onglet ou glissement), on retrouve le même endroit
     if (!same && S.sect) { S.pos[S.sect] = window.scrollY; S.ui[S.sect] = uiState(); S.anchor[S.sect] = scrollAnchor(); }
     const back = same ? 0 : (S.pos[s] || 0), topH0 = same ? 0 : document.querySelector('.top').offsetHeight;
+    // messe terminée (dernière carte, ou bas de la page) : en y revenant, cartes, sans plein écran, à la première carte (Ludwig, 7 déc. 2026)
+    if (!same && S.sect === 'messe' && S.msEnd) { S.msEnd = false; msReset(); S.pos.messe = 0; S.anchor.messe = null; S.ui.messe = null; }
     S.sect = s;
     document.body.dataset.sect = s; if (s !== 'messe') document.documentElement.classList.remove('ms-lock'); pcFix(false);
     $('#calBtn').setAttribute('aria-pressed', String(s === 'messe' && S.view === 'avenir'));
@@ -5425,6 +5447,7 @@
     box.querySelector('.dk-n').textContent = n ? (st.i + 1) + ' / ' + n : '';
     box.querySelector('[data-dk="prev"]').disabled = st.i === 0; box.querySelector('[data-dk="next"]').disabled = st.i >= n - 1;
     const cur = cards[st.i]; if (cur) cur.querySelectorAll('.pc-face').forEach(f => { f.scrollTop = 0; });
+    if (box.classList.contains('mc-deck') && n && st.i >= n - 1) S.msEnd = true;   // bout de la messe atteint
     if (cur && box.classList.contains('mc-deck')) { const a = document.querySelector('#toc [data-r="' + cur.id + '"]'); document.querySelectorAll('#toc .cur, #tocSide .cur').forEach(x => x.classList.remove('cur')); if (a) { a.classList.add('cur'); $('#ddLbl').textContent = a.textContent; const sa = document.querySelector('#tocSide [data-r="' + cur.id + '"]'); if (sa) sa.classList.add('cur'); } }
   }
   const deckGo = (box, d) => { if (!box || !box._dk) return; const n = box.querySelectorAll('.dk-stack > .dk-card').length, i = box._dk.i + d; if (i < 0 || i >= n) return deckLay(box); box._dk.i = i; deckLay(box); };
@@ -5432,6 +5455,7 @@
   (() => { let g = null;
     document.addEventListener('keydown', e => { const box = document.querySelector('.spage.open .deck') || document.querySelector('#view .mc-deck'); if (!box) return; if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown') deckGo(box, 1); else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') deckGo(box, -1); });
   })();
+  addEventListener('scroll', () => { if (S.sect === 'messe' && !document.querySelector('#view .mc-deck') && S.view !== 'avenir' && innerHeight + scrollY >= document.documentElement.scrollHeight - 60 && scrollY > 400) S.msEnd = true; }, { passive: true });
   // ------------------------------------------------------------------ la messe en cartes (demande de Ludwig, 6 déc. 2026)
   // option des réglages : après le rappel « mode avion », l'ordinaire et le propre du jour défilent carte par carte, écran allumé
   // « Affichage en cartes » (Réglages, demande de Ludwig, 6 déc. 2026) : activé par défaut ; désactivé, prières et Office en page simple, messe sans cartes
@@ -6048,7 +6072,7 @@
     return [
       'Version : ' + ver,
       'Section : ' + S.sect + (S.sect === 'messe' ? ' (' + S.view + ', ' + (S.date ? iso(S.date) : '') + ')' : S.libSel[S.sect] ? ' (' + S.libSel[S.sect] + ')' : ''),
-      'Langue : ' + S.vl + ' · texte : ' + S.lang + ' · thème : ' + (store('missel-theme') || 'auto') + ' · style : ' + (store('missel-style') || 'glass'),
+      'Langue : ' + S.vl + ' · texte : ' + S.lang + ' · thème : ' + (store('missel-theme') || 'auto') + ' · style : classique',
       'Écran : ' + window.innerWidth + '×' + window.innerHeight + (matchMedia('(display-mode: standalone)').matches ? ' · app installée' : ' · navigateur'),
       'Appareil : ' + navigator.userAgent
     ].join('\n');
@@ -6175,7 +6199,7 @@
     { sect: 'prieres', sel: ['main #view .libfeat [data-lib-cat]', 'main #view > :first-child'], g: 'tap', a: 'À vous : touchez « Ma journée de prière ».', t: 'Prières', p: 'Tout en haut, les bulles du chapelet et du chemin de croix (le chemin de croix est aussi proposé en grand le vendredi et pendant le Carême). Puis votre journée de prière (matin, repas, soir, examen de conscience), le guide pour se confesser, la liturgie des heures (le bréviaire du jour, en latin et en français) et les prières par moment.' },
     { sect: 'prieres', list: true, sel: '#roBtn', g: 'tap', a: 'À vous : touchez le chapelet, en haut.', after: 'ro', t: 'Le chapelet', p: 'Les grains à l’écran : touchez-les pour avancer, ou faites-les tourner du doigt. Chaque mystère a son vitrail et sa méditation ; dans les options, choisissez le style du chapelet.' },
     { sect: 'chants', sel: 'main #view > :first-child', a: 'À vous : touchez « En ce moment » ou une catégorie.', t: 'Chants', p: 'Chants grégoriens et cantiques, avec partition et mélodie. Les bulles en haut affichent ou masquent les traductions et les partitions (en couleur : affichées ; transparentes : masquées). Vous pouvez aussi ajouter vos propres cantiques.' },
-    { sel: '#gear', g: 'tap', a: 'À vous : touchez les réglages.', after: 'settings', t: 'Réglages', p: 'Latin, traduction ou les deux, thème clair ou sombre, style Verre ou Classique, votre fond d’écran, l’icône de l’application, l’économie d’énergie pour les téléphones anciens… Le guide de la messe et ce tutoriel s’y trouvent aussi, avec « Partager l’application » pour la faire connaître à vos amis et « Donner mon avis » sur l’App Store ou le Play Store.' },
+    { sel: '#gear', g: 'tap', a: 'À vous : touchez les réglages.', after: 'settings', t: 'Réglages', p: 'Latin, traduction ou les deux, thème clair ou sombre, votre fond d’écran, l’icône de l’application, l’économie d’énergie pour les téléphones anciens… Le guide de la messe et ce tutoriel s’y trouvent aussi, avec « Partager l’application » pour la faire connaître à vos amis et « Donner mon avis » sur l’App Store ou le Play Store.' },
     { sect: 'accueil', sel: ['main #view .hm-lc [data-lc-open="ev"]', 'main #view .hm-lc'], g: 'tap', a: 'À vous : touchez « Évangile ».', t: 'Lectures du jour', p: 'Touchez « Épître » ou « Évangile » pour les lire, en français ; « Français et latin » ajoute le texte latin. Les flèches passent au jour d’avant ou d’après. Si les voix des lectures sont téléchargées, « Écouter l’épître et l’évangile » les lit à la suite.' },
     { sect: 'accueil', sel: ['main #view .hm-st'], t: 'La vie du saint', p: 'Les jours de fête d’un saint, l’accueil raconte sa vie, telle que le bréviaire la lit à Matines. « Lire la suite » l’ouvre en entier, en français, en latin ou les deux.' },
     { t: 'Les Rogations', p: 'Le 25 avril et les trois jours avant l’Ascension, l’accueil vous propose les litanies des saints, que l’Église chante ces jours-là pour les récoltes et le travail des hommes.', ic: 'logo' },
@@ -6455,6 +6479,8 @@
       { t: 'Avant de jouer une partition', p: 'Avant de jouer une partition à voix haute, l’application demande si vous êtes dans une église, pour que le son ne parte pas d’un coup pendant la messe.', ic: 'logo' },
       { sect: 'chants', t: 'La traduction des chants', p: 'Dans les chants, le bouton des traductions, en haut, affiche ou cache la traduction ; elle est présentée comme celle de la messe.', ic: 'logo' },
       { sect: 'prieres', t: 'Comme le bréviaire', p: 'Prières, chants, bréviaire et lectures s’ouvrent désormais sur toute la hauteur de l’écran, avec un fond uni et un simple « Retour » en haut.', ic: 'logo' },
+      { sect: 'messe', t: 'La messe toujours en cartes', p: 'À chaque ouverture de l’appli, et une fois la messe finie, la messe repart en cartes, à la première carte. La recherche trouve aussi les prières de l’ordinaire, comme le Confiteor, et ouvre la bonne carte.', ic: 'logo' },
+      { sect: 'accueil', t: 'Un seul style', p: 'L’appli garde désormais un seul style, plus simple et plus lisible : l’effet de verre a été retiré.', ic: 'logo' },
       { sect: 'messe', t: 'Trouver une messe et l’agenda', p: 'Dans la Messe, les boutons pour trouver une messe près de vous et pour ouvrir l’agenda sont maintenant tout à gauche, en haut.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
