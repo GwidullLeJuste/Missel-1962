@@ -4124,8 +4124,18 @@
     return CN.all;
   }
   const mdFmt = md => { const [m, d] = md.split('-').map(Number); return new Date(2000, m - 1, d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }); };
+  // résolutions : « tenue N jours sur M » et les deux boutons du jour
+  function resStat(x) { const v = Object.values(x.log || {}), n = v.filter(Boolean).length; return v.length ? 'Tenue ' + n + ' jour' + (n > 1 ? 's' : '') + ' sur ' + v.length : 'Depuis le ' + cnDate(x.d); }
+  function resBtns(x, td) { const v = (x.log || {})[td];
+    return v === undefined ? '<span class="res-b"><button class="btn" data-res-mark="' + x.id + '|1">Tenue aujourd’hui</button><button class="btn" data-res-mark="' + x.id + '|0">Pas tenue</button></span>'
+      : '<span class="res-ok">Aujourd’hui : ' + (v ? 'tenue, Deo gratias !' : 'pas tenue, on recommence demain.') + ' <button class="res-chg" data-res-mark="' + x.id + '|' + (v ? 0 : 1) + '">Changer</button></span>'; }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-res-mark]'); if (!b) return; e.preventDefault();
+    const [id, v] = b.dataset.resMark.split('|'), td = iso(new Date());
+    cnSet('missel-resol', cnGet('missel-resol').map(x => x.id === id ? Object.assign(x, { log: Object.assign({}, x.log, { [td]: +v }) }) : x));
+    if (+v) toast('Deo gratias !');
+    if ($('#carnet') && !$('#carnet').hidden) cnShow(true); else if (S.sect === 'accueil') showAccueil(); });
   async function cnHTML() {
-    const tabs = [['int', 'Intentions'], ['def', 'Défunts'], ['pat', 'Saints patrons']];
+    const tabs = [['int', 'Intentions'], ['def', 'Défunts'], ['pat', 'Patrons'], ['jr', 'Journal']];
     let h = '<div class="cn-tabs" role="tablist">' + tabs.map(([k, t]) => '<button data-cn-tab="' + k + '" aria-pressed="' + (CN.tab === k) + '">' + t + '</button>').join('') + '</div>';
     if (CN.tab === 'int') {
       // choix de Ludwig : aucun mot sur la réponse de Dieu ; on prie depuis N jours, puis « Rendre grâce » range l'intention dans « Anciennes intentions » (champ g = date)
@@ -4135,6 +4145,16 @@
         '<form class="cn-add" data-cn-form="int"><input type="text" maxlength="200" placeholder="Une intention (ex. : la santé de ma mère)" aria-label="Nouvelle intention"><button class="btn primary">Ajouter</button></form>' +
         (L.length ? '<ul class="cn-l">' + L.map(x => '<li><div><b>' + esc(x.t) + '</b><small>' + since(x) + '</small></div><button class="btn" data-cn-grace="' + x.id + '">Rendre grâce</button></li>').join('') + '</ul>' : '<p class="cf-priv">Aucune intention pour l’instant.</p>');
       if (O.length) h += '<details class="cn-old"><summary>Anciennes intentions (' + O.length + ')</summary><ul class="cn-l">' + O.map(x => '<li><div><b>' + esc(x.t) + '</b><small>Confiée le ' + esc(cnDate(x.d)) + (x.g ? ' · grâce rendue le ' + esc(cnDate(x.g)) : '') + '</small></div><button class="cn-del" data-cn-del="int|' + x.id + '" aria-label="Supprimer">×</button></li>').join('') + '</ul></details>';
+    } else if (CN.tab === 'jr') {
+      // journal spirituel et résolutions (demande de Ludwig, 5 déc. 2026) : missel-resol [{id,t,d,log:{iso:1|0}}], missel-journal [{id,d,t}]
+      const RS = cnGet('missel-resol'), J = cnGet('missel-journal'), td = iso(new Date());
+      h += '<h3 class="cf-h">Mes résolutions</h3><p class="cf-lead">Une résolution à tenir (par exemple : ne pas médire, prier le chapelet chaque jour). Le soir, l’application vous demande si vous l’avez tenue.</p>' +
+        '<form class="cn-add" data-cn-form="res"><input type="text" maxlength="160" placeholder="Une résolution" aria-label="Nouvelle résolution"><button class="btn primary">Ajouter</button></form>' +
+        (RS.length ? '<ul class="cn-l">' + RS.map(x => '<li class="cn-res-i"><div><b>' + esc(x.t) + '</b><small>' + resStat(x) + '</small>' + resBtns(x, td) + '</div><button class="cn-del" data-cn-del="res|' + x.id + '" aria-label="Retirer">×</button></li>').join('') + '</ul>' : '') +
+        '<h3 class="cf-h">Mon journal</h3><p class="cf-lead">Une grâce reçue, une pensée après la messe, une lumière dans la prière : notez-la, avec la date.</p>' +
+        '<form class="cn-add cn-jr" data-cn-form="jr"><textarea rows="3" maxlength="4000" placeholder="Écrire…" aria-label="Nouvelle page du journal"></textarea><button class="btn primary">Enregistrer</button></form>' +
+        (J.length ? '<ul class="cn-l cn-jl">' + J.map(x => '<li><div><small>' + esc(cnDate(x.d)) + '</small><p>' + esc(x.t) + '</p></div><button class="cn-del" data-cn-del="jr|' + x.id + '" aria-label="Supprimer">×</button></li>').join('') + '</ul>' : '') +
+        '<p class="cf-priv">Rien ne quitte votre téléphone.</p>';
     } else if (CN.tab === 'def') {
       const L = cnGet('missel-defunts');
       h += '<p class="cf-lead">Les personnes qui vous ont quitté. Le jour anniversaire de leur mort, et pendant le mois de novembre, l’application vous invite à prier pour elles.</p>' +
@@ -4188,8 +4208,10 @@
         '<div class="spage-body"><div class="sheet-in cf-in"></div></div>';
       document.body.appendChild(el);
       el.addEventListener('submit', e => { const f = e.target.closest('[data-cn-form]'); if (!f) return; e.preventDefault();
-        const [a, b] = f.querySelectorAll('input'); const v = a.value.trim(); if (!v) { a.focus(); return; }
-        if (f.dataset.cnForm === 'int') { const L = cnGet('missel-intentions'); L.unshift({ id: cnId(), t: v, d: iso(new Date()) }); cnSet('missel-intentions', L); }
+        const [a, b] = f.querySelectorAll('input, textarea'); const v = a.value.trim(); if (!v) { a.focus(); return; }
+        if (f.dataset.cnForm === 'res') { const L = cnGet('missel-resol'); L.push({ id: cnId(), t: v, d: iso(new Date()), log: {} }); cnSet('missel-resol', L); }
+        else if (f.dataset.cnForm === 'jr') { const L = cnGet('missel-journal'); L.unshift({ id: cnId(), t: v, d: iso(new Date()) }); cnSet('missel-journal', L); toast('C’est noté.'); }
+        else if (f.dataset.cnForm === 'int') { const L = cnGet('missel-intentions'); L.unshift({ id: cnId(), t: v, d: iso(new Date()) }); cnSet('missel-intentions', L); }
         else { const L = cnGet('missel-defunts'); L.push({ id: cnId(), n: v, d: b.value || '' }); cnSet('missel-defunts', L); cnNotif(); toast('Requiescat in pace.'); }
         cnShow(true); });
       el.addEventListener('input', e => { if (e.target.hasAttribute('data-cn-q')) { CN.q = e.target.value; cnRes(); } });
@@ -4199,9 +4221,9 @@
         if (b.dataset.cnClose) { cnClose(); return; }
         if (b.dataset.cnGrace) { if (!confirm('Rendre grâce à Dieu pour cette intention ? Elle ira dans « Anciennes intentions ».')) return;
           cnSet('missel-intentions', cnGet('missel-intentions').map(x => x.id === b.dataset.cnGrace ? Object.assign(x, { g: iso(new Date()) }) : x)); toast('Deo gratias !'); cnShow(true); return; }
-        if (b.dataset.cnDel) { const [t, id] = b.dataset.cnDel.split('|'), k = { int: 'missel-intentions', def: 'missel-defunts', pat: 'missel-patrons' }[t];
+        if (b.dataset.cnDel) { const [t, id] = b.dataset.cnDel.split('|'), k = { int: 'missel-intentions', def: 'missel-defunts', pat: 'missel-patrons', res: 'missel-resol', jr: 'missel-journal' }[t];
           if (t !== 'pat' && !confirm('Supprimer ?')) return;
-          cnSet(k, cnGet(k).filter(x => (t === 'pat' ? x : x.id) !== id)); if (t !== 'int') cnNotif(); cnShow(true); return; }
+          cnSet(k, cnGet(k).filter(x => (t === 'pat' ? x : x.id) !== id)); if (t === 'def' || t === 'pat') cnNotif(); cnShow(true); return; }
         if (b.dataset.cnPat) { const P = cnGet('missel-patrons'); if (!P.includes(b.dataset.cnPat)) P.push(b.dataset.cnPat); cnSet('missel-patrons', P); CN.q = ''; cnNotif(); toast('Saint patron ajouté.'); cnShow(true); return; }
       });
       document.addEventListener('keydown', e => { if (!el.hidden && e.key === 'Escape') cnClose(); });
@@ -4480,6 +4502,10 @@
     const D = cnGet('missel-defunts'), ann = D.filter(x => x.d && x.d.slice(5) === md);
     for (const x of ann) { const n = d.getFullYear() - +x.d.slice(0, 4);
       h += '<section class="part hm-vc"><p class="hm-k">Anniversaire de décès' + (n > 0 ? ' · ' + n + ' an' + (n > 1 ? 's' : '') : '') + '</p><p class="hm-t">' + esc(x.n) + '</p><p class="hm-s">Donnez-lui, Seigneur, le repos éternel, et que la lumière sans fin brille pour lui.</p><div class="hm-row"><button data-home-open="prieres|deprofundis">De profundis</button></div></section>'; }
+    // le soir (dès 18 h) : les résolutions pas encore cochées aujourd'hui
+    const td = iso(d), RS = d.getHours() >= 18 ? cnGet('missel-resol').filter(x => (x.log || {})[td] === undefined) : [];
+    if (RS.length) h += '<section class="part hm-res"><p class="hm-k">Mes résolutions</p><p class="hm-s">Les avez-vous tenues aujourd’hui ?</p><ul class="hm-obl">' +
+      RS.map(x => '<li><b>' + esc(x.t) + '</b>' + resBtns(x, td) + '</li>').join('') + '</ul></section>';
     if (d.getMonth() === 10 && D.length && !ann.length) h += '<section class="part hm-vc"><p class="hm-k">Novembre · le mois des défunts</p><p class="hm-s">Priez pour vos défunts : ' + esc(D.slice(0, 5).map(x => x.n).join(', ')) + (D.length > 5 ? '…' : '') + '.</p><div class="hm-row"><button data-cn-open="def">Mes défunts</button><button data-home-open="prieres|deprofundis">De profundis</button></div></section>';
     return h;
   }
@@ -5446,7 +5472,7 @@
     { id: '2026-12-03i', steps: [
       { t: 'Nouveautés', p: 'Deux nouveautés dans la page Prières : un guide pour se confesser (examen de conscience, contrition, déroulement au confessionnal) et la liturgie des heures, le bréviaire du jour en latin et en français.', ic: 'logo' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-cf-open]'], g: 'tap', a: 'À vous : touchez « Se confesser ».', t: 'Se confesser', p: 'Cinq étapes : se préparer, l’examen de conscience (cochez ce que vous avez à dire : ça reste dans votre téléphone et s’efface après la confession), la contrition, ce que l’on dit au confessionnal, et après.' },
-      { sect: 'prieres', list: true, sel: ['.libfeat [data-cn-open]'], g: 'tap', a: 'À vous : touchez « Mon carnet de prière ».', t: 'Mon carnet de prière', p: 'Vos intentions (depuis combien de jours vous priez pour elles ; « Rendre grâce » les range dans vos anciennes intentions), vos défunts (rappel le jour anniversaire et en novembre) et vos saints patrons, autant que vous voulez (rappel le jour de leur fête). Tout reste dans votre téléphone.' },
+      { sect: 'prieres', list: true, sel: ['.libfeat [data-cn-open]'], g: 'tap', a: 'À vous : touchez « Mon carnet de prière ».', t: 'Mon carnet de prière', p: 'Vos intentions (depuis combien de jours vous priez pour elles ; « Rendre grâce » les range dans vos anciennes intentions), vos défunts (rappel le jour anniversaire et en novembre) vos saints patrons, autant que vous voulez (rappel le jour de leur fête), et votre journal : vos résolutions (le soir, l’application demande si vous les avez tenues) et vos notes. Tout reste dans votre téléphone.' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-nv-open]'], g: 'tap', a: 'À vous : touchez « Neuvaines ».', t: 'Les neuvaines', p: 'Neuf jours de prière avant les grandes fêtes (Immaculée Conception, Noël, saint Joseph, Pentecôte, Sacré-Cœur, Assomption…) ou pour une intention : chaque jour une intention et une prière, une case à cocher, et un rappel à l’heure choisie. La neuvaine du moment est tout en haut, en surbrillance. Choisissez « La neuvaine du moment » dans Mon guide de prière : elle entre dans votre programme du jour, et une notification vous prévient quand une neuvaine commence.' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-office-open]'], g: 'tap', a: 'À vous : touchez « Bréviaire ».', t: 'Le bréviaire', p: 'Matines, Laudes, Prime, Tierce, Sexte, None, Vêpres et Complies du jour, selon le Bréviaire romain de 1962 ; l’heure du moment s’ouvre d’elle-même. En haut, passez de « Office du jour » à « Petit Office de la Vierge », l’office marial plus court que prient beaucoup de fidèles.' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-im-open]'], g: 'tap', a: 'À vous : touchez « L’Imitation de Jésus-Christ ».', t: 'L’Imitation de Jésus-Christ', p: 'Le grand livre de la vie intérieure, un chapitre chaque jour avec la réflexion qui le suit. « J’ai lu ce chapitre » vous garde la page : demain, le suivant. « Tous les chapitres » montre ce que vous avez lu.' },
@@ -5515,6 +5541,10 @@
     { id: '2026-12-05n', steps: [
       { sect: 'accueil', sel: ['main #view .hm-mois'], t: 'Le mois du moment', p: 'Chaque mois a sa dévotion : saint Joseph en mars, Marie en mai, le Sacré-Cœur en juin, le Rosaire en octobre, les défunts en novembre… L’accueil vous la rappelle, avec la prière qui va avec ; une notification l’annonce le 1er du mois.' },
       { t: 'Jeûnes et fêtes d’obligation', p: 'La veille d’un jour de jeûne, d’abstinence ou d’une fête d’obligation, une notification vous prévient le soir (le jeudi soir pour le vendredi). « Les règles », sur l’accueil ou dans « Sacrements et bénédictions », explique simplement ce que l’Église demande. Les rappels se règlent dans les notifications.', ic: 'logo' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-05o', steps: [
+      { sect: 'prieres', list: true, sel: ['.libfeat [data-cn-open]'], g: 'tap', a: 'À vous : touchez « Mon carnet de prière ».', t: 'Mon journal spirituel', p: 'Dans « Mon carnet », nouvel onglet « Journal » : notez vos résolutions (le soir, l’accueil vous demande si vous les avez tenues, et compte les jours) et vos pensées, une grâce reçue, une lumière dans la prière. Tout reste dans votre téléphone.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
