@@ -3410,6 +3410,7 @@
     ['bi', 'La Bible en un an', 'Traduction Crampon', 365, '#7a2f2f', 'Jour', 'La Bible'],
     ['im', 'L’Imitation de Jésus-Christ', 'Thomas a Kempis', 114, '#2f4a6a', 'Chapitre', 'L’Imitation'],
     ['vd', 'Introduction à la vie dévote', 'Saint François de Sales', 121, '#4e6a3a', 'Chapitre', 'La vie dévote'],
+  ['cs', 'Le Combat spirituel', 'Laurent Scupoli', 81, '#5a3a5e', 'Chapitre', 'Le Combat spirituel'],
   ];
   const QZ = [
     { k: 'nom', type: 'text', t: 'Bienvenue', p: 'Quelques questions pour composer votre guide de prière. Tout reste sur votre téléphone.', q: 'Votre prénom (facultatif)', ph: 'Pour vous saluer' },
@@ -6124,6 +6125,10 @@
     { id: '2026-12-05w', steps: [
       { sect: 'prieres', list: true, sel: ['.libfeat [data-lx-open]'], t: 'Un vrai livre en plein écran', p: 'Les livres et la Bible s’ouvrent maintenant sur tout l’écran, sans texte caché. La page se tourne comme une vraie page, et en bas vous voyez « Page 3 sur 12 » et combien il en reste dans le chapitre.' },
       { t: 'Surligner et garder', p: 'Touchez un verset ou un paragraphe : vous pouvez le surligner en couleur, l’enregistrer dans « Mes passages » (dans les Lectures de l’année) ou le partager en image. Touchez les bords de la page pour la tourner.', ic: 'logo' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-05x', steps: [
+      { sect: 'prieres', list: true, sel: ['.libfeat [data-lx-open]'], t: 'Le Combat spirituel', p: 'Nouveau livre dans les Lectures de l’année : Le Combat spirituel de Laurent Scupoli, suivi de « La paix de l’âme ». 81 chapitres, un par jour, dans la traduction ancienne du Père Brignon.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];

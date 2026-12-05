@@ -97,7 +97,36 @@ def vd_build(raw):
             'src': 'Saint François de Sales, Introduction à la vie dévote (texte de 1619), édition Boulenger, 1909 — domaine public (transcription fr.wikisource.org ; notes de l’éditeur retirées)', 'ch': ch}
 
 
-BOOKS = {'vd': (vd_pages, vd_build)}
+# ---------------------------------------------------------------- Le Combat spirituel (Scupoli, trad. Brignon)
+def cs_pages():
+    return ['Le Combat spirituel (Brignon)/Texte entier']
+
+
+def cs_build(raw):
+    """édition de Luxembourg, 1703 (orthographe d'époque gardée ; « & » écrit « et »). Le Combat spirituel (66 chapitres),
+    puis « De la paix de l'âme » (15 chapitres) qui le suit dans ce volume. Avertissement, pensées et table laissés de côté."""
+    r = list(raw.values())[0]
+    CEN = r'<div style="text-align:center;clear:both;">(.*?)</div>'
+    a0, p0, p1 = r.index('CHAPITRE PREMIER'), r.index('DE LA PAIX'), r.index('P E N S')
+    ch = []
+    for part, seg in (('Le Combat spirituel', r[a0 - 60:p0]), ('De la paix de l’âme', r[p0:p1])):
+        heads = [m for m in re.finditer(CEN, seg, re.S) if re.match(r'\s*(?:CHAP|Сhap|Chap)', plain(m.group(1)))]
+        for a, b in zip(heads, heads[1:] + [None]):
+            body = seg[a.end(): b.start() if b else len(seg)]
+            body = re.split(r'F &#160; I &#160; N|<div style="text-align:center;clear:both;">DE LA PAIX', body)[0]
+            t = next((d for d in re.findall(r'<div[^>]*>(.*?)</div>', body.split('<p>')[0], re.S) if plain(clean(d)).strip()), '')
+            title = clean(t).replace('&', 'et')
+            title = re.sub(r'</?i>', '', title).rstrip('.')
+            x = [clean(p).replace(' & ', ' et ').replace('&', 'et') for p in re.findall(r'<p>(.*?)</p>', body, re.S)]
+            x = [p for p in x if len(plain(p).strip()) > 1]
+            if x:  # lettrine d'époque : « SI vous », « VOus avez » → « Si vous », « Vous avez »
+                x[0] = re.sub(r'^([A-ZÀ-Ý])([A-ZÀ-Ýa-zà-ÿ]*)', lambda m: m.group(1) + m.group(2).lower(), x[0])
+                x[0] = re.sub(r'^(\w’)([A-ZÀ-Ý])', lambda m: m.group(1) + m.group(2).lower(), x[0])
+            ch.append({'p': part, 't': title[:1].upper() + title[1:], 'x': x})
+    return {'t': 'Le Combat spirituel', 'a': 'Laurent Scupoli', 'src': 'Laurent Scupoli, Le Combat spirituel, traduction du P. Jean Brignon (Luxembourg, 1703, domaine public), d’après Wikisource', 'ch': ch}
+
+
+BOOKS = {'vd': (vd_pages, vd_build), 'cs': (cs_pages, cs_build)}
 
 
 def fetch(bid, cache):
