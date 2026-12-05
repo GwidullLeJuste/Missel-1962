@@ -1478,7 +1478,34 @@
   async function loadOffLieux() { if (!offLieux || !offLieux.length) { try { offLieux = await getJSON('data/lieux.json'); } catch (e) { offLieux = []; } } return offLieux; }
   function distKm(a, b) { const R = 6371, r = Math.PI / 180, dLa = (b.lat - a.lat) * r, dLo = (b.lng - a.lng) * r;
     const h = Math.sin(dLa / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
-  const mapLinks = a => { const q = encodeURIComponent(a); return '<a href="https://maps.apple.com/?q=' + q + '" target="_blank" rel="noopener">Plans</a><a href="https://www.google.com/maps/search/?api=1&query=' + q + '" target="_blank" rel="noopener">Google Maps</a><a href="https://waze.com/ul?q=' + q + '&navigate=yes" target="_blank" rel="noopener">Waze</a>'; };
+  // « Y aller » : un seul bouton (icône de position) ; le choix Plans / Google Maps / Waze se fait dans la fenêtre du téléphone
+  // (demande de Ludwig, 5 déc. 2026). App installée : extension Capacitor ActionSheet (MIT, vraie fenêtre iOS / Android) ;
+  // site web : la même fenêtre redessinée au style du système (iOS sur iPhone/iPad/Mac, Material sur Android), pas celui de l'app.
+  const GO_PIN = '<svg class="go-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5s-6.5-5.8-6.5-11.2a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11.2-6.5 11.2z"/><circle cx="12" cy="10.2" r="2.4"/></svg>';
+  const mapLinks = a => '<button type="button" class="go-map" data-go-map="' + esc(a) + '">' + GO_PIN + '<span>Y aller</span></button>';
+  const mapApps = a => { const q = encodeURIComponent(a); return [['Plans', 'https://maps.apple.com/?q=' + q], ['Google Maps', 'https://www.google.com/maps/search/?api=1&query=' + q], ['Waze', 'https://waze.com/ul?q=' + q + '&navigate=yes']]; };
+  // petit bouton « Y aller » dans la première bulle d'Aujourd'hui : vers la prochaine de « Mes messes » (demande de Ludwig, 5 déc. 2026)
+  function goNextBtn(td) {
+    const n = td.getDay() * 1440 + td.getHours() * 60 + td.getMinutes(), at = x => { const [h, m] = (x.t || '0:0').split(':').map(Number); let w = x.d * 1440 + h * 60 + m - n; if (w < -60) w += 7 * 1440; return w; };
+    const x = lieux().filter(y => y.a).sort((a, b) => at(a) - at(b))[0]; if (!x) return '';
+    return '<button class="hm-pdf hm-gomap" data-go-map="' + esc(x.a) + '" aria-label="' + esc('Y aller : ' + x.n) + '" title="' + esc('Y aller : ' + x.n) + '">' + GO_PIN + '</button>';
+  }
+  async function goMap(a) {
+    const apps = mapApps(a), AS = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.ActionSheet;
+    if (AS) { try { const r = await AS.showActions({ title: 'Y aller avec…', message: a, options: apps.map(x => ({ title: x[0] })).concat([{ title: 'Annuler', style: 'CANCEL' }]) });
+      if (r && r.index >= 0 && r.index < apps.length) window.open(apps[r.index][1], '_blank'); return; } catch (e) {} }
+    const ios = !/Android/i.test(navigator.userAgent);
+    const el = document.createElement('div'); el.className = 'sys-sheet ' + (ios ? 'ios' : 'md'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Y aller avec…');
+    el.innerHTML = '<div class="ss-box"><div class="ss-grp"><div class="ss-head"><b>Y aller avec…</b><span>' + esc(a) + '</span></div>' +
+      apps.map(([n, u]) => '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(n) + '</a>').join('') + '</div>' +
+      '<button type="button" class="ss-cancel">Annuler</button></div>';
+    const close = () => { el.classList.remove('open'); document.removeEventListener('keydown', key); setTimeout(() => el.remove(), 260); };
+    const key = e => { if (e.key === 'Escape') close(); };
+    el.addEventListener('click', e => { if (e.target === el || e.target.closest('.ss-cancel, a')) setTimeout(close, e.target.closest('a') ? 50 : 0); });
+    document.addEventListener('keydown', key); document.body.appendChild(el); void el.offsetWidth; el.classList.add('open');
+    const f = el.querySelector('a'); if (f) try { f.focus({ preventScroll: true }); } catch (e) {}
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-go-map]'); if (!b) return; e.preventDefault(); e.stopPropagation(); goMap(b.dataset.goMap); }, true);
   // filtre par institut (carte + liste) et recherche par nom d'église
   let offQ = '';
   const offMatch = (x, f) => (!f || x.i === f) && (!offQ || normV(x.n).includes(normV(offQ)));
@@ -2809,7 +2836,7 @@
       (dayTitle(r) !== r.title ? '<p class="hm-s"><i>' + esc(r.title) + '</i></p>' : '') +
       '<div class="cal-sel-m"><span class="chip"><i class="dot"></i>' + COLOR_NAME[r.color] + '</span><span class="chip">' + classLbl(r.classe) + '</span></div>' +
       '<div class="hm-gorow"><button class="btn primary hm-go" data-home="messe">Voir la messe du jour</button>' +
-      '<button class="hm-pdf" id="hmPdf" aria-label="PDF de la messe du jour (télécharger, partager, imprimer)" title="PDF de la messe du jour"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h7l3 3v11H3zM9 2v3h3M5 8h6M5 10.5h6M5 13h4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button></div></section>';
+      '<button class="hm-pdf" id="hmPdf" aria-label="PDF de la messe du jour (télécharger, partager, imprimer)" title="PDF de la messe du jour"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h7l3 3v11H3zM9 2v3h3M5 8h6M5 10.5h6M5 13h4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>' + goNextBtn(td) + '</div></section>';
     { const ob = obligations(r); if (ob.length) h += '<section class="part hm-ob"><p class="hm-k">Aujourd’hui, l’Église demande</p><ul class="hm-obl">' +
         ob.map(([k, s]) => '<li><b>' + esc(k) + '</b><span>' + esc(s) + '</span></li>').join('') + '</ul></section>'; }
     { const P = profil(); if (P) { const it = qzPlan(P); if (it.length) h += '<section class="part hm-plan"><p class="hm-k">Mon programme du jour</p>' + dnBarHTML() + qzPlanHTML(P) + '<div class="hm-row"><button data-qz-open="1">Modifier</button><button data-dn-open="1">Mes hauts faits</button></div></section>'; }
@@ -4561,7 +4588,7 @@
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-03a', steps: [
-      { t: 'Nouveautés : trouver une messe', p: 'Touchez une église sur la carte ou dans la liste : sa fiche s’ouvre avec ses messes (grand-messe ou messe basse, célébrant), « Ajouter en favori », puis Plans, Google Maps ou Waze.', ic: 'logo' },
+      { t: 'Nouveautés : trouver une messe', p: 'Touchez une église sur la carte ou dans la liste : sa fiche s’ouvre avec ses messes (grand-messe ou messe basse, célébrant), « Ajouter en favori », puis « Y aller » (Plans, Google Maps ou Waze).', ic: 'logo' },
       { sect: 'messe', sel: '#findBtn', g: 'tap', a: 'À vous : touchez la carte.', after: 'find', t: 'Mes lieux favoris', p: 'Tout en bas, ★ Mes messes favorites : choisissez votre grand-messe et votre messe basse ; elles s’affichent sur la page Aujourd’hui avec leurs horaires. Vous pouvez aussi n’afficher qu’un institut, chercher une ville ou le nom d’une église, et proposer une messe.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
@@ -4626,6 +4653,12 @@
     { id: '2026-12-05c', steps: [
       { t: 'Prier avec ses amis', p: 'Dans « Mes hauts faits », touchez « Envoyer mes hauts faits » : un lien part par message à qui vous voulez. Votre ami l’ouvre et vous ajoute ; il voit votre niveau, vos séries et vos trophées. Renvoyez le lien de temps en temps pour qu’il voie vos progrès. Pour ajouter un ami, ouvrez son lien ou collez-le dans « Ajouter un ami ». Aucun serveur : tout passe par vos messages.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-05d', steps: [
+      { sect: 'accueil', sel: ['main #view .hm-mass .go-map', 'main #view .hm-mass'], t: 'Y aller', p: 'Pour vos messes, un seul bouton « Y aller » avec l’icône de position : le téléphone vous propose alors Plans, Google Maps ou Waze.' },
+      { sect: 'accueil', sel: ['main #view .today-card .hm-gomap', 'main #view .today-card'], t: 'Y aller, dès le haut', p: 'Le même petit bouton est aussi dans la première bulle, à côté du PDF : il mène à la prochaine de vos messes.' },
+      { t: 'Barres toujours visibles', p: 'Les barres du haut et du bas restent maintenant à l’écran. Elles ne se cachent qu’en lisant la messe, ou un chant ouvert avec sa partition.', ic: 'logo' },
+      { t: 'C’est tout !', p: 'Bonne messe avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
   const NEWS_ID = NEWS.length ? NEWS[NEWS.length - 1].id : '';
@@ -4985,9 +5018,13 @@
     hide() { this.el.classList.add('hide'); if (this.nav) this.nav.classList.add('hide'); },
     show() { this.el.classList.remove('hide'); if (this.nav) this.nav.classList.remove('hide'); },
     lock(ms) { this.until = Date.now() + ms; },
+    canHide() { return S.sect === 'messe' || (S.sect === 'chants' && !!S.libSel.chants && !!document.querySelector('#view .score')); },
     onScroll() {
       const y = window.scrollY, dy = y - this.last;
       if (Date.now() < this.until) { this.last = y; return; }
+      // les barres ne se cachent qu'en lisant la messe, ou un chant ouvert avec sa partition ; ailleurs elles restent toujours là
+      // (demande de Ludwig, 5 déc. 2026)
+      if (!this.canHide()) { this.show(); this.last = y; return; }
       if (y < 80 || y + window.innerHeight >= document.documentElement.scrollHeight - 40) this.show();
       else if (dy > 6) this.hide();
       else if (dy < -10) this.show();

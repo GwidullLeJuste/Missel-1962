@@ -1698,13 +1698,57 @@ body:not(.classic) .favbox .ml-item, body:not(.classic) .favbox .ml-btns :is(a, 
 .os-fav.on { background: transparent; color: var(--acc); border: 1.5px solid var(--acc); }
 .os-hint { margin: 4px 0 0; font-size: 14px; color: var(--ink-soft); }
 .os-k { margin: 14px 0 6px; font-family: var(--caps); font-size: 13px; letter-spacing: .06em; color: var(--ink-soft); }
-.os-go { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.os-go { display: flex; }
 .os-go a { text-align: center; border: 1px solid var(--line); border-radius: 12px; padding: 10px 4px; color: var(--ink); text-decoration: none; font-family: var(--caps); font-size: 15px; background: var(--paper); }
 .os-body .ml-src { margin: 12px 0 0; font-size: 13px; color: var(--ink-soft); }
 .os-small { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .os-small button { border: 1px solid var(--line); background: transparent; color: var(--ink-soft); border-radius: 999px; padding: 6px 12px; font-family: var(--caps); font-size: 14px; cursor: pointer; }
 .os-small .os-close { margin-left: auto; color: var(--ink); }
 body:not(.classic) .offlieux .ol-card, body:not(.classic) .os-go a { background: var(--glass); border-color: var(--glass-edge); box-shadow: inset 0 1px 0 var(--glass-hi); }
+
+/* « Y aller » : bouton unique (icône de position) et fenêtre de choix au style du téléphone, pas de l'app */
+.go-map { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.hm-gomap .go-pin { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; }
+.go-map .go-pin { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.os-go .go-map { flex: 1; min-height: 44px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); font-family: var(--caps); font-size: 15px; background: var(--paper); cursor: pointer; }
+body:not(.classic) .os-go .go-map { background: var(--glass); border-color: var(--glass-edge); box-shadow: inset 0 1px 0 var(--glass-hi); }
+.sys-sheet { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: flex-end; justify-content: center; background: rgba(0,0,0,0); transition: background .25s; -webkit-tap-highlight-color: transparent; color-scheme: light dark; }
+.sys-sheet.open { background: rgba(0,0,0,.4); }
+.sys-sheet .ss-box { width: 100%; transform: translateY(105%); transition: transform .26s cubic-bezier(.2,.8,.2,1); }
+.sys-sheet.open .ss-box { transform: none; }
+.sys-sheet a, .sys-sheet button { display: block; width: 100%; text-decoration: none; border: 0; cursor: pointer; font: inherit; }
+/* iOS : feuille d'actions (police du système, bleu système, deux groupes arrondis) */
+.sys-sheet.ios { font-family: -apple-system, system-ui, "Helvetica Neue", sans-serif; }
+.sys-sheet.ios .ss-box { max-width: 420px; padding: 0 8px calc(8px + env(safe-area-inset-bottom, 0px)); }
+.sys-sheet.ios .ss-grp, .sys-sheet.ios .ss-cancel { border-radius: 14px; background: rgba(246,246,246,.92); -webkit-backdrop-filter: blur(30px) saturate(1.8); backdrop-filter: blur(30px) saturate(1.8); overflow: hidden; }
+.sys-sheet.ios .ss-head { padding: 14px 16px 12px; text-align: center; display: grid; gap: 3px; color: #8a8a8e; font-size: 13px; line-height: 1.3; }
+.sys-sheet.ios .ss-head b { font-weight: 600; }
+.sys-sheet.ios .ss-grp a, .sys-sheet.ios .ss-cancel { min-height: 57px; padding: 17px 12px; text-align: center; color: #007aff; font-size: 20px; line-height: 23px; background-clip: padding-box; }
+.sys-sheet.ios .ss-grp a { border-top: .5px solid rgba(60,60,67,.29); }
+.sys-sheet.ios .ss-grp a:active { background: rgba(0,0,0,.08); }
+.sys-sheet.ios .ss-cancel { margin-top: 8px; font-weight: 600; background: #fff; }
+/* Android : feuille du bas Material (Roboto, surface arrondie en haut) */
+.sys-sheet.md { font-family: Roboto, system-ui, sans-serif; }
+.sys-sheet.md .ss-box { max-width: 640px; background: #f7f2fa; border-radius: 28px 28px 0 0; padding: 22px 0 calc(8px + env(safe-area-inset-bottom, 0px)); }
+.sys-sheet.md .ss-box::before { content: ""; display: block; width: 32px; height: 4px; border-radius: 2px; background: #79747e; opacity: .4; margin: -10px auto 14px; }
+.sys-sheet.md .ss-head { padding: 0 24px 10px; display: grid; gap: 4px; color: #49454f; font-size: 14px; }
+.sys-sheet.md .ss-head b { color: #1d1b20; font-size: 22px; font-weight: 400; }
+.sys-sheet.md .ss-grp a, .sys-sheet.md .ss-cancel { min-height: 52px; padding: 15px 24px; color: #1d1b20; font-size: 16px; background: transparent; text-align: left; }
+.sys-sheet.md .ss-grp a:active, .sys-sheet.md .ss-cancel:active { background: rgba(29,27,32,.1); }
+.sys-sheet.md .ss-cancel { color: #6750a4; font-weight: 500; }
+@media (prefers-color-scheme: dark) {
+  .sys-sheet.ios .ss-grp { background: rgba(40,40,42,.9); }
+  .sys-sheet.ios .ss-cancel { background: #2c2c2e; }
+  .sys-sheet.ios .ss-head { color: #98989f; }
+  .sys-sheet.ios .ss-grp a, .sys-sheet.ios .ss-cancel { color: #0a84ff; }
+  .sys-sheet.ios .ss-grp a { border-top-color: rgba(84,84,88,.6); }
+  .sys-sheet.ios .ss-grp a:active { background: rgba(255,255,255,.1); }
+  .sys-sheet.md .ss-box { background: #211f26; }
+  .sys-sheet.md .ss-head { color: #cac4d0; }
+  .sys-sheet.md .ss-head b, .sys-sheet.md .ss-grp a { color: #e6e0e9; }
+  .sys-sheet.md .ss-cancel { color: #d0bcff; }
+}
+@media (prefers-reduced-motion: reduce) { .sys-sheet, .sys-sheet .ss-box { transition: none; } }
 body.eco .offdlg[open] { animation: none; } body.eco .offdlg::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(0, 0, 0, .55); }
 /* liste fixe des messes favorites, en bas de « Trouver une messe » */
 .wv-fav { flex: none; border-top: 1px solid var(--line); background: var(--sheet); padding: 8px 12px 6px; }
