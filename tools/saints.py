@@ -70,6 +70,20 @@ def main():
         tf = clean((sections(os.path.join(base, 'Francais', f + '.txt')).get('Officium') or [])[:1])
         tl = clean((sections(os.path.join(base, 'Latin', f + '.txt')).get('Officium') or [])[:1])
         res.setdefault(m.group(1), {})[f] = {'t': (tf or tl or [''])[0], 'la': lessons[0], 'fr': lessons[1]}
+    # liste de TOUS les saints fêtés (pour choisir ses saints patrons), même sans récit de vie : data/saints/liste.json
+    liste = []
+    TFR = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 't_fr.json'), encoding='utf-8'))
+    for fn in sorted(os.listdir(os.path.join(base, 'Latin', 'Sancti'))):
+        if not re.match(r'^\d\d-\d\d\.txt$', fn): continue
+        f = 'Sancti/' + fn[:-4]
+        tf = clean((sections(os.path.join(base, 'Francais', f + '.txt')).get('Officium') or [])[:1])
+        tl = clean((sections(os.path.join(base, 'Latin', f + '.txt')).get('Officium') or [])[:1])
+        t = TFR.get(f) or (tf or [''])[0]   # titres français de l'app (data/t_fr.json), sinon ceux de Divinum Officium
+        if t.startswith('Vigile') or not re.search(r'(^|\s)(S|SS|Ss|St|Ste|Stes|Sts|Saint|Saints|Sainte|SAINT|Bse|Bx)\.?\s|Vierge Marie|Notre-Dame|Archange', t): continue
+        t = re.sub(r'^SAINT', 'Saint', t)
+        liste.append({'k': f, 't': t, 'vie': 1 if f in res.get(fn[:2], {}) else 0})
+    json.dump(liste, open(os.path.join(o.out, 'liste.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print(len(liste), 'saints dans la liste des patrons')
     n = 0
     for mo, v in sorted(res.items()):
         json.dump(v, open(os.path.join(o.out, mo + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); n += len(v)

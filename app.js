@@ -2838,7 +2838,7 @@
       '<div class="cal-sel-m"><span class="chip"><i class="dot"></i>' + COLOR_NAME[r.color] + '</span><span class="chip">' + classLbl(r.classe) + '</span></div>' +
       '<div class="hm-gorow"><button class="btn primary hm-go" data-home="messe">Voir la messe du jour</button>' +
       '<button class="hm-pdf" id="hmPdf" aria-label="PDF de la messe du jour (télécharger, partager, imprimer)" title="PDF de la messe du jour"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h7l3 3v11H3zM9 2v3h3M5 8h6M5 10.5h6M5 13h4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>' + goNextBtn(td) + '</div></section>';
-    h += '<div class="hm-st-slot"></div>';
+    h += '<div class="hm-cn-slot"></div><div class="hm-st-slot"></div>';
     { const ob = obligations(r); if (ob.length) h += '<section class="part hm-ob"><p class="hm-k">Aujourd’hui, l’Église demande</p><ul class="hm-obl">' +
         ob.map(([k, s]) => '<li><b>' + esc(k) + '</b><span>' + esc(s) + '</span></li>').join('') + '</ul></section>'; }
     { const P = profil(); if (P) { const it = qzPlan(P); if (it.length) h += '<section class="part hm-plan"><p class="hm-k">Mon programme du jour</p>' + dnBarHTML() + qzPlanHTML(P) + '<div class="hm-row"><button data-qz-open="1">Modifier</button><button data-dn-open="1">Mes hauts faits</button></div></section>'; }
@@ -2879,6 +2879,7 @@
     $('#view').innerHTML = h; afterView(); setHeadH();
     lcRefs(td).then(R => { const a = document.querySelector('.hm-lc-ep'), b = document.querySelector('.hm-lc-ev');
       if (a) a.textContent = R.ep || 'Voir la messe du jour'; if (b) b.textContent = R.ev || 'Voir la messe du jour'; }).catch(() => {});
+    cnHome(td).then(x => { const sl = document.querySelector('.hm-cn-slot'); if (sl) sl.outerHTML = x; }).catch(() => {});
     stGet(td).then(x => { const sl = document.querySelector('.hm-st-slot'); if (!sl || !x) return;
       sl.outerHTML = '<section class="part hm-st" style="--c: var(--lit-' + r.color + ')"><p class="hm-k">' + (x.saint ? 'La vie du saint' : 'L’histoire de la fête') + '</p><p class="hm-t">' + esc(x.t) + '</p>' +
         '<p class="hm-s hm-st-x">' + esc(x.fr[0].length > 230 ? x.fr[0].slice(0, 230).replace(/\s+\S*$/, '') + '…' : x.fr[0]) + '</p><div class="hm-row"><button data-st-open="' + iso(td) + '">Lire la suite</button></div></section>'; }).catch(() => {});
@@ -2892,7 +2893,7 @@
     if (t.dataset.home === 'messe') { S.view = 'propre'; setSect('messe'); go(new Date()); return; }
     if (t.dataset.home === 'lieux') { openFinder(); return; }
     if (t.dataset.homeDate) { S.view = 'propre'; setSect('messe'); go(fromIso(t.dataset.homeDate)); return; }
-    if (t.dataset.homeOpen) { const [sect, key] = t.dataset.homeOpen.split('|'); setSect(sect); setTimeout(() => openLib(key, 'accueil'), 50); }
+    if (t.dataset.homeOpen) { const cn = $('#carnet'); if (cn && !cn.hidden) cnClose(); const [sect, key] = t.dataset.homeOpen.split('|'); setSect(sect); setTimeout(() => openLib(key, 'accueil'), 50); }
   });
 
   // ------------------------------------------------------------------ page des chants (chants grégoriens + cantiques français)
@@ -3806,7 +3807,7 @@
   }
   // toucher la notification ouvre directement la prière, le chapelet…
   try { const N = LN(); if (N && N.addListener) N.addListener('localNotificationActionPerformed', a => { const o = a && a.notification && a.notification.extra && a.notification.extra.open; if (!o) return;
-    setTimeout(() => { if (o === 'ro') roOpen(); else if (o === 'ev') lcOpen('ev'); else if (o === 'vc') vxOpen(); else if (o.startsWith('of|')) ofOpen(o.slice(3)); else if (o.startsWith('nv|')) nvOpen(o.slice(3));
+    setTimeout(() => { if (o === 'ro') roOpen(); else if (o === 'ev') lcOpen('ev'); else if (o === 'vc') vxOpen(); else if (o.startsWith('of|')) ofOpen(o.slice(3)); else if (o.startsWith('nv|')) nvOpen(o.slice(3)); else if (o.startsWith('pat|')) stOpen(null, o.slice(4)); else if (o.startsWith('cn|')) cnOpen(o.slice(3));
       else if (o === 'messe') { S.view = 'propre'; setSect('messe'); } else if (o.startsWith('prieres|')) { setSect('prieres'); setTimeout(() => openLib(o.split('|')[1]), 60); } }, 400); }); } catch (e) {}
   // à chaque ouverture de l'app installée : les rappels sont reprogrammés (messes favorites changées, heures de l'office…)
   setTimeout(() => { try { if (LN() && profil()) prayerReminders(); } catch (e) {} }, 2500);
@@ -4068,9 +4069,13 @@
     }
     return null;
   }
+  async function stByKey(k) {
+    const mo = k.slice(7, 9), M = await (ST.m[mo] || (ST.m[mo] = getJSON('data/saints/' + mo + '.json').catch(e => { delete ST.m[mo]; return {}; })));
+    const x = M[k] || M[k.replace(/[a-z]+$/, '')]; return x ? Object.assign({ k, saint: true }, x) : null;
+  }
   const stLang = () => store('missel-st-lang') || 'fr';
   async function stShow() {
-    const el = $('#saint'); if (!el) return; const x = await stGet(ST.d), L = stLang();
+    const el = $('#saint'); if (!el) return; const x = ST.key ? await stByKey(ST.key) : await stGet(ST.d), L = stLang();
     el.querySelectorAll('.of-lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.stL === L)));
     const box = el.querySelector('.cf-in'); if (!x) { box.innerHTML = '<p class="cf-lead">Pas de récit pour ce jour.</p>'; return; }
     const col = (a, cls, lg) => '<div class="of-col ' + cls + '" lang="' + lg + '">' + a.map(p => '<p>' + esc(p) + '</p>').join('') + '</div>';
@@ -4079,7 +4084,7 @@
       '<p class="of-src">Leçon historique du Bréviaire romain, d’après Divinum Officium (licence MIT).</p>';
     el.querySelector('.spage-body').scrollTop = 0;
   }
-  function stOpen(d) {
+  function stOpen(d, key) {
     let el = $('#saint');
     if (!el) {
       el = document.createElement('section'); el.id = 'saint'; el.className = 'spage cf of st'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Vie du saint'); el.hidden = true;
@@ -4091,12 +4096,121 @@
         if (b.dataset.stL) { store('missel-st-lang', b.dataset.stL); stShow(); } else stClose(); });
       document.addEventListener('keydown', e => { if (!el.hidden && e.key === 'Escape') stClose(); });
     }
-    ST.d = d || new Date(); stShow();
+    ST.d = d || new Date(); ST.key = key || null; stShow();
     el.hidden = false; void el.offsetWidth; el.classList.add('open'); document.documentElement.classList.add('noscroll');
   }
   function stClose() { const el = $('#saint'); if (!el || el.hidden) return; el.classList.remove('open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll');
     setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); }
-  document.addEventListener('click', e => { const b = e.target.closest('[data-st-open]'); if (!b) return; e.preventDefault(); stOpen(fromIso(b.dataset.stOpen)); });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-st-open], [data-st-key]'); if (!b) return; e.preventDefault(); if (b.dataset.stKey) stOpen(null, b.dataset.stKey); else stOpen(fromIso(b.dataset.stOpen)); });
+  // ------------------------------------------------------------------ carnet de prière (demande de Ludwig, 5 déc. 2026)
+  // Mes intentions, mes défunts, mes saints patrons (plusieurs) : SEULEMENT dans le téléphone (missel-intentions, missel-defunts,
+  // missel-patrons) ; rappels par notifications du téléphone (LocalNotifications), jamais de serveur.
+  const CN = { tab: 'int', q: '', all: null };
+  const cnGet = k => { try { return JSON.parse(store(k) || '[]') || []; } catch (e) { return []; } };
+  const cnSet = (k, v) => store(k, JSON.stringify(v));
+  const cnId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const cnDate = s => { const d = fromIso(s); return d ? d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : ''; };
+  // tous les saints qui ont une fête (titres français), pour choisir ses patrons
+  async function cnSaints() {
+    if (!CN.all) CN.all = getJSON('data/saints/liste.json').then(L => L.map(x => Object.assign({ md: x.k.slice(7, 12) }, x))).catch(e => { CN.all = null; return []; });
+    return CN.all;
+  }
+  const mdFmt = md => { const [m, d] = md.split('-').map(Number); return new Date(2000, m - 1, d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }); };
+  async function cnHTML() {
+    const tabs = [['int', 'Intentions'], ['def', 'Défunts'], ['pat', 'Saints patrons']];
+    let h = '<div class="cn-tabs" role="tablist">' + tabs.map(([k, t]) => '<button data-cn-tab="' + k + '" aria-pressed="' + (CN.tab === k) + '">' + t + '</button>').join('') + '</div>';
+    if (CN.tab === 'int') {
+      const L = cnGet('missel-intentions'), en = L.filter(x => !x.ok), ok = L.filter(x => x.ok);
+      h += '<p class="cf-lead">Notez ce que vous confiez à Dieu. Quand une prière est exaucée, touchez « Exaucée » pour en rendre grâce.</p>' +
+        '<form class="cn-add" data-cn-form="int"><input type="text" maxlength="200" placeholder="Une intention (ex. : la santé de ma mère)" aria-label="Nouvelle intention"><button class="btn primary">Ajouter</button></form>' +
+        (en.length ? '<ul class="cn-l">' + en.map(x => '<li><div><b>' + esc(x.t) + '</b><small>Depuis le ' + esc(cnDate(x.d)) + '</small></div><button class="btn" data-cn-ok="' + x.id + '">Exaucée</button><button class="cn-del" data-cn-del="int|' + x.id + '" aria-label="Supprimer">×</button></li>').join('') + '</ul>' : '<p class="cf-priv">Aucune intention pour l’instant.</p>') +
+        (ok.length ? '<h3 class="cf-h">Exaucées · Deo gratias</h3><ul class="cn-l cn-ok">' + ok.map(x => '<li><div><b>' + esc(x.t) + '</b><small>Exaucée le ' + esc(cnDate(x.ok)) + '</small></div><button class="cn-del" data-cn-del="int|' + x.id + '" aria-label="Supprimer">×</button></li>').join('') + '</ul>' : '');
+    } else if (CN.tab === 'def') {
+      const L = cnGet('missel-defunts');
+      h += '<p class="cf-lead">Les personnes qui vous ont quitté. Le jour anniversaire de leur mort, et pendant le mois de novembre, l’application vous invite à prier pour elles.</p>' +
+        '<form class="cn-add cn-add2" data-cn-form="def"><input type="text" maxlength="80" placeholder="Prénom et nom" aria-label="Nom du défunt"><label><span>Décédé(e) le</span><input type="date" aria-label="Date du décès (facultatif)"></label><button class="btn primary">Ajouter</button></form>' +
+        (L.length ? '<ul class="cn-l">' + L.map(x => '<li><div><b>' + esc(x.n) + '</b><small>' + (x.d ? 'Décédé(e) le ' + esc(cnDate(x.d)) : 'Date non indiquée') + '</small></div><button class="cn-del" data-cn-del="def|' + x.id + '" aria-label="Supprimer">×</button></li>').join('') + '</ul>' +
+          '<div class="nv-act"><button class="btn" data-home-open="prieres|deprofundis">De profundis</button><button class="btn" data-home-open="prieres|requiem">Prière pour les défunts</button></div>' : '<p class="cf-priv">Personne pour l’instant.</p>') +
+        '<p class="cf-priv">' + (LN() ? 'Une notification vous le rappelle le jour anniversaire et le 2 novembre.' : 'Dans l’application installée depuis l’App Store ou le Play Store, une notification vous le rappelle.') + ' Rien ne quitte votre téléphone.</p>';
+    } else {
+      const P = cnGet('missel-patrons'), all = CN.allL = await cnSaints(), mine = P.map(k => all.find(x => x.k === k)).filter(Boolean);
+      h += '<p class="cf-lead">Votre saint patron (celui de votre prénom, de votre baptême ou de votre confirmation), et ceux de vos proches : vous en choisissez autant que vous voulez. Le jour de leur fête, l’application vous le rappelle (et raconte leur vie, quand le bréviaire la donne).</p>' +
+        (mine.length ? '<ul class="cn-l">' + mine.map(x => '<li><div><b>' + esc(x.t) + '</b><small>Fête le ' + esc(mdFmt(x.md)) + '</small></div>' + (x.vie ? '<button class="btn" data-st-key="' + x.k + '">Sa vie</button>' : '') + '<button class="cn-del" data-cn-del="pat|' + x.k + '" aria-label="Retirer">×</button></li>').join('') + '</ul>' : '') +
+        '<label class="cn-q"><span>Ajouter un saint</span><input type="search" data-cn-q value="' + esc(CN.q) + '" placeholder="Tapez un nom : Joseph, Thérèse, Louis…"></label><ul class="cn-l cn-res"></ul>';
+    }
+    return h;
+  }
+  function cnRes() {
+    const el = $('#carnet .cn-res'); if (!el || !CN.allL) return;
+    const q = normQ(CN.q.trim()), P = cnGet('missel-patrons');
+    const R = q.length < 2 ? [] : CN.allL.filter(x => normQ(x.t).includes(q) && !P.includes(x.k)).slice(0, 30);
+    el.innerHTML = R.map(x => '<li><div><b>' + esc(x.t) + '</b><small>Fête le ' + esc(mdFmt(x.md)) + '</small></div><button class="btn primary" data-cn-pat="' + x.k + '">Choisir</button></li>').join('') +
+      (q.length >= 2 && !R.length ? '<li class="cn-none">Aucun saint trouvé avec ce nom.</li>' : '');
+  }
+  async function cnShow(keep) {
+    const el = $('#carnet'); if (!el) return; const b = el.querySelector('.spage-body'), st = b.scrollTop;
+    el.querySelector('.cf-in').innerHTML = await cnHTML(); cnRes(); b.scrollTop = keep ? st : 0;
+  }
+  // rappels : patrons (chaque année, le jour de la fête à 8 h), défunts (anniversaire à 9 h, et le 2 novembre)
+  async function cnNotif() {
+    const N = LN(); if (!N) return;
+    try {
+      const old = []; for (let i = 0; i < 100; i++) old.push({ id: 5500 + i }); await N.cancel({ notifications: old }).catch(() => {});
+      const all = await cnSaints(), L = [];
+      cnGet('missel-patrons').slice(0, 30).forEach((k, i) => { const x = all.find(y => y.k === k); if (!x) return; const [m, d] = x.md.split('-').map(Number);
+        L.push({ id: 5500 + i, title: 'Fête de votre saint patron', body: x.t + ' : priez-le aujourd’hui de veiller sur vous.', schedule: { on: { month: m, day: d, hour: 8, minute: 0 }, allowWhileIdle: true }, extra: { open: 'pat|' + k } }); });
+      const D = cnGet('missel-defunts');
+      D.filter(x => x.d).slice(0, 60).forEach((x, i) => { const dd = fromIso(x.d);
+        L.push({ id: 5530 + i, title: 'Anniversaire de la mort de ' + x.n, body: 'Priez pour le repos de son âme : « Donnez-lui, Seigneur, le repos éternel. »', schedule: { on: { month: dd.getMonth() + 1, day: dd.getDate(), hour: 9, minute: 0 }, allowWhileIdle: true }, extra: { open: 'prieres|requiem' } }); });
+      if (D.length) L.push({ id: 5599, title: 'Jour des morts', body: 'Aujourd’hui, priez pour vos défunts : ' + D.slice(0, 4).map(x => x.n).join(', ') + (D.length > 4 ? '…' : '') + '.', schedule: { on: { month: 11, day: 2, hour: 9, minute: 0 }, allowWhileIdle: true }, extra: { open: 'cn|def' } });
+      if (L.length) { const perm = await N.requestPermissions(); if (perm && perm.display !== 'granted') return; await N.schedule({ notifications: L }); }
+    } catch (e) {}
+  }
+  function cnOpen(tab) {
+    let el = $('#carnet');
+    if (!el) {
+      el = document.createElement('section'); el.id = 'carnet'; el.className = 'spage cf cn'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Mon carnet de prière'); el.hidden = true;
+      el.innerHTML = '<div class="spage-head"><button class="spage-back" data-cn-close="1" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2>Mon carnet</h2></div>' +
+        '<div class="spage-body"><div class="sheet-in cf-in"></div></div>';
+      document.body.appendChild(el);
+      el.addEventListener('submit', e => { const f = e.target.closest('[data-cn-form]'); if (!f) return; e.preventDefault();
+        const [a, b] = f.querySelectorAll('input'); const v = a.value.trim(); if (!v) { a.focus(); return; }
+        if (f.dataset.cnForm === 'int') { const L = cnGet('missel-intentions'); L.unshift({ id: cnId(), t: v, d: iso(new Date()) }); cnSet('missel-intentions', L); }
+        else { const L = cnGet('missel-defunts'); L.push({ id: cnId(), n: v, d: b.value || '' }); cnSet('missel-defunts', L); cnNotif(); toast('Requiescat in pace.'); }
+        cnShow(true); });
+      el.addEventListener('input', e => { if (e.target.hasAttribute('data-cn-q')) { CN.q = e.target.value; cnRes(); } });
+      el.addEventListener('click', e => {
+        const b = e.target.closest('[data-cn-tab], [data-cn-close], [data-cn-ok], [data-cn-del], [data-cn-pat]'); if (!b) return;
+        if (b.dataset.cnTab) { CN.tab = b.dataset.cnTab; cnShow(); return; }
+        if (b.dataset.cnClose) { cnClose(); return; }
+        if (b.dataset.cnOk) { const L = cnGet('missel-intentions'), x = L.find(y => y.id === b.dataset.cnOk); if (x) { x.ok = iso(new Date()); cnSet('missel-intentions', L); toast('Deo gratias !'); } cnShow(true); return; }
+        if (b.dataset.cnDel) { const [t, id] = b.dataset.cnDel.split('|'), k = { int: 'missel-intentions', def: 'missel-defunts', pat: 'missel-patrons' }[t];
+          if (t !== 'pat' && !confirm('Supprimer ?')) return;
+          cnSet(k, cnGet(k).filter(x => (t === 'pat' ? x : x.id) !== id)); if (t !== 'int') cnNotif(); cnShow(true); return; }
+        if (b.dataset.cnPat) { const P = cnGet('missel-patrons'); if (!P.includes(b.dataset.cnPat)) P.push(b.dataset.cnPat); cnSet('missel-patrons', P); CN.q = ''; cnNotif(); toast('Saint patron ajouté.'); cnShow(true); return; }
+      });
+      document.addEventListener('keydown', e => { if (!el.hidden && e.key === 'Escape') cnClose(); });
+    }
+    if (tab) CN.tab = tab; cnShow();
+    el.hidden = false; void el.offsetWidth; el.classList.add('open'); document.documentElement.classList.add('noscroll');
+  }
+  function cnClose() { const el = $('#carnet'); if (!el || el.hidden) return; el.classList.remove('open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll');
+    setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); if (S.sect === 'accueil') showAccueil(); }
+  window.cnOpen = cnOpen;
+  setTimeout(() => { if (LN() && (cnGet('missel-patrons').length || cnGet('missel-defunts').length)) cnNotif(); }, 3500);
+  document.addEventListener('click', e => { const b = e.target.closest('[data-cn-open]'); if (!b) return; e.preventDefault(); cnOpen(b.dataset.cnOpen === '1' ? null : b.dataset.cnOpen); });
+  // cartes de l'accueil : fête d'un de mes patrons, anniversaire d'un défunt, mois de novembre
+  async function cnHome(d = new Date()) {
+    const md = String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    let h = ''; const P = cnGet('missel-patrons');
+    if (P.some(k => k.slice(7, 12) === md)) { const all = await cnSaints();
+      for (const x of all.filter(y => P.includes(y.k) && y.md === md)) h += '<section class="part hm-vc hm-pat"><p class="hm-k">Fête de votre saint patron</p><p class="hm-t">' + esc(x.t) + '</p><p class="hm-s">Bonne fête ! Priez-le aujourd’hui de veiller sur vous.</p><div class="hm-row"><button data-st-key="' + x.k + '">Lire sa vie</button></div></section>'; }
+    const D = cnGet('missel-defunts'), ann = D.filter(x => x.d && x.d.slice(5) === md);
+    for (const x of ann) { const n = d.getFullYear() - +x.d.slice(0, 4);
+      h += '<section class="part hm-vc"><p class="hm-k">Anniversaire de décès' + (n > 0 ? ' · ' + n + ' an' + (n > 1 ? 's' : '') : '') + '</p><p class="hm-t">' + esc(x.n) + '</p><p class="hm-s">Donnez-lui, Seigneur, le repos éternel, et que la lumière sans fin brille pour lui.</p><div class="hm-row"><button data-home-open="prieres|deprofundis">De profundis</button></div></section>'; }
+    if (d.getMonth() === 10 && D.length && !ann.length) h += '<section class="part hm-vc"><p class="hm-k">Novembre · le mois des défunts</p><p class="hm-s">Priez pour vos défunts : ' + esc(D.slice(0, 5).map(x => x.n).join(', ')) + (D.length > 5 ? '…' : '') + '.</p><div class="hm-row"><button data-cn-open="def">Mes défunts</button><button data-home-open="prieres|deprofundis">De profundis</button></div></section>';
+    return h;
+  }
   // ------------------------------------------------------------------ neuvaines (demande de Ludwig, 5 déc. 2026)
   // Neuf jours de prière avant une grande fête (ou pour une intention, à tout moment). Intentions du jour rédigées pour l'app ;
   // prières reprises de data/prieres.json. Suivi et rappels SEULEMENT dans le téléphone (missel-neuv ; LocalNotifications dans l'app des stores).
@@ -4699,6 +4813,7 @@
         h += '<div class="libfeat"><button class="libfeat-jour" data-lib-cat="' + JOUR + '"><b>Ma journée de prière</b><span>Matin, journée, repas, soir et examen de conscience</span></button>' +
           (vcNow ? '<button data-vc-open="1"><b>Chemin de croix<span class="nowtag">' + vcNow + '</span></b><span>Les 14 stations à l’écran</span></button>' : '') +
           '<button data-cf-open="1"' + (vcNow ? '' : ' class="wide"') + '><b>Se confesser</b><span>Examen de conscience et déroulement de la confession</span></button>' +
+          '<button data-cn-open="1" class="wide"><b>Mon carnet de prière</b><span>Mes intentions, mes défunts, mes saints patrons</span></button>' +
           '<button data-nv-open="1" class="wide"><b>Neuvaines</b><span>Neuf jours de prière avant les grandes fêtes, avec un rappel chaque jour</span></button>' +
           '<button data-office-open="1" class="wide"><b>Liturgie des heures</b><span>Le bréviaire du jour, en latin et en français : Laudes, Vêpres, Complies…</span></button>' +
           '<button data-pv-open="1" class="wide"><b>Petit Office de la Sainte Vierge</b><span>L’office marial des fidèles, plus court que le bréviaire</span></button></div>';
@@ -5055,6 +5170,7 @@
     { id: '2026-12-03i', steps: [
       { t: 'Nouveautés', p: 'Deux nouveautés dans la page Prières : un guide pour se confesser (examen de conscience, contrition, déroulement au confessionnal) et la liturgie des heures, le bréviaire du jour en latin et en français.', ic: 'logo' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-cf-open]'], g: 'tap', a: 'À vous : touchez « Se confesser ».', t: 'Se confesser', p: 'Cinq étapes : se préparer, l’examen de conscience (cochez ce que vous avez à dire : ça reste dans votre téléphone et s’efface après la confession), la contrition, ce que l’on dit au confessionnal, et après.' },
+      { sect: 'prieres', list: true, sel: ['.libfeat [data-cn-open]'], g: 'tap', a: 'À vous : touchez « Mon carnet de prière ».', t: 'Mon carnet de prière', p: 'Vos intentions (touchez « Exaucée » pour rendre grâce), vos défunts (rappel le jour anniversaire et en novembre) et vos saints patrons, autant que vous voulez (rappel le jour de leur fête). Tout reste dans votre téléphone.' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-nv-open]'], g: 'tap', a: 'À vous : touchez « Neuvaines ».', t: 'Les neuvaines', p: 'Neuf jours de prière avant les grandes fêtes (Immaculée Conception, Noël, saint Joseph, Pentecôte, Sacré-Cœur, Assomption…) ou pour une intention : chaque jour une intention et une prière, une case à cocher, et un rappel à l’heure choisie. La neuvaine du moment est tout en haut, en surbrillance. Choisissez « La neuvaine du moment » dans Mon guide de prière : elle entre dans votre programme du jour, et une notification vous prévient quand une neuvaine commence.' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-office-open]'], g: 'tap', a: 'À vous : touchez « Liturgie des heures ».', t: 'Liturgie des heures', p: 'Matines, Laudes, Prime, Tierce, Sexte, None, Vêpres et Complies du jour, selon le Bréviaire romain de 1962. L’heure qui correspond au moment s’ouvre d’elle-même ; choisissez latin, français ou les deux.' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-pv-open]'], g: 'tap', a: 'À vous : touchez « Petit Office de la Sainte Vierge ».', t: 'Petit Office de la Sainte Vierge', p: 'L’office marial que beaucoup de fidèles prient chaque jour : plus court que le bréviaire, toujours le même avec quelques changements selon le temps (Avent, Noël, temps pascal). En haut, passez de « Office du jour » à « Petit Office de la Vierge ».' },
@@ -5098,6 +5214,10 @@
       { sect: 'prieres', list: true, sel: ['.libfeat [data-nv-open]'], g: 'tap', a: 'À vous : touchez « Neuvaines ».', t: 'Les neuvaines', p: 'Dans Prières : neuf jours de prière avant les grandes fêtes, avec une intention chaque jour et un rappel. La neuvaine du moment est tout en haut, en surbrillance. Choisissez « La neuvaine du moment » dans Mon guide de prière : elle entre dans votre programme du jour, et une notification vous prévient quand une neuvaine commence.' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-pv-open]'], g: 'tap', a: 'À vous : touchez « Petit Office de la Sainte Vierge ».', t: 'Petit Office de la Sainte Vierge', p: 'L’office marial que beaucoup de fidèles prient chaque jour : plus court que le bréviaire, toujours le même avec quelques changements selon le temps (Avent, Noël, temps pascal). En haut, passez de « Office du jour » à « Petit Office de la Vierge ».' },
       { sect: 'accueil', sel: ['main #view .hm-st'], t: 'La vie du saint', p: 'Les jours de fête d’un saint, l’accueil raconte sa vie, telle que le bréviaire la lit à Matines ; « Lire la suite » l’ouvre en entier.' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-05j', steps: [
+      { sect: 'prieres', list: true, sel: ['.libfeat [data-cn-open]'], g: 'tap', a: 'À vous : touchez « Mon carnet de prière ».', t: 'Mon carnet de prière', p: 'Dans Prières : vos intentions, vos défunts et vos saints patrons (autant que vous voulez). L’accueil et une notification vous préviennent le jour de leur fête et à l’anniversaire de vos défunts. Tout reste dans votre téléphone.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
