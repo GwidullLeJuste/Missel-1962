@@ -3050,7 +3050,12 @@
         (o.full ? '<p class="ro-note">Puis, sur le gros grain :</p>' + tx('pater') : '<p class="ro-note">Notre Père</p>'); }
     else if (st.k === 'salve') { t = 'Salve Regina'; body = tx('salve') + tx('vr') + tx('oraison'); }
     else { t = 'Fin du chapelet'; body = tx('signe') + '<p class="ro-note">On peut ajouter :</p><div class="ro-more"><button data-ro-pr="lit-lorette">Litanies de la Sainte Vierge</button><button data-ro-pr="michel">Prière à saint Michel</button><button data-ro="restart">Recommencer</button></div>'; }
-    el.querySelector('.ro-text').innerHTML = '<p class="ro-k">' + esc(S0.t) + '</p><h3 class="ro-t">' + esc(t) + '</h3>' + (o.full || st.k === 'myst' || st.k === 'fin' ? body : '');
+    // Salve Regina chanté (demande de Ludwig, 5 déc. 2026) : petite option avec la partition grégorienne (ton simple, jgabc 2435)
+    let sung = '';
+    if (st.k === 'salve') { const on = store('missel-salve-chant') === '1';
+      sung = '<button class="btn ang-tg" data-salve-chant="1" aria-pressed="' + on + '">' + PLAY_SVG + '<span>' + (on ? 'Masquer la partition' : 'Chanter le Salve Regina avec la partition') + '</span></button>' + (on ? chantBlock(2435, 'Salve Regina') : ''); }
+    el.querySelector('.ro-text').innerHTML = '<p class="ro-k">' + esc(S0.t) + '</p><h3 class="ro-t">' + esc(t) + '</h3>' + sung + (o.full || st.k === 'myst' || st.k === 'fin' ? body : '');
+    el.querySelectorAll('.ro-text .chant').forEach(b => renderScore(b));
     el.classList.toggle('ro-short', !o.full);
     el.querySelector('[data-ro="prev"]').disabled = RO.i === 0;
     const nx = el.querySelector('[data-ro="next"]'); nx.disabled = RO.i === RO.steps.length - 1;
@@ -3085,10 +3090,12 @@
       '<div class="ro-more"><button data-ro="restart">Recommencer au début</button><button class="btn primary" data-ro="opts">Fermer</button></div></div>';
   }
   // sur téléphone, le texte est par-dessus les grains : le toucher (sans le faire défiler) avance aussi
+  document.addEventListener('click', e => { const b = e.target.closest('[data-salve-chant]'); if (!b) return;
+    store('missel-salve-chant', store('missel-salve-chant') === '1' ? '0' : '1'); roShow(); });
   function roTapText(el, next) {
     const tx = el.querySelector('.ro-text'); let t0 = null;
     tx.addEventListener('pointerdown', e => { t0 = { x: e.clientX, y: e.clientY, s: tx.scrollTop }; });
-    tx.addEventListener('pointerup', e => { if (!t0 || e.target.closest('button, a, input')) { t0 = null; return; }
+    tx.addEventListener('pointerup', e => { if (!t0 || e.target.closest('button, a, input, .chant')) { t0 = null; return; }
       if (Math.hypot(e.clientX - t0.x, e.clientY - t0.y) < 10 && Math.abs(tx.scrollTop - t0.s) < 4) next(); t0 = null; });
   }
   function roBind(el) {
