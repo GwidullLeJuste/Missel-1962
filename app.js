@@ -2995,16 +2995,15 @@
     // le cercle tourne pour amener le grain en cours en haut (dans la boucle) ; sinon position de repos
     // pendentif (prières du début, Salve Regina, fin) : le chapelet reste à l'endroit, la croix en bas (demande de Ludwig :
     // jamais la croix à l'envers) ; on monte de la croix vers la médaille, le grain en cours amené un peu sous le haut de l'écran
-    let target = 0, ty = RO_PEND_FOCUS - (RO_CY + RO_R + (RO_PEND[cur] || 0));
-    if (/^L\d+$/.test(cur)) { const a = roBeadPos(+cur.slice(1))[2] * 180 / Math.PI; target = -90 - a; ty = 0; }
-    // toujours le même sens (demande de Ludwig) : en avançant, le chapelet tourne toujours dans le même sens que pendant les
-    // dizaines (y compris au passage pendentif → dizaines et dizaines → médaille) ; en reculant, dans l'autre sens
-    if (RO.dir > 0) { while (target > RO.rot + 0.5) target -= 360; while (target < RO.rot - 359.5) target += 360; }
-    else if (RO.dir < 0) { while (target < RO.rot - 0.5) target += 360; while (target > RO.rot + 359.5) target -= 360; }
-    else { while (target - RO.rot > 180) target -= 360; while (target - RO.rot < -180) target += 360; }
-    RO.dir = 0; RO.rot = target; RO.ty = ty;
+    // dans les dizaines aussi (demande de Ludwig, 5 déc. 2026 : « le chapelet se retourne » au passage à la 1re dizaine) :
+    // le chapelet ne tourne plus jamais, il reste à l'endroit ; c'est la vue qui suit le cordon, grain après grain, comme les doigts
+    // sur un vrai chapelet : on monte le pendentif, puis le côté gauche de la boucle, le haut, le côté droit, et on revient à la médaille.
+    // Le grain en cours est toujours amené au même endroit de l'écran, donc le mouvement continue toujours dans le même sens.
+    let px = 0, py = RO_PEND_FOCUS - (RO_CY + RO_R + (RO_PEND[cur] || 0));
+    if (/^L\d+$/.test(cur)) { const [x, y] = roBeadPos(+cur.slice(1)); px = -x; py = RO_PEND_FOCUS - y; }
+    RO.dir = 0; RO.rot = 0; RO.tx = px; RO.ty = py;
     el.querySelector('.ro-svg').classList.toggle('in-loop', /^L\d+$/.test(cur));  // dans les dizaines, le pendentif s'efface un peu
-    const g = el.querySelector('.ro-rot'); g.style.transition = first ? 'none' : ''; g.style.transformOrigin = '0px ' + RO_CY + 'px'; g.style.transform = 'translate(0px, ' + (RO.ty || 0) + 'px) rotate(' + RO.rot + 'deg)';
+    const g = el.querySelector('.ro-rot'); g.style.transition = first ? 'none' : ''; g.style.transform = 'translate(' + RO.tx + 'px, ' + RO.ty + 'px)';
     roApplySkin(el, RO.set);
     // le vitrail du mystère en cours en fond (pendant sa dizaine)
     { const bg = el.querySelector('.ro-bg'), src = st.d != null ? 'icons/myst/' + RO.set + '-' + (st.d + 1) + '.svg' : '';
