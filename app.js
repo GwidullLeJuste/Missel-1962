@@ -361,8 +361,8 @@
   // ------------------------------------------------------------------ partitions
   const PLAY_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>';
   // auto = partition affichée directement (propres) ; sinon bouton « Afficher la partition » (ordinaire)
-  function chantBlock(ids, label, auto) {
-    if (S.mode === 'texte') return '';
+  function chantBlock(ids, label, auto, force) {
+    if (S.mode === 'texte' && !force) return '';  // force : partitions demandées exprès (Angélus, Salve Regina chantés)
     auto = true;
     ids = (Array.isArray(ids) ? ids : [ids]).filter(Boolean);
     return ids.map(id => {
@@ -2758,10 +2758,10 @@
     let pas = false; try { pas = !!Calendar1962.computeDay(new Date()).paschal; } catch (e) {}
     const note = t => '<p class="ang-n">' + t + '</p>';
     const body = pas
-      ? note('Au temps pascal, on chante le Regina cæli à la place de l’Angélus.') + chantBlock(2290, 'Regina cæli')
-      : chantBlock(90001, 'Angélus') + note('Puis on chante l’Ave Maria :') + chantBlock(1860, 'Ave Maria') +
-        chantBlock(90002, 'Angélus') + note('Ave Maria, comme ci-dessus.') + chantBlock(90003, 'Angélus') + note('Ave Maria, comme ci-dessus.') +
-        chantBlock(90004, 'Angélus');
+      ? note('Au temps pascal, on chante le Regina cæli à la place de l’Angélus.') + chantBlock(2290, 'Regina cæli', 0, 1)
+      : chantBlock(90001, 'Angélus', 0, 1) + note('Puis on chante l’Ave Maria :') + chantBlock(1860, 'Ave Maria', 0, 1) +
+        chantBlock(90002, 'Angélus', 0, 1) + note('Ave Maria, comme ci-dessus.') + chantBlock(90003, 'Angélus', 0, 1) + note('Ave Maria, comme ci-dessus.') +
+        chantBlock(90004, 'Angélus', 0, 1);
     return btn + '<section class="part prayer ang-sung" data-toc="Angélus chanté"><div class="ph"><h3>' + (pas ? 'Regina cæli chanté' : 'Angélus chanté') + '</h3><span class="alt">' + (pas ? 'ton simple' : 'versets recto tono') + '</span></div>' + body + '</section>';
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-ang-chant]'); if (!b) return;
@@ -2843,7 +2843,7 @@
     if (t.dataset.home === 'messe') { S.view = 'propre'; setSect('messe'); go(new Date()); return; }
     if (t.dataset.home === 'lieux') { openFinder(); return; }
     if (t.dataset.homeDate) { S.view = 'propre'; setSect('messe'); go(fromIso(t.dataset.homeDate)); return; }
-    if (t.dataset.homeOpen) { const [sect, key] = t.dataset.homeOpen.split('|'); setSect(sect); setTimeout(() => openLib(key), 50); }
+    if (t.dataset.homeOpen) { const [sect, key] = t.dataset.homeOpen.split('|'); setSect(sect); setTimeout(() => openLib(key, 'accueil'), 50); }
   });
 
   // ------------------------------------------------------------------ page des chants (chants grégoriens + cantiques français)
@@ -3083,7 +3083,7 @@
     // Salve Regina chanté (demande de Ludwig, 5 déc. 2026) : petite option avec la partition grégorienne (ton simple, jgabc 2435)
     let sung = '';
     if (st.k === 'salve') { const on = store('missel-salve-chant') === '1';
-      sung = '<button class="btn ang-tg" data-salve-chant="1" aria-pressed="' + on + '">' + PLAY_SVG + '<span>' + (on ? 'Masquer la partition' : 'Chanter le Salve Regina avec la partition') + '</span></button>' + (on ? chantBlock(2435, 'Salve Regina') : ''); }
+      sung = '<button class="btn ang-tg" data-salve-chant="1" aria-pressed="' + on + '">' + PLAY_SVG + '<span>' + (on ? 'Masquer la partition' : 'Chanter le Salve Regina avec la partition') + '</span></button>' + (on ? chantBlock(2435, 'Salve Regina', 0, 1) : ''); }
     el.querySelector('.ro-text').innerHTML = '<p class="ro-k">' + esc(S0.t) + '</p><h3 class="ro-t">' + esc(t) + '</h3>' + sung + (o.full || st.k === 'myst' || st.k === 'fin' ? body : '');
     el.querySelectorAll('.ro-text .chant').forEach(b => renderScore(b));
     // la partition du Salve Regina s'ouvre en plein écran pour être lisible en entier ; on revient à l'affichage d'avant en quittant l'étape
@@ -3553,7 +3553,7 @@
     else if (a === 'ev') lcOpen('ev'); else if (a.startsWith('of|')) ofOpen(a.slice(3));
     else if (a === 'messe') { S.view = 'propre'; setSect('messe'); }
     else if (a === 'chants') setSect('chants'); else if (a === 'jour') { setSect('prieres'); setTimeout(() => setLibCat(JOUR), 60); }
-    else if (a.startsWith('prieres|')) { setSect('prieres'); setTimeout(() => openLib(a.split('|')[1]), 60); }
+    else if (a.startsWith('prieres|')) { setSect('prieres'); setTimeout(() => openLib(a.split('|')[1], 'accueil'), 60); }
   });
   // ------------------------------------------------------------------ guide de la confession (demande de Ludwig, 3 déc. 2026)
   // Règles traditionnelles (catéchisme, Rituel romain). Textes rédigés pour l'app ; formules du Rituel romain (latin, domaine public).
@@ -3975,7 +3975,7 @@
       // un seul texte, avec retour à la liste
       const showTg = !isCh || sel.html().includes('chfr');
       document.body.classList.toggle('no-score', !/class="(chant|poly)\b/.test(sel.html()));
-      h = '<button class="libback" data-lib-back="1">‹ ' + (S.libCat[kind] && !q0 ? esc(S.libCat[kind]) : (isCh ? 'Tous les chants' : 'Toutes les prières')) + '</button>' + sel.html();
+      h = '<button class="libback" data-lib-back="1">‹ ' + (S.libFrom && S.libFrom.lib === kind ? 'Aujourd’hui' : S.libCat[kind] && !q0 ? esc(S.libCat[kind]) : (isCh ? 'Tous les chants' : 'Toutes les prières')) + '</button>' + sel.html();
       $('#view').innerHTML = h;
       afterView();
       setHeadH();
@@ -4077,9 +4077,11 @@
       { transformOrigin: `${ox}px ${oy}px`, transform: 'none', clipPath: 'none', opacity: 1 },
     ], { duration: D, easing: ease });
   }
-  function openLib(key) { S.libSel[S.sect] = key; window.scrollTo(0, 0); Head.show(); Promise.resolve(showLib(S.sect)).then(() => openFrom($('#view'))); }
+  // ouverte depuis « Aujourd'hui » (mon programme du jour…) : « Retour » ramène à Aujourd'hui, au même endroit (demande de Ludwig, 5 déc. 2026)
+  function openLib(key, from) { S.libFrom = from ? { sect: from, lib: S.sect } : null; S.libSel[S.sect] = key; window.scrollTo(0, 0); Head.show(); Promise.resolve(showLib(S.sect)).then(() => openFrom($('#view'))); }
   function setLibCat(c) { S.libCat[S.sect] = c || null; S.libSel[S.sect] = null; window.scrollTo(0, 0); Head.show(); Promise.resolve(showLib(S.sect)).then(() => openFrom($('#view'))); }
-  function backLib() { S.libSel[S.sect] = null; window.scrollTo(0, 0); Head.show(); Promise.resolve(showLib(S.sect)).then(() => openFrom($('#view'))); }
+  function backLib() { if (S.libFrom && S.libFrom.lib === S.sect) { const f = S.libFrom; S.libFrom = null; S.libSel[S.sect] = null; setSect(f.sect); return; }
+    S.libSel[S.sect] = null; window.scrollTo(0, 0); Head.show(); Promise.resolve(showLib(S.sect)).then(() => openFrom($('#view'))); }
 
   // ------------------------------------------------------------------ « Mes cantiques » : gardés seulement sur ce téléphone (localStorage)
   const MC_KEY = 'missel-mescantiques';
