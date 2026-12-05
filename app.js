@@ -2719,6 +2719,23 @@
     return blocks.map(b => b.p != null ? fmt([b.p], {}) : '<div class="lit-g">' + b.l.map(([inv, r]) =>
       '<p class="lit-l"><span class="lit-i">' + esc(inv) + (r ? ',' : '.') + '</span>' + (r ? '<span class="lit-r">' + esc(r) + '.</span>' : '') + '</p>').join('') + '</div>').join('');
   }
+  // Angélus chanté (demande de Ludwig, 5 déc. 2026) : petite option « Chanter avec les partitions ». Versets, répons et oraison
+  // recto tono (tools/angelus_chant.py, ids 90001-90004), Ave Maria grégorien (1860, Liber Usualis) ; au temps pascal, Regina cæli (2290).
+  const angChant = () => store('missel-ang-chant') === '1';
+  function angSungHTML() {
+    const on = angChant(), btn = '<button class="btn ang-tg" data-ang-chant="1" aria-pressed="' + on + '">' + PLAY_SVG + '<span>' + (on ? 'Masquer les partitions' : 'Chanter l’Angélus avec les partitions') + '</span></button>';
+    if (!on) return btn;
+    let pas = false; try { pas = !!Calendar1962.computeDay(new Date()).paschal; } catch (e) {}
+    const note = t => '<p class="ang-n">' + t + '</p>';
+    const body = pas
+      ? note('Au temps pascal, on chante le Regina cæli à la place de l’Angélus.') + chantBlock(2290, 'Regina cæli')
+      : chantBlock(90001, 'Angélus') + note('Puis on chante l’Ave Maria :') + chantBlock(1860, 'Ave Maria') +
+        chantBlock(90002, 'Angélus') + note('Ave Maria, comme ci-dessus.') + chantBlock(90003, 'Angélus') + note('Ave Maria, comme ci-dessus.') +
+        chantBlock(90004, 'Angélus');
+    return btn + '<section class="part prayer ang-sung" data-toc="Angélus chanté"><div class="ph"><h3>' + (pas ? 'Regina cæli chanté' : 'Angélus chanté') + '</h3><span class="alt">' + (pas ? 'ton simple' : 'versets recto tono') + '</span></div>' + body + '</section>';
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-ang-chant]'); if (!b) return;
+    store('missel-ang-chant', angChant() ? '0' : '1'); const y = window.scrollY; Promise.resolve(showLib(S.sect)).then(() => window.scrollTo(0, y)); });
   function prayerHTML(it) {
     if (it.vc) return '<button class="btn primary ro-go" data-vc-open="1">Prier le chemin de croix (stations à l’écran)</button>' + vcHTML(it);
     if (it.k === 'chapelet' || /^myst-/.test(it.k)) { const set = { 'myst-joyeux': 'joyeux', 'myst-douloureux': 'douloureux', 'myst-glorieux': 'glorieux' }[it.k] || '1';
@@ -2728,7 +2745,7 @@
         '<div class="prv" lang="fr">' + litHTML(it.lit.fr) + '</div>' +
         (it.lit.la && it.lit.la.length ? '<div class="prl">' + (it.lt ? '<div class="prl-t">' + esc(it.lt) + '</div>' : '') + litHTML(it.lit.la) + '</div>' : '') + '</section>';
     }
-    return '<section class="part prayer" data-toc="' + esc(pick(it.t)) + '"><div class="ph"><h3>' + esc(pick(it.t)) + '</h3></div>' +
+    return (it.k === 'angelus' ? angSungHTML() : '') + '<section class="part prayer" data-toc="' + esc(pick(it.t)) + '"><div class="ph"><h3>' + esc(pick(it.t)) + '</h3></div>' +
       '<div class="prv" lang="' + vlAttr() + '">' + fmt(pick(it.tr), { lang: 'fr' }) + '</div>' +
       (it.la ? '<div class="prl">' + (it.lt ? '<div class="prl-t">' + esc(it.lt) + '</div>' : '') + fmt(it.la, { lang: 'la' }) + '</div>' : '') + '</section>';
   }
@@ -4305,6 +4322,7 @@
       { sect: 'messe', sel: ['main #view .kychip-b', 'main #view .kychip'], g: 'tap', a: 'À vous : touchez « Changer ».', t: 'Choisir les chants', p: 'La messe du Kyriale indiquée pour le jour est un conseil. Touchez « Changer » : une autre messe entière, ou chaque chant (Kyrie, Gloria, Credo, Sanctus, Agnus Dei, ad libitum compris), pour toutes les messes ou pour celle-ci seulement.' },
       { sect: 'accueil', sel: ['main #view .hm-plan .qz-now', 'main #view .hm-plan'], t: 'Mon programme du jour', p: 'La prière du moment est mise en valeur (« En ce moment »). L’Angélus trois fois par jour, le chemin de croix le vendredi et en Carême, la messe si une de vos messes a lieu aujourd’hui (sinon l’évangile du jour), et les heures de l’office choisies dans le questionnaire.' },
       { sect: 'accueil', sel: ['main #view .hm-lc [data-lc-open="ev"]', 'main #view .hm-lc'], g: 'tap', a: 'À vous : touchez « Évangile ».', t: 'Lectures du jour', p: 'Touchez « Épître » ou « Évangile » pour les lire, en français ; « Français et latin » ajoute le texte latin. Les flèches passent au jour d’avant ou d’après.' },
+      { t: 'L’Angélus chanté', p: 'Dans la prière de l’Angélus, un bouton « Chanter l’Angélus avec les partitions » : les versets et l’oraison sur une note, et l’Ave Maria grégorien. Au temps pascal, le Regina cæli.', ic: 'logo' },
       { sel: '#gear', g: 'tap', a: 'À vous : touchez les réglages.', after: 'settings', t: 'Des réglages mieux rangés', p: 'Les réglages sont rangés par rubriques, comme sur l’iPhone : Apparence, Textes et langues, Messe et chants, Prière, Aide, L’application. Touchez une rubrique pour l’ouvrir. En haut de la messe, un bouton affiche ou masque les usages des fidèles.' },
       { t: 'C’est tout !', p: 'Bonne messe avec Missale Fidelium.', ic: 'ok', last: true },
     ] },

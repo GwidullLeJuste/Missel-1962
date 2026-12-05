@@ -44,3 +44,7 @@ Avant une publication sur les stores, il est prudent de prévenir les responsabl
 - **Guide de la confession** (page Prières) : textes rédigés pour l'application ; formules de la confession et de l'absolution du Rituel romain, Veni Sancte Spiritus, acte de contrition traditionnel (latin et français du catéchisme) : domaine public.
 - **Chemin de croix** : latin de la prière préparatoire et de la prière finale rédigé pour l'application (traduction de nos propres textes).
 - **Chants ad libitum du Kyriale** (Kyrie I à XI dont Clemens Rector, Summe Deus, Kyrie altissime, Splendor aeterne, Firmator sancte, O Pater excelse, Kyrie Salve ; Gloria I à III ; Sanctus I à III ; Agnus I et II) : partitions GregoBase réunies par le projet jgabc (licence Unlicense : domaine public, usage commercial libre, vérifié le 5 déc. 2026), d'après le Graduale Romanum et le Liber Usualis de 1961.
+
+## Angélus chanté (5 décembre 2026)
+- Versets, répons et oraison « Gratiam tuam » : texte latin du Rituel / Bréviaire romain (domaine public), partitions recto tono écrites pour l'application (`tools/angelus_chant.py`, ids 90001 à 90004).
+- Ave Maria (Liber Usualis 1961, p. 1861) et Regina cæli ton simple : transcriptions jgabc (Unlicense), déjà présentes dans l'application.
