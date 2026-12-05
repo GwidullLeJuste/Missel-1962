@@ -2009,8 +2009,8 @@
     Player.stop();
     $('#view').innerHTML = body;
     const deck = S.sect === 'messe' && v !== 'avenir' && msCards() && cardsOK();
-    document.body.classList.toggle('ms-deck', deck); document.body.classList.remove('ms-bar'); if (deck && !$('#msBarBtn')) { const b = document.createElement('button'); b.id = 'msBarBtn'; b.className = 'ib'; b.setAttribute('aria-label', 'Afficher le menu'); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
-      b.addEventListener('click', () => { const on = document.body.classList.toggle('ms-bar'); b.setAttribute('aria-label', on ? 'Cacher le menu' : 'Afficher le menu'); }); document.body.appendChild(b); } { const sb = $('#chScBtn'); if (sb) { sb.disabled = deck; sb.title = deck ? 'Partitions : au dos de chaque carte' : 'Partitions'; } } document.documentElement.classList.toggle('ms-lock', deck && S.sect === 'messe');
+    document.body.classList.toggle('ms-deck', deck); msFullSync(deck); if (deck && !$('#msBarBtn')) { const b = document.createElement('button'); b.id = 'msBarBtn'; b.className = 'ib'; b.setAttribute('aria-label', 'Afficher les barres'); b.title = 'Afficher les barres'; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+      b.addEventListener('click', () => msFullSet(false)); document.body.appendChild(b); } { const sb = $('#chScBtn'); if (sb) { sb.disabled = deck; sb.title = deck ? 'Partitions : au dos de chaque carte' : 'Partitions'; } } document.documentElement.classList.toggle('ms-lock', deck && S.sect === 'messe');
     if (deck) msDeck();
     afterView();
     if (($('#q').value || '').trim().length >= 2) runSearch(false);
@@ -5413,7 +5413,7 @@
   cardsSync();
   addEventListener('resize', () => { clearTimeout(cardsSync.t); cardsSync.t = setTimeout(() => { const was = !document.body.classList.contains('nocards'), now = mcOn(); cardsSync();
     const msWas = document.body.classList.contains('ms-deck'), msNow = msCards() && cardsOK() && S.sect === 'messe' && S.view !== 'avenir';
-    if (msWas !== msNow || (msNow && Math.abs((msFit.h || 0) - innerHeight) > 40)) { const bx = document.querySelector('#view .mc-deck'); msDeck.keep = msWas && msNow && bx && bx._dk ? bx._dk.i : 0; document.body.classList.remove('ms-bar'); showView(); }
+    if (msWas !== msNow || (msNow && Math.abs((msFit.h || 0) - innerHeight) > 40)) { const bx = document.querySelector('#view .mc-deck'); msDeck.keep = msWas && msNow && bx && bx._dk ? bx._dk.i : 0; showView(); }
     if (was !== now) { if (S.sect === 'prieres' && S.libSel.prieres) showLib('prieres'); if ($('#office') && !$('#office').hidden) ofShow(); } }, 250); });
   // ------------------------------------------------------------------ la messe en cartes (demande de Ludwig, 6 déc. 2026)
   // option à part (bouton en haut de la page Messe, et Réglages › Messe) : chaque bulle de la messe devient une carte ;
@@ -5466,8 +5466,13 @@
   function msFit() { const box = document.querySelector('#view .mc-deck'); if (!box) return;
     const top = document.querySelector('.top'), tabs = document.querySelector('.tabs'), tr = tabs && getComputedStyle(tabs).display !== 'none' ? tabs.getBoundingClientRect() : null;
     const low = tr && tr.top > innerHeight / 2 ? innerHeight - tr.top : 0;
-    msFit.h = innerHeight; if (msLand()) { box.style.height = ''; return; }   // couché : taille donnée par le CSS (plein écran)
+    msFit.h = innerHeight; if (document.body.classList.contains('ms-full')) { box.style.height = ''; return; }   // plein écran : taille donnée par le CSS
     box.style.height = Math.max(300, innerHeight - (box.getBoundingClientRect().top + window.scrollY) - low - 10) + 'px'; }
+  // plein écran (demande de Ludwig, 7 déc. 2026) : choix gardé ; sans choix, plein écran seulement sur téléphone couché
+  function msFull() { const v = store('missel-msplein'); return v ? v === '1' : msLand(); }
+  function msFullSync(deck) { const on = !!deck && msFull(); document.body.classList.toggle('ms-full', on); const b = $('#msFsBtn'); if (b) b.setAttribute('aria-pressed', String(on)); }
+  function msFullSet(on) { store('missel-msplein', on ? '1' : '0'); const bx = document.querySelector('#view .mc-deck'); msDeck.keep = bx && bx._dk ? bx._dk.i : 0;
+    if (!on) { const t = document.querySelector('.top'); if (t) t.classList.remove('hide'); } showView(); }
   function msSet(on) { store('missel-mscartes', on ? '1' : '0'); const b = $('#msCdBtn'); if (b) { b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Messe en page' : 'Messe en cartes'); }
     if ($('#optMsCards')) $('#optMsCards').checked = on; if (S.sect === 'messe') { showView(); window.scrollTo(0, 0); } }
   function ofDeck() {} // hauteur des cartes : mise en page en colonne (CSS), plus de calcul (il bouclait en paysage)
@@ -6386,7 +6391,10 @@
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-07a', steps: [
-      { t: 'Les cartes en largeur', p: 'Tournez le téléphone : les cartes restent. Pour la messe, la carte prend tout l’écran, sans passer sous l’encoche. Le petit bouton rond en haut à droite fait revenir le menu. La première carte de la messe montre le jour : nom de la messe, couleur, classe.', ic: 'logo' },
+      { t: 'Les cartes en largeur', p: 'Tournez le téléphone : les cartes restent. Pour la messe, la carte prend tout l’écran, sans passer sous l’encoche. Le bouton à trois traits, en haut, met la carte en plein écran (sans la barre du haut ni celle du bas) ; en plein écran, le bouton rond à trois traits fait revenir les barres. La première carte de la messe montre le jour : nom de la messe, couleur, classe.', ic: 'logo' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },    { id: '2026-12-07b', steps: [
+      { sect: 'messe', sel: '#msFsBtn', t: 'La carte en plein écran', p: 'Dans la messe en cartes, le bouton à trois traits met la carte en plein écran, sans la barre du haut ni celle du bas. Pour les faire revenir, touchez le bouton rond à trois traits, en haut à droite.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
@@ -6737,6 +6745,7 @@
     b.outerHTML = gesBtn(); const y = window.scrollY; showView(); window.scrollTo(0, y); });
   $('#optMsCards').onchange = e => msSet(e.target.checked);
   { const b = $('#msCdBtn'); if (b) { b.onclick = () => msSet(!msCards()); b.setAttribute('aria-pressed', String(msCards())); } }
+  { const b = $('#msFsBtn'); if (b) b.onclick = () => msFullSet(!document.body.classList.contains('ms-full')); }
   $('#optCards').onchange = e => { store('missel-cartes', e.target.checked ? '1' : '0'); cardsSync(); if (S.ctx) render(); if (S.sect === 'prieres' && S.libSel.prieres) showLib('prieres'); if ($('#office') && !$('#office').hidden) ofShow(); };
   $('#optGestes').onchange = e => { store('missel-gestes', e.target.checked ? '1' : '0'); document.querySelectorAll('[data-ges-tg]').forEach(x => { x.outerHTML = gesBtn(); }); showView(); };
   $('#optRub').onchange = e => { document.body.classList.toggle('no-rub', !e.target.checked); store('missel-rub', e.target.checked ? '1' : '0'); };
