@@ -5477,10 +5477,10 @@
     afterView();   // sommaire complet (menu des parties) une fois toutes les cartes prêtes
   }
   function msFit() { const box = document.querySelector('#view .mc-deck'); if (!box) return;
-    const top = document.querySelector('.top'), tabs = document.querySelector('.tabs'), tr = tabs && getComputedStyle(tabs).display !== 'none' ? tabs.getBoundingClientRect() : null;
-    const low = tr && tr.top > innerHeight / 2 ? innerHeight - tr.top : 0;
+    // ce qui est en bas de l'écran : la barre des onglets (téléphone droit) ou toute la bulle du haut (téléphone couché)
+    const low = Math.max(0, ...['.tabs', '.top'].map(s => { const e = document.querySelector(s); if (!e || getComputedStyle(e).display === 'none') return 0; const r = e.getBoundingClientRect(); return r.height && r.top > innerHeight / 2 ? innerHeight - r.top : 0; }));
     msFit.h = innerHeight; if (document.body.classList.contains('ms-full')) { box.style.height = ''; return; }   // plein écran : taille donnée par le CSS
-    box.style.height = Math.max(300, innerHeight - (box.getBoundingClientRect().top + window.scrollY) - low - 10) + 'px'; }
+    box.style.height = Math.max(160, innerHeight - (box.getBoundingClientRect().top + window.scrollY) - low - 10) + 'px'; }
   // plein écran (demande de Ludwig, 7 déc. 2026) : choix gardé ; sans choix, plein écran seulement sur téléphone couché
   // aussi pour la messe en page (demande de Ludwig, 7 déc. 2026) : les barres ne se cachent plus en défilant, seulement avec ce bouton
   function msFull(deck) { const v = store('missel-msplein'); return v ? v === '1' : !!deck && msLand(); }
@@ -6906,8 +6906,9 @@
     if (st) { const m = st.cloneNode(false); m.removeAttribute('id'); m.style.cssText = 'position:absolute;visibility:hidden;display:block;white-space:nowrap;width:auto';
       bar.appendChild(m); const x0 = st.offsetWidth ? st.getBoundingClientRect().left - b.left : 16;
       for (const t of ['Aujourd’hui', 'Prières', 'Messe', 'Chants']) { m.textContent = t; left = Math.max(left, x0 + m.offsetWidth); } m.remove(); }
-    const g = document.getElementById('gear'), gr = g && g.getBoundingClientRect();
-    const right = gr && gr.width ? (b.right - gr.right) + 4 * (gr.width + 9) : 0;
+    // à droite : la place de 5 boutons (page Messe : partitions, cartes, trouver une messe, calendrier, plein écran) ; mesurée sur un bouton visible
+    const ib = [...bar.querySelectorAll(':scope > .ib.flat')].find(x => x.offsetWidth), ir = ib && ib.getBoundingClientRect();
+    const right = ir ? (parseFloat(getComputedStyle(bar).paddingRight) || 8) + 5 * (ir.width + 9) : 0;
     bar.style.setProperty('--tabs-side', Math.ceil(Math.max(left, right) + 10) + 'px');
   };
   if (window.ResizeObserver) { const ro = new ResizeObserver(() => side()); bar.querySelectorAll('.brand, .secttl, #findBtn').forEach(e => ro.observe(e)); ro.observe(bar); }

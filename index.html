@@ -647,7 +647,7 @@ html, body { overflow-x: clip; }
   .top .bar .tabs button, .top .bar .tabs #sect-accueil { flex: 1 1 0; width: auto; min-width: 44px; }
   .top .bar #findBtn { margin-left: auto; }
   /* toute la bulle (titre, onglets, boutons, Propre/Messe entière, sommaire, recherche) passe en bas de l'écran */
-  .top { position: fixed; top: auto !important; bottom: max(8px, env(safe-area-inset-bottom, 0px)); left: env(safe-area-inset-left, 0px); right: env(safe-area-inset-right, 0px); margin: 0 auto; box-shadow: 0 -6px 30px rgba(0,0,0,.14), 0 2px 6px rgba(0,0,0,.06); }
+  .top { position: fixed; top: auto !important; bottom: max(8px, env(safe-area-inset-bottom, 0px)); left: env(safe-area-inset-left, 0px); right: env(safe-area-inset-right, 0px); margin: 0 auto; width: min(calc(100% - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)), 900px);   /* iPhone couché : la bulle ne dépasse plus à droite à cause de l'encoche */ box-shadow: 0 -6px 30px rgba(0,0,0,.14), 0 2px 6px rgba(0,0,0,.06); }
   .top.hide { transform: translateY(calc(100% + 24px + env(safe-area-inset-bottom, 0px))); }
   main { padding-block: max(14px, env(safe-area-inset-top, 0px)) calc(var(--head-h, 150px) + 30px + var(--pl-h, 0px)); }
   html { scroll-padding-top: 20px; }
@@ -1390,18 +1390,19 @@ body:not([data-sect="messe"]) .top .bar #msFsBtn, body[data-sect="messe"][data-v
 /* plein écran : la page ne bouge pas sous la carte (animations de page coupées) et la carte passe au-dessus de tout le reste */
 body.ms-full.ms-deck[data-sect="messe"] #view { animation: none !important; transform: none !important; }
 /* la carte reste dans la page (position fixe = carte coupée par Safari sur iPhone, bug vu par Ludwig) : c'est la page qui prend tout l'écran */
-body.ms-full.ms-deck[data-sect="messe"] main { padding: max(8px, env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-right, 0px)) 0 max(10px, env(safe-area-inset-left, 0px)) !important; max-width: none; }
+/* :root a déjà les marges de sécurité du haut et du bas (build_standalone.py) : on ne les rajoute pas */
+body.ms-full.ms-deck[data-sect="messe"] main { padding: 8px max(10px, env(safe-area-inset-right, 0px)) 0 max(10px, env(safe-area-inset-left, 0px)) !important; max-width: none; }
 body.ms-full.ms-deck[data-sect="messe"] #view { margin: 0; gap: 0; }
 body.ms-full.ms-deck[data-sect="messe"] #view .mc-deck:not(.mc-meas) { margin: 0; animation: fadeIn .35s ease both;
-  height: calc(100vh - max(8px, env(safe-area-inset-top, 0px)) - max(8px, env(safe-area-inset-bottom, 0px))) !important;
-  height: calc(100dvh - max(8px, env(safe-area-inset-top, 0px)) - max(8px, env(safe-area-inset-bottom, 0px))) !important; }
+  height: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 16px) !important;
+  height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 16px) !important; }
 body.ms-full.ms-deck[data-sect="messe"] #view .mc-deck .dk-stack { height: 100%; min-height: 0; }
 body.ms-full.ms-deck[data-sect="messe"] #view .mc-deck .pc-fr > .ph, body.ms-full.ms-deck[data-sect="messe"] #view .mc-deck .pc-la > .ph { padding: 0 44px; }
 body.ms-full[data-sect="messe"] .top, body.ms-full[data-sect="messe"] .tabs { display: none !important; }
-body.ms-full[data-sect="messe"]:not(.ms-deck) main { padding-top: max(14px, env(safe-area-inset-top, 0px)) !important; padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px) + var(--pl-h, 0px)) !important; }
+body.ms-full[data-sect="messe"]:not(.ms-deck) main { padding-top: 14px !important; padding-bottom: calc(40px + var(--pl-h, 0px)) !important; }
 body.ms-deck[data-sect="messe"] .top, body.ms-deck[data-sect="messe"] .tabs { transition: opacity .3s, visibility .3s, transform .35s var(--spring), bottom .35s var(--spring); }
 body.ms-full[data-sect="messe"] #msBarBtn { display: grid; place-items: center; position: fixed; z-index: 27; width: 44px; height: 44px; padding: 0; border-radius: 50%;
-  top: calc(max(8px, env(safe-area-inset-top, 0px)) + 8px); right: calc(max(10px, env(safe-area-inset-right, 0px)) + 8px);
+  top: calc(env(safe-area-inset-top, 0px) + 16px); right: calc(max(10px, env(safe-area-inset-right, 0px)) + 8px);
   background: color-mix(in srgb, var(--sheet) 86%, transparent); border: 1px solid var(--line); color: var(--ink); box-shadow: 0 4px 14px rgba(0,0,0,.14);
   -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); animation: bubbleGrow .4s var(--spring) both; }
 #msBarBtn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
@@ -2568,9 +2569,9 @@ body.eco .lmap-wrap.full { animation: none; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=8de9575305"></script>
-<script src="./calendar.js?v=8de9575305"></script>
-<script src="./app.js?v=8de9575305"></script>
+<script src="./exsurge.min.js?v=4d9340edef"></script>
+<script src="./calendar.js?v=4d9340edef"></script>
+<script src="./app.js?v=4d9340edef"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
