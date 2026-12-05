@@ -2009,7 +2009,7 @@
     Player.stop();
     $('#view').innerHTML = body;
     const deck = S.sect === 'messe' && v !== 'avenir' && msCards() && cardsOK();
-    document.body.classList.toggle('ms-deck', deck); msFullSync(deck, v); if (S.sect === 'messe' && !$('#msBarBtn')) { const b = document.createElement('button'); b.id = 'msBarBtn'; b.className = 'ib'; b.setAttribute('aria-label', 'Afficher les barres'); b.title = 'Afficher les barres'; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+    document.body.classList.toggle('ms-deck', deck); msFullSync(deck, v); if (S.sect === 'messe' && !$('#msBarBtn')) { const b = document.createElement('button'); b.id = 'msBarBtn'; b.className = 'ib'; b.setAttribute('aria-label', 'Quitter le plein écran'); b.title = 'Quitter le plein écran'; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
       b.addEventListener('click', () => msFullSet(false)); document.body.appendChild(b); } { const sb = $('#chScBtn'); if (sb) { sb.disabled = deck; sb.title = deck ? 'Partitions : au dos de chaque carte' : 'Partitions'; } } document.documentElement.classList.toggle('ms-lock', deck && S.sect === 'messe');
     if (deck) msDeck();
     afterView();
@@ -2427,7 +2427,7 @@
       const url = URL.createObjectURL(P.blob), a = document.createElement('a');
       a.href = url; a.download = P.fname; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 120000);
-      say('PDF téléchargé : retrouvez-le dans vos Téléchargements (ou Fichiers sur iPhone).');
+      say('PDF téléchargé : retrouvez-le dans vos Téléchargements ou vos Fichiers.');
     } else if (kind === 'share') {
       try { await navigator.share({ files: [new File([P.blob], P.fname, { type: 'application/pdf' })], title: P.fname }); say('PDF partagé.'); }
       catch (e) { if (!(e && e.name === 'AbortError')) say('Le partage n’a pas fonctionné sur cet appareil : utilisez Télécharger.'); }
@@ -2576,7 +2576,7 @@
     document.querySelectorAll('[data-icon-set]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.iconSet === cur)));
     const n = $('#iconNote'); if (!n) return;
     n.textContent = iconPlugin()
-      ? 'L’icône change sur l’écran d’accueil. Sur iPhone, le mode Sombre ou Teinté de l’écran d’accueil peut aussi l’adapter tout seul.'
+      ? 'L’icône change sur l’écran d’accueil. Le mode sombre de l’écran d’accueil peut aussi l’adapter tout seul.'
       : 'Le changement d’icône se fait dans l’application installée depuis l’App Store ou le Play Store ; votre choix est gardé.';
   }
   async function setIcon(name) {
@@ -2719,6 +2719,19 @@
     top.style.height = h1 + 'px';
     top._hAnim = setTimeout(() => { top.style.height = ''; top.classList.remove('top-anim'); top._hAnim = 0; setHeadH(); }, 340);
   }
+  // avant de jouer une partition (demande de Ludwig, 7 déc. 2026) : « Êtes-vous dans une église ? », pour que le son ne parte pas d'un coup pendant la messe
+  function egliseOK(go) {
+    try { if (localStorage.getItem('missel-eglise') === 'non') return go(); } catch (e) {}
+    if (document.querySelector('.eg-scrim')) return;
+    const el = document.createElement('div'); el.className = 'sugg-scrim ms-scrim eg-scrim'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+    el.innerHTML = '<div class="sugg upd-card ms-card"><div class="ms-ic" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M10 20l8-6v-6h12v6l8 6"/><path d="M14 18v22h20V18"/><path d="M24 2v8M20 5h8"/><path d="M21 40v-8a3 3 0 0 1 6 0v8"/></svg></div>' +
+      '<p class="sugg-t">Êtes-vous dans une église ?</p><p class="sugg-p">La partition va être <b>jouée à voix haute</b>. Si vous êtes à l’église ou pendant la messe, mettez des <b>écouteurs</b> ou baissez le son avant de jouer.</p>' +
+      '<div class="sugg-b"><button data-eg="non">Ne plus demander</button><button data-eg="x">Annuler</button><button class="upd-ok" data-eg="ok">Jouer</button></div></div>';
+    document.body.appendChild(el);
+    el.addEventListener('click', e => { const b = e.target.closest('[data-eg]'); if (!b && e.target !== el) return; const a = b ? b.dataset.eg : 'x';
+      if (a === 'non') try { localStorage.setItem('missel-eglise', 'non'); } catch (x) {}
+      el.classList.add('out'); setTimeout(() => el.remove(), 300); if (a !== 'x') go(); });
+  }
   // avant la messe : rappel de couper le téléphone (mode avion, notifications, son)
   function messeAvis() {
     try { if (localStorage.getItem('missel-messe-avis') === 'non') return; } catch (e) {}
@@ -2742,7 +2755,7 @@
     if (!same && S.sect) { S.pos[S.sect] = window.scrollY; S.ui[S.sect] = uiState(); S.anchor[S.sect] = scrollAnchor(); }
     const back = same ? 0 : (S.pos[s] || 0), topH0 = same ? 0 : document.querySelector('.top').offsetHeight;
     S.sect = s;
-    document.body.dataset.sect = s; if (s !== 'messe') document.documentElement.classList.remove('ms-lock');
+    document.body.dataset.sect = s; if (s !== 'messe') document.documentElement.classList.remove('ms-lock'); pcFix(false);
     $('#calBtn').setAttribute('aria-pressed', String(s === 'messe' && S.view === 'avenir'));
     document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.sect === s)));
     window.scrollTo({ top: 0, behavior: same ? 'smooth' : 'auto' });
@@ -2940,7 +2953,7 @@
     h += '<div class="hm-cn-slot"></div><div class="hm-st-slot"></div>';
     { const ob = obligations(r); if (ob.length) h += '<section class="part hm-ob"><p class="hm-k">Aujourd’hui, l’Église demande</p><ul class="hm-obl">' +
         ob.map(([k, s]) => '<li><b>' + esc(k) + '</b><span>' + esc(s) + '</span></li>').join('') + '</ul><div class="hm-row"><button data-rg-open="1">Les règles</button></div></section>'; }
-    { const P = profil(); if (P) { const it = qzPlan(P); if (it.length) h += '<section class="part hm-plan"><p class="hm-k">Mon programme du jour</p>' + dnBarHTML() + qzPlanHTML(P) + '<div class="hm-row"><button data-qz-open="1">Modifier</button><button data-dn-open="1">Mes hauts faits</button></div></section>'; }
+    { const P = profil(); if (P) { const it = qzPlan(P); if (it.length) h += '<section class="part hm-plan"><p class="hm-k">Mon programme du jour</p>' + dnBarHTML() + qzPlanHTML(P) + '<div class="hm-row"><button data-qz-open="1">Modifier</button><button data-dn-open="1">Mes couronnes</button></div></section>'; }
       else h += '<section class="part hm-plan"><p class="hm-k">Mon guide de prière</p><p class="hm-s">Répondez à quelques questions pour recevoir chaque jour un programme de prière qui vous ressemble.</p><div class="hm-row"><button data-qz-open="1">Composer mon guide</button></div></section>'; }
     // lectures du jour : épître et évangile de la messe du jour (références chargées ensuite)
     h += '<section class="part hm-lc" style="--c: var(--lit-' + r.color + ')"><p class="hm-k">Lectures du jour</p><div class="hm-lc-vx"></div><ul class="hm-obl hm-lc-l dn-l"><li' + (dnHas('ep') ? ' class="dn-on"' : '') + '><button class="qz-go" data-lc-open="ep"><b>Épître</b><span class="hm-lc-ep">…</span></button>' + dnCk('ep', 'Épître lue') + '</li><li' + (dnHas('ev') ? ' class="dn-on"' : '') + '><button class="qz-go" data-lc-open="ev"><b>Évangile</b><span class="hm-lc-ev">…</span></button>' + dnCk('ev', 'Évangile lu') + '</li></ul></section>';
@@ -3021,10 +3034,12 @@
   }
   // les chants en cartes (demande de Ludwig, 7 déc. 2026), comme les prières : recto = le texte (latin + traduction, ou refrain + couplets),
   // verso = la partition (toucher la carte la retourne) ; glisser à gauche / à droite = chant suivant / précédent de la même catégorie
+  // carte fixe (prières, chants) : la page ne défile plus, seul le texte de la carte défile
+  function pcFix(on) { document.body.classList.toggle('pc-fix', !!on); document.documentElement.classList.toggle('pc-lock', !!on); if (on) window.scrollTo(0, 0); }
   function chCard() {
     const sec = document.querySelector('#view > section.part'); if (!sec) return;
     const ph = sec.querySelector(':scope > .ph'), sc = [...sec.querySelectorAll(':scope > .chant, :scope > .poly, :scope > .chant-wrap')];
-    const card = document.createElement('section'); card.className = 'part pcard ch-card' + (sc.length ? ' pc-two' : ''); card.dataset.toc = sec.dataset.toc || '';
+    const card = document.createElement('section'); card.className = sec.className + ' pcard ch-card' + (sc.length ? ' pc-two' : '');   // garde « chantlib » : le bouton traduction (afficher / masquer) marche aussi sur la carte card.dataset.toc = sec.dataset.toc || '';
     const face = (cls, hint) => { const f = document.createElement('div'); f.className = 'pc-face ' + cls; if (ph) f.appendChild(ph.cloneNode(true)); f.insertAdjacentHTML('beforeend', '<span class="pc-rule" aria-hidden="true"></span>');
       const b = document.createElement('div'); b.className = 'ch-body'; f.appendChild(b); if (hint) f.insertAdjacentHTML('beforeend', '<p class="pc-hint"><span class="pc-flip">↻</span> ' + hint + '</p>'); return [f, b]; };
     const [fr, fb] = face('pc-fr', sc.length ? 'Touchez pour la partition' : ''), inn = document.createElement('div'); inn.className = 'pc-in'; inn.appendChild(fr);
@@ -3632,7 +3647,7 @@
       { duration: on ? 300 : 220, delay: on ? 60 + i * 35 : 0, easing: ease, fill: 'both' }));
     an.onfinish = () => { ul._an = null; ul.style.overflow = ''; ul.classList.toggle('all', on); extra.forEach(li => li.getAnimations().forEach(x => x.cancel())); };
   });
-  // ------------------------------------------------------------------ prières faites et hauts faits (demande de Ludwig, 5 déc. 2026)
+  // ------------------------------------------------------------------ prières faites et couronnes (demande de Ludwig, 5 déc. 2026)
   // Une case à cocher sur chaque élément du programme du jour et sur l'épître et l'évangile ; tout reste sur le téléphone
   // (localStorage « missel-done » : { 'AAAA-MM-JJ': [clés faites] }, « * » = programme complet ce jour-là).
   const DN_K = 'missel-done';
@@ -3701,7 +3716,7 @@
     if ($('#trophees') && !$('#trophees').hidden) dnShow();
   }
   function dnBarHTML() { const t = dnToday(), s = dnStats(), lv = dnLevel(s.total);
-    return '<button type="button" class="dn-bar" data-dn-open="1" aria-label="Mes hauts faits">' +
+    return '<button type="button" class="dn-bar" data-dn-open="1" aria-label="Mes couronnes">' +
       '<span class="dn-bar-t"><b>' + (t ? t.n + '/' + t.t + ' aujourd’hui' : s.total + ' prières') + '</b><span>' + esc(lv.name) + (s.streak > 1 ? ' · ' + s.streak + ' jours de suite' : '') + ' ›</span></span>' +
       '<span class="dn-prog"><i style="width:' + (t ? Math.round(100 * t.n / t.t) : lv.pct) + '%"></i></span></button>'; }
   function dnBarUpd() { document.querySelectorAll('.dn-bar').forEach(b => { b.outerHTML = dnBarHTML(); }); }
@@ -3710,9 +3725,9 @@
     if (document.querySelector('.dn-scrim')) return;
     const lv = dnLevel(s.total), el = document.createElement('div'); el.className = 'sugg-scrim dn-scrim'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
     el.innerHTML = '<div class="sugg upd-card dn-card"><div class="dn-rays" aria-hidden="true"></div><div class="dn-big">' + (a ? a[1] : '✦') + '</div>' +
-      '<p class="dn-k">' + (a ? 'Haut fait obtenu' : 'Nouveau niveau') + '</p><p class="sugg-t">' + esc(a ? a[2] : lv.name) + '</p><p class="sugg-p">' + esc(a ? a[3] + '.' : 'Vous avez coché ' + s.total + ' prières. Continuez : « Priez sans cesse » (1 Th 5, 17).') + '</p>' +
+      '<p class="dn-k">' + (a ? 'Couronne obtenue' : 'Nouveau niveau') + '</p><p class="sugg-t">' + esc(a ? a[2] : lv.name) + '</p><p class="sugg-p">' + esc(a ? a[3] + '.' : 'Vous avez coché ' + s.total + ' prières. Continuez : « Priez sans cesse » (1 Th 5, 17).') + '</p>' +
       '<div class="dn-lv"><span>' + esc(lv.name) + '</span><span class="dn-prog"><i style="width:' + lv.pct + '%"></i></span><small>' + (lv.next ? s.total + ' / ' + lv.to + ' vers « ' + esc(lv.next) + ' »' : 'Niveau le plus haut') + '</small></div>' +
-      '<div class="sugg-b"><button data-dnp="no">Continuer</button><button class="upd-ok" data-dnp="all">Mes hauts faits</button></div></div>';
+      '<div class="sugg-b"><button data-dnp="no">Continuer</button><button class="upd-ok" data-dnp="all">Mes couronnes</button></div></div>';
     document.body.appendChild(el);
     el.addEventListener('click', e => { const b = e.target.closest('[data-dnp]') || (e.target === el ? { dataset: { dnp: 'no' } } : null); if (!b) return;
       el.classList.add('out'); setTimeout(() => el.remove(), 300); if (b.dataset.dnp === 'all') dnOpen(); });
@@ -3725,7 +3740,7 @@
       '<div class="dn-lv"><span class="dn-prog"><i style="width:' + lv.pct + '%"></i></span><small>' + (lv.next ? s.total + ' / ' + lv.to + ' prières vers « ' + esc(lv.next) + ' »' : s.total + ' prières · niveau le plus haut') + '</small></div>' +
       '<div class="dn-nums"><div><b>' + (t ? t.n + '/' + t.t : '–') + '</b><span>aujourd’hui</span></div><div><b>' + s.streak + '</b><span>jours de suite</span></div><div><b>' + s.best + '</b><span>meilleure série</span></div><div><b>' + s.total + '</b><span>prières</span></div></div>' +
       amHTML() +
-      '<p class="dn-k dn-sec">Hauts faits</p><ul class="dn-grid">' + DN_ACH.map(a => { const v = Math.min(a[4](s), a[5]), ok = got.has(a[0]);
+      '<p class="dn-k dn-sec">Couronnes</p><ul class="dn-grid">' + DN_ACH.map(a => { const v = Math.min(a[4](s), a[5]), ok = got.has(a[0]);
         return '<li class="' + (ok ? 'ok' : '') + '"><span class="dn-ic" aria-hidden="true">' + a[1] + '</span><b>' + esc(a[2]) + '</b><span>' + esc(a[3]) + '</span>' +
           (ok ? '<em>Obtenu</em>' : '<span class="dn-prog sm"><i style="width:' + Math.round(100 * v / a[5]) + '%"></i></span><small>' + v + ' / ' + a[5] + '</small>') + '</li>'; }).join('') + '</ul>' +
       '<p class="of-src">Cochez la case à côté de chaque prière du programme du jour et des lectures. Tout reste sur votre téléphone, sauf ce que vous envoyez à vos amis.</p>';
@@ -3733,8 +3748,8 @@
   function dnOpen() {
     let el = $('#trophees');
     if (!el) {
-      el = document.createElement('section'); el.id = 'trophees'; el.className = 'spage dn'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Mes hauts faits'); el.hidden = true;
-      el.innerHTML = '<div class="spage-head"><button class="spage-back" data-dn="close" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2>Mes hauts faits</h2></div>' +
+      el = document.createElement('section'); el.id = 'trophees'; el.className = 'spage dn'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Mes couronnes'); el.hidden = true;
+      el.innerHTML = '<div class="spage-head"><button class="spage-back" data-dn="close" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2>Mes couronnes</h2></div>' +
         '<div class="spage-body"><div class="sheet-in dn-in"></div></div>';
       document.body.appendChild(el);
       el.addEventListener('click', e => { if (e.target.closest('[data-dn="close"]')) dnClose(); });
@@ -3751,7 +3766,7 @@
     if (e.target.closest('[data-dn-open]')) { e.preventDefault(); dnOpen(); }
   }, true);
   // ------------------------------------------------------------------ amis (demande de Ludwig, 5 déc. 2026) : sans serveur.
-  // On envoie à un ami un lien (…/?ami=CODE) qui contient un résumé de ses hauts faits ; l'ami l'ouvre (ou colle le lien
+  // On envoie à un ami un lien (…/?ami=CODE) qui contient un résumé de ses couronnes ; l'ami l'ouvre (ou colle le lien
   // dans « Ajouter un ami ») et vous voit dans « Mes amis ». Rien d'autre ne quitte le téléphone ; renvoyer le lien met à jour.
   const AM_K = 'missel-amis';
   const amAll = () => { try { return JSON.parse(store(AM_K) || '{}') || {}; } catch (e) { return {}; } };
@@ -3771,7 +3786,7 @@
   function amName(cb) {
     if (amMyName()) return cb();
     const el = document.createElement('div'); el.className = 'sugg-scrim'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
-    el.innerHTML = '<div class="sugg upd-card"><p class="sugg-t">Votre prénom</p><p class="sugg-p">Vos amis verront ce prénom à côté de vos hauts faits.</p><input class="qz-in-t am-in" type="text" maxlength="30" autocomplete="given-name" placeholder="Prénom">' +
+    el.innerHTML = '<div class="sugg upd-card"><p class="sugg-t">Votre prénom</p><p class="sugg-p">Vos amis verront ce prénom à côté de vos couronnes.</p><input class="qz-in-t am-in" type="text" maxlength="30" autocomplete="given-name" placeholder="Prénom">' +
       '<div class="sugg-b"><button data-am="no">Annuler</button><button class="upd-ok" data-am="ok">Continuer</button></div></div>';
     document.body.appendChild(el); const inp = el.querySelector('input'); setTimeout(() => inp.focus(), 300);
     const done = ok => { const v = inp.value.trim(); if (ok && !v) { inp.focus(); return; } el.classList.add('out'); setTimeout(() => el.remove(), 300);
@@ -3781,9 +3796,9 @@
   }
   function amShare() { amName(async () => {
     const url = APP_URL + '?ami=' + amCode(), s = dnStats(), lv = dnLevel(s.total);
-    const data = { title: 'Mes hauts faits · Missale Fidelium', text: amMyName() + ' vous invite à prier ensemble (' + lv.name + (s.streak > 1 ? ', ' + s.streak + ' jours de suite' : '') + '). Ouvrez le lien pour m’ajouter à vos amis :', url };
+    const data = { title: 'Mes couronnes · Missale Fidelium', text: amMyName() + ' vous invite à prier ensemble (' + lv.name + (s.streak > 1 ? ', ' + s.streak + ' jours de suite' : '') + '). Ouvrez le lien pour m’ajouter à vos amis :', url };
     const Sh = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share;
-    try { if (Sh) { await Sh.share(Object.assign({ dialogTitle: 'Envoyer mes hauts faits' }, data)); return; } if (navigator.share) { await navigator.share(data); return; } } catch (e) { return; }
+    try { if (Sh) { await Sh.share(Object.assign({ dialogTitle: 'Envoyer mes couronnes' }, data)); return; } if (navigator.share) { await navigator.share(data); return; } } catch (e) { return; }
     try { await navigator.clipboard.writeText(data.text + ' ' + url); toast('Lien copié : collez-le dans un message.'); } catch (e) { prompt('Copiez ce lien :', url); }
   }); }
   function amAsk(f) {
@@ -3791,7 +3806,7 @@
     const A = amAll(), known = A[f.i], el = document.createElement('div'); el.className = 'sugg-scrim'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
     const lv = dnLevel(f.t);
     el.innerHTML = '<div class="sugg upd-card dn-card"><div class="dn-big">✦</div><p class="dn-k">' + (known ? 'Mise à jour d’un ami' : 'Nouvel ami') + '</p><p class="sugg-t">' + esc(f.n) + '</p>' +
-      '<p class="sugg-p">' + esc(lv.name) + ' · ' + f.a.length + '/' + DN_ACH.length + ' hauts faits' + (f.s > 1 ? ' · ' + f.s + ' jours de suite' : '') + '</p>' +
+      '<p class="sugg-p">' + esc(lv.name) + ' · ' + f.a.length + '/' + DN_ACH.length + ' couronnes' + (f.s > 1 ? ' · ' + f.s + ' jours de suite' : '') + '</p>' +
       '<div class="sugg-b"><button data-am="no">' + (known ? 'Fermer' : 'Non merci') + '</button><button class="upd-ok" data-am="ok">' + (known ? 'Mettre à jour' : 'Ajouter à mes amis') + '</button></div></div>';
     document.body.appendChild(el);
     el.addEventListener('click', e => { const b = e.target.closest('[data-am]') || (e.target === el ? { dataset: { am: 'no' } } : null); if (!b) return;
@@ -3800,10 +3815,10 @@
         if ($('#trophees') && !$('#trophees').hidden) dnShow();
         if (!known) setTimeout(() => amBack(f), 350); } });
   }
-  // après l'ajout : proposer d'envoyer ses propres hauts faits en retour
+  // après l'ajout : proposer d'envoyer ses propres couronnes en retour
   function amBack(f) {
     const el = document.createElement('div'); el.className = 'sugg-scrim'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
-    el.innerHTML = '<div class="sugg upd-card"><p class="sugg-t">' + esc(f.n) + ' fait partie de vos amis</p><p class="sugg-p">Envoyez-lui aussi votre lien, pour qu’il ou elle voie vos hauts faits.</p>' +
+    el.innerHTML = '<div class="sugg upd-card"><p class="sugg-t">' + esc(f.n) + ' fait partie de vos amis</p><p class="sugg-p">Envoyez-lui aussi votre lien, pour qu’il ou elle voie vos couronnes.</p>' +
       '<div class="sugg-b"><button data-am="no">Plus tard</button><button class="upd-ok" data-am="ok">Envoyer mon lien</button></div></div>';
     document.body.appendChild(el);
     el.addEventListener('click', e => { const b = e.target.closest('[data-am]') || (e.target === el ? { dataset: { am: 'no' } } : null); if (!b) return;
@@ -3823,13 +3838,13 @@
     const A = Object.values(amAll()).sort((x, y) => y.s - x.s || y.t - x.t), ago = d => { const n = Math.round((Date.now() - new Date(d + 'T12:00:00')) / 864e5); return n <= 0 ? 'aujourd’hui' : n === 1 ? 'hier' : 'il y a ' + n + ' jours'; };
     return '<p class="dn-k dn-sec">Mes amis</p>' +
       (A.length ? '<ul class="am-list">' + A.map(f => { const lv = dnLevel(f.t), got = new Set(f.a);
-        return '<li><details><summary><span class="am-av" aria-hidden="true">' + esc((f.n || '?').charAt(0).toUpperCase()) + '</span><span class="am-tx"><b>' + esc(f.n) + '</b><span>' + esc(lv.name) + ' · ' + f.a.length + '/' + DN_ACH.length + ' hauts faits' + (f.s > 1 ? ' · ' + f.s + ' j. de suite' : '') + '</span><small>Mis à jour ' + ago(f.d) + '</small></span></summary>' +
+        return '<li><details><summary><span class="am-av" aria-hidden="true">' + esc((f.n || '?').charAt(0).toUpperCase()) + '</span><span class="am-tx"><b>' + esc(f.n) + '</b><span>' + esc(lv.name) + ' · ' + f.a.length + '/' + DN_ACH.length + ' couronnes' + (f.s > 1 ? ' · ' + f.s + ' j. de suite' : '') + '</span><small>Mis à jour ' + ago(f.d) + '</small></span></summary>' +
           '<div class="am-ach">' + DN_ACH.map(a => '<span class="' + (got.has(a[0]) ? 'ok' : '') + '" title="' + esc(a[2]) + '">' + a[1] + '</span>').join('') + '</div>' +
-          '<p class="am-got">' + (f.a.length ? DN_ACH.filter(a => got.has(a[0])).map(a => esc(a[2])).join(' · ') : 'Pas encore de haut fait.') + '</p>' +
+          '<p class="am-got">' + (f.a.length ? DN_ACH.filter(a => got.has(a[0])).map(a => esc(a[2])).join(' · ') : 'Pas encore de couronne.') + '</p>' +
           '<button class="am-rm" data-am-rm="' + esc(f.i) + '">Retirer de mes amis</button></details></li>'; }).join('') + '</ul>'
-        : '<p class="am-none">Invitez des amis à prier avec vous : ils verront vos hauts faits, et vous les leurs.</p>') +
-      '<div class="am-btns"><button class="btn primary" data-am-share="1">Envoyer mes hauts faits</button><button class="btn" data-am-add="1">Ajouter un ami</button></div>' +
-      '<p class="of-src">Seuls les amis à qui vous envoyez votre lien voient vos hauts faits (votre prénom, votre niveau, vos séries et vos trophées), tels qu’ils sont au moment de l’envoi : renvoyez le lien de temps en temps pour qu’ils voient vos progrès. Aucun serveur : tout passe par vos messages.</p>';
+        : '<p class="am-none">Invitez des amis à prier avec vous : ils verront vos couronnes, et vous les leurs.</p>') +
+      '<div class="am-btns"><button class="btn primary" data-am-share="1">Envoyer mes couronnes</button><button class="btn" data-am-add="1">Ajouter un ami</button></div>' +
+      '<p class="of-src">Seuls les amis à qui vous envoyez votre lien voient vos résultats (votre prénom, votre niveau, vos séries et vos couronnes), tels qu’ils sont au moment de l’envoi : renvoyez le lien de temps en temps pour qu’ils voient vos progrès. Aucun serveur : tout passe par vos messages.</p>';
   }
   document.addEventListener('click', e => {
     if (e.target.closest('[data-am-share]')) amShare();
@@ -4527,7 +4542,7 @@
     const sec = b.closest('.pc-face') || b.closest('section'), t = sec.querySelector('h3').textContent.trim(), body = sec.querySelector('.prv') || sec.querySelector('.prl');
     const txt = body.innerText.replace(/\n{3,}/g, '\n\n').trim(); imgShare(t, txt, ''); });
   // ------------------------------------------------------------------ versets et passages : surligner, enregistrer, partager (demande de Ludwig, 5 déc. 2026)
-  // Toucher un verset (Bible) ou un paragraphe (autres livres) le choisit et ouvre une fiche au même style que les hauts faits
+  // Toucher un verset (Bible) ou un paragraphe (autres livres) le choisit et ouvre une fiche au même style que les couronnes
   // (pas de barre en bas : Ludwig ne l'aimait pas). Surlignages : missel-surligne {clé: couleur} ; passages : missel-passages.
   // Clés : « b|titre du livre biblique|chapitre|verset » et « l|livre|chapitre|paragraphe ». Tout reste sur le téléphone.
   const VS_C = [['or', 'Doré'], ['rose', 'Rose'], ['vert', 'Vert'], ['bleu', 'Bleu']];
@@ -4593,7 +4608,7 @@
       : '<p class="cf-lead">' + P.length + ' passage' + (P.length > 1 ? 's' : '') + ' enregistré' + (P.length > 1 ? 's' : '') + ' sur ce téléphone.</p>' + P.map((x, i) => '<article class="ps-it"><p class="ps-r">' + esc(x.ref) + '</p><blockquote>' + esc(x.t.length > 340 ? x.t.slice(0, 330).replace(/\s\S*$/, '') + '…' : x.t) + '</blockquote>' +
         '<div class="ps-b"><button data-ps-go="' + i + '">Lire</button><button data-ps-img="' + i + '">Partager</button><button data-ps-del="' + i + '">Retirer</button></div></article>').join(''); }
   function psClose() { const el = $('#passages'); if (!el || el.hidden) return; el.classList.remove('open'); if ($('#settings').hidden && !document.querySelector('.spage.open:not(#passages)')) document.documentElement.classList.remove('noscroll');
-    setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); const lx = $('#lectures'); if (lx && !lx.hidden) lxShow(); }
+    setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); const lx = $('#lxpage'); if (lx && !lx.hidden) lxShow(); }
   document.addEventListener('click', e => { if (e.target.closest('[data-ps-open]')) psOpen(); });
   window.psOpen = psOpen;
 
@@ -4651,7 +4666,7 @@
       const r = await P.load(), o = r && r.json ? JSON.parse(r.json) : null;
       if (o && o.app === 'Missale Fidelium' && o.data && Object.keys(o.data).length) {
         const d = o.date ? new Date(o.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
-        if (confirm('Une sauvegarde de Missale Fidelium' + (d ? ' du ' + d : '') + ' a été trouvée dans votre compte ' + (r.where || 'iCloud / Google') + '. La remettre sur ce téléphone ?')) {
+        if (confirm('Une sauvegarde de Missale Fidelium' + (d ? ' du ' + d : '') + ' a été trouvée dans votre compte ' + (r.where || 'du téléphone') + '. La remettre sur ce téléphone ?')) {
           Object.entries(o.data).forEach(([k, v]) => { if (k.startsWith('missel-') && typeof v === 'string') try { localStorage.setItem(k, v); } catch (e) {} });
           toast('Sauvegarde remise en place.'); setTimeout(() => location.reload(), 1200); return; }
       } } catch (e) {}
@@ -4781,21 +4796,21 @@
 
   // ---- C : la bibliothèque
   function lxOpen() {
-    let el = $('#lectures');
+    let el = $('#lxpage');
     if (!el) {
-      el = document.createElement('section'); el.id = 'lectures'; el.className = 'spage cf lx'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Lectures de l’année'); el.hidden = true;
+      el = document.createElement('section'); el.id = 'lxpage'; el.className = 'spage cf lx'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Lectures de l’année'); el.hidden = true;
       el.innerHTML = '<div class="spage-head"><button class="spage-back" data-lx="close" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2>Lectures de l’année</h2></div>' +
         '<div class="spage-body"><div class="sheet-in cf-in lx-in"></div></div>';
       document.body.appendChild(el);
       el.addEventListener('click', e => { if (e.target.closest('[data-lx="close"]')) lxClose(); });
-      document.addEventListener('keydown', e => { if (!el.hidden && e.key === 'Escape' && !document.querySelector('.spage.open:not(#lectures)')) lxClose(); });
+      document.addEventListener('keydown', e => { if (!el.hidden && e.key === 'Escape' && !document.querySelector('.spage.open:not(#lxpage)')) lxClose(); });
     }
     lxShow();
     el.querySelector('.spage-body').scrollTop = 0;
     el.hidden = false; void el.offsetWidth; el.classList.add('open'); document.documentElement.classList.add('noscroll');
   }
   function lxShow() {
-    const el = $('#lectures'); if (!el) return; const mine = myBooks();
+    const el = $('#lxpage'); if (!el) return; const mine = myBooks();
     const cover = ([id, t, a, n, col]) => { const o = lvGet(id), k = lvToday(id), pct = Math.round(100 * (o.lu || []).length / n), rd = lvReadToday(id), started = (o.lu || []).length || o.d;
       return '<button class="lx-book" style="--bk:' + col + '" data-lv-open="' + id + '">' + (rd ? '<span class="lx-ok" aria-label="lu aujourd’hui">✓</span>' : '') +
         '<span class="lx-t">' + esc(t) + '</span><span class="lx-a">' + esc(a) + '</span>' +
@@ -4809,7 +4824,7 @@
       (mine.length ? '<p class="hm-k lx-k">Mes livres</p><div class="lx-shelf">' + LV.filter(B => mine.includes(B[0])).map(cover).join('') + '</div>' : '') +
       (LV.some(B => !mine.includes(B[0])) ? '<p class="hm-k lx-k">' + (mine.length ? 'À découvrir' : 'Choisissez un livre') + '</p><div class="lx-shelf">' + LV.filter(B => !mine.includes(B[0])).map(cover).join('') + '</div>' : '');
   }
-  function lxClose() { const el = $('#lectures'); if (!el || el.hidden) return; el.classList.remove('open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll');
+  function lxClose() { const el = $('#lxpage'); if (!el || el.hidden) return; el.classList.remove('open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll');
     setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); }
   window.lxOpen = lxOpen;
   document.addEventListener('click', e => { if (e.target.closest('[data-lx-open]')) { e.preventDefault(); lxOpen(); return; }
@@ -5485,9 +5500,14 @@
   // aussi pour la messe en page (demande de Ludwig, 7 déc. 2026) : les barres ne se cachent plus en défilant, seulement avec ce bouton
   function msFull(deck) { const v = store('missel-msplein'); return v ? v === '1' : !!deck && msLand(); }
   function msFullSync(deck, v) { const on = S.sect === 'messe' && v !== 'avenir' && msFull(deck); document.body.classList.toggle('ms-full', on); const b = $('#msFsBtn'); if (b) b.setAttribute('aria-pressed', String(on)); }
+  // sans tout reconstruire : on change la mise en page, la carte en cours reste, avec une petite animation (la carte s'agrandit ou se resserre, les barres apparaissent en fondu)
   function msFullSet(on) { store('missel-msplein', on ? '1' : '0'); const t = document.querySelector('.top'), n = document.querySelector('.tabs'); if (t) t.classList.remove('hide'); if (n) n.classList.remove('hide');
-    if (document.body.classList.contains('ms-deck')) { const bx = document.querySelector('#view .mc-deck'); msDeck.keep = bx && bx._dk ? bx._dk.i : 0; showView(); }
-    else { const y = scrollY; msFullSync(false, S.view); requestAnimationFrame(() => window.scrollTo(0, y)); } }
+    const deck = document.body.classList.contains('ms-deck'), y = scrollY; msFullSync(deck, S.view);
+    if (deck) { msFit(); const bx = document.querySelector('#view .mc-deck'); if (bx && bx._dk) deckLay(bx); window.scrollTo(0, 0); } else requestAnimationFrame(() => window.scrollTo(0, y));
+    if (document.body.classList.contains('eco')) return;
+    const v = deck ? document.querySelector('#view .mc-deck') : $('#view');
+    if (v && v.animate) v.animate(on ? [{ transform: 'scale(.92)', opacity: .5 }, { transform: 'scale(1.015)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }] : [{ transform: 'scale(1.04)', opacity: .5 }, { transform: 'none', opacity: 1 }], { duration: 460, easing: 'cubic-bezier(.3,.7,.2,1)' });
+    if (!on) [t, n].forEach(e => e && e.animate && e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: 'ease-out' })); }
   function msSet(on) { store('missel-mscartes', on ? '1' : '0'); const b = $('#msCdBtn'); if (b) { b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Messe en page' : 'Messe en cartes'); }
     if ($('#optMsCards')) $('#optMsCards').checked = on; if (S.sect === 'messe') { showView(); window.scrollTo(0, 0); } }
   function ofDeck() {} // hauteur des cartes : mise en page en colonne (CSS), plus de calcul (il bouclait en paysage)
@@ -5727,7 +5747,7 @@
     if (!L || (!L.ep && !L.ev)) { box.innerHTML = '<p class="of-none">Les lectures de ce jour n’ont pas pu être chargées. Vérifiez la connexion.</p>'; return; }
     box.innerHTML = '<div id="lc-ep">' + lcPart('Épître', L.ep, lang) + '</div><div id="lc-ev">' + lcPart('Évangile', L.ev, lang) + '</div>' +
       '<div class="lc-done">' + (L.ep ? '<span>' + dnCk('ep', 'Épître lue', d) + 'J’ai lu l’épître</span>' : '') + (L.ev ? '<span>' + dnCk('ev', 'Évangile lu', d) + 'J’ai lu l’évangile</span>' : '') + '</div>' +
-      '<div class="hm-row lc-more"><button class="btn" data-lc="messe">Toute la messe du jour</button><button class="btn" data-dn-open="1">Mes hauts faits</button></div>';
+      '<div class="hm-row lc-more"><button class="btn" data-lc="messe">Toute la messe du jour</button><button class="btn" data-dn-open="1">Mes couronnes</button></div>';
     const body = el.querySelector('.spage-body'), t = focus === 'ev' && L.ep ? box.querySelector('#lc-ev') : null;
     body.scrollTop = 0; if (t) body.scrollTop = t.getBoundingClientRect().top - body.getBoundingClientRect().top - 8;
   }
@@ -5857,6 +5877,7 @@
       { const sb = $('#chScBtn'); if (sb) { sb.disabled = chCd; sb.title = chCd ? 'Partitions : au dos de la carte' : 'Partitions'; } }
       $('#view').innerHTML = h;
       if (chCd) chCard();
+      pcFix(mcOn() && document.querySelectorAll('#view .pcard').length === 1);
       afterView();
       setHeadH();
       pcDeal(S.prDir === 'down' ? 'down' : S.prDir ? 'dk' : true); S.prDir = 0;
@@ -5914,6 +5935,7 @@
       }
       h += '<p class="libnote libhint">Ou tapez un mot dans « Rechercher » en haut.</p>';
     }
+    pcFix(false);
     $('#view').innerHTML = h;
     afterView();
     setHeadH();
@@ -6150,7 +6172,7 @@
     { sect: 'accueil', sel: ['main #view .hm-lc [data-lc-open="ev"]', 'main #view .hm-lc'], g: 'tap', a: 'À vous : touchez « Évangile ».', t: 'Lectures du jour', p: 'Touchez « Épître » ou « Évangile » pour les lire, en français ; « Français et latin » ajoute le texte latin. Les flèches passent au jour d’avant ou d’après. Si les voix des lectures sont téléchargées, « Écouter l’épître et l’évangile » les lit à la suite.' },
     { sect: 'accueil', sel: ['main #view .hm-st'], t: 'La vie du saint', p: 'Les jours de fête d’un saint, l’accueil raconte sa vie, telle que le bréviaire la lit à Matines. « Lire la suite » l’ouvre en entier, en français, en latin ou les deux.' },
     { t: 'Les Rogations', p: 'Le 25 avril et les trois jours avant l’Ascension, l’accueil vous propose les litanies des saints, que l’Église chante ces jours-là pour les récoltes et le travail des hommes.', ic: 'logo' },
-    { sect: 'accueil', sel: ['main #view .dn-ck', 'main #view .hm-lc'], t: 'Prières faites et hauts faits', p: 'Touchez la case ronde à côté d’une prière ou d’une lecture quand c’est fait : la barre dorée avance, et des hauts faits s’obtiennent (« Mes hauts faits »).' },
+    { sect: 'accueil', sel: ['main #view .dn-ck', 'main #view .hm-lc'], t: 'Prières faites et couronnes', p: 'Touchez la case ronde à côté d’une prière ou d’une lecture quand c’est fait : la barre dorée avance, et des couronnes s’obtiennent (« Mes couronnes »).' },
     { t: 'Écouter avec les voix', p: 'Dans Réglages › Voix : choisissez une voix d’homme (voix de basse ou voix chaude), le français, le latin ou les deux, puis ce que vous voulez écouter (prières, chapelet, chemin de croix, épîtres et évangiles par temps de l’année). Une fois téléchargé, un bouton « Écouter » apparaît à côté des textes ; dans le chapelet, la lecture enchaîne les grains toute seule. Ce sont des voix de synthèse.', ic: 'logo' },
     { sect: 'accueil', t: 'Vous êtes prêt', p: 'Bonne prière ! Cette visite reste disponible dans les réglages.', ic: 'ok', last: true },
   ];
@@ -6281,18 +6303,18 @@
       { sect: 'accueil', sel: ['main #view .hm-lc [data-lc-open="ev"]', 'main #view .hm-lc'], g: 'tap', a: 'À vous : touchez « Évangile ».', t: 'Lectures du jour', p: 'Touchez « Épître » ou « Évangile » pour les lire, en français ; « Français et latin » ajoute le texte latin. Les flèches passent au jour d’avant ou d’après.' },
       { t: 'L’Angélus chanté', p: 'Dans la prière de l’Angélus, un bouton « Chanter l’Angélus avec les partitions » : les versets et l’oraison sur une note, et l’Ave Maria grégorien. Au temps pascal, le Regina cæli.', ic: 'logo' },
       { t: 'Le chapelet en plein écran', p: 'Dans le chapelet, faites glisser le texte vers le haut pour qu’il prenne tout l’écran, et vers le bas pour revoir les grains (ou touchez la petite barre). À la fin, le Salve Regina peut se chanter avec sa partition, affichée en grand.', ic: 'logo' },
-      { sel: '#gear', g: 'tap', a: 'À vous : touchez les réglages.', after: 'settings', t: 'Des réglages mieux rangés', p: 'Les réglages sont rangés par rubriques, comme sur l’iPhone : Apparence, Textes et langues, Messe et chants, Prière, Aide, L’application. Touchez une rubrique pour l’ouvrir. En haut de la messe, un bouton affiche ou masque les usages des fidèles.' },
+      { sel: '#gear', g: 'tap', a: 'À vous : touchez les réglages.', after: 'settings', t: 'Des réglages mieux rangés', p: 'Les réglages sont rangés par rubriques : Apparence, Textes et langues, Messe et chants, Prière, Aide, L’application. Touchez une rubrique pour l’ouvrir. En haut de la messe, un bouton affiche ou masque les usages des fidèles.' },
       { t: 'C’est tout !', p: 'Bonne messe avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-05b', steps: [
-      { t: 'Nouveautés', p: 'Cochez vos prières faites, gagnez des hauts faits, et recevez un rappel à chaque moment de prière.', ic: 'logo' },
+      { t: 'Nouveautés', p: 'Cochez vos prières faites, gagnez des couronnes, et recevez un rappel à chaque moment de prière.', ic: 'logo' },
       { sect: 'accueil', sel: ['main #view .hm-plan .dn-ck', 'main #view .hm-plan'], t: 'Cocher ses prières', p: 'À côté de chaque prière du programme du jour, et de l’épître et de l’évangile, une case ronde : touchez-la quand c’est fait. La barre dorée montre où vous en êtes aujourd’hui.' },
-      { sect: 'accueil', sel: ['main #view .hm-plan [data-dn-open]', 'main #view .hm-plan'], t: 'Mes hauts faits', p: 'Des hauts faits à obtenir (7 évangiles, une semaine de prière de suite, 21 Angélus…) et des niveaux, de Catéchumène à Âme d’oraison. Tout reste sur votre téléphone.' },
+      { sect: 'accueil', sel: ['main #view .hm-plan [data-dn-open]', 'main #view .hm-plan'], t: 'Mes couronnes', p: 'Des couronnes à obtenir (7 évangiles, une semaine de prière de suite, 21 Angélus…) et des niveaux, de Catéchumène à Âme d’oraison. Tout reste sur votre téléphone.' },
       { t: 'Des rappels pour tout', p: 'Dans l’application installée, une notification arrive à chaque moment de votre programme : lectures du jour, heures de l’office, chemin de croix le vendredi, et avant vos messes (la veille, le matin et 30 minutes avant). Les heures se règlent dans Réglages › Prière.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-05c', steps: [
-      { t: 'Prier avec ses amis', p: 'Dans « Mes hauts faits », touchez « Envoyer mes hauts faits » : un lien part par message à qui vous voulez. Votre ami l’ouvre et vous ajoute ; il voit votre niveau, vos séries et vos trophées. Renvoyez le lien de temps en temps pour qu’il voie vos progrès. Pour ajouter un ami, ouvrez son lien ou collez-le dans « Ajouter un ami ». Aucun serveur : tout passe par vos messages.', ic: 'logo' },
+      { t: 'Prier avec ses amis', p: 'Dans « Mes couronnes », touchez « Envoyer mes couronnes » : un lien part par message à qui vous voulez. Votre ami l’ouvre et vous ajoute ; il voit votre niveau, vos séries et vos couronnes. Renvoyez le lien de temps en temps pour qu’il voie vos progrès. Pour ajouter un ami, ouvrez son lien ou collez-le dans « Ajouter un ami ». Aucun serveur : tout passe par vos messages.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-05d', steps: [
@@ -6341,7 +6363,7 @@
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-05p', steps: [
-      { sel: '#gear', g: 'tap', a: 'À vous : touchez les réglages.', after: 'settings', t: 'Sauvegarder mes données', p: 'Votre carnet, votre journal, vos intentions et votre avancée restent dans votre téléphone. Dans les réglages, rubrique de l’application : « Sauvegarder mes données » crée un fichier à garder (iCloud, Google Drive, mail…), et « Restaurer une sauvegarde » le recharge sur un nouveau téléphone.' },
+      { sel: '#gear', g: 'tap', a: 'À vous : touchez les réglages.', after: 'settings', t: 'Sauvegarder mes données', p: 'Votre carnet, votre journal, vos intentions et votre avancée restent dans votre téléphone. Dans les réglages, rubrique de l’application : « Sauvegarder mes données » crée un fichier à garder (dans vos fichiers, par mail…), et « Restaurer une sauvegarde » le recharge sur un nouveau téléphone.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-05q', steps: [
@@ -6362,7 +6384,7 @@
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-05u', steps: [
-      { sel: '#gear', g: 'tap', a: 'À vous : touchez les réglages.', after: 'settings', t: 'Sauvegarde automatique', p: 'Dans l’application installée, vos données (carnet, journal, intentions, avancée des lectures, réglages) sont gardées toutes seules dans votre propre compte iCloud ou Google, et reviennent sur un nouveau téléphone. Personne d’autre n’y a accès. La case est dans les réglages, rubrique de l’application.' },
+      { sel: '#gear', g: 'tap', a: 'À vous : touchez les réglages.', after: 'settings', t: 'Sauvegarde automatique', p: 'Dans l’application installée, vos données (carnet, journal, intentions, avancée des lectures, réglages) sont gardées toutes seules dans le compte de votre téléphone, et reviennent sur un nouveau téléphone. Personne d’autre n’y a accès. La case est dans les réglages, rubrique de l’application.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-05v', steps: [
@@ -6411,13 +6433,19 @@
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-07a', steps: [
-      { t: 'Les cartes en largeur', p: 'Tournez le téléphone : les cartes restent. Pour la messe, la carte prend tout l’écran, sans passer sous l’encoche. Le bouton à trois traits, en haut, met la carte en plein écran (sans la barre du haut ni celle du bas) ; en plein écran, le bouton rond à trois traits fait revenir les barres. La première carte de la messe montre le jour : nom de la messe, couleur, classe.', ic: 'logo' },
+      { t: 'Les cartes en largeur', p: 'Tournez le téléphone : les cartes restent. Pour la messe, la carte prend tout l’écran, sans passer sous l’encoche. Le bouton plein écran (quatre petits coins) cache la barre du haut et celle du bas ; en plein écran, le bouton rond fait revenir les barres. La première carte de la messe montre le jour : nom de la messe, couleur, classe.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },    { id: '2026-12-07b', steps: [
-      { sect: 'messe', sel: '#msFsBtn', t: 'Plein écran', p: 'Dans la messe, en cartes ou en page, le bouton à trois traits (tout en haut à droite) cache la barre du haut et celle du bas. Pour les faire revenir, touchez le bouton rond à trois traits. Les barres ne se cachent plus toutes seules quand on fait défiler la messe.' },
+      { sect: 'messe', sel: '#msFsBtn', t: 'Plein écran', p: 'Dans la messe, en cartes ou en page, le bouton plein écran (quatre petits coins, tout en haut à droite) cache la barre du haut et celle du bas. Pour les faire revenir, touchez le bouton rond. Les barres ne se cachent plus toutes seules quand on fait défiler la messe.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },    { id: '2026-12-07c', steps: [
       { t: 'Les chants en cartes', p: 'Dans Chants, chaque chant ouvert est une carte : le texte devant, la partition derrière (touchez la carte pour la retourner). Glissez vers la gauche pour le chant suivant de la même catégorie, vers la droite pour revenir.', ic: 'logo' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },    { id: '2026-12-07d', steps: [
+      { t: 'Mes couronnes', p: 'Les récompenses de vos prières s’appellent maintenant des couronnes : « Mes couronnes » sur la page Aujourd’hui.', ic: 'logo' },
+      { t: 'Des cartes qui restent en place', p: 'Messe, prières et chants : la carte reste fixe et seul son texte défile quand il est long. Toutes les bulles ont maintenant les couleurs des cartes, avec leur bord doré.', ic: 'logo' },
+      { t: 'Avant de jouer une partition', p: 'Avant de jouer une partition à voix haute, l’application demande si vous êtes dans une église, pour que le son ne parte pas d’un coup pendant la messe.', ic: 'logo' },
+      { sect: 'chants', t: 'La traduction des chants', p: 'Dans les chants, le bouton des traductions, en haut, affiche ou cache la traduction ; elle est présentée comme celle de la messe.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
@@ -6656,7 +6684,7 @@
         if (Player.box === pbox) Player.playPoly(pbox, pc, v);
         return;
       }
-      if (t.dataset.act === 'play' && pc) { if (Player.box === pbox) { Player.stop(); return; } Player.playPoly(pbox, pc, S.polyVoice[k] !== undefined ? S.polyVoice[k] : -1); }
+      if (t.dataset.act === 'play' && pc) { if (Player.box === pbox) { Player.stop(); return; } egliseOK(() => Player.playPoly(pbox, pc, S.polyVoice[k] !== undefined ? S.polyVoice[k] : -1)); }
       return;
     }
     const box = t.closest('.chant');
@@ -6671,7 +6699,7 @@
     }
     if (box && t.dataset.act === 'play') {
       if (Player.box === box) { Player.stop(); return; }
-      Player.play(box);
+      egliseOK(() => Player.play(box));
     }
   });
   $('#prev').onclick = () => { const d = new Date(S.date); d.setDate(d.getDate() - 1); go(d); };

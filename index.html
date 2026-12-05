@@ -123,7 +123,7 @@ button:active:not(:disabled) { transform: scale(.94); transition-duration: .08s;
 /* réglages : la carte s'agrandit en douceur, l'icône tourne */
 /* réglages : une page à part qui glisse depuis la droite (comme iOS) */
 .spage[hidden] { display: none; }
-#catechese, #lectures { z-index: 59; }
+#catechese, #lectures, #lxpage { z-index: 59; }   /* « Lectures du jour » (#lectures) et « Lectures de l'année » (#lxpage) : deux pages distinctes */
 #bible { z-index: 61; }
 .spage { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background: var(--paper); transform: translateX(100%); transition: transform .45s var(--spring); will-change: transform; }
 .spage.open { transform: none; }
@@ -266,7 +266,7 @@ body:not(.classic) .home .hm-row :is(a, button) { background: var(--glass); bord
 .mcact button.del { color: var(--rubric); }
 .chantlib .chla p, .chantlib .chfr p { margin: 0 0 8px; }
 .chantlib .chla { margin-top: 12px; }
-.chantlib .chfr { display: none; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); color: var(--ink-soft); font-size: .92em; }
+.chantlib .chfr { display: none; margin-top: 12px; padding: 2px 0 2px 12px; border-left: 3px solid var(--line); color: var(--ink-soft); font-size: .9em; line-height: 1.45; }   /* même présentation que la traduction de la messe (demande de Ludwig) */
 body.ch-tr .chantlib .chfr { display: block; }
 .chfr-t { font-family: var(--caps); font-size: 13px; letter-spacing: .05em; margin-bottom: 4px; }
 body[data-sect="chants"] .dd, body[data-sect="prieres"] .dd { display: none !important; }
@@ -1052,6 +1052,17 @@ body:not(.classic) .upd-ok {
 @media (prefers-reduced-transparency: reduce) { body:not(.classic) .upd-card { background: var(--sheet); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 /* le contenu des partitions garde un fond net pour la lisibilité */
 body:not(.classic) .poly-img { box-shadow: 0 1px 0 var(--glass-hi); }
+/* toutes les bulles au coloris des cartes (demande de Ludwig, 7 déc. 2026) : fond de la carte avec le vitrail très estompé, bord doré, cadre intérieur doré.
+   Dans tous les thèmes. Les grandes bulles ont le vitrail ; les petites (rangées, catégories, boutons) le fond et le bord doré. */
+body:not(.no-skin) :is(.part:not(.pcard):not(.ordo):not(.mc-sec), .day) {
+  background: linear-gradient(color-mix(in srgb, var(--sheet) 93%, transparent), color-mix(in srgb, var(--sheet) 93%, transparent)), url("icons/vitrail.svg") center 30% / cover no-repeat, var(--sheet);
+  border: 1px solid color-mix(in srgb, #b08a3e 45%, var(--line)); border-radius: 22px;
+  box-shadow: 0 8px 24px rgba(40,20,60,.12), inset 0 0 0 5px color-mix(in srgb, var(--sheet) 70%, transparent), inset 0 0 0 6px color-mix(in srgb, #b08a3e 30%, transparent); }
+body:not(.no-skin) :is(.librow, .libcat, .soon, .prtoggle, .upc button, .cal-sel, .guidebtn, .libnow button, .libfeat button, .lx-ps, .lx-today) {
+  background: var(--sheet); border: 1px solid color-mix(in srgb, #b08a3e 45%, var(--line));
+  box-shadow: 0 4px 14px rgba(40,20,60,.1), inset 0 0 0 3px color-mix(in srgb, var(--sheet) 70%, transparent), inset 0 0 0 4px color-mix(in srgb, #b08a3e 25%, transparent); }
+body:not(.no-skin) :is(.cal-sel, .today-card, .hm-mass[data-home-cal], .upc.cal-list button) { border-left: 4px solid var(--c); }
+body:not(.no-skin) .part.pcard { background: none; border: 0; box-shadow: none; }
 @media (prefers-reduced-transparency: reduce) {
   body:not(.classic) :is(.top, .tabs, .player, .ddlist, .mcdlg, dialog.guide) { background: var(--sheet); -webkit-backdrop-filter: none; backdrop-filter: none; }
   body:not(.classic) :is(.part, .day, .librow, .libcat) { background: var(--sheet); }
@@ -1366,12 +1377,16 @@ body.nocards #office .spage-body { overflow-y: auto !important; display: block; 
 body.nocards #view .pcard .pc-face { min-height: 0; } body.nocards #view .pcard::before, body.nocards #view .pcard::after { display: none; }
 /* messe en cartes (dans la page Messe) : cartes de taille fixe, sans défilement ; ce qui ne tient pas passe sur la carte suivante */
 /* en cartes, la page ne bouge pas : ni défilement ni rebond, la carte et le fond restent fixes (demande de Ludwig, 6 déc. 2026) */
-html.ms-lock, html.ms-lock body { overflow: hidden; overscroll-behavior: none; }
-body.ms-deck[data-sect="messe"] .mc-deck .dk-card:not(.mc-scroll) { touch-action: none; }
+html.ms-lock, html.ms-lock body, html.pc-lock, html.pc-lock body { overflow: hidden; overscroll-behavior: none; }
+/* prières et chants ouverts en carte (demande de Ludwig, 7 déc. 2026) : même règle que la messe, la carte reste fixe et seul son texte défile */
+body.pc-fix #view .pcard .pc-in { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
+body.pc-fix #view .pcard .pc-face { height: var(--pc-h, 70vh); min-height: 0 !important; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; }
+/* toutes les cartes de la messe : le texte défile dans la carte (la carte et le fond restent fixes) ; glisser de côté = carte suivante */
+body.ms-deck[data-sect="messe"] .mc-deck .dk-card .pc-face { touch-action: pan-y; }
 .mc-deck.mc-meas { position: absolute; left: 0; right: 0; top: 0; visibility: hidden; pointer-events: none; z-index: -1; }
 .mc-deck { margin: 4px 0 0; } .mc-deck .dk-stack { margin-top: 0; } .mc-deck .dk-foot { display: none; }
 .mc-deck .dk-stack > .dk-card.mc-scroll .pc-fr { overflow-y: auto !important; touch-action: pan-y; }
-.mc-deck .dk-stack > .dk-card .pc-face { overflow: hidden; padding: 16px 16px 10px; min-height: 0 !important; height: 100%; }
+.mc-deck .dk-stack > .dk-card .pc-face { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 16px 16px 10px; min-height: 0 !important; height: 100%; }
 #view .mc-deck .pcard::before, #view .mc-deck .pcard::after { display: none; } #view .mc-deck .dk-stack > .dk-card { position: absolute; inset: 0; margin: 0; }
 .mc-day { margin: 0 0 6px; text-align: center; font-family: var(--caps); font-size: 14px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mc-card details > summary { pointer-events: none; list-style: none; } .mc-card details > summary::-webkit-details-marker { display: none; }
@@ -1392,7 +1407,8 @@ body.ms-full.ms-deck[data-sect="messe"] #view { animation: none !important; tran
 /* la carte reste dans la page (position fixe = carte coupée par Safari sur iPhone, bug vu par Ludwig) : c'est la page qui prend tout l'écran */
 /* :root a déjà les marges de sécurité du haut et du bas (build_standalone.py) : on ne les rajoute pas */
 body.ms-full.ms-deck[data-sect="messe"] main { padding: 8px max(10px, env(safe-area-inset-right, 0px)) 0 max(10px, env(safe-area-inset-left, 0px)) !important; max-width: none; }
-body.ms-full.ms-deck[data-sect="messe"] #view { margin: 0; gap: 0; }
+body.ms-full.ms-deck[data-sect="messe"] main.gut { max-width: none !important; width: auto !important; display: block !important; } body.ms-full.ms-deck[data-sect="messe"] main.gut > .tocside { display: none !important; }   /* écrans larges (Flip couché) : pas de colonne du sommaire, la carte prend toute la largeur */
+body.ms-full.ms-deck[data-sect="messe"] #view { margin: 0; gap: 0; width: 100%; max-width: none; }
 body.ms-full.ms-deck[data-sect="messe"] #view .mc-deck:not(.mc-meas) { margin: 0; animation: fadeIn .35s ease both;
   height: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 16px) !important;
   height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 16px) !important; }
@@ -1405,7 +1421,12 @@ body.ms-full[data-sect="messe"] #msBarBtn { display: grid; place-items: center; 
   top: calc(env(safe-area-inset-top, 0px) + 16px); right: calc(max(10px, env(safe-area-inset-right, 0px)) + 8px);
   background: color-mix(in srgb, var(--sheet) 86%, transparent); border: 1px solid var(--line); color: var(--ink); box-shadow: 0 4px 14px rgba(0,0,0,.14);
   -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); animation: bubbleGrow .4s var(--spring) both; }
-#msBarBtn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+#msBarBtn svg, #msFsBtn svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } #msBarBtn svg { width: 20px; height: 20px; }
+/* téléphone couché : la barre est en bas ; le bouton pour la faire revenir est au même endroit que le bouton plein écran de la barre (en bas à droite) */
+@media (orientation: landscape) and (max-height: 500px) {
+  body.ms-full[data-sect="messe"] #msBarBtn { top: auto; bottom: calc(max(8px, env(safe-area-inset-bottom, 0px)) + 10px); right: calc(env(safe-area-inset-right, 0px) + 24px); }
+  body.ms-full.ms-deck[data-sect="messe"] #view .mc-deck .pc-fr > .ph, body.ms-full.ms-deck[data-sect="messe"] #view .mc-deck .pc-la > .ph { padding: 0; }
+}
 body.eco.ms-deck .mc-deck, body.eco #msBarBtn { animation: none !important; }
 /* première carte de la messe : la bulle du jour */
 .mc-day .pc-fr { padding-top: 22px !important; } .mc-day .day-band { position: absolute; top: 0; left: 0; right: 0; height: 10px; margin: 0; z-index: 1; background: var(--lit); box-shadow: inset 0 -1px 0 var(--line); }
@@ -1416,7 +1437,7 @@ body.eco.ms-deck .mc-deck, body.eco #msBarBtn { animation: none !important; }
 .dk-stack > .dk-card { position: absolute; inset: 0; margin: 0; transition: transform .55s cubic-bezier(.3,.7,.2,1), opacity .45s; }
 .dk-stack > .dk-card.dk-cur { will-change: transform; }
 .dk-stack > .dk-card:not(.dk-cur) { pointer-events: none; }
-.dk-stack > .dk-card .pc-in { height: 100%; grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }   /* la face prend toute la hauteur de la carte, pas seulement celle de son texte */ .dk-stack > .dk-card .pc-face { height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; box-shadow: 0 10px 28px rgba(60,40,20,.16); }
+.dk-stack > .dk-card .pc-in { height: 100%; grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }   /* la face prend toute la hauteur de la carte, pas seulement celle de son texte */ .dk-stack > .dk-card .pc-face { height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; box-shadow: 0 10px 28px rgba(60,40,20,.16), inset 0 0 0 6px color-mix(in srgb, var(--sheet) 70%, transparent), inset 0 0 0 7px color-mix(in srgb, #b08a3e 45%, transparent); border-color: color-mix(in srgb, #b08a3e 55%, var(--line)); }   /* contours dorés (cadre intérieur) comme les cartes de prière */
 .dk-stack > .dk-card .pc-face .of-col { flex: 1; } .dk-stack > .dk-card .pc-hint { margin-top: 12px; }
 .dk-foot { flex: none; display: flex; align-items: center; justify-content: center; gap: 18px; padding: 14px 0 max(10px, env(safe-area-inset-bottom, 0px)); }
 @media (max-height: 520px) { .dk-foot { padding: 6px 0 max(4px, env(safe-area-inset-bottom, 0px)); } .dk-arr { width: 40px; height: 40px; } .of-sum { min-height: 42px; padding: 3px 14px; } .of-sum b { font-size: 16px; } #office .of-card .pc-face { padding: 14px 16px 10px; } #office .spage-head { padding-top: max(4px, env(safe-area-inset-top, 0px)); padding-bottom: 4px; } #office .of-card .pc-rule { margin-bottom: 8px; } }
@@ -1781,7 +1802,7 @@ body.eco .hm-plan .hm-obl li.qz-now { animation: none; }
 /* traduction sous les chants de la messe : cachée si l'utilisateur le choisit dans les réglages */
 body.no-mtr[data-sect="messe"] main #view .trans { display: none; }
 
-/* ---------- prières faites et hauts faits ---------- */
+/* ---------- prières faites et couronnes ---------- */
 .dn-l li { grid-template-columns: 1fr auto; align-items: center; column-gap: 8px; }
 .dn-l li > .qz-go { min-width: 0; }
 .dn-ck { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border: 0; background: transparent; color: transparent; cursor: pointer; padding: 0; margin-right: -6px; -webkit-tap-highlight-color: transparent; }
@@ -2195,7 +2216,7 @@ body.eco .lmap-wrap.full { animation: none; }
       <button class="ib flat" id="calBtn" aria-label="Calendrier" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M12 14h2M16 14h0M8 17h2M12 17h2"/></svg></button>
       <button class="ib flat" id="catBtn" data-cq-open="1" aria-label="Catéchèse" title="Catéchèse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M12 6.5v7M9.5 9h5"/></svg></button>
       <button class="ib flat" id="gear" aria-label="Réglages" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
-      <button class="ib flat tog" id="msFsBtn" aria-label="Carte en plein écran" title="Carte en plein écran" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <button class="ib flat tog" id="msFsBtn" aria-label="Plein écran" title="Plein écran" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     </div>
   </div>
   <div class="vrow">
@@ -2315,7 +2336,7 @@ body.eco .lmap-wrap.full { animation: none; }
       </div></details>
       <details class="sgrp" data-sgrp="app"><summary><i class="sgrp-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></i><span class="sgrp-t">L’application<small>Partager, avis, signaler un problème, mentions légales</small></span><svg class="sgrp-chev" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2l8 8-8 8"/></svg></summary>
       <div class="sgrp-in">
-      <label class="ck"><input type="checkbox" id="optCloud" checked><span>Sauvegarde automatique (iCloud / Google)<small>Votre carnet, votre journal, vos intentions et votre avancée sont gardés dans votre propre compte iCloud ou Google, et reviennent tout seuls sur un nouveau téléphone. Personne d’autre n’y a accès. Dans l’application installée seulement.</small></span></label>
+      <label class="ck"><input type="checkbox" id="optCloud" checked><span>Sauvegarde automatique<small>Votre carnet, votre journal, vos intentions et votre avancée sont gardés dans le compte de votre téléphone, et reviennent tout seuls sur un nouveau téléphone. Personne d’autre n’y a accès. Dans l’application installée seulement.</small></span></label>
       <button class="guidebtn" data-bk="save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 10.5 12 15l4.5-4.5M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/></svg><span>Sauvegarder mes données<small>Carnet, journal, intentions, avancée dans la Bible, réglages : dans un fichier à garder (pour changer de téléphone)</small></span></button>
       <button class="guidebtn" data-bk="load"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9M7.5 13.5 12 9l4.5 4.5M5 7V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2"/></svg><span>Restaurer une sauvegarde<small>Recharger un fichier de sauvegarde sur ce téléphone</small></span></button>
       <button class="guidebtn" data-app-share="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>Partager l’application<small>Faites connaître Missale Fidelium à vos amis et à votre paroisse.</small></span></button>
@@ -2569,9 +2590,9 @@ body.eco .lmap-wrap.full { animation: none; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=4d9340edef"></script>
-<script src="./calendar.js?v=4d9340edef"></script>
-<script src="./app.js?v=4d9340edef"></script>
+<script src="./exsurge.min.js?v=57cf722338"></script>
+<script src="./calendar.js?v=57cf722338"></script>
+<script src="./app.js?v=57cf722338"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
