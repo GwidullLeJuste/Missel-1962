@@ -293,6 +293,25 @@ body.lib-list[data-sect="chants"] .libgrp, body.lib-list[data-sect="prieres"] .l
 :is(.prayer, .cantique, .chantlib) :is(.rub, .sub) { color: var(--ink); }
 .prayer .prl { display: none; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); color: var(--ink-soft); font-size: .92em; }
 body.pr-la .prayer .prl { display: block; }
+/* latin : la police EB Garamond change les « u » en « v » (forme locale latine) : on garde l’orthographe du missel */
+[lang="la"] { font-feature-settings: "locl" 0; }
+/* cartes de prière : recto français, verso latin, la carte se retourne quand on la touche (demande de Ludwig) */
+.pcard { perspective: 1600px; padding: 0; border: 0; background: none; margin: 0 0 22px; }
+.pcard .pc-in { display: grid; transition: transform .7s cubic-bezier(.3,.7,.2,1); transform-style: preserve-3d; }
+.pcard.flip .pc-in { transform: rotateY(180deg); }
+.pc-face { grid-area: 1 / 1; -webkit-backface-visibility: hidden; backface-visibility: hidden; position: relative; padding: 26px 22px 18px; border-radius: 22px; border: 1px solid color-mix(in srgb, #b08a3e 45%, var(--line));
+  background: linear-gradient(color-mix(in srgb, var(--sheet) 93%, transparent), color-mix(in srgb, var(--sheet) 93%, transparent)), url("icons/vitrail.svg") center 30% / cover no-repeat, var(--sheet);
+  box-shadow: 0 10px 30px rgba(40,20,60,.16), inset 0 0 0 6px color-mix(in srgb, var(--sheet) 70%, transparent), inset 0 0 0 7px color-mix(in srgb, #b08a3e 35%, transparent); }
+.pc-two .pc-face { cursor: pointer; }
+.pc-la { transform: rotateY(180deg); }
+.pc-face .ph { justify-content: center; text-align: center; margin-bottom: 6px; }
+.pc-face .ph h3 { flex: 1 1 100%; color: var(--acc); }
+.pc-rule { display: block; width: 90px; height: 2px; margin: 4px auto 16px; background: #b08a3e; border-radius: 2px; }
+.pcard .prl { display: block; margin: 0; padding: 0; border: 0; color: var(--ink); font-size: inherit; }
+.pc-short .prv, .pc-short .prl { text-align: center; }
+.pc-hint { margin: 14px 0 0; text-align: center; font-family: var(--caps); font-size: 13px; letter-spacing: .04em; color: var(--ink-soft); }
+.pc-flip { display: inline-block; color: #b08a3e; font-size: 16px; }
+@media (prefers-reduced-motion: reduce) { .pcard .pc-in { transition: none; } }
 .prl-t { font-family: var(--caps); font-size: 13px; letter-spacing: .05em; margin-bottom: 4px; }
 .prtoggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; margin: 4px 0 0; border: 1px solid var(--line); border-radius: 18px; background: var(--sheet); cursor: pointer; font-size: 17px; }
 .prtoggle small { display: block; color: var(--ink-soft); font-size: 14px; }

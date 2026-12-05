@@ -2643,7 +2643,7 @@
     document.addEventListener('touchstart', e => {
       if (e.touches.length !== 1) { sw = null; return; }
       if (window.tourAllowsSwipe && !window.tourAllowsSwipe()) { sw = null; return; }
-      if (document.body.classList.contains('wv-open') || e.target.closest('input, select, textarea, .poly-v, .ddlist, .player, dialog, .spage, .top, .tabs, .tocside, .webview, .lmap, .rosary')) { sw = null; return; }
+      if (document.body.classList.contains('wv-open') || e.target.closest('input, select, textarea, .poly-v, .ddlist, .player, dialog, .spage, .top, .tabs, .tocside, .webview, .lmap, .rosary, .pcard.pc-two')) { sw = null; return; }
       const t = e.touches[0];
       sw = { x: X(t), y: Y(t), t: performance.now(), dx: 0, mode: null };
     }, { passive: true });
@@ -2806,16 +2806,62 @@
     if (it.vc) return '<button class="btn primary ro-go" data-vc-open="1">Prier le chemin de croix (stations à l’écran)</button>' + vcHTML(it);
     if (it.k === 'chapelet' || /^myst-/.test(it.k)) { const set = { 'myst-joyeux': 'joyeux', 'myst-douloureux': 'douloureux', 'myst-glorieux': 'glorieux' }[it.k] || '1';
       return '<button class="btn primary ro-go" data-ro-open="' + set + '">Prier le chapelet pas à pas</button>' + prayerHTML(Object.assign({}, it, { k: '_' + it.k })); }
-    if (it.lit && it.lit.fr && it.lit.fr.length && S.vl === 'fr') {
-      return '<section class="part prayer lit" data-toc="' + esc(pick(it.t)) + '"><div class="ph"><h3>' + esc(pick(it.t)) + '</h3>' + IMG_BTN + '</div>' +
-        '<div class="prv" lang="fr">' + litHTML(it.lit.fr) + '</div>' +
-        (it.lit.la && it.lit.la.length ? '<div class="prl">' + (it.lt ? '<div class="prl-t">' + esc(it.lt) + '</div>' : '') + litHTML(it.lit.la) + '</div>' : '') + '</section>';
-    }
+    // chaque prière est une carte de prière (demande de Ludwig, 5 déc. 2026) : recto en français, verso en latin ;
+    // toucher la carte la retourne (animation 3D), comme une image pieuse
+    const lit = it.lit && it.lit.fr && it.lit.fr.length && S.vl === 'fr';
     const vid = { pater: 'p_pater', ave: 'p_ave', credo: 'p_credo', gloria: 'p_gloria', signe: 'p_signe', angelus: 'ang', reginacaeli: 'reg' }[it.k];
-    return (it.k === 'angelus' ? angSungHTML() : '') + '<section class="part prayer" data-toc="' + esc(pick(it.t)) + '"><div class="ph"><h3>' + esc(pick(it.t)) + '</h3>' + (vid ? voixBtn(vid) : '') + IMG_BTN + '</div>' +
-      '<div class="prv" lang="' + vlAttr() + '">' + fmt(pick(it.tr), { lang: 'fr' }) + '</div>' +
-      (it.la ? '<div class="prl">' + (it.lt ? '<div class="prl-t">' + esc(it.lt) + '</div>' : '') + fmt(it.la, { lang: 'la' }) + '</div>' : '') + '</section>';
+    const t = pick(it.t), fr = lit ? litHTML(it.lit.fr) : fmt(pick(it.tr), { lang: 'fr' });
+    const la = lit ? (it.lit.la && it.lit.la.length ? litHTML(it.lit.la) : '') : (it.la ? fmt(it.la, { lang: 'la' }) : '');
+    const short = !lit && String(pick(it.tr) || '').length < 700;
+    const face = (cls, title, body, lg, hint) => '<div class="pc-face ' + cls + '"><div class="ph"><h3>' + esc(title) + '</h3>' + (cls === 'pc-fr' ? (vid ? voixBtn(vid) : '') + IMG_BTN : IMG_BTN) + '</div><span class="pc-rule" aria-hidden="true"></span>' +
+      '<div class="' + (cls === 'pc-fr' ? 'prv' : 'prl') + '" lang="' + lg + '">' + body + '</div>' + (hint ? '<p class="pc-hint">' + hint + '</p>' : '') + '</div>';
+    return (it.k === 'angelus' ? angSungHTML() : '') + '<section class="part prayer pcard' + (lit ? ' lit' : '') + (short ? ' pc-short' : '') + (la ? ' pc-two' : '') + '" data-toc="' + esc(t) + '"><div class="pc-in">' +
+      face('pc-fr', t, fr, lit ? 'fr' : vlAttr(), la ? '<span class="pc-flip">↻</span> Touchez ou glissez pour le latin' : '') +
+      (la ? face('pc-la', it.lt || t, la, 'la', '<span class="pc-flip">↻</span> Touchez ou glissez pour le français') : '') + '</div></section>';
   }
+  // retourner la carte (sauf en touchant un bouton, un lien, ou en sélectionnant du texte)
+  document.addEventListener('click', e => { const c = e.target.closest('.pcard.pc-two'); if (!c || e.target.closest('button, a, input, select, label, audio')) return;
+    const sel = window.getSelection && String(window.getSelection()); if (sel && sel.length > 2) return;
+    c.classList.toggle('flip'); const f = c.classList.contains('flip');
+    c.querySelector('.pc-fr').setAttribute('aria-hidden', f); c.querySelector('.pc-la').setAttribute('aria-hidden', !f); });
+  // retourner la carte en la faisant glisser du doigt : elle suit le doigt, puis finit de tourner (ou revient)
+  (() => {
+    let g = null;
+    const aria = c => { const f = c.classList.contains('flip'); c.querySelector('.pc-fr').setAttribute('aria-hidden', f); c.querySelector('.pc-la').setAttribute('aria-hidden', !f); };
+    document.addEventListener('touchstart', e => {
+      const c = e.touches.length === 1 && e.target.closest('.pcard.pc-two');
+      if (!c || e.target.closest('button, a, input, select, label, audio')) { g = null; return; }
+      const t = e.touches[0];
+      g = { c, in: c.querySelector('.pc-in'), x: t.clientX, y: t.clientY, t: performance.now(), base: c.classList.contains('flip') ? 180 : 0, dx: 0, mode: null };
+    }, { passive: true });
+    document.addEventListener('touchmove', e => {
+      if (!g || e.touches.length !== 1) return;
+      const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
+      if (!g.mode) {
+        if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) { g.mode = 'h'; g.x = t.clientX; g.in.style.transition = 'none'; }
+        else if (Math.abs(dy) > 10) { g = null; return; } else return;
+      }
+      if (e.cancelable) e.preventDefault();
+      g.dx = t.clientX - g.x;
+      const a = Math.max(-180, Math.min(180, g.dx / Math.min(g.c.offsetWidth, 420) * 200));
+      g.in.style.transform = 'rotateY(' + (g.base + a) + 'deg)';
+    }, { passive: false });
+    const end = e => {
+      if (!g) return;
+      const k = g; g = null;
+      if (k.mode !== 'h') return;
+      const v = Math.abs(k.dx) / Math.max(1, performance.now() - k.t), go = e.type !== 'touchcancel' && (Math.abs(k.dx) > 70 || (v > 0.3 && Math.abs(k.dx) > 25));
+      const fast = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      k.in.style.transition = fast ? 'transform .45s cubic-bezier(.3,.7,.2,1)' : 'none';
+      k.in.style.transform = 'rotateY(' + (k.base + (go ? (k.dx < 0 ? -180 : 180) : 0)) + 'deg)';
+      setTimeout(() => {
+        k.in.style.transition = 'none'; if (go) k.c.classList.toggle('flip'); k.in.style.transform = '';
+        void k.in.offsetWidth; k.in.style.transition = ''; aria(k.c);
+      }, fast ? 470 : 0);
+    };
+    document.addEventListener('touchend', end);
+    document.addEventListener('touchcancel', end);
+  })();
   const showPrieres = () => showLib('prieres');
   // ------------------------------------------------------------------ écran « Aujourd'hui » (accueil)
   function nextMine() {
@@ -4349,7 +4395,7 @@
   window.imgMake = imgMake;
   // prière : le texte affiché (français, ou latin selon la langue choisie)
   document.addEventListener('click', e => { const b = e.target.closest('[data-img-share="prayer"]'); if (!b) return; e.preventDefault();
-    const sec = b.closest('section'), t = sec.querySelector('h3').textContent.trim(), body = sec.querySelector('.prv') || sec.querySelector('.prl');
+    const sec = b.closest('.pc-face') || b.closest('section'), t = sec.querySelector('h3').textContent.trim(), body = sec.querySelector('.prv') || sec.querySelector('.prl');
     const txt = body.innerText.replace(/\n{3,}/g, '\n\n').trim(); imgShare(t, txt, ''); });
   // Bible : toucher des versets les sélectionne, puis « Partager en image »
   document.addEventListener('click', e => { const v = e.target.closest('#bible .bi-v'); if (!v) return;
@@ -5652,6 +5698,10 @@
     ] },
     { id: '2026-12-05q', steps: [
       { t: 'Partager en image', p: 'Une prière ou un verset à offrir : dans une prière, touchez la petite icône d’image à côté du titre ; dans « La Bible en un an », touchez un ou plusieurs versets, puis « Partager en image ». Une jolie carte avec le vitrail part par message, WhatsApp ou mail.', ic: 'logo' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-05r', steps: [
+      { t: 'Cartes de prière', p: 'Chaque prière s’affiche maintenant comme une carte de prière : le français au recto, le latin au verso. Touchez la carte, ou faites-la glisser du doigt, pour la retourner.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
