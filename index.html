@@ -350,6 +350,10 @@ dialog.guide::backdrop { background: rgba(0,0,0,.55); }
 .g-note { font-size: 15px; color: var(--ink-soft); }
 /* choix des chants de l'ordinaire */
 .kychip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin: 2px 0 10px; padding: 8px 12px; border-radius: 12px; border: 1px dashed color-mix(in srgb, var(--acc) 45%, var(--line)); font-size: 15px; }
+.kychip-top { margin: 4px 0 14px; }
+.kychip-bs { display: contents; }
+.ges-tg { font-size: 14px; }
+.ges-tg[aria-pressed="false"] { opacity: .8; }
 .kychip-t { color: var(--ink-soft); min-width: 0; }
 .kychip-t b { color: var(--ink); font-weight: 600; }
 .kychip i { font-style: normal; font-family: var(--caps); font-size: 12px; letter-spacing: .04em; border-radius: 999px; padding: 2px 8px; margin-left: 4px; white-space: nowrap; }
@@ -2008,9 +2012,9 @@ body.eco .lmap-wrap.full { animation: none; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=586b7d1e87"></script>
-<script src="./calendar.js?v=586b7d1e87"></script>
-<script src="./app.js?v=586b7d1e87"></script>
+<script src="./exsurge.min.js?v=bfb84d1096"></script>
+<script src="./calendar.js?v=bfb84d1096"></script>
+<script src="./app.js?v=bfb84d1096"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

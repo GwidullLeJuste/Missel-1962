@@ -256,7 +256,7 @@
   }
   const ROM = n => ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII'][n] || String(n);
   const kyMassLabel = i => { const M = S.chants.ordinary[i]; return 'Messe ' + ROM(i + 1) + (M && M.name ? ' · ' + M.name : ''); };
-  // petite ligne au-dessus du Kyrie : chants choisis, « conseillée » ou « votre choix », bouton Changer
+  // petite ligne tout en haut de la messe : chants choisis, « conseillée » ou « votre choix », bouton Changer
   function kyChip(ky) {
     if (!ky || !ky.kyrie || ky.requiem || S.mode === 'texte') return '';
     const lbl = ky.num != null ? kyMassLabel(ky.num) : ky.recNum >= 0 && ky.recNum < 18 ? kyMassLabel(ky.recNum) : 'Messe du jour';
@@ -1042,7 +1042,7 @@
           if (oc.part === 'credo') id = ctx.kyriale && ctx.kyriale.credo ? ctx.kyriale.credo[0] : +(store('missel-credo') || 749);
           else if (ctx.kyriale && ctx.kyriale[oc.part]) id = ctx.kyriale[oc.part][0];
           if (oc.part === 'gloria' && !ctx.gloria) id = null;
-          if (id) part += (oc.part === 'kyrie' ? kyChip(ctx.kyriale) : '') + chantBlock(id, oc.label, false);
+          if (id) part += chantBlock(id, oc.label, false);
         }
       }
       if (part) {
@@ -1855,7 +1855,7 @@
     }
     h += properHTML(ctx, 'introitus');
     const kyName = ky.name ? ' · ' + ky.name : '';
-    h += ordSection('Kyrie', 'Kyrie eléison' + kyName, ky.kyrie && ky.kyrie[0], ordText('kyrie'), kyChip(ky));
+    h += ordSection('Kyrie', 'Kyrie eléison' + kyName, ky.kyrie && ky.kyrie[0], ordText('kyrie'));
     if (ctx.gloria && ky.gloria) h += ordSection('Gloria', 'Glória in excélsis', ky.gloria[0], ordText('gloria'), geste('gloria'));
     ['collect', 'lectio', 'graduale', 'evangelium'].forEach(k => { h += properHTML(ctx, k); });
     if (ctx.credo) h += ordSection('Credo', 'Credo in unum Deum', ky.credo ? ky.credo[0] : +(store('missel-credo') || 749), ordText('credo'), geste('credo'));
@@ -1936,6 +1936,11 @@
       if (sec(ctx.m, 'Prelude')) body += '<section class="part" data-toc="' + T('before') + '"><div class="ph"><h3>' + T('before') + '</h3></div><details class="more"><summary>Afficher la cérémonie</summary>' + pair(sec(ctx.m, 'Prelude').la, sec(ctx.m, 'Prelude').fr) + '</details></section>';
       body += ordoHTML(ctx, day);
     } else body = propreHTML(ctx, day);
+    // chants de l'ordinaire choisis : tout en haut de la messe (demande de Ludwig, 5 déc. 2026), Propre et messe entière
+    // à côté : afficher ou masquer les usages des fidèles (positions et gestes), le même réglage que dans les réglages
+    if (v !== 'avenir' && !ctx.special) { const tg = '<button type="button" class="btn ges-tg" data-ges-tg="1" aria-pressed="' + gestesOn() + '" title="Positions et gestes des fidèles">Usages des fidèles : ' + (gestesOn() ? 'affichés' : 'masqués') + '</button>';
+      const ch = kyChip(ctx.kyriale);
+      body = (ch ? ch.replace('class="kychip"', 'class="kychip kychip-top"').replace(/<\/div>$/, '') + '<span class="kychip-bs">' + tg + '</span></div>' : '<div class="kychip kychip-top">' + tg + '</div>') + body; }
     Player.stop();
     $('#view').innerHTML = body;
     afterView();
@@ -4171,7 +4176,7 @@
     { sect: 'messe', sel: '.vseg', g: 'tap', a: 'À vous : touchez « Propre » ou « Messe entière ».', t: 'Propre ou messe entière', p: 'Le Propre : seulement les textes du jour. La messe entière : toute la messe, du début à la fin.' },
     { sect: 'messe', sel: '#chScBtn', g: 'tap', a: 'À vous : touchez la bulle des partitions.', t: 'Partitions ou texte seul', p: 'La bulle des partitions, en haut : en couleur, les partitions grégoriennes sont affichées ; transparente, il ne reste que le texte, plus facile à lire.' },
     { sect: 'messe', sel: ['#ddBtn', '.tocside'], g: 'tap', a: 'À vous : touchez ce menu.', after: 'dd', t: 'Aller à une partie', p: 'Ce menu mène directement à l’Introït, au Kyrie, à l’Évangile… La recherche trouve un mot dans la messe.' },
-    { sect: 'messe', sel: ['main #view .kychip-b', 'main #view .kychip'], g: 'tap', a: 'À vous : touchez « Changer ».', t: 'Les chants de l’ordinaire', p: 'Au-dessus du Kyrie : la messe du Kyriale conseillée pour ce jour. Ce n’est qu’un conseil : « Changer » permet de prendre une autre messe, ou de choisir chaque chant (ad libitum compris), pour toutes les messes ou pour celle-ci seulement.' },
+    { sect: 'messe', sel: ['main #view .kychip-b', 'main #view .kychip'], g: 'tap', a: 'À vous : touchez « Changer ».', t: 'Les chants de l’ordinaire', p: 'Tout en haut de la messe : la messe du Kyriale conseillée pour ce jour. Ce n’est qu’un conseil : « Changer » permet de prendre une autre messe, ou de choisir chaque chant (ad libitum compris), pour toutes les messes ou pour celle-ci seulement.' },
     { sect: 'messe', sel: 'main #view .play', g: 'tap', a: 'À vous : touchez « Jouer la partition ».', after: 'play', needScore: true, t: 'Écouter le chant', p: '« Jouer la partition » fait entendre la mélodie, note par note, pour apprendre le chant.' },
     { sect: 'messe', g: 'scroll', a: 'À vous : faites défiler le texte vers le bas.', act: 'scroll', t: 'Faites défiler', p: 'En descendant, les barres se cachent pour laisser toute la place au texte. Remontez un peu : elles reviennent. Chaque page garde l’endroit où vous en étiez.' },
     { sect: 'messe', sel: '#calBtn', g: 'tap', a: 'À vous : touchez le calendrier.', after: 'cal', t: 'Le calendrier', p: 'Choisissez un autre jour : toute l’application passe à cette date. « Retour à aujourd’hui » pour revenir. Vos jours de messe y sont entourés ; l’icône PDF à côté de « Voir la messe » crée le PDF du jour choisi.' },
@@ -4631,6 +4636,9 @@
   };
   $('#setBack').onclick = () => closeSettings();
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#settings').hidden && !document.querySelector('dialog[open]')) closeSettings(); });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-ges-tg]'); if (!b) return;
+    const on = !gestesOn(); store('missel-gestes', on ? '1' : '0'); if ($('#optGestes')) $('#optGestes').checked = on;
+    const y = window.scrollY; showView(); window.scrollTo(0, y); });
   $('#optGestes').onchange = e => { store('missel-gestes', e.target.checked ? '1' : '0'); showView(); };
   $('#optRub').onchange = e => { document.body.classList.toggle('no-rub', !e.target.checked); store('missel-rub', e.target.checked ? '1' : '0'); };
   $('#optCredo').onchange = e => { store('missel-credo', e.target.value); showView(); };
