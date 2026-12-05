@@ -3756,6 +3756,17 @@
   // Partager : après 4 jours d'utilisation ; Avis : après 10 jours, et au moins 7 jours après la bulle Partager.
   // « Plus tard » : redemandé 30 jours après (3 fois au plus) ; « Partager » / « Donner mon avis » : plus jamais.
   // Les jours d'utilisation sont comptés dans le téléphone (missel-use-days), rien n'est envoyé.
+  // grande annonce « Deo grátias » (lecture faite, résolution tenue, neuvaine finie…) : plein écran, rayons dorés, croix qui grandit ; toucher ou 2,6 s pour fermer
+  function deoGratias(sub, k) {
+    document.querySelectorAll('.dg').forEach(x => x.remove());
+    const el = document.createElement('div'); el.className = 'dg'; el.setAttribute('role', 'status');
+    el.innerHTML = '<div class="dg-glow" aria-hidden="true"></div><div class="dg-cross" aria-hidden="true">✝</div>' + (k ? '<p class="dg-k">' + esc(k) + '</p>' : '') +
+      '<p class="dg-t" lang="la">Deo grátias</p>' + (sub ? '<p class="dg-s">' + esc(sub) + '</p>' : '') + '<p class="dg-go">Touchez pour continuer</p>';
+    document.body.appendChild(el);
+    try { if (navigator.vibrate) navigator.vibrate([30, 40, 30]); } catch (e) {}
+    let done = false; const close = () => { if (done) return; done = true; el.classList.add('out'); setTimeout(() => el.remove(), 320); };
+    el.addEventListener('click', close); setTimeout(close, 2600);
+  }
   function toast(msg) { const t = document.createElement('div'); t.className = 'app-toast'; t.setAttribute('role', 'status'); t.textContent = msg; document.body.appendChild(t); setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 300); }, 2800); }
   const APP_URL = 'https://gwidulllejuste.github.io/Missel-1962/';
   // À REMPLIR à la publication : identifiant App Store (nombre) et nom du paquet Android
@@ -4076,7 +4087,7 @@
         if (b.dataset.cfStep) { CF.i = +b.dataset.cfStep; cfShow(); return; }
         const a = b.dataset.cf;
         if (a === 'close') cfClose(); else if (a === 'prev') { CF.i = Math.max(0, CF.i - 1); cfShow(); } else if (a === 'next') { CF.i = Math.min(CF_STEPS.length - 1, CF.i + 1); cfShow(); }
-        else if (a === 'done') { const d = cfData(); store('missel-conf-last', new Date().toISOString().slice(0, 10)); cfSave({ c: {}, note: '', pen: d.pen || '' }); toast('Deo gratias ! Votre liste est effacée.'); cfShow(); }
+        else if (a === 'done') { const d = cfData(); store('missel-conf-last', new Date().toISOString().slice(0, 10)); cfSave({ c: {}, note: '', pen: d.pen || '' }); deoGratias('Votre liste est effacée. Allez en paix.', 'Confession faite'); cfShow(); }
       });
       el.addEventListener('change', e => {
         const t = e.target, d = cfData();
@@ -4179,7 +4190,7 @@
   document.addEventListener('click', e => { const b = e.target.closest('[data-res-mark]'); if (!b) return; e.preventDefault();
     const [id, v] = b.dataset.resMark.split('|'), td = iso(new Date());
     cnSet('missel-resol', cnGet('missel-resol').map(x => x.id === id ? Object.assign(x, { log: Object.assign({}, x.log, { [td]: +v }) }) : x));
-    if (+v) toast('Deo gratias !');
+    if (+v) deoGratias('Continuez demain, avec la grâce de Dieu.', 'Résolution tenue');
     if ($('#carnet') && !$('#carnet').hidden) cnShow(true); else if (S.sect === 'accueil') showAccueil(); });
   async function cnHTML() {
     const tabs = [['jr', 'Journal'], ['int', 'Intentions'], ['def', 'Défunts'], ['pat', 'Patrons']];
@@ -4267,7 +4278,7 @@
         if (b.dataset.cnTab) { CN.tab = b.dataset.cnTab; cnShow(); return; }
         if (b.dataset.cnClose) { cnClose(); return; }
         if (b.dataset.cnGrace) { if (!confirm('Rendre grâce à Dieu pour cette intention ? Elle ira dans « Anciennes intentions ».')) return;
-          cnSet('missel-intentions', cnGet('missel-intentions').map(x => x.id === b.dataset.cnGrace ? Object.assign(x, { g: iso(new Date()) }) : x)); toast('Deo gratias !'); cnShow(true); return; }
+          cnSet('missel-intentions', cnGet('missel-intentions').map(x => x.id === b.dataset.cnGrace ? Object.assign(x, { g: iso(new Date()) }) : x)); deoGratias('Cette intention rejoint vos anciennes intentions.', 'Action de grâce'); cnShow(true); return; }
         if (b.dataset.cnDel) { const [t, id] = b.dataset.cnDel.split('|'), k = { int: 'missel-intentions', def: 'missel-defunts', pat: 'missel-patrons', res: 'missel-resol', jr: 'missel-journal' }[t];
           if (t !== 'pat' && !confirm('Supprimer ?')) return;
           cnSet(k, cnGet(k).filter(x => (t === 'pat' ? x : x.id) !== id)); if (t === 'def' || t === 'pat') cnNotif(); cnShow(true); return; }
@@ -4330,7 +4341,7 @@
         else if (b.dataset.imLu) { const k = +b.dataset.imLu, o = imGet(); if (!o.lu.includes(k)) o.lu.push(k);
           // le chapitre du jour fait avancer la lecture ; un autre chapitre est seulement coché
           if (IM.view == null || k === o.i % 114) { o.i = (k + 1) % 114; o.d = iso(new Date()); o.t = k; }
-          imSet(o); toast('Deo gratias !'); imShow(); }
+          imSet(o); deoGratias('Un pas de plus dans l’Imitation de Jésus-Christ.', 'Chapitre lu'); imShow(); }
         // Retour : chapitre ouvert depuis la liste → la liste ; liste ou autre chapitre → le chapitre du jour ; sinon on ferme
         else if (IM.view != null && IM.back) { IM.view = null; IM.back = false; IM.list = true; imShow(); }
         else if (IM.list || IM.view != null) { IM.list = false; IM.view = null; imShow(); }
@@ -4624,7 +4635,7 @@
         else if (b.dataset.biDay) { BI.stack.push([BI.nav, BI.view, BI.day]); BI.day = +b.dataset.biDay; BI.nav = null; BI.view = null; }
         else if (b.dataset.biLu) { const k = +b.dataset.biLu, o = biGet(); if (!o.lu.includes(k)) o.lu.push(k);
           if (BI.day == null || k === o.i % 365) { o.i = (k + 1) % 365; o.d = iso(new Date()); o.t = k; }
-          store('missel-bible', JSON.stringify(o)); toast('Deo gratias !'); }
+          store('missel-bible', JSON.stringify(o)); deoGratias('« Ta parole est une lampe pour mes pieds » (Ps\u00a0118,\u00a0105).', 'Lecture du jour faite'); }
         else if (BI.stack.length) [BI.nav, BI.view, BI.day] = BI.stack.pop();
         else { biClose(); return; }
         biRender(); });
@@ -4787,7 +4798,7 @@
         const o = nvGet();
         if (b.dataset.nvStart) { o[NV.k] = { d0: b.dataset.nvStart, done: [], h: (o[NV.k] || {}).h || '20:00' }; nvSave(o); nvNotif(NV.k); toast('Neuvaine commencée : bonne prière !'); nvShow(); }
         else if (b.dataset.nvDone) { const x = o[NV.k]; if (!x) return; const j = +b.dataset.nvDone; x.done = x.done || [];
-          if (x.done.includes(j)) x.done = x.done.filter(d => d !== j); else { x.done.push(j); toast(j === 9 ? 'Neuvaine terminée. Deo gratias !' : 'Jour ' + j + ' noté.'); }
+          if (x.done.includes(j)) x.done = x.done.filter(d => d !== j); else { x.done.push(j); if (j === 9) deoGratias('Les neuf jours sont terminés.', 'Neuvaine finie'); else toast('Jour ' + j + ' noté.'); }
           nvSave(o); nvNotif(NV.k); const st = el.querySelector('.spage-body').scrollTop; nvShow().then(() => { el.querySelector('.spage-body').scrollTop = st; }); }
         else if (b.dataset.nvStop) { if (!confirm('Arrêter cette neuvaine ?')) return; delete o[NV.k]; nvSave(o); nvNotif(NV.k); NV.k = null; nvShow(); }
       });
