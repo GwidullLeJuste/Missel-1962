@@ -3405,10 +3405,17 @@
   // ------------------------------------------------------------------ « Mon guide de prière » : questionnaire au premier lancement
   // Quelques questions (prénom facultatif, rapport à la messe traditionnelle, souhaits, moments de prière, langue du texte) ;
   // les réponses restent sur le téléphone (missel-profil) et servent à composer « Mon programme du jour » sur la page Aujourd'hui.
+  // les livres des « Lectures de l'année » : [id, titre, auteur, nombre de chapitres, couleur de la couverture, unité, titre court]
+  var LV = [
+    ['bi', 'La Bible en un an', 'Traduction Crampon', 365, '#7a2f2f', 'Jour', 'La Bible'],
+    ['im', 'L’Imitation de Jésus-Christ', 'Thomas a Kempis', 114, '#2f4a6a', 'Chapitre', 'L’Imitation'],
+    ['vd', 'Introduction à la vie dévote', 'Saint François de Sales', 121, '#4e6a3a', 'Chapitre', 'La vie dévote'],
+  ];
   const QZ = [
     { k: 'nom', type: 'text', t: 'Bienvenue', p: 'Quelques questions pour composer votre guide de prière. Tout reste sur votre téléphone.', q: 'Votre prénom (facultatif)', ph: 'Pour vous saluer' },
     { k: 'niveau', type: 'one', t: 'Vous et la messe traditionnelle', o: [['decouvre', 'Je la découvre'], ['parfois', 'J’y vais de temps en temps'], ['habitue', 'J’y vais régulièrement']] },
-    { k: 'buts', type: 'many', t: 'Que souhaitez-vous ?', p: 'Plusieurs choix possibles.', o: [['messe', 'Suivre la messe'], ['comprendre', 'Mieux comprendre la liturgie'], ['quotidien', 'Prier chaque jour'], ['chapelet', 'Dire le chapelet'], ['chants', 'Apprendre les chants'], ['croix', 'Le chemin de croix en Carême'], ['neuvaine', 'La neuvaine du moment sur l’accueil'], ['imitation', 'Un chapitre de l’Imitation chaque jour'], ['bible', 'La Bible en un an']] },
+    { k: 'buts', type: 'many', t: 'Que souhaitez-vous ?', p: 'Plusieurs choix possibles.', o: [['messe', 'Suivre la messe'], ['comprendre', 'Mieux comprendre la liturgie'], ['quotidien', 'Prier chaque jour'], ['chapelet', 'Dire le chapelet'], ['chants', 'Apprendre les chants'], ['croix', 'Le chemin de croix en Carême'], ['neuvaine', 'La neuvaine du moment sur l’accueil']] },
+    { k: 'livres', type: 'many', t: 'Quel livre lire ?', p: 'Un chapitre par jour, avec un rappel le soir si ce n’est pas fait. Quand un livre est fini, on vous propose le suivant. Aucun si vous ne le souhaitez pas.', o: LV.map(B => [B[0], B[1] + ' (' + B[2] + ')']) },
     { k: 'moments', type: 'many', t: 'Quand priez-vous ?', p: 'Nous vous proposerons les prières du moment.', o: [['matin', 'Le matin'], ['soir', 'Le soir'], ['repas', 'Aux repas']] },
     { k: 'angelus', type: 'many', t: 'L’Angélus', p: 'On le dit traditionnellement trois fois par jour. Lesquels voulez-vous dire ? Les trois, un seul ou aucun.', o: [['matin', 'Le matin (vers 7 h)'], ['midi', 'À midi'], ['soir', 'Le soir (vers 19 h)']] },
     { k: 'heures', type: 'many', t: 'La liturgie des heures', p: 'Souhaitez-vous prier l’office divin (bréviaire) ? Choisissez les heures que vous voulez dire ; aucune si vous ne le souhaitez pas.', o: [['matines', 'Matines'], ['laudes', 'Laudes (le matin)'], ['prime', 'Prime'], ['tierce', 'Tierce'], ['sexte', 'Sexte (midi)'], ['none', 'None'], ['vepres', 'Vêpres (le soir)'], ['complies', 'Complies (avant de dormir)']] },
@@ -3419,7 +3426,7 @@
   const profil = () => { try { return JSON.parse(store('missel-profil') || 'null'); } catch (e) { return null; } };
   function qzOpen(fromSettings) {
     if (document.querySelector('.qz')) return;
-    const P = Object.assign({ nom: '', niveau: '', buts: [], moments: [], heures: [], texte: store('missel-lang') || 'both' }, profil() || {});
+    const P = Object.assign({ nom: '', niveau: '', buts: [], moments: [], heures: [], texte: store('missel-lang') || 'both' }, profil() || {}); P.livres = myBooks(P).slice();
     P.angelus = angSet(P).slice(); P.moments = P.moments.filter(x => x !== 'midi');
     const el = document.createElement('div'); el.className = 'qz'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
     el.innerHTML = '<div class="qz-card upd-card"><div class="tour-dots qz-dots" aria-hidden="true">' + QZ.map(() => '<b></b>').concat('<b></b>').join('') + '</div><div class="qz-body"></div>' +
@@ -3490,8 +3497,8 @@
     // la neuvaine (souhait « La neuvaine du moment ») : celle commencée, sinon celle du moment (demande de Ludwig)
     if (b.includes('neuvaine')) { const act = nvActive(d), L = act.map(([n, , j]) => [n, j]).concat(nvMoment(d).filter(([n]) => !act.some(a => a[0] === n)));
       for (const [n, j] of L) it.push(['La neuvaine', n.t.replace(/^Neuvaine /, '') + ' · jour ' + j + ' sur 9', 'nv|' + n.k, [[1080, 1260]]]); }
-    if (b.includes('bible')) it.push(['La Bible en un an', 'Jour ' + (biToday() + 1) + ' sur 365', 'bi', null]);
-    if (b.includes('imitation')) it.push(['L’Imitation de Jésus-Christ', imRef(imToday()), 'im', null]);
+    // les livres choisis (Lectures de l'année) ; « bi » et « im » gardent leurs anciennes clés (cases cochées déjà enregistrées)
+    myBooks(P).forEach(id => { const B = lvBook(id); it.push([B[1], lvLabel(id, lvToday(id)), id === 'bi' || id === 'im' ? id : 'lv|' + id, null]); });
     if (b.includes('chants')) it.push(['Un chant', 'Apprendre un chant du moment, avec sa partition', 'chants', null]);
     if (b.includes('quotidien') && !m.length) it.push(['Chaque jour', 'Ma journée de prière', 'jour', null]);
     // dans l'ordre de la journée (les éléments sans heure à la fin)
@@ -3853,8 +3860,9 @@
     ['of_vepres', 'Vêpres', '18:00', 'L’office des Vêpres.', 'of|vepres'], ['of_complies', 'Complies', '21:15', 'L’office de Complies, avant la nuit.', 'of|complies'],
     // programmés à part (penReminders) : la veille des jeûnes et fêtes d'obligation, le jeudi soir pour le vendredi, le 1er du mois (demande de Ludwig, 5 déc. 2026)
     ['veille', 'La veille des jeûnes et des fêtes d’obligation', '20:00', '', 'regles'], ['vendredi', 'L’abstinence du vendredi (le jeudi soir)', '20:00', '', 'regles'],
-    ['mois', 'Le mois du moment (le 1er du mois)', '09:00', '', 'mois']];
-  const NOTIF_SP = ['veille', 'vendredi', 'mois'];
+    ['mois', 'Le mois du moment (le 1er du mois)', '09:00', '', 'mois'],
+    ['lect', 'Ma lecture du jour (si elle n’est pas faite)', '20:30', '', 'lect']];
+  const NOTIF_SP = ['veille', 'vendredi', 'mois', 'lect'];
   function notifCfg(P) {
     P = P || profil() || {}; const c = Object.assign({}, P.notif || {});
     NOTIF.forEach(([k, , h]) => { if (!c[k]) c[k] = { on: k === 'examen' || (k === 'midi' || k === 'angm' || k === 'angs' ? angSet(P).includes({ midi: 'midi', angm: 'matin', angs: 'soir' }[k]) : (P.moments || []).includes(k)) || (k === 'chapelet' && (P.buts || []).includes('chapelet')) || k === 'ev' || k === 'vc' || (k === 'messe' && lieux().some(x => x.t && (x.kind === 'dim' || x.kind === 'sem'))) || (k.startsWith('of_') && (P.heures || []).includes(k.slice(3))) || NOTIF_SP.includes(k), h }; });
@@ -3880,7 +3888,7 @@
   }
   // toucher la notification ouvre directement la prière, le chapelet…
   try { const N = LN(); if (N && N.addListener) N.addListener('localNotificationActionPerformed', a => { const o = a && a.notification && a.notification.extra && a.notification.extra.open; if (!o) return;
-    setTimeout(() => { if (o === 'ro') roOpen(); else if (o === 'ev') lcOpen('ev'); else if (o === 'vc') vxOpen(); else if (o.startsWith('of|')) ofOpen(o.slice(3)); else if (o === 'im') imOpen(); else if (o === 'bi') biOpen(); else if (o === 'regles') rgOpen(); else if (o === 'mois') setSect('accueil'); else if (o.startsWith('nv|')) nvOpen(o.slice(3)); else if (o.startsWith('pat|')) stOpen(null, o.slice(4)); else if (o.startsWith('cn|')) cnOpen(o.slice(3));
+    setTimeout(() => { if (o === 'ro') roOpen(); else if (o === 'ev') lcOpen('ev'); else if (o === 'vc') vxOpen(); else if (o.startsWith('of|')) ofOpen(o.slice(3)); else if (o === 'im') imOpen(); else if (o === 'bi') biOpen(); else if (o === 'regles') rgOpen(); else if (o === 'lect') lxOpen(); else if (o === 'mois') setSect('accueil'); else if (o.startsWith('nv|')) nvOpen(o.slice(3)); else if (o.startsWith('pat|')) stOpen(null, o.slice(4)); else if (o.startsWith('cn|')) cnOpen(o.slice(3));
       else if (o === 'messe') { S.view = 'propre'; setSect('messe'); } else if (o.startsWith('prieres|')) { setSect('prieres'); setTimeout(() => openLib(o.split('|')[1]), 60); } }, 400); }); } catch (e) {}
   // à chaque ouverture de l'app installée : les rappels sont reprogrammés (messes favorites changées, heures de l'office…)
   setTimeout(() => { try { if (LN() && profil()) prayerReminders(); } catch (e) {} }, 2500);
@@ -3906,7 +3914,7 @@
     if (b.dataset.qzOpen) { if (!$('#settings').hidden) closeSettings(); qzOpen(true); return; }
     const a = b.dataset.qzGo;
     if (a === 'ro') roOpen(); else if (a === 'vc') vxOpen(); else if (a === 'guide') openGuide(false);
-    else if (a === 'ev') lcOpen('ev'); else if (a.startsWith('of|')) ofOpen(a.slice(3)); else if (a === 'im') imOpen(); else if (a === 'bi') biOpen(); else if (a.startsWith('nv|')) nvOpen(a.slice(3));
+    else if (a === 'ev') lcOpen('ev'); else if (a.startsWith('of|')) ofOpen(a.slice(3)); else if (a === 'im') imOpen(); else if (a === 'bi') biOpen(); else if (a.startsWith('lv|')) lvOpen(a.slice(3)); else if (a.startsWith('nv|')) nvOpen(a.slice(3));
     else if (a === 'messe') { S.view = 'propre'; setSect('messe'); }
     else if (a === 'chants') setSect('chants'); else if (a === 'jour') { setSect('prieres'); setTimeout(() => setLibCat(JOUR), 60); }
     else if (a.startsWith('prieres|')) { setSect('prieres'); setTimeout(() => openLib(a.split('|')[1], 'accueil'), 60); }
@@ -4336,6 +4344,7 @@
     el.querySelector('.spage-body').scrollTop = 0;
   }
   function imOpen(k) {
+    return lvOpen('im', k);  // même page de livre ancien que les autres livres (demande de Ludwig)
     let el = $('#imit');
     if (!el) {
       el = document.createElement('section'); el.id = 'imit'; el.className = 'spage cf of im'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'L’Imitation de Jésus-Christ'); el.hidden = true;
@@ -4525,6 +4534,7 @@
   // ------------------------------------------------------------------ rappels de pénitence et du mois (ids 6000-6099 et 6100-6111)
   async function penReminders(c) {
     const N = LN(); if (!N) return; c = c || notifCfg();
+    lvReminders(c);
     await N.cancel({ notifications: Array.from({ length: 112 }, (_, i) => ({ id: 6000 + i })) }).catch(() => {});
     const L = [], now = new Date(), at = (d, h) => { const [H, M] = h.split(':').map(Number); return new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1, H, M); };
     for (let k = 1; k <= 60 && L.length < 90; k++) {
@@ -4591,28 +4601,190 @@
   function cqClose() { const el = $('#catechese'); if (!el || el.hidden) return; el.classList.remove('open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll');
     setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); }
   window.cqOpen = cqOpen;
-  // Lectures de l'année (demande de Ludwig) : une page qui rassemble les lectures à suivre jour après jour, avec où l'on en est
+  // ------------------------------------------------------------------ Lectures de l'année (demande de Ludwig, 5 déc. 2026)
+  // « C » : une bibliothèque (couvertures de couleur, où l'on en est, ce qu'il reste à lire aujourd'hui) ;
+  // « A » : chaque chapitre comme une page de livre ancien (parchemin, ruban, lettrine, sceau « J'ai lu »),
+  // coupé en pages qu'on tourne en glissant le doigt, comme un vrai livre (pas de défilement vers le bas).
+  // LV = [id, titre, auteur, nombre de chapitres, couleur de la couverture, unité, titre court]
+  // (LV : la liste des livres, définie plus haut, avant le questionnaire)
+  function lvBook(id) { return LV.find(x => x[0] === id); }
+  function lvGet(id) { if (id === 'bi') return biGet(); if (id === 'im') return imGet();
+    try { return Object.assign({ i: 0, lu: [] }, JSON.parse(store('missel-lv-' + id) || '{}')); } catch (e) { return { i: 0, lu: [] }; } }
+  function lvSet(id, o) { store(id === 'bi' ? 'missel-bible' : id === 'im' ? 'missel-imit' : 'missel-lv-' + id, JSON.stringify(o)); }
+  function lvToday(id) { if (id === 'bi') return biToday(); if (id === 'im') return imToday(); const o = lvGet(id), n = lvBook(id)[3]; return o.d === iso(new Date()) && o.t != null ? o.t : o.i % n; }
+  function lvReadToday(id) { return lvGet(id).d === iso(new Date()); }
+  // mes livres : choisis dans le questionnaire (profil.livres) ; anciens profils : souhaits « bible » et « imitation »
+  function myBooks(P) { P = P || profil() || {}; if (Array.isArray(P.livres)) return P.livres.filter(lvBook);
+    const b = P.buts || []; return ['bi', 'im'].filter(k => b.includes(k === 'bi' ? 'bible' : 'imitation')); }
+  function lvSetMine(L) { const P = profil() || { buts: [], moments: [] }; P.livres = L; store('missel-profil', JSON.stringify(P)); lvReminders(); }
+  const lvLabel = (id, k) => { const B = lvBook(id); return id === 'im' ? imRef(k) : B[5] + ' ' + (k + 1) + ' sur ' + B[3]; };
+
+  // ---- C : la bibliothèque
   function lxOpen() {
     let el = $('#lectures');
     if (!el) {
       el = document.createElement('section'); el.id = 'lectures'; el.className = 'spage cf lx'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Lectures de l’année'); el.hidden = true;
       el.innerHTML = '<div class="spage-head"><button class="spage-back" data-lx="close" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2>Lectures de l’année</h2></div>' +
-        '<div class="spage-body"><div class="sheet-in cf-in"><p class="cf-lead">Un peu chaque jour : le téléphone garde la page où vous en êtes.</p><div class="libfeat lx-list"></div></div></div>';
+        '<div class="spage-body"><div class="sheet-in cf-in lx-in"></div></div>';
       document.body.appendChild(el);
       el.addEventListener('click', e => { if (e.target.closest('[data-lx="close"]')) lxClose(); });
       document.addEventListener('keydown', e => { if (!el.hidden && e.key === 'Escape' && !document.querySelector('.spage.open:not(#lectures)')) lxClose(); });
     }
-    const bi = biGet(), im = imGet(), td = iso(new Date()), tag = ok => ok ? '<span class="nowtag">lu aujourd’hui</span>' : '';
-    el.querySelector('.lx-list').innerHTML =
-      '<button class="wide" data-bi-open="1"><b>La Bible en un an' + tag(bi.d === td) + '</b><span>Toute la Bible en 365 jours, traduction Crampon · jour ' + (biToday() + 1) + ' sur 365</span></button>' +
-      '<button class="wide" data-im-open="1"><b>L’Imitation de Jésus-Christ' + tag(im.d === td) + '</b><span>Un chapitre chaque jour, avec sa réflexion · chapitre ' + (imToday() + 1) + ' sur 114</span></button>';
+    lxShow();
     el.querySelector('.spage-body').scrollTop = 0;
     el.hidden = false; void el.offsetWidth; el.classList.add('open'); document.documentElement.classList.add('noscroll');
+  }
+  function lxShow() {
+    const el = $('#lectures'); if (!el) return; const mine = myBooks();
+    const cover = ([id, t, a, n, col]) => { const o = lvGet(id), k = lvToday(id), pct = Math.round(100 * (o.lu || []).length / n), rd = lvReadToday(id), started = (o.lu || []).length || o.d;
+      return '<button class="lx-book" style="--bk:' + col + '" data-lv-open="' + id + '">' + (rd ? '<span class="lx-ok" aria-label="lu aujourd’hui">✓</span>' : '') +
+        '<span class="lx-t">' + esc(t) + '</span><span class="lx-a">' + esc(a) + '</span>' +
+        '<span class="lx-p">' + (o.fini ? 'TERMINÉ' : started ? esc((id === 'im' ? 'Ch. ' + (k + 1) : (id === 'bi' ? 'Jour ' : 'Ch. ') + (k + 1)) + ' / ' + n) : 'COMMENCER') + '</span>' +
+        '<span class="lx-pb"><i style="width:' + (o.fini ? 100 : pct) + '%"></i></span></button>'; };
+    el.querySelector('.lx-in').innerHTML = '<p class="cf-lead">Un peu chaque jour : le téléphone garde la page où vous en êtes.</p>' +
+      (mine.length ? '<div class="lx-today"><p class="hm-k">Aujourd’hui</p>' + mine.map(id => { const B = lvBook(id), rd = lvReadToday(id);
+        return '<button data-lv-open="' + id + '"><span>' + esc(B[6]) + '<small>' + esc(lvLabel(id, lvToday(id))) + '</small></span><em class="' + (rd ? 'ok' : '') + '">' + (rd ? '✓ lu' : 'à lire') + '</em></button>'; }).join('') + '</div>' : '') +
+      (mine.length ? '<p class="hm-k lx-k">Mes livres</p><div class="lx-shelf">' + LV.filter(B => mine.includes(B[0])).map(cover).join('') + '</div>' : '') +
+      (LV.some(B => !mine.includes(B[0])) ? '<p class="hm-k lx-k">' + (mine.length ? 'À découvrir' : 'Choisissez un livre') + '</p><div class="lx-shelf">' + LV.filter(B => !mine.includes(B[0])).map(cover).join('') + '</div>' : '');
   }
   function lxClose() { const el = $('#lectures'); if (!el || el.hidden) return; el.classList.remove('open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll');
     setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); }
   window.lxOpen = lxOpen;
-  document.addEventListener('click', e => { if (e.target.closest('[data-lx-open]')) { e.preventDefault(); lxOpen(); } });
+  document.addEventListener('click', e => { if (e.target.closest('[data-lx-open]')) { e.preventDefault(); lxOpen(); return; }
+    const b = e.target.closest('[data-lv-open]'); if (!b) return; e.preventDefault(); const id = b.dataset.lvOpen;
+    if (id === 'bi') biOpen(); else lvOpen(id); });
+
+  // ---- A : la page de livre ancien, en pages à tourner
+  const LVR = { id: null, k: 0, p: 0, n: 1, list: false, data: {} };
+  const lvLoad = id => LVR.data[id] || (LVR.data[id] = (id === 'im' ? imLoad() : getJSON('data/livres/' + id + '.json')).catch(e => { LVR.data[id] = null; throw e; }));
+  // un chapitre, quel que soit le livre : {ref, t, x: [html]}
+  function lvChap(id, D, k) {
+    if (id === 'im') { const c = D.ch[k]; return { ref: imRef(k), t: c.t, x: c.p.concat(c.r.length ? ['<h4>Réflexion</h4>'].concat(c.r) : []) }; }
+    const c = D.ch[k]; let n = 0; for (let j = 0; j <= k; j++) if (D.ch[j].p === c.p) n++;
+    return { ref: c.p ? c.p + ' · chapitre ' + n : '', t: c.t, x: c.x };
+  }
+  async function lvShow() {
+    const el = $('#livre'), B = lvBook(LVR.id), pg = el.querySelector('.lv-page'); let D;
+    el.querySelector('.lv-bt').textContent = B[6]; el.style.setProperty('--rib', B[4]);
+    try { D = await lvLoad(LVR.id); } catch (e) { pg.innerHTML = '<p class="cf-lead">Le texte n’a pas pu être chargé. Vérifiez la connexion, puis réessayez.</p>'; return; }
+    const o = lvGet(LVR.id), lu = new Set(o.lu || []);
+    if (LVR.list) {
+      el.classList.add('lv-list'); let h = '<p class="cf-lead">' + lu.size + ' sur ' + B[3] + ' lus. Touchez un chapitre pour le lire.</p>', part = null;
+      D.ch.forEach((c, k) => { const p = LVR.id === 'im' ? 'Livre ' + IM_B[imRef(k).includes('premier') ? 0 : imRef(k).includes('deuxième') ? 1 : imRef(k).includes('troisième') ? 2 : 3] : c.p;
+        if (p !== part) { h += (part !== null ? '</ul>' : '') + (p ? '<h3 class="cf-h">' + esc(p) + '</h3>' : '') + '<ul class="im-l">'; part = p; }
+        h += '<li><button data-lv-ch="' + k + '"' + (lu.has(k) ? ' class="lu"' : '') + '><span>' + (k + 1) + '</span>' + esc(c.t) + '</button></li>'; });
+      pg.innerHTML = '<div class="lv-scroll">' + h + '</ul></div>'; LVR.n = 1; lvNav(); return;
+    }
+    el.classList.remove('lv-list');
+    const k = LVR.k, c = lvChap(LVR.id, D, k), today = k === lvToday(LVR.id), rd = o.d === iso(new Date()) && o.t === k;
+    const j0 = c.x.findIndex(x => !x.startsWith('<h4>')), drop = j0 >= 0 && /^[A-Za-zÀ-ÿ«]/.test(c.x[j0].replace(/<[^>]+>/g, ''));
+    const body = c.x.map((x, j) => x.startsWith('<h4>') ? x : '<p' + (j === j0 && drop ? ' class="lv-drop"' : '') + '>' + x + '</p>').join('');
+    pg.innerHTML = '<div class="lv-flow"><div class="lv-col">' +
+      '<p class="lv-ref">' + (today ? 'Lecture du jour' + (c.ref ? ' · ' : '') : '') + esc(c.ref) + '</p><h3 class="lv-t">' + esc(c.t) + '</h3><p class="lv-au">' + esc(B[2]) + ' · ' + esc(B[1]) + '</p><p class="lv-orn" aria-hidden="true">❦</p>' +
+      '<div class="lv-txt">' + body + '</div>' +
+      '<div class="lv-end"><p class="lv-orn" aria-hidden="true">✠</p>' + (rd || (lu.has(k) && !today) ? '<p class="lv-ok">' + (rd ? 'Lu aujourd’hui. Demain : ' + esc(lvLabel(LVR.id, (k + 1) % B[3]).toLowerCase()) + '.' : 'Chapitre déjà lu.') + '</p>'
+        : '<button class="lv-seal" data-lv-lu="' + k + '"><span class="lv-wax" aria-hidden="true">✠</span><span><b>J’ai lu ce chapitre</b><small>Touchez le sceau</small></span></button>') +
+      '<p class="of-src">' + esc(D.src) + '.</p></div></div></div>';
+    LVR.p = 0; requestAnimationFrame(() => { lvPaginate(); });
+  }
+  // découpe en pages : colonnes CSS de la largeur de la page ; on glisse d'une colonne à l'autre
+  function lvPaginate() {
+    const el = $('#livre'), fl = el && el.querySelector('.lv-flow'), col = fl && fl.querySelector('.lv-col'); if (!col) return;
+    const w = fl.clientWidth; col.style.columnWidth = w + 'px'; col.style.height = fl.clientHeight + 'px';
+    LVR.w = w + parseFloat(getComputedStyle(col).columnGap || 0);
+    LVR.n = Math.max(1, Math.round((col.scrollWidth + parseFloat(getComputedStyle(col).columnGap || 0)) / LVR.w));
+    LVR.p = Math.min(LVR.p, LVR.n - 1); lvGo(LVR.p, true);
+  }
+  function lvGo(p, now) {
+    const el = $('#livre'), col = el && el.querySelector('.lv-col'); if (!col) return;
+    LVR.p = Math.max(0, Math.min(LVR.n - 1, p));
+    col.style.transition = now ? 'none' : ''; col.style.transform = 'translateX(' + (-LVR.p * LVR.w) + 'px)'; lvNav();
+  }
+  function lvNav() {
+    const el = $('#livre'), B = lvBook(LVR.id), o = lvGet(LVR.id), done = (o.lu || []).length;
+    el.querySelector('.lv-pn').textContent = LVR.list ? '' : LVR.n > 1 ? 'Page ' + (LVR.p + 1) + ' sur ' + LVR.n : '';
+    el.querySelector('.lv-bar i').style.width = Math.round(100 * (o.fini ? B[3] : done) / B[3]) + '%';
+    el.querySelector('.lv-prog').textContent = LVR.list ? '' : lvLabel(LVR.id, LVR.k);
+    el.querySelector('[data-lv="prev"]').disabled = LVR.list || LVR.p === 0;
+    el.querySelector('[data-lv="next"]').disabled = LVR.list || LVR.p >= LVR.n - 1;
+  }
+  function lvOpen(id, k) {
+    let el = $('#livre');
+    if (!el) {
+      el = document.createElement('section'); el.id = 'livre'; el.className = 'spage lv'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Lecture'); el.hidden = true;
+      el.innerHTML = '<div class="spage-head"><button class="spage-back" data-lv="close" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2 class="lv-bt"></h2><button class="lv-lst" data-lv="list" aria-label="Tous les chapitres"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button></div>' +
+        '<span class="lv-rib" aria-hidden="true"></span><div class="lv-page"></div>' +
+        '<div class="lv-foot"><button class="lv-arr" data-lv="prev" aria-label="Page précédente">‹</button><div class="lv-mid"><span class="lv-pn"></span><span class="lv-bar"><i></i></span><span class="lv-prog"></span></div><button class="lv-arr" data-lv="next" aria-label="Page suivante">›</button></div>';
+      document.body.appendChild(el);
+      el.addEventListener('click', e => { const b = e.target.closest('[data-lv], [data-lv-ch], [data-lv-lu]'); if (!b) return;
+        if (b.dataset.lvCh) { LVR.k = +b.dataset.lvCh; LVR.list = false; LVR.back = true; lvShow(); }
+        else if (b.dataset.lvLu) lvMark(LVR.id, +b.dataset.lvLu, b);
+        else if (b.dataset.lv === 'prev') lvGo(LVR.p - 1); else if (b.dataset.lv === 'next') lvGo(LVR.p + 1);
+        else if (b.dataset.lv === 'list') { LVR.list = !LVR.list; if (!LVR.list) LVR.k = lvToday(LVR.id); lvShow(); }
+        // Retour : chapitre ouvert depuis la liste → la liste ; liste → le chapitre du jour ; sinon on ferme
+        else if (LVR.back) { LVR.back = false; LVR.list = true; lvShow(); }
+        else if (LVR.list) { LVR.list = false; LVR.k = lvToday(LVR.id); lvShow(); }
+        else lvClose(); });
+      // tourner les pages : glisser le doigt (la page suit), ou toucher les bords
+      const pgEl = el.querySelector('.lv-page'); let g = null;
+      pgEl.addEventListener('touchstart', e => { if (LVR.list || e.touches.length !== 1) { g = null; return; } const t = e.touches[0]; g = { x: t.clientX, y: t.clientY, t: performance.now(), mode: null, dx: 0 }; }, { passive: true });
+      pgEl.addEventListener('touchmove', e => { if (!g) return; const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
+        if (!g.mode) { if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) g.mode = 'h'; else if (Math.abs(dy) > 10) { g = null; return; } else return; }
+        if (e.cancelable) e.preventDefault(); g.dx = dx; const col = el.querySelector('.lv-col'); if (!col) return;
+        const edge = (LVR.p === 0 && dx > 0) || (LVR.p >= LVR.n - 1 && dx < 0) ? .3 : 1;
+        col.style.transition = 'none'; col.style.transform = 'translateX(' + (-LVR.p * LVR.w + dx * edge) + 'px)'; }, { passive: false });
+      const end = () => { if (!g) return; const k = g; g = null; if (k.mode !== 'h') return;
+        const v = Math.abs(k.dx) / Math.max(1, performance.now() - k.t), go = Math.abs(k.dx) > 60 || (v > .3 && Math.abs(k.dx) > 20);
+        lvGo(LVR.p + (go ? (k.dx < 0 ? 1 : -1) : 0)); };
+      pgEl.addEventListener('touchend', end); pgEl.addEventListener('touchcancel', end);
+      pgEl.addEventListener('click', e => { if (LVR.list || e.target.closest('button, a') || LVR.n < 2) return; const r = pgEl.getBoundingClientRect(), x = e.clientX - r.left;
+        if (x > r.width * .75) lvGo(LVR.p + 1); else if (x < r.width * .25) lvGo(LVR.p - 1); });
+      document.addEventListener('keydown', e => { if (el.hidden) return; if (e.key === 'Escape') lvClose(); else if (e.key === 'ArrowRight') lvGo(LVR.p + 1); else if (e.key === 'ArrowLeft') lvGo(LVR.p - 1); });
+      addEventListener('resize', () => { if (!el.hidden && !LVR.list) setTimeout(lvPaginate, 120); });
+    }
+    LVR.id = id; LVR.list = false; LVR.back = false; LVR.k = k != null ? k : lvToday(id); lvShow();
+    el.hidden = false; void el.offsetWidth; el.classList.add('open'); document.documentElement.classList.add('noscroll');
+  }
+  function lvClose() { const el = $('#livre'); if (!el || el.hidden) return; el.classList.remove('open'); if ($('#settings').hidden && !document.querySelector('.spage.open')) document.documentElement.classList.remove('noscroll');
+    setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); lxShow(); if (S.sect === 'accueil') showAccueil(); }
+  window.lvOpen = lvOpen;
+  // « J'ai lu » : le sceau s'imprime, la lecture avance ; dernier chapitre → livre terminé, on propose le suivant
+  function lvMark(id, k, btn) {
+    const B = lvBook(id), o = lvGet(id); o.lu = o.lu || []; if (!o.lu.includes(k)) o.lu.push(k);
+    if (k === lvToday(id) || k === o.i % B[3]) { o.i = (k + 1) % B[3]; o.d = iso(new Date()); o.t = k; }
+    const fin = k === B[3] - 1 && o.d === iso(new Date()); if (fin) o.fini = true;
+    lvSet(id, o); if (!myBooks().includes(id)) lvSetMine(myBooks().concat(id)); else lvReminders();
+    if (btn) btn.classList.add('stamp');
+    setTimeout(() => { deoGratias(fin ? 'Vous avez terminé « ' + B[1] + ' ».' : 'Un pas de plus dans « ' + B[1] + ' ».', fin ? 'Livre terminé' : 'Chapitre lu'); lvShow(); lxShow(); if (fin) setTimeout(() => lvNext(id), 2900); }, btn ? 450 : 0);
+  }
+  // livre fini : que lire ensuite ?
+  function lvNext(id) {
+    const mine = myBooks(), cand = LV.filter(B => B[0] !== id && !mine.includes(B[0]) && !lvGet(B[0]).fini);
+    const el = document.createElement('div'); el.className = 'sugg-scrim'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+    el.innerHTML = '<div class="sugg upd-card lx-next"><p class="sugg-t">Que lire ensuite ?</p><p class="sugg-p">Vous avez fini « ' + esc(lvBook(id)[1]) + ' ». Choisissez le prochain livre : un chapitre par jour.</p>' +
+      '<div class="lx-shelf">' + cand.map(([b, t, a, n, col]) => '<button class="lx-book" style="--bk:' + col + '" data-lvn="' + b + '"><span class="lx-t">' + esc(t) + '</span><span class="lx-a">' + esc(a) + '</span><span class="lx-p">' + n + ' chapitres</span></button>').join('') + '</div>' +
+      '<div class="sugg-b"><button data-lvn="again">Relire ce livre</button><button class="upd-ok" data-lvn="no">Plus tard</button></div></div>';
+    document.body.appendChild(el);
+    el.addEventListener('click', e => { const b = e.target.closest('[data-lvn]') || (e.target === el ? { dataset: { lvn: 'no' } } : null); if (!b) return; const v = b.dataset.lvn;
+      if (v === 'again') { const o = lvGet(id); o.i = 0; o.lu = []; o.fini = false; lvSet(id, o); }
+      else if (v !== 'no') { lvSetMine(myBooks().filter(x => x !== id).concat(v)); setTimeout(() => { lvClose(); lvOpen(v); }, 320); }
+      el.classList.add('out'); setTimeout(() => el.remove(), 300); lxShow(); });
+  }
+  // rappel du soir : seulement si la lecture du jour n'est pas faite (ids 6200-6206 : les 7 prochains jours)
+  async function lvReminders(c) {
+    const N = LN(); if (!N) return;
+    try {
+      await N.cancel({ notifications: Array.from({ length: 7 }, (_, i) => ({ id: 6200 + i })) }).catch(() => {});
+      c = c || notifCfg(); const mine = myBooks(); if (!c.lect || !c.lect.on || !mine.length) return;
+      const [h, m] = (c.lect.h || '20:30').split(':').map(Number), now = new Date(), L = [];
+      for (let j = 0; j < 7; j++) { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + j, h, m);
+        if (d <= now) continue;
+        const todo = j === 0 ? mine.filter(id => !lvReadToday(id)) : mine; if (!todo.length) continue;
+        L.push({ id: 6200 + j, title: 'Votre lecture du jour', body: todo.map(id => lvBook(id)[6] + ' : ' + lvLabel(id, (lvToday(id) + j) % lvBook(id)[3]).replace(/ sur \d+$/, '').toLowerCase()).join(' · ') + '. L’avez-vous lue aujourd’hui ?', schedule: { at: d, allowWhileIdle: true }, extra: { open: 'lect' } }); }
+      if (L.length) { const perm = await N.requestPermissions(); if (perm && perm.display !== 'granted') return; await N.schedule({ notifications: L }); }
+    } catch (e) {}
+  }
+  setTimeout(() => { try { if (LN() && profil()) lvReminders(); } catch (e) {} }, 3200);
   document.addEventListener('click', e => { const b = e.target.closest('[data-cq-open]'); if (!b) return; e.preventDefault(); const k = b.dataset.cqOpen;
     if (k === 'guide') openGuide(false); else if (k === 'rt') rtOpen(); else if (k === 'cf') cfOpen(); else if (k === 'rg') rgOpen(); else cqOpen(); });
   document.addEventListener('click', e => { const b = e.target.closest('[data-rg-open]'); if (!b) return; e.preventDefault(); rgOpen(); });
@@ -4730,7 +4902,7 @@
         else if (b.dataset.biDay) { BI.stack.push([BI.nav, BI.view, BI.day]); BI.day = +b.dataset.biDay; BI.nav = null; BI.view = null; }
         else if (b.dataset.biLu) { const k = +b.dataset.biLu, o = biGet(); if (!o.lu.includes(k)) o.lu.push(k);
           if (BI.day == null || k === o.i % 365) { o.i = (k + 1) % 365; o.d = iso(new Date()); o.t = k; }
-          store('missel-bible', JSON.stringify(o)); deoGratias('« Ta parole est une lampe pour mes pieds » (Ps\u00a0118,\u00a0105).', 'Lecture du jour faite'); }
+          if (k === 364 && o.d === iso(new Date())) { o.fini = true; setTimeout(() => lvNext('bi'), 2900); } store('missel-bible', JSON.stringify(o)); lvReminders(); deoGratias('« Ta parole est une lampe pour mes pieds » (Ps\u00a0118,\u00a0105).', 'Lecture du jour faite'); }
         else if (BI.stack.length) [BI.nav, BI.view, BI.day] = BI.stack.pop();
         else { biClose(); return; }
         biRender(); });
@@ -5820,6 +5992,11 @@
     ] },
     { id: '2026-12-05u', steps: [
       { sel: '#gear', g: 'tap', a: 'À vous : touchez les réglages.', after: 'settings', t: 'Sauvegarde automatique', p: 'Dans l’application installée, vos données (carnet, journal, intentions, avancée des lectures, réglages) sont gardées toutes seules dans votre propre compte iCloud ou Google, et reviennent sur un nouveau téléphone. Personne d’autre n’y a accès. La case est dans les réglages, rubrique de l’application.' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-05v', steps: [
+      { sect: 'prieres', list: true, sel: ['.libfeat [data-lx-open]'], t: 'La bibliothèque', p: '« Lectures de l’année » devient une bibliothèque : chaque livre a sa couverture et montre où vous en êtes. Nouveau : l’Introduction à la vie dévote de saint François de Sales, un chapitre par jour.' },
+      { t: 'Comme un vrai livre', p: 'Chaque chapitre s’ouvre comme une page de livre ancien. Glissez le doigt sur le côté pour tourner les pages, puis touchez le sceau « J’ai lu ce chapitre ». Un rappel vous attend le soir si la lecture n’est pas faite, et quand un livre est fini, on vous propose le suivant.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];

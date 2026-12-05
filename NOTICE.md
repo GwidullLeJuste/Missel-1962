@@ -68,3 +68,5 @@ Avant une publication sur les stores, il est prudent de prévenir les responsabl
 - Lanceur `Fabriquer les voix.exe` : code écrit pour l'application (`lanceur.c`), icône de l'application.
 
 - Sauvegarde automatique (`tools/cloud/`) : code écrit pour l'app ; utilise seulement les services du système (iCloud clé-valeur d'Apple, sauvegarde automatique d'Android) — aucune bibliothèque tierce, aucune licence à ajouter.
+
+- *Introduction à la vie dévote*, saint François de Sales (texte de 1619), édition F. Boulenger, 1909 — domaine public ; transcription fr.wikisource.org (CC BY-SA pour la mise en forme Wikisource) ; notes, préface et lexique de l'éditeur retirés (`tools/livres.py`).
