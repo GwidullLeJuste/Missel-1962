@@ -2532,7 +2532,8 @@
     Head.lock(1800);
     // les partitions se dessinent pendant le défilement et poussent le texte : on recale tant que le mot n'est pas à l'écran
     const go = (sm) => { const r = m.getBoundingClientRect(); if (!sm && r.top >= 60 && r.bottom <= innerHeight - 40) return; window.scrollTo({ top: Math.max(0, r.top + window.scrollY - innerHeight / 3), behavior: sm ? 'smooth' : 'auto' }); };
-    go(true); setTimeout(() => go(false), 700); setTimeout(() => go(false), 1400);
+    go(true); let stop = false; const halt = () => { stop = true; }; ['wheel', 'touchstart'].forEach(t => addEventListener(t, halt, { once: true, passive: true }));
+    [250, 500, 800, 1100, 1600, 2400].forEach(t => setTimeout(() => { if (!stop && Q.hits[Q.i] === m) go(false); }, t));
     $('#qn').textContent = (Q.i + 1) + '/' + Q.hits.length;
   }
   let qT;
