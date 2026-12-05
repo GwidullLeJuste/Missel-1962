@@ -17,9 +17,17 @@
 #include <shlobj.h>
 #include <stdio.h>
 #include <wchar.h>
+#include <stdarg.h>
 
 static wchar_t D[MAX_PATH], W[MAX_PATH];
 static const wchar_t *TITRE = L"Missale Fidelium · voix";
+
+/* assemble des morceaux de texte (pas de swprintf : son « %s » change de sens selon le compilateur) */
+static void J(wchar_t *d, size_t n, ...) {
+  va_list a; va_start(a, n); d[0] = 0; const wchar_t *x;
+  while ((x = va_arg(a, const wchar_t *)) != NULL) { size_t l = wcslen(d); if (l + wcslen(x) + 1 > n) break; wcscat(d, x); }
+  va_end(a);
+}
 
 static int existe(const wchar_t *p) { return GetFileAttributesW(p) != INVALID_FILE_ATTRIBUTES; }
 
@@ -47,7 +55,7 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE p, PWSTR args, int show) {
   wchar_t *s = wcsrchr(D, L'\\'); if (s) *s = 0;
   SetCurrentDirectoryW(D);
 
-  swprintf(f, MAX_PATH, L"%s\\programme\\fabrique.py", D);
+  J(f, MAX_PATH, D, L"\\programme\\fabrique.py", NULL);
   if (!existe(f)) {
     MessageBoxW(NULL, L"Le dossier « programme » est introuvable à côté de ce fichier.\n\n"
                 L"Décompressez d’abord tout le fichier zip (clic droit → Extraire tout), puis lancez « Fabriquer les voix.exe » depuis le dossier extrait.",
@@ -57,13 +65,13 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE p, PWSTR args, int show) {
 
   /* dossier de travail : %LOCALAPPDATA%\MFvoix (Python, moteur, modèle de voix) */
   if (SHGetFolderPathW(NULL, CSIDL_LOCAL_APPDATA, NULL, 0, f) != S_OK) GetTempPathW(MAX_PATH, f);
-  swprintf(W, MAX_PATH, L"%s\\MFvoix", f);
+  J(W, MAX_PATH, f, L"\\MFvoix", NULL);
   CreateDirectoryW(W, NULL);
   SetEnvironmentVariableW(L"MFW", W);
   SetEnvironmentVariableW(L"MFD", D);
-  swprintf(f, MAX_PATH, L"%s\\cache", W);  SetEnvironmentVariableW(L"UV_CACHE_DIR", f);
-  swprintf(f, MAX_PATH, L"%s\\python", W); SetEnvironmentVariableW(L"UV_PYTHON_INSTALL_DIR", f);
-  swprintf(f, MAX_PATH, L"%s\\hf", W);     SetEnvironmentVariableW(L"HF_HOME", f);
+  J(f, MAX_PATH, W, L"\\cache", NULL);  SetEnvironmentVariableW(L"UV_CACHE_DIR", f);
+  J(f, MAX_PATH, W, L"\\python", NULL); SetEnvironmentVariableW(L"UV_PYTHON_INSTALL_DIR", f);
+  J(f, MAX_PATH, W, L"\\hf", NULL);     SetEnvironmentVariableW(L"HF_HOME", f);
   SetEnvironmentVariableW(L"UV_LINK_MODE", L"copy");
   SetEnvironmentVariableW(L"UV_NO_CONFIG", L"1");
   SetEnvironmentVariableW(L"HF_HUB_DISABLE_XET", L"1");
@@ -72,10 +80,10 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE p, PWSTR args, int show) {
   SetEnvironmentVariableW(L"PYTHONUTF8", L"1");
 
   /* 1. installation (première fois, ou installation interrompue) */
-  swprintf(python, MAX_PATH, L"%s\\venv\\Scripts\\pythonw.exe", W);
-  swprintf(f, MAX_PATH, L"%s\\venv\\PRET", W);
+  J(python, MAX_PATH, W, L"\\venv\\Scripts\\pythonw.exe", NULL);
+  J(f, MAX_PATH, W, L"\\venv\\PRET", NULL);
   if (!existe(f)) {
-    swprintf(cmd, 4096, L"cmd.exe /c \"\"%s\\programme\\installer.cmd\"\"", D);
+    J(cmd, 4096, L"cmd.exe /c \"\"", D, L"\\programme\\installer.cmd\"\"", NULL);
     DWORD c = lancer(cmd, 1, CREATE_NEW_CONSOLE, 1);
     if (c != 0 || !existe(f)) {
       MessageBoxW(NULL, L"La préparation n’a pas pu se terminer (connexion internet coupée ?).\n\n"
@@ -85,17 +93,17 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE p, PWSTR args, int show) {
   }
 
   /* 2. la fenêtre du programme, en priorité basse */
-  swprintf(cmd, 4096, L"\"%s\" \"%s\\programme\\fabrique.py\" %s", python, D, args ? args : L"");
+  J(cmd, 4096, L"\"", python, L"\" \"", D, L"\\programme\\fabrique.py\" ", args ? args : L"", NULL);
   lancer(cmd, 1, BELOW_NORMAL_PRIORITY_CLASS, 1);
 
   /* 3. fini et zip vérifié : on supprime tout ce qui a servi */
-  swprintf(f, MAX_PATH, L"%s\\programme\\NETTOYER", D);
+  J(f, MAX_PATH, D, L"\\programme\\NETTOYER", NULL);
   if (existe(f)) {
-    swprintf(f, MAX_PATH, L"%s\\programme\\nettoyer.cmd", D);
+    J(f, MAX_PATH, D, L"\\programme\\nettoyer.cmd", NULL);
     GetTempPathW(MAX_PATH, sur); wcscat(sur, L"mfvoix-nettoyer.cmd");
     CopyFileW(f, sur, FALSE);
     if (mx) { ReleaseMutex(mx); CloseHandle(mx); }
-    swprintf(cmd, 4096, L"cmd.exe /c \"\"%s\"\"", sur);
+    J(cmd, 4096, L"cmd.exe /c \"\"", sur, L"\"\"", NULL);
     lancer(cmd, 0, CREATE_NO_WINDOW, 0);
   }
   return 0;
