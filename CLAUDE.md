@@ -42,6 +42,7 @@
 - **Style « verre » retiré** (Ludwig, 7 déc. 2026) : l'appli est toujours en style classique (`body.classic`), plus de choix Verre/Classique dans les réglages.
 - **Messe par défaut** (Ludwig, 7 déc. 2026) : au lancement et après la fin de la messe, cartes, sans plein écran, première carte (`msReset`, `S.msEnd`).
 - **Recherche** : en cartes, va à la carte du mot ; mot absent du Propre → passe à la messe entière.
+- **Cadre des cartes au-dessus du texte** (Ludwig, 7 déc. 2026) : fond et ombre sur `.pc-in`, cadre doré sur `.pc-in::after` (ne défile pas), la face est masquée en fondu en haut et en bas (`mask-image`) pour que le texte ne dépasse jamais du cadre. Retiré pendant le retournement (`.pc-anim`).
 - **Barre de la Messe** (Ludwig, 7 déc. 2026) : le titre « Messe » tout à gauche (`order: -2`), puis « Trouver une messe » et l'agenda (`order: -1`), puis partitions, cartes, plein écran à droite.
 - **« Couronnes »** (choix de Ludwig, 7 déc. 2026) : le mot pour les récompenses de prière (avant « hauts faits » / « trophées ») : « Mes couronnes », « Couronne obtenue ».
 - **Aucune marque dans les textes de l'appli (demande de Ludwig, 7 déc. 2026)** : jamais « comme sur l'iPhone », « façon [jeu] », ni nom de marque dans Quoi de neuf, la visite, les réglages ou les fenêtres. Exceptions nécessaires seulement : la politique de confidentialité (obligation légale de nommer les services) et les noms des applis de cartes qu'on ouvre pour l'itinéraire.

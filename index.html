@@ -1474,6 +1474,12 @@ body.eco .dk-stack > .dk-card { transition: none; }
 /* prières : la carte prend tout l'écran libre ; deux cartes du paquet dépassent derrière, en bas */
 #view .pcard { position: relative; z-index: 0; } .pr-foot { margin: 4px 0 0; padding-bottom: 6px; } #view .pcard { touch-action: pan-y pinch-zoom; }
 #view .pcard .pc-face { min-height: var(--pc-h, 70vh); display: flex; flex-direction: column; } #view .pcard .pc-face .prv, #view .pcard .pc-face .prl { flex: 1; }
+/* le texte qui défile ne dépasse plus du haut ni du bas de la carte (Ludwig, 7 déc. 2026) : le cadre doré est dessiné AU-DESSUS du texte
+   (calque .pc-in::after qui ne défile pas), le fond de la carte est sur .pc-in, et le texte s'efface juste avant le cadre */
+:is(.dk-stack > .dk-card, body.pc-fix #view .pcard) .pc-in { position: relative; border-radius: 22px; box-shadow: 0 10px 28px rgba(60,40,20,.16); background: linear-gradient(color-mix(in srgb, var(--sheet) 93%, transparent), color-mix(in srgb, var(--sheet) 93%, transparent)), url("icons/vitrail.svg") center 30% / cover no-repeat, var(--paper); }
+:is(.dk-stack > .dk-card, body.pc-fix #view .pcard) .pc-in::after { content: ''; grid-area: 1 / 1; position: relative; z-index: 3; pointer-events: none; border-radius: 22px; border: 1px solid color-mix(in srgb, #b08a3e 55%, var(--line)); box-shadow: inset 0 0 0 6px color-mix(in srgb, var(--sheet) 70%, transparent), inset 0 0 0 7px color-mix(in srgb, #b08a3e 45%, transparent); }
+:is(.dk-stack > .dk-card, body.pc-fix #view .pcard):not(.pc-anim) .pc-face { box-shadow: none !important; border-color: transparent !important; -webkit-mask-image: linear-gradient(transparent 0, transparent 7px, #000 20px, #000 calc(100% - 18px), transparent calc(100% - 7px)); mask-image: linear-gradient(transparent 0, transparent 7px, #000 20px, #000 calc(100% - 18px), transparent calc(100% - 7px)); padding-top: 20px !important; padding-bottom: 16px !important; }
+:is(.dk-stack > .dk-card, body.pc-fix #view .pcard).pc-anim .pc-in { background: none; box-shadow: none; } :is(.dk-stack > .dk-card, body.pc-fix #view .pcard).pc-anim .pc-in::after { display: none; }
 #view .pcard::before, #view .pcard::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -7px; height: 40px; border-radius: 0 0 20px 20px; border: 1px solid color-mix(in srgb, #b08a3e 35%, var(--line)); background: var(--sheet); z-index: -1; }
 #view .pcard::after { left: 20px; right: 20px; bottom: -13px; opacity: .7; z-index: -2; }
 .of-k { font-family: var(--caps); color: var(--acc); font-size: 22px; letter-spacing: .03em; margin: 14px 0 10px; display: grid; }
@@ -2610,9 +2616,9 @@ body.eco .lmap-wrap.full { animation: none; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=c8c08ead60"></script>
-<script src="./calendar.js?v=c8c08ead60"></script>
-<script src="./app.js?v=c8c08ead60"></script>
+<script src="./exsurge.min.js?v=2661751998"></script>
+<script src="./calendar.js?v=2661751998"></script>
+<script src="./app.js?v=2661751998"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
