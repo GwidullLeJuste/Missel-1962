@@ -1473,6 +1473,9 @@ html.eglise-mode body::after { content: ''; position: fixed; inset: 0; backgroun
 .qalt { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; font-size: 14px; color: var(--ink-soft); animation: fadeIn .25s ease both; }
 .qalt button { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--acc-soft); color: var(--acc); font: inherit; font-weight: 600; cursor: pointer; }
 body.eco .qalt { animation: none; } body:not([data-sect="messe"]) .qalt { display: none; }
+.pr-ind { margin: 16px 0 4px; padding: 8px 12px; border: 1px solid color-mix(in srgb, #b08a3e 45%, var(--line)); border-radius: 12px; font-size: .86em; color: var(--ink-soft); text-align: left; }
+.pr-ind summary { cursor: pointer; font-family: var(--caps); letter-spacing: .03em; color: #8a6a2a; min-height: 32px; display: flex; align-items: center; }
+.pr-ind ul { margin: 4px 0 0 18px; padding: 0; } .pr-ind p { margin: 6px 0 0; } .pr-ind-src { font-size: .85em; font-style: italic; }
 /* taille du texte des cartes réglée en pinçant (--pcz, de 0,8 à 1,8) (Ludwig, 7 déc. 2026) */
 .pcard .pc-face > :not(.ph):not(.pc-rule):not(.pc-hint):not(.day-band) { zoom: var(--pcz, 1); }
 /* le texte qui défile ne dépasse plus du haut ni du bas de la carte (Ludwig, 7 déc. 2026) : le cadre doré est dessiné AU-DESSUS du texte

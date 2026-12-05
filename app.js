@@ -5959,6 +5959,9 @@
         const bk = document.querySelector('#view > .libback'); if (fx && bk) { const hd = document.createElement('div'); hd.className = 'spage-head pc-head';
           hd.innerHTML = '<button class="spage-back" data-lib-back="1" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2></h2>';
           hd.querySelector('h2').textContent = bk.textContent.replace(/^‹\s*/, ''); bk.replaceWith(hd); } }
+      // indulgence de la prière, en bas du recto (ou de la page)
+      { const key = S.libSel.prieres; if (S.sect === 'prieres' && key && IND[key]) { const fr = document.querySelector('#view .pcard .pc-fr'), hint = fr && fr.querySelector('.pc-hint');
+          if (hint) hint.insertAdjacentHTML('beforebegin', indHTML(key)); else if (fr) fr.insertAdjacentHTML('beforeend', indHTML(key)); else { const sec = document.querySelector('#view section'); if (sec) sec.insertAdjacentHTML('beforeend', indHTML(key)); } } }
       // étoile : mettre la prière ou le chant en favori (Ludwig, 7 déc. 2026)
       { const kd = S.sect, key = S.libSel[kd]; if (key && (kd === 'prieres' || kd === 'chants')) { const on = libFav(kd).includes(key), st = document.createElement('button');
           st.type = 'button'; st.className = 'libstar' + (on ? ' on' : ''); st.dataset.libFav = key; st.setAttribute('aria-pressed', String(on)); st.setAttribute('aria-label', on ? 'Retirer des favoris' : 'Ajouter aux favoris');
@@ -6076,6 +6079,17 @@
   }
   // ouverte depuis « Aujourd'hui » (mon programme du jour…) : « Retour » ramène à Aujourd'hui, au même endroit (demande de Ludwig, 5 déc. 2026)
   // prières : plus de « bulle » qui s'ouvre (Ludwig trouvait ça bizarre) : l'écran glisse de haut en bas, comme les autres pages
+  // indulgences attachées aux prières (Ludwig, 7 déc. 2026), d'après le Manuel des indulgences (Enchiridion indulgentiarum, 4e éd., 1999)
+  const IND_P = ['Indulgence partielle', 'Pour la personne en état de grâce, qui récite la prière avec un cœur contrit.'];
+  const IND = { foi: IND_P, esperance: IND_P, charite: IND_P, contrition: IND_P, spirituelle: IND_P, anima: IND_P, signe: IND_P, credo: IND_P,
+    magnificat: IND_P, angelus: IND_P, reginacaeli: IND_P, memorare: IND_P, subtuum: IND_P, 'salveregina-pr': IND_P, avemaris: IND_P, angele: IND_P,
+    'lit-lorette': IND_P, 'lit-joseph': IND_P, 'lit-sacrecoeur': IND_P, 'lit-nomjesus': IND_P, 'lit-saints': IND_P,
+    enego: ['Indulgence plénière les vendredis de Carême', 'Récitée après la communion devant une image du Christ crucifié ; les autres jours, indulgence partielle.'],
+    tedeum: ['Indulgence partielle', 'Indulgence plénière quand il est récité publiquement le 31 décembre, en action de grâces pour l’année écoulée.'],
+    requiem: ['Indulgence partielle', 'Applicable seulement aux défunts. Du 1er au 8 novembre, visiter un cimetière en priant pour les défunts donne une indulgence plénière pour eux.'],
+    chapelet: ['Indulgence plénière', 'Chapelet récité dans une église ou un oratoire, en famille, en communauté ou en association : cinq dizaines sans interruption, en méditant les mystères. Ailleurs, indulgence partielle.'],
+    cheminacroix: ['Indulgence plénière', 'Chemin de croix fait devant des stations légitimement érigées, en passant de l’une à l’autre et en méditant la Passion.'] };
+  function indHTML(k) { const x = IND[k]; if (!x) return ''; return '<details class="pr-ind"><summary>' + esc(x[0]) + '</summary><p>' + esc(x[1]) + '</p>' + (/plénière/.test(x[0] + x[1]) ? '<p class="ind-h">Conditions de l’indulgence plénière :</p><ul>' + IND_COND.map(c => '<li>' + esc(c) + '</li>').join('') + '</ul><p>Une seule indulgence plénière par jour.</p>' : '') + '<p class="pr-ind-src">D’après le Manuel des indulgences (1999).</p></details>'; }
   // favoris des prières et des chants : gardés sur le téléphone (missel-libfav)
   function libFav(kd) { try { const o = JSON.parse(store('missel-libfav') || '{}'); return Array.isArray(o[kd]) ? o[kd] : []; } catch (e) { return []; } }
   document.addEventListener('click', e => { const b = e.target.closest('[data-lib-fav]'); if (!b) return; e.stopPropagation();
@@ -6549,6 +6563,7 @@
       { sect: 'messe', t: 'Après la messe', p: 'La dernière carte propose l’action de grâces, le Te Deum, les prières après la messe basse et la préparation à la communion.', ic: 'logo' },
       { sect: 'prieres', t: 'Vos favoris', p: 'Touchez l’étoile en haut d’une prière ou d’un chant : il apparaît dans « Mes favoris », en haut de la liste.', ic: 'logo' },
       { t: 'Rappels et hors ligne', p: 'Dans les réglages : un rappel de confession le samedi, et « Tout télécharger » pour que tout marche sans réseau. Un appui long sur l’icône de l’appli ouvre la messe du jour, le bréviaire ou le chapelet.', ic: 'logo' },
+      { sect: 'prieres', t: 'Les indulgences', p: 'En bas des prières qui en ont une (Angélus, Souvenez-vous, litanies, chapelet, chemin de croix…), touchez « Indulgence » pour voir ce qu’elle demande, d’après le Manuel des indulgences.', ic: 'logo' },
       { sect: 'accueil', t: 'Un seul style', p: 'L’appli garde désormais un seul style, plus simple et plus lisible : l’effet de verre a été retiré.', ic: 'logo' },
       { sect: 'messe', t: 'Trouver une messe et l’agenda', p: 'Dans la Messe, les boutons pour trouver une messe près de vous et pour ouvrir l’agenda sont maintenant tout à gauche, en haut.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
