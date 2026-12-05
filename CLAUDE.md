@@ -328,3 +328,8 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
     - bouton ▶ « Écouter » dans les textes seulement si la voix est téléchargée ;
     - mention « Voix de synthèse ».
   - **Fabrication des voix.** Elle se fait sur une machine de travail, idéalement le MacBook Air M1 de Ludwig via Remote Control : environ 25 à 40 h par voix et par langue pour toute l'année. Commencer par les prières, le chapelet, le chemin de croix et les dimanches.
+  - **Hébergement des voix (choix de Ludwig, 5 déc. 2026).**
+    - **Avant la sortie sur les stores** : les paquets de voix sont des fichiers d'une **GitHub Release** du dépôt. Il y a un fichier par paquet (voix × langue × contenu ou période), avec un index JSON (taille, version) lu par l'app.
+    - **Une fois l'app sur les stores** : on passe aux **paquets des boutiques**, « On-Demand Resources » d'Apple pour iOS et « Play Asset Delivery » de Google pour Android. Il faudra une petite extension Capacitor pour chacun.
+    - Le code de l'onglet Voix doit passer par une seule fonction de téléchargement, pour changer de source sans toucher au reste.
+    - Dans les deux cas, pas de serveur et aucune donnée utilisateur envoyée. Ajouter une ligne dans `confidentialite.html` : d'où viennent les voix ; seule l'adresse IP est vue.
