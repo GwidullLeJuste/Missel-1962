@@ -2886,12 +2886,13 @@
   // pendentif : distance de chaque grain sous la médaille (la croix : son centre)
   const RO_PEND = { medal: 0, pb1: 46, ps2: 76, ps1: 96, ps0: 116, pb0: 146, cross: 196 };
   // place des grains sur la boucle selon leur taille : les gros grains (losanges, ~1,7 fois les ronds) prennent plus de place
-  const RO_PEND_FOCUS = -200; // hauteur du grain en cours dans le pendentif (les grains suivants restent visibles au-dessus)
+  const RO_PEND_FOCUS = -200, RO_LOOP_FOCUS = -158; // dizaines : grain en cours plus bas, le centre de la roue juste au-dessus de l'écran // hauteur du grain en cours dans le pendentif (les grains suivants restent visibles au-dessus)
   const RO_BIG = 26, RO_SMALL = 8; // côté du losange, rayon des petits grains
   const RO_ANG = (() => { const w = i => (i % 11 === 10 ? RO_BIG * 1.42 : RO_SMALL * 2) + 3.5, gap = 26, out = [0];
     for (let i = 1; i < 54; i++) out.push(out[i - 1] + (w(i - 1) + w(i)) / 2);
     const k = (360 - gap) / out[53]; return out.map(x => 90 + gap / 2 + x * k); })();
-  function roBeadPos(i) { const a = RO_ANG[i] * Math.PI / 180; return [RO_R * Math.cos(a), RO_CY + RO_R * Math.sin(a), a]; }
+  // boucle parcourue vers la droite (1re dizaine à droite de la médaille) : le chapelet tourne dans le sens des aiguilles d'une montre
+  function roBeadPos(i) { const a = (180 - RO_ANG[i]) * Math.PI / 180; return [RO_R * Math.cos(a), RO_CY + RO_R * Math.sin(a), a]; }
   function roSVG() {
     // on ne montre que le haut du chapelet, en grand : le grain en cours y est toujours amené (dizaines comme pendentif)
     let h = '<svg class="ro-svg" viewBox="-150 -290 300 230" preserveAspectRatio="xMidYMin meet" aria-hidden="true">' + RO_DEFS + '<g class="ro-rot">';
@@ -2995,11 +2996,12 @@
     // le cercle tourne pour amener le grain en cours en haut (dans la boucle) ; sinon position de repos
     // pendentif (prières du début, Salve Regina, fin) : le chapelet reste à l'endroit, la croix en bas (demande de Ludwig :
     // jamais la croix à l'envers) ; on monte de la croix vers la médaille, le grain en cours amené un peu sous le haut de l'écran
-    // dans les dizaines (demande de Ludwig, 5 déc. 2026) : le chapelet tourne doucement, toujours dans le même sens, comme une roue :
+    // dans les dizaines (demande de Ludwig, 5 déc. 2026) : le chapelet tourne doucement sur le centre de sa boucle, toujours dans le
+    // même sens (celui des aiguilles d'une montre : les grains arrivent par la droite), comme une roue :
     // le grain en cours est amené en bas de la boucle, à l'endroit du grain en cours du pendentif ; à chaque grain la boucle tourne
     // d'un cran (un tour complet pour les 5 dizaines), sans jamais se retourner d'un coup au passage pendentif → 1re dizaine.
     let target = 0, ty = RO_PEND_FOCUS - (RO_CY + RO_R + (RO_PEND[cur] || 0));
-    if (/^L\d+$/.test(cur)) { const a = roBeadPos(+cur.slice(1))[2] * 180 / Math.PI; target = 90 - a; ty = RO_PEND_FOCUS - (RO_CY + RO_R); }
+    if (/^L\d+$/.test(cur)) { const a = roBeadPos(+cur.slice(1))[2] * 180 / Math.PI; target = 90 - a; ty = RO_LOOP_FOCUS - (RO_CY + RO_R); }
     // chaque pas est petit : on prend le chemin le plus court, ce qui garde un sens de rotation constant
     while (target - RO.rot > 180) target -= 360; while (target - RO.rot < -180) target += 360;
     RO.dir = 0; RO.rot = target; RO.ty = ty;
@@ -3093,14 +3095,14 @@
     // toucher les grains : grain suivant ; faire tourner le cercle du doigt : un grain par cran
     roTapText(el, () => roGo(1));
     const stage = el.querySelector('.ro-stage'); let drag = null;
-    const ang = ev => { const r = stage.querySelector('svg').getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + (RO_CY + 290) * Math.min(r.width / 300, r.height / 230); return Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI; };
+    const ang = ev => { const r = stage.querySelector('svg').getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + (RO_CY + (RO.ty || 0) + 290) * Math.min(r.width / 300, r.height / 230); return Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI; };
     stage.addEventListener('pointerdown', ev => { drag = { a: ang(ev), x: ev.clientX, y: ev.clientY, acc: 0, moved: false }; try { stage.setPointerCapture(ev.pointerId); } catch (e) {} });
     stage.addEventListener('pointermove', ev => {
       if (!drag) return; if (Math.hypot(ev.clientX - drag.x, ev.clientY - drag.y) > 12) drag.moved = true; if (!drag.moved) return;
       let a = ang(ev), d = a - drag.a; if (d > 180) d -= 360; if (d < -180) d += 360; drag.a = a; drag.acc += d;
       const STEP = 14; // degrés de rotation du doigt pour un grain
-      while (drag.acc <= -STEP) { drag.acc += STEP; roGo(1); }
-      while (drag.acc >= STEP) { drag.acc -= STEP; roGo(-1); }
+      while (drag.acc >= STEP) { drag.acc -= STEP; roGo(1); }   // le doigt tourne comme le chapelet (sens des aiguilles d'une montre) : grain suivant
+      while (drag.acc <= -STEP) { drag.acc += STEP; roGo(-1); }
     });
     stage.addEventListener('pointerup', () => { if (drag && !drag.moved) roGo(1); drag = null; });
     stage.addEventListener('pointercancel', () => { drag = null; });
