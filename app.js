@@ -2009,7 +2009,8 @@
     Player.stop();
     $('#view').innerHTML = body;
     const deck = S.sect === 'messe' && v !== 'avenir' && msCards() && cardsOK();
-    document.body.classList.toggle('ms-deck', deck); { const sb = $('#chScBtn'); if (sb) { sb.disabled = deck; sb.title = deck ? 'Partitions : au dos de chaque carte' : 'Partitions'; } } document.documentElement.classList.toggle('ms-lock', deck && S.sect === 'messe');
+    document.body.classList.toggle('ms-deck', deck); document.body.classList.remove('ms-bar'); if (deck && !$('#msBarBtn')) { const b = document.createElement('button'); b.id = 'msBarBtn'; b.className = 'ib'; b.setAttribute('aria-label', 'Afficher le menu'); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+      b.addEventListener('click', () => { const on = document.body.classList.toggle('ms-bar'); b.setAttribute('aria-label', on ? 'Cacher le menu' : 'Afficher le menu'); }); document.body.appendChild(b); } { const sb = $('#chScBtn'); if (sb) { sb.disabled = deck; sb.title = deck ? 'Partitions : au dos de chaque carte' : 'Partitions'; } } document.documentElement.classList.toggle('ms-lock', deck && S.sect === 'messe');
     if (deck) msDeck();
     afterView();
     if (($('#q').value || '').trim().length >= 2) runSearch(false);
@@ -5404,14 +5405,15 @@
   // option des réglages : après le rappel « mode avion », l'ordinaire et le propre du jour défilent carte par carte, écran allumé
   // « Affichage en cartes » (Réglages, demande de Ludwig, 6 déc. 2026) : activé par défaut ; désactivé, prières et Office en page simple, messe sans cartes
   // les cartes ne servent qu'au téléphone tenu en portrait (demande de Ludwig, 6 déc. 2026) : en paysage ou sur tablette, page simple
-  function cardsOK() { return innerHeight > innerWidth && innerWidth <= 760 && innerHeight >= 560; }   // pas l'écran extérieur du Flip (trop petit)
+  function cardsOK() { const w = innerWidth, h = innerHeight; return h > w ? w <= 760 && h >= 560 : h <= 500 && w >= 560; }   // téléphone droit, ou téléphone couché (demande de Ludwig, 7 déc. 2026) ; pas l'écran extérieur du Flip ni la tablette
+  function msLand() { return innerWidth > innerHeight && innerHeight <= 500; }   // téléphone couché : la carte de la messe prend tout l'écran (hors encoche)
   function mcPref() { return store('missel-cartes') !== '0'; }
   function mcOn() { return mcPref() && cardsOK(); }
   const cardsSync = () => document.body.classList.toggle('nocards', !mcOn());
   cardsSync();
   addEventListener('resize', () => { clearTimeout(cardsSync.t); cardsSync.t = setTimeout(() => { const was = !document.body.classList.contains('nocards'), now = mcOn(); cardsSync();
     const msWas = document.body.classList.contains('ms-deck'), msNow = msCards() && cardsOK() && S.sect === 'messe' && S.view !== 'avenir';
-    if (msWas !== msNow || (msNow && Math.abs((msFit.h || 0) - innerHeight) > 40)) showView();
+    if (msWas !== msNow || (msNow && Math.abs((msFit.h || 0) - innerHeight) > 40)) { const bx = document.querySelector('#view .mc-deck'); msDeck.keep = msWas && msNow && bx && bx._dk ? bx._dk.i : 0; document.body.classList.remove('ms-bar'); showView(); }
     if (was !== now) { if (S.sect === 'prieres' && S.libSel.prieres) showLib('prieres'); if ($('#office') && !$('#office').hidden) ofShow(); } }, 250); });
   // ------------------------------------------------------------------ la messe en cartes (demande de Ludwig, 6 déc. 2026)
   // option à part (bouton en haut de la page Messe, et Réglages › Messe) : chaque bulle de la messe devient une carte ;
@@ -5433,7 +5435,7 @@
     const box = document.createElement('div'); box.className = 'mc-deck'; v.appendChild(box);
     window.scrollTo(0, 0); msFit();
     // carte de mesure, cachée, de la même taille que les vraies : on y cherche la taille de texte qui tient
-    const meas = document.createElement('div'); meas.className = 'mc-deck mc-meas'; meas.style.height = box.style.height; v.appendChild(meas);
+    const meas = document.createElement('div'); meas.className = 'mc-deck mc-meas'; { const br = box.getBoundingClientRect(); meas.style.height = br.height + 'px'; meas.style.width = br.width + 'px'; } v.appendChild(meas);
     deckBuild(meas, '<section class="pcard mc-card"><div class="pc-in"><div class="pc-face pc-fr">' + head('Mesure', 'x') + '<div class="mc-body"></div>' + hint('x') + '</div></div></section>');
     const face = meas.querySelector('.pc-fr'), body = face.querySelector('.mc-body'), over = () => face.scrollHeight > face.clientHeight + 1;
     const fit = g => { face.querySelector('.ph h3').textContent = g.t; g.n.forEach(p => body.appendChild(p)); let z = 1;
@@ -5456,12 +5458,14 @@
       if (built) { await new Promise(r => setTimeout(r, 0)); if (id !== msDeck.id || !box.isConnected) { meas.remove(); return; } }
     }
     flush(); meas.remove();
+    const k = msDeck.keep; msDeck.keep = 0; if (k > 0 && box._dk) { box._dk.i = Math.min(k, box.querySelectorAll('.dk-stack > .dk-card').length - 1); deckLay(box); }   // on tourne le téléphone : on reste sur la même partie
     afterView();   // sommaire complet (menu des parties) une fois toutes les cartes prêtes
   }
   function msFit() { const box = document.querySelector('#view .mc-deck'); if (!box) return;
     const top = document.querySelector('.top'), tabs = document.querySelector('.tabs'), tr = tabs && getComputedStyle(tabs).display !== 'none' ? tabs.getBoundingClientRect() : null;
     const low = tr && tr.top > innerHeight / 2 ? innerHeight - tr.top : 0;
-    msFit.h = innerHeight; box.style.height = Math.max(300, innerHeight - (box.getBoundingClientRect().top + window.scrollY) - low - 10) + 'px'; }
+    msFit.h = innerHeight; if (msLand()) { box.style.height = ''; return; }   // couché : taille donnée par le CSS (plein écran)
+    box.style.height = Math.max(300, innerHeight - (box.getBoundingClientRect().top + window.scrollY) - low - 10) + 'px'; }
   function msSet(on) { store('missel-mscartes', on ? '1' : '0'); const b = $('#msCdBtn'); if (b) { b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Messe en page' : 'Messe en cartes'); }
     if ($('#optMsCards')) $('#optMsCards').checked = on; if (S.sect === 'messe') { showView(); window.scrollTo(0, 0); } }
   function ofDeck() {} // hauteur des cartes : mise en page en colonne (CSS), plus de calcul (il bouclait en paysage)
@@ -6377,6 +6381,10 @@
     ] },
     { id: '2026-12-06d', steps: [
       { t: 'Retourner une carte', p: 'Touchez une carte : elle se soulève et se retourne comme dans un jeu de cartes, avec un reflet doré. Le texte de la messe a retrouvé sa taille normale ; s’il est long, il défile dans la carte.', ic: 'logo' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-07a', steps: [
+      { t: 'Les cartes en largeur', p: 'Tournez le téléphone : les cartes restent. Pour la messe, la carte prend tout l’écran, sans passer sous l’encoche. Le petit bouton rond en haut à droite fait revenir le menu.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];

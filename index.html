@@ -69,7 +69,7 @@ body[data-sect="accueil"] .top .bar #catBtn { margin-left: auto; }
 .top .bar .ib.flat + .ib.flat { margin-left: 6px; }
 .top .bar #chScBtn + #msCdBtn, .top .bar #msCdBtn + #findBtn { margin-left: 6px; } .top .bar #chScBtn:disabled { opacity: .35; }
 body:not([data-sect="messe"]) .top .bar #msCdBtn, body[data-sect="messe"][data-view="avenir"] .top .bar #msCdBtn, body:not([data-sect="accueil"]) .top .bar #gear { display: none !important; }
-@media (orientation: landscape), (min-width: 761px), (max-height: 559px) { .top .bar #msCdBtn { display: none !important; } }
+@media (orientation: portrait) and (min-width: 761px), (orientation: portrait) and (max-height: 559px), (orientation: landscape) and (min-height: 501px), (orientation: landscape) and (max-width: 559px) { .top .bar #msCdBtn { display: none !important; } }
 body[data-sect="messe"]:not([data-view="avenir"]) .top .bar #chScBtn { margin-left: auto; }
 body[data-sect="messe"]:not([data-view="avenir"]) .top .bar #chScBtn + #findBtn { margin-left: 6px; }
 /* barre du haut (demande de Ludwig) : carte et calendrier seulement dans Messe ; chapelet et chemin de croix dans Prières ; traductions dans Chants ; réglages partout */
@@ -1381,6 +1381,27 @@ body.ms-deck[data-sect="messe"] #day, body.ms-deck[data-sect="messe"] #view .kyc
 .mc-card .mc-sc .score svg { max-width: 100%; height: auto; }
 body.ms-deck[data-sect="messe"] main > footer, body.ms-deck[data-sect="messe"] #view > :not(.mc-deck):not(.kychip) { display: none !important; }
 body.ms-deck #view .kychip-top { margin-bottom: 6px; }
+/* téléphone couché (demande de Ludwig, 7 déc. 2026) : la carte de la messe prend tout l'écran ; on garde hors de l'encoche et de la barre
+   du bas de l'iPhone (env(safe-area-inset-*), le côté de l'encoche change tout seul quand on tourne le téléphone).
+   La barre et les onglets sont cachés ; le petit bouton rond en haut à droite les fait revenir par-dessus la carte. */
+#msBarBtn { display: none; }
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 560px) {
+  body.ms-deck[data-sect="messe"] #view .mc-deck:not(.mc-meas) { position: fixed; z-index: 21; margin: 0; height: auto !important;
+    top: max(8px, env(safe-area-inset-top, 0px)); bottom: max(8px, env(safe-area-inset-bottom, 0px));
+    left: max(10px, env(safe-area-inset-left, 0px)); right: max(10px, env(safe-area-inset-right, 0px)); animation: fadeIn .35s ease both; }
+  body.ms-deck[data-sect="messe"] #view .mc-deck .dk-stack { height: 100%; min-height: 0; }
+  body.ms-deck[data-sect="messe"] #view .mc-deck .pc-face { padding: 14px 64px 8px 22px; }
+  body.ms-deck[data-sect="messe"]:not(.ms-bar) .top, body.ms-deck[data-sect="messe"]:not(.ms-bar) .tabs { opacity: 0; visibility: hidden; pointer-events: none; }
+  body.ms-deck[data-sect="messe"].ms-bar .top, body.ms-deck[data-sect="messe"].ms-bar .tabs { z-index: 26; }
+  body.ms-deck[data-sect="messe"] .top, body.ms-deck[data-sect="messe"] .tabs { transition: opacity .3s, visibility .3s; }
+  body.ms-deck[data-sect="messe"] #msBarBtn { display: grid; place-items: center; position: fixed; z-index: 27; width: 44px; height: 44px; padding: 0; border-radius: 50%;
+    top: calc(max(8px, env(safe-area-inset-top, 0px)) + 8px); right: calc(max(10px, env(safe-area-inset-right, 0px)) + 8px);
+    background: color-mix(in srgb, var(--sheet) 86%, transparent); border: 1px solid var(--line); color: var(--ink); box-shadow: 0 4px 14px rgba(0,0,0,.14);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); animation: fadeIn .35s ease both; }
+  #msBarBtn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  body.ms-bar #msBarBtn { background: var(--rib, #8b1a1a); color: #fff; }
+  body.eco.ms-deck .mc-deck, body.eco #msBarBtn { animation: none !important; }
+}
 #office .spage-body { overflow: hidden; padding-bottom: 0; display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto !important; height: auto !important; max-height: none !important; } #office .of-in.deck { flex: 1; min-height: 0; width: 100%; }
 .deck { display: flex; flex-direction: column; } .dk-stack { position: relative; flex: 1; min-height: 120px; margin: 4px 0 0; }
 .dk-stack > .dk-card { position: absolute; inset: 0; margin: 0; transition: transform .55s cubic-bezier(.3,.7,.2,1), opacity .45s; }
@@ -2538,9 +2559,9 @@ body.eco .lmap-wrap.full { animation: none; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=c3ef00bfd1"></script>
-<script src="./calendar.js?v=c3ef00bfd1"></script>
-<script src="./app.js?v=c3ef00bfd1"></script>
+<script src="./exsurge.min.js?v=6643730a87"></script>
+<script src="./calendar.js?v=6643730a87"></script>
+<script src="./app.js?v=6643730a87"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
