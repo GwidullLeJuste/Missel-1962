@@ -2940,7 +2940,7 @@
       el.innerHTML = '<div class="ro-head"><button class="ro-x" data-ro="close">‹ Retour</button><h2>Chapelet</h2><button class="ro-lang" data-ro="lang" aria-label="Langue des prières : français (toucher pour le latin)">FR</button><button class="ro-gear" data-ro="opts" aria-label="Options du chapelet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div>' +
         '<div class="ro-sets" role="group" aria-label="Mystères"></div>' +
         '<div class="ro-main"><div class="ro-stage"><img class="ro-bg" alt="" hidden>' + roSVG() + '<div class="ro-ctr"><b class="ro-n"></b><span class="ro-sub"></span></div></div>' +
-        '<div class="ro-side"><div class="ro-text" aria-live="polite"></div>' +
+        '<div class="ro-side"><button class="ro-grip" data-ro="full" aria-label="Agrandir le texte en plein écran"><i></i></button><div class="ro-text" aria-live="polite"></div>' +
         '<div class="ro-nav"><button class="btn" data-ro="prev" aria-label="Grain précédent">‹</button><button class="btn primary" data-ro="next">Grain suivant</button></div>' +
         '<p class="ro-hint">Touchez les grains pour avancer, ou faites-les tourner du doigt.</p></div></div>' +
         '<div class="ro-opts" hidden></div>';
@@ -3056,6 +3056,9 @@
       sung = '<button class="btn ang-tg" data-salve-chant="1" aria-pressed="' + on + '">' + PLAY_SVG + '<span>' + (on ? 'Masquer la partition' : 'Chanter le Salve Regina avec la partition') + '</span></button>' + (on ? chantBlock(2435, 'Salve Regina') : ''); }
     el.querySelector('.ro-text').innerHTML = '<p class="ro-k">' + esc(S0.t) + '</p><h3 class="ro-t">' + esc(t) + '</h3>' + sung + (o.full || st.k === 'myst' || st.k === 'fin' ? body : '');
     el.querySelectorAll('.ro-text .chant').forEach(b => renderScore(b));
+    // la partition du Salve Regina s'ouvre en plein écran pour être lisible en entier ; on revient à l'affichage d'avant en quittant l'étape
+    if (st.k === 'salve' && sung.includes('class="chant"')) { if (RO.fullBefore == null) RO.fullBefore = el.classList.contains('ro-full'); roFull(el, true); }
+    else if (RO.fullBefore != null) { roFull(el, RO.fullBefore); RO.fullBefore = null; }
     el.classList.toggle('ro-short', !o.full);
     el.querySelector('[data-ro="prev"]').disabled = RO.i === 0;
     const nx = el.querySelector('[data-ro="next"]'); nx.disabled = RO.i === RO.steps.length - 1;
@@ -3090,6 +3093,18 @@
       '<div class="ro-more"><button data-ro="restart">Recommencer au début</button><button class="btn primary" data-ro="opts">Fermer</button></div></div>';
   }
   // sur téléphone, le texte est par-dessus les grains : le toucher (sans le faire défiler) avance aussi
+  // texte du chapelet en plein écran : glisser la partie basse vers le haut (et vers le bas pour revenir), ou toucher la poignée
+  function roFull(el, on) { const was = el.classList.contains('ro-full'); el.classList.toggle('ro-full', !!on);
+    if (was !== !!on) setTimeout(() => el.querySelectorAll('.ro-text .chant').forEach(b => { b._score = null; renderScore(b); }), 480); const g = el.querySelector('.ro-grip'); if (g) g.setAttribute('aria-label', on ? 'Réduire le texte' : 'Agrandir le texte en plein écran'); }
+  function roSwipe(el) {
+    const side = el.querySelector('.ro-side'), tx = el.querySelector('.ro-text'); let t0 = null;
+    side.addEventListener('touchstart', e => { if (e.target.closest('.ro-nav')) return; const t = e.touches[0]; t0 = { y: t.clientY, x: t.clientX, s: tx.scrollTop }; }, { passive: true });
+    side.addEventListener('touchend', e => { if (!t0) return; const t = e.changedTouches[0], dy = t.clientY - t0.y, dx = t.clientX - t0.x, full = el.classList.contains('ro-full');
+      if (Math.abs(dy) > 45 && Math.abs(dy) > Math.abs(dx) * 1.3) {
+        if (dy < 0 && !full) roFull(el, true);
+        else if (dy > 0 && full && t0.s <= 2) { roFull(el, false); RO.fullBefore = null; }
+      } t0 = null; }, { passive: true });
+  }
   document.addEventListener('click', e => { const b = e.target.closest('[data-salve-chant]'); if (!b) return;
     store('missel-salve-chant', store('missel-salve-chant') === '1' ? '0' : '1'); roShow(); });
   function roTapText(el, next) {
@@ -3109,6 +3124,7 @@
       else if (a === 'next') roGo(1);
       else if (a === 'prev') roGo(-1);
       else if (a === 'restart') { RO.i = 0; el.querySelector('.ro-opts').hidden = true; roShow(); }
+      else if (a === 'full') { roFull(el, !el.classList.contains('ro-full')); RO.fullBefore = null; }
       else if (a === 'opts') { const op = el.querySelector('.ro-opts'); op.hidden = !op.hidden; if (!op.hidden) op.innerHTML = roOptsHTML(); }
       else if (a === 'lang') { const o = roOpt(); o.la = !o.la; roSaveOpt(o); const op = el.querySelector('.ro-opts'); if (!op.hidden) op.innerHTML = roOptsHTML(); roShow(); }
       else if (b.dataset.roSet) { RO.set = b.dataset.roSet; RO.i = 0; roSets(); roShow(); }
@@ -3122,6 +3138,7 @@
     });
     // toucher les grains : grain suivant ; faire tourner le cercle du doigt : un grain par cran
     roTapText(el, () => roGo(1));
+    roSwipe(el);
     const stage = el.querySelector('.ro-stage'); let drag = null;
     const ang = ev => { const r = stage.querySelector('svg').getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + (RO_CY + (RO.ty || 0) + 290) * Math.min(r.width / 300, r.height / 230); return Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI; };
     stage.addEventListener('pointerdown', ev => { drag = { a: ang(ev), x: ev.clientX, y: ev.clientY, acc: 0, moved: false }; try { stage.setPointerCapture(ev.pointerId); } catch (e) {} });
@@ -4330,6 +4347,7 @@
       { sect: 'accueil', sel: ['main #view .hm-plan .qz-now', 'main #view .hm-plan'], t: 'Mon programme du jour', p: 'La prière du moment est mise en valeur (« En ce moment »). L’Angélus trois fois par jour, le chemin de croix le vendredi et en Carême, la messe si une de vos messes a lieu aujourd’hui (sinon l’évangile du jour), et les heures de l’office choisies dans le questionnaire.' },
       { sect: 'accueil', sel: ['main #view .hm-lc [data-lc-open="ev"]', 'main #view .hm-lc'], g: 'tap', a: 'À vous : touchez « Évangile ».', t: 'Lectures du jour', p: 'Touchez « Épître » ou « Évangile » pour les lire, en français ; « Français et latin » ajoute le texte latin. Les flèches passent au jour d’avant ou d’après.' },
       { t: 'L’Angélus chanté', p: 'Dans la prière de l’Angélus, un bouton « Chanter l’Angélus avec les partitions » : les versets et l’oraison sur une note, et l’Ave Maria grégorien. Au temps pascal, le Regina cæli.', ic: 'logo' },
+      { t: 'Le chapelet en plein écran', p: 'Dans le chapelet, faites glisser le texte vers le haut pour qu’il prenne tout l’écran, et vers le bas pour revoir les grains (ou touchez la petite barre). À la fin, le Salve Regina peut se chanter avec sa partition, affichée en grand.', ic: 'logo' },
       { sel: '#gear', g: 'tap', a: 'À vous : touchez les réglages.', after: 'settings', t: 'Des réglages mieux rangés', p: 'Les réglages sont rangés par rubriques, comme sur l’iPhone : Apparence, Textes et langues, Messe et chants, Prière, Aide, L’application. Touchez une rubrique pour l’ouvrir. En haut de la messe, un bouton affiche ou masque les usages des fidèles.' },
       { t: 'C’est tout !', p: 'Bonne messe avec Missale Fidelium.', ic: 'ok', last: true },
     ] },

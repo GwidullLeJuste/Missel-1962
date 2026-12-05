@@ -1353,6 +1353,19 @@ body.eco .ro-rot { transition: none; }
   .ro-hint { display: none; }
 }
 .rosary.ro-night .ro-text { background: color-mix(in srgb, #050403 85%, transparent); }
+/* texte en plein écran (glisser vers le haut, ou toucher la poignée) — demande de Ludwig, 5 déc. 2026 */
+.ro-grip { display: flex; justify-content: center; align-items: center; width: 100%; height: 22px; padding: 0; margin: 0 0 -4px; border: 0; background: transparent; cursor: pointer; touch-action: none; position: relative; z-index: 2; }
+.ro-grip i { display: block; width: 44px; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 30%, transparent); transition: width .3s var(--spring); }
+.rosary.ro-full .ro-grip i { width: 30px; }
+.ro-text { transition: margin-top .45s var(--spring); }
+.rosary.ro-full .ro-stage { visibility: hidden; }
+.rosary.ro-full .ro-sets { display: none; }
+.rosary.ro-full .ro-text { margin-top: 0 !important; max-height: none !important; flex: 1 1 auto !important; }
+.rosary.ro-full .ro-side { justify-content: flex-start !important; flex: 1 1 auto; }
+@media (orientation: landscape) and (min-width: 560px) { .rosary.ro-full .ro-stage { display: none; } .rosary.ro-full .ro-side { flex: 1 1 100%; } }
+@media not ((orientation: portrait) and (max-width: 699px)) { .rosary.ro-full .ro-main { flex-direction: column; } .rosary.ro-full .ro-stage { display: none; } }
+.ro-text .chant .score { overflow: hidden; }
+body.eco .ro-text { transition: none; }
 /* paysage, tablettes : grains à gauche, texte à droite, en grand aussi */
 @media (orientation: landscape) and (min-width: 560px), (min-width: 760px) {
   .ro-pr { font-size: 20px; }
