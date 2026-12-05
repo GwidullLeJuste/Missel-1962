@@ -6375,6 +6375,10 @@
       { t: 'Les gestes des cartes', p: 'Pour toutes les cartes (messe, prières, Liturgie des heures) : glissez vers la gauche pour la carte suivante, vers la droite pour la précédente, et touchez la carte pour la retourner (latin, traduction ou partition).', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
+    { id: '2026-12-06d', steps: [
+      { t: 'Retourner une carte', p: 'Touchez une carte : elle se soulève et se retourne comme dans un jeu de cartes, avec un reflet doré. Le texte de la messe a retrouvé sa taille normale ; s’il est long, il défile dans la carte.', ic: 'logo' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
   ];
   const NEWS_ID = NEWS.length ? NEWS[NEWS.length - 1].id : '';
   const Tour = { i: 0, el: null, steps: TOUR };
