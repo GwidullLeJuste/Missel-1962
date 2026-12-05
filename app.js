@@ -6219,10 +6219,14 @@
   const side = () => {
     if (nav.parentNode !== bar || getComputedStyle(nav).position !== 'absolute') return;
     const b = bar.getBoundingClientRect();
-    const ttl = [...bar.querySelectorAll('.brand, .secttl')].filter(e => e.offsetWidth).map(e => e.getBoundingClientRect().right - b.left);
-    // boutons de droite : ceux visibles sur cette page (carte, calendrier, partitions, chapelet, traductions, réglages…)
-    const btns = [...bar.querySelectorAll(':scope > .ib.flat')].filter(e => e.offsetWidth).map(e => e.getBoundingClientRect().left);
-    const left = Math.max(0, ...ttl), right = btns.length ? b.right - Math.min(...btns) : 0;
+    // bug du paysage (signalé par Ludwig) : la bulle des onglets changeait de largeur et de place à chaque page.
+    // On réserve donc la même place sur toutes les pages : le titre le plus long (« Aujourd'hui ») et le plus de boutons à droite (Messe : 4).
+    const st = bar.querySelector('.secttl'); let left = 0;
+    if (st) { const m = st.cloneNode(false); m.removeAttribute('id'); m.style.cssText = 'position:absolute;visibility:hidden;display:block;white-space:nowrap;width:auto';
+      bar.appendChild(m); const x0 = st.offsetWidth ? st.getBoundingClientRect().left - b.left : 16;
+      for (const t of ['Aujourd’hui', 'Prières', 'Messe', 'Chants']) { m.textContent = t; left = Math.max(left, x0 + m.offsetWidth); } m.remove(); }
+    const g = document.getElementById('gear'), gr = g && g.getBoundingClientRect();
+    const right = gr && gr.width ? (b.right - gr.right) + 4 * (gr.width + 9) : 0;
     bar.style.setProperty('--tabs-side', Math.ceil(Math.max(left, right) + 10) + 'px');
   };
   if (window.ResizeObserver) { const ro = new ResizeObserver(() => side()); bar.querySelectorAll('.brand, .secttl, #findBtn').forEach(e => ro.observe(e)); ro.observe(bar); }
