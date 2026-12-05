@@ -3225,6 +3225,9 @@
       sung = '<button class="btn ang-tg" data-salve-chant="1" aria-pressed="' + on + '">' + PLAY_SVG + '<span>' + (on ? 'Masquer la partition' : 'Chanter le Salve Regina avec la partition') + '</span></button>' + (on ? chantBlock(2435, 'Salve Regina', 0, 1) : ''); }
     const vids = { debut: ['pr_signe', 'pr_credo'], pater: ['pr_pater'], ave: ['pr_ave'], gloria: ['pr_gloria'].concat(o.fatima && !st.intro ? ['pr_fatima'] : []),
       myst: ['my_' + RO.set + '_' + st.d, 'pr_pater'], salve: ['pr_salve', 'pr_vr', 'pr_oraison'], fin: ['pr_signe'] }[st.k];
+    // face latine de la carte : titre en latin aussi (demande de Ludwig)
+    if (L) t = t.replace('Signe de croix et Credo', 'Signum crucis et Credo').replace('Notre Père', 'Pater noster').replace('Je vous salue Marie', 'Ave Maria')
+      .replace('Gloire au Père', 'Gloria Patri').replace('« Ô mon Jésus »', '« O mi Iesu »').replace(' et ', ' et ').replace('Fin du chapelet', 'Finis Rosarii');
     el.querySelector('.ro-text').innerHTML = '<p class="ro-k">' + esc(S0.t) + '</p><h3 class="ro-t">' + esc(t) + '</h3>' + voixBtn(vids, { l: L ? 'la' : 'fr', chain: 'ro' }) + sung + (o.full || st.k === 'myst' || st.k === 'fin' ? body : '');
     el.querySelectorAll('.ro-text .chant').forEach(b => renderScore(b));
     // la partition du Salve Regina s'ouvre en plein écran pour être lisible en entier ; on revient à l'affichage d'avant en quittant l'étape
@@ -3269,10 +3272,26 @@
     // la carte de prière sort du paquet quand on agrandit le texte
     if (!was && on && !document.body.classList.contains('eco')) { const tx = el.querySelector('.ro-text'); if (tx && tx.animate) tx.animate([{ transform: 'translateY(45%) rotate(4deg) scale(.92)', opacity: .4 }, { transform: 'none', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.25,.8,.25,1)' }); }
     if (was !== !!on) setTimeout(() => el.querySelectorAll('.ro-text .chant').forEach(b => { b._score = null; renderScore(b); }), 480); const g = el.querySelector('.ro-grip'); if (g) g.setAttribute('aria-label', on ? 'Réduire le texte' : 'Agrandir le texte en plein écran'); }
+  // retourner la carte du chapelet / du chemin de croix : demi-tour, l'autre langue, puis l'autre demi-tour (demande de Ludwig)
+  function roFlip(el, dir = -1, fromDrag) {
+    const tx = el.querySelector('.ro-text'), lang = el.querySelector('[data-ro="lang"]'); if (!lang) return;
+    if (!tx.animate || document.body.classList.contains('eco')) { tx.style.transform = ''; lang.dataset.flip = '1'; lang.click(); return; }
+    const cur = fromDrag ? tx.style.transform || 'perspective(1400px) rotateY(0deg)' : 'perspective(1400px) rotateY(0deg)';
+    tx.style.transition = 'none';
+    tx.animate([{ transform: cur }, { transform: 'perspective(1400px) rotateY(' + (dir * 90) + 'deg)' }], { duration: 230, easing: 'ease-in', fill: 'forwards' }).onfinish = () => {
+      lang.dataset.flip = '1'; lang.click(); const t2 = el.querySelector('.ro-text'); t2.style.transform = '';
+      t2.getAnimations().forEach(a => a.cancel());
+      t2.animate([{ transform: 'perspective(1400px) rotateY(' + (-dir * 90) + 'deg)' }, { transform: 'perspective(1400px) rotateY(0deg)' }], { duration: 300, easing: 'cubic-bezier(.2,.7,.3,1)' }); };
+  }
   function roSwipe(el) {
     const side = el.querySelector('.ro-side'), tx = el.querySelector('.ro-text'); let t0 = null;
     side.addEventListener('touchstart', e => { if (e.target.closest('.ro-nav')) return; const t = e.touches[0]; t0 = { y: t.clientY, x: t.clientX, s: tx.scrollTop }; }, { passive: true });
+    // carte agrandie : glisser de côté la retourne (comme les cartes de prière) et passe à l'autre langue ; elle suit le doigt
+    side.addEventListener('touchmove', e => { if (!t0 || !el.classList.contains('ro-full')) return; const t = e.touches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y;
+      if (!t0.h) { if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.3) t0.h = 1; else return; }
+      if (e.cancelable) e.preventDefault(); tx.style.transition = 'none'; tx.style.transform = 'perspective(1400px) rotateY(' + Math.max(-90, Math.min(90, dx / tx.offsetWidth * 160)) + 'deg)'; }, { passive: false });
     side.addEventListener('touchend', e => { if (!t0) return; const t = e.changedTouches[0], dy = t.clientY - t0.y, dx = t.clientX - t0.x, full = el.classList.contains('ro-full');
+      if (t0.h) { t0 = null; if (Math.abs(dx) > 60) roFlip(el, dx < 0 ? -1 : 1, true); else { tx.style.transition = 'transform .3s'; tx.style.transform = ''; setTimeout(() => { tx.style.transition = ''; }, 320); } return; }
       if (Math.abs(dy) > 45 && Math.abs(dy) > Math.abs(dx) * 1.3) {
         if (dy < 0 && !full) roFull(el, true);
         else if (dy > 0 && full && t0.s <= 2) { roFull(el, false); RO.fullBefore = null; }
@@ -3299,7 +3318,8 @@
       else if (a === 'restart') { RO.i = 0; el.querySelector('.ro-opts').hidden = true; roShow(); }
       else if (a === 'full') { roFull(el, !el.classList.contains('ro-full')); RO.fullBefore = null; }
       else if (a === 'opts') { const op = el.querySelector('.ro-opts'); op.hidden = !op.hidden; if (!op.hidden) op.innerHTML = roOptsHTML(); }
-      else if (a === 'lang') { const o = roOpt(); o.la = !o.la; roSaveOpt(o); const op = el.querySelector('.ro-opts'); if (!op.hidden) op.innerHTML = roOptsHTML(); roShow(); }
+      else if (a === 'lang' && el.classList.contains('ro-full') && !b.dataset.flip) roFlip(el);
+      else if (a === 'lang') { delete b.dataset.flip; const o = roOpt(); o.la = !o.la; roSaveOpt(o); const op = el.querySelector('.ro-opts'); if (!op.hidden) op.innerHTML = roOptsHTML(); roShow(); }
       else if (b.dataset.roSet) { RO.set = b.dataset.roSet; RO.i = 0; roSets(); roShow(); }
       else if (b.dataset.roPr) { const k = b.dataset.roPr; roClose(); setSect('prieres'); setTimeout(() => openLib(k), 60); }
     });
@@ -3421,7 +3441,8 @@
       if (a === 'close') vxClose(); else if (a === 'next') vxGo(1); else if (a === 'prev') vxGo(-1);
       else if (a === 'restart') { VX.i = 0; el.querySelector('.ro-opts').hidden = true; vxShow(); }
       else if (a === 'opts') { const op = el.querySelector('.ro-opts'); op.hidden = !op.hidden; if (!op.hidden) op.innerHTML = vxOptsHTML(); }
-      else if (a === 'lang') { const o = vxOpt(); o.la = !o.la; store('missel-vx-opt', JSON.stringify(o)); const op = el.querySelector('.ro-opts'); if (!op.hidden) op.innerHTML = vxOptsHTML(); vxShow(); }
+      else if (a === 'lang' && el.classList.contains('ro-full') && !b.dataset.flip) roFlip(el);
+      else if (a === 'lang') { delete b.dataset.flip; const o = vxOpt(); o.la = !o.la; store('missel-vx-opt', JSON.stringify(o)); const op = el.querySelector('.ro-opts'); if (!op.hidden) op.innerHTML = vxOptsHTML(); vxShow(); }
       else if (b.dataset.vxPr) { vxClose(); setSect('chants'); setTimeout(() => openLib('stabat'), 60); }
     });
     el.addEventListener('change', e => {

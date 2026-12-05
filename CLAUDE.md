@@ -1,6 +1,7 @@
 # CLAUDE.md — Missale Fidelium (missel de 1962)
 
 ## Règle de travail (à respecter à chaque fois)
+- **Donner l’avancement à chaque étape** (demande de Ludwig) : une phrase courte après chaque action (« fait : … / en cours : … / reste : … et le temps restant »). Ne jamais rester longtemps sans rien dire ni réfléchir trop longtemps : agir vite, dire où on en est.
 
 - **Ne jamais faire `git push` sans l'accord explicite de Ludwig, demandé à chaque fois.** Il teste d'abord sur son téléphone. Faire le commit en local, donner le moyen de tester (lien de l'artifact claude.ai, voir plus bas), puis demander « Je pousse sur GitHub ? » et attendre le oui.
 - Répondre en français, simplement.
@@ -36,7 +37,7 @@
 - Plusieurs cartes à la suite (Office, Petit Office, et tout futur déroulé de prières) = **jeu de cartes** `deckBuild(box, html)` : cartes empilées (on voit le bord des suivantes), « suivante » (glisser vers le haut quand le texte de la carte est au bout, flèche ›, touche ↓) jette la carte sur le côté et tire la suivante, « précédente » la reprend ; compteur « 3 / 10 » ; distribution animée à l’ouverture. Glisser de côté = retourner la carte (français / latin). Office : chaque partie (`ofCard()`) est une carte, recto dans la langue choisie (`missel-office-lang` fr/la) ; bandeau des heures replié en « Vêpres · date — Changer » (`.of-sum`, dépli animé).
 
 - Prières : dans une rubrique, glisser haut / bas (quand on est en bas / en haut de la page) ou flèches `data-pr-go` = prière suivante / précédente (`prGo()`, `S.prSib`) : la carte est jetée de côté, la suivante sort du paquet. Ouvrir une rubrique ou une prière = l’écran descend du haut avec le rebond des pages « Se confesser » (`pgDown()`), **plus de bulle qui grandit** pour les prières (Ludwig la trouvait bizarre).
-- Chapelet / chemin de croix pas à pas : le texte agrandi (`ro-full`) est une carte de prière plein écran qui sort du paquet.
+- Chapelet / chemin de croix pas à pas : le texte agrandi (`ro-full`) est une carte de prière plein écran qui sort du paquet. On la retourne comme les autres cartes (glisser de côté, ou bouton FR / LA) : demi-tour 3D, l’autre langue (`roFlip()`), titres traduits en latin sur la face latine.
 - Livres sur grand écran en largeur (≥ 760 px et plus large que haut : pliable ouvert en position livre, tablette en paysage) : deux pages côte à côte (`lv-two`), filet à la pliure.
 - **Tests à faire sur chaque changement d’affichage** (demande de Ludwig) : iPhone portrait / paysage, iPad portrait / paysage, Galaxy Z Flip petit écran (≈ 360×380) et grand écran (≈ 412×1000), Galaxy Z Fold fermé (≈ 344×882) et ouvert (≈ 712×830), Fold « passeport » fermé (≈ 412×797) et ouvert / position livre (≈ 841×701), chacun dans les deux sens. Script de référence : `sz.js` (Playwright, contrôle carte cachée, flèches visibles, glisser, livre sans texte caché).
 
