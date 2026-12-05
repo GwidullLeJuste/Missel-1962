@@ -1464,6 +1464,17 @@ body.eco .dk-stack > .dk-card { transition: none; }
 /* prières : la carte prend tout l'écran libre ; deux cartes du paquet dépassent derrière, en bas */
 #view .pcard { position: relative; z-index: 0; } .pr-foot { margin: 4px 0 0; padding-bottom: 6px; } #view .pcard { touch-action: pan-y pinch-zoom; }
 #view .pcard .pc-face { min-height: var(--pc-h, 70vh); display: flex; flex-direction: column; } #view .pcard .pc-face .prv, #view .pcard .pc-face .prl { flex: 1; }
+/* mode église : sombre + luminosité réduite (voile noir qui laisse passer les touchers) */
+html.eglise-mode body::after { content: ''; position: fixed; inset: 0; background: rgba(0,0,0,.32); pointer-events: none; z-index: 2147483000; }
+.mc-after-t { font-size: 1.05em; text-align: center; margin: 6px 0 14px; } .mc-after-b { display: grid; gap: 10px; } .mc-after-b .btn { min-height: 44px; width: 100%; } .mc-after-n { font-size: .85em; color: var(--ink-soft); margin-top: 16px; }
+.libstar { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--sheet); color: var(--ink-soft); display: inline-grid; place-items: center; cursor: pointer; float: right; }
+.libstar svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; } .libstar.on { color: #b08a3e; } .libstar.on svg { fill: currentColor; }
+.pc-head .libstar { float: none; grid-column: 3; justify-self: end; }
+.qalt { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; font-size: 14px; color: var(--ink-soft); animation: fadeIn .25s ease both; }
+.qalt button { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--acc-soft); color: var(--acc); font: inherit; font-weight: 600; cursor: pointer; }
+body.eco .qalt { animation: none; } body:not([data-sect="messe"]) .qalt { display: none; }
+/* taille du texte des cartes réglée en pinçant (--pcz, de 0,8 à 1,8) (Ludwig, 7 déc. 2026) */
+.pcard .pc-face > :not(.ph):not(.pc-rule):not(.pc-hint):not(.day-band) { zoom: var(--pcz, 1); }
 /* le texte qui défile ne dépasse plus du haut ni du bas de la carte (Ludwig, 7 déc. 2026) : le cadre doré est dessiné AU-DESSUS du texte
    (calque .pc-in::after qui ne défile pas), le fond de la carte est sur .pc-in, et le texte s'efface juste avant le cadre */
 :is(.dk-stack > .dk-card, body.pc-fix #view .pcard) .pc-in { position: relative; border-radius: 22px; box-shadow: 0 10px 28px rgba(60,40,20,.16); background: linear-gradient(color-mix(in srgb, var(--sheet) 93%, transparent), color-mix(in srgb, var(--sheet) 93%, transparent)), url("icons/vitrail.svg") center 30% / cover no-repeat, var(--paper); }
@@ -2214,6 +2225,19 @@ body.classic .fb-it { border-radius: 8px; }
 .lmap-wrap.full .lmap { height: 100% !important; border-radius: 0; border: 0; }
 .lmap-wrap.full .lmap-fs { top: calc(env(safe-area-inset-top, 0px) + 12px); right: calc(env(safe-area-inset-right, 0px) + 12px); }
 body.eco .lmap-wrap.full { animation: none; }
+
+/* ==================== toutes les fenêtres au style des cartes (Ludwig, 7 déc. 2026) : fond vitrail voilé, bord doré et cadre doré intérieur ==================== */
+html body :is(.upd-card, .mcdlg) { border-radius: 22px !important; border: 1px solid color-mix(in srgb, #b08a3e 55%, var(--line)) !important;
+  background: linear-gradient(color-mix(in srgb, var(--sheet) 94%, transparent), color-mix(in srgb, var(--sheet) 94%, transparent)), url("icons/vitrail.svg") center 30% / cover no-repeat, var(--paper) !important;
+  box-shadow: 0 14px 40px rgba(40,20,60,.28), inset 0 0 0 6px color-mix(in srgb, var(--sheet) 70%, transparent), inset 0 0 0 7px color-mix(in srgb, #b08a3e 45%, transparent) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html body .upd-card h2 { color: var(--acc); }
+html body .upd-card h2::after { content: ''; display: block; width: 90px; height: 2px; margin: 8px auto 10px; background: #b08a3e; border-radius: 2px; }
+html body :is(.qz-card, .sugg).upd-card h2::after { margin-left: 0; }
+html body .sugg .sugg-t { font-family: var(--caps) !important; color: var(--acc) !important; letter-spacing: .03em; font-weight: 700; font-size: 19px !important; }
+html body .sugg .sugg-t::after { content: ''; display: block; width: 90px; height: 2px; margin: 8px 0 8px; background: #b08a3e; border-radius: 2px; }
+html body .ms-card .sugg-t::after, html body .sugg.ask .sugg-t::after, html body .dn-card .sugg-t::after { margin-left: auto; margin-right: auto; }
+html body .sugg-b button:not(.upd-ok) { border: 1px solid var(--line); background: transparent; color: var(--ink-soft); border-radius: 999px; padding: 10px 14px; font-family: var(--caps); font-size: 14px; cursor: pointer; min-height: 44px; }
 </style>
 
 <div id="bgfix" aria-hidden="true"></div>
@@ -2262,6 +2286,7 @@ body.eco .lmap-wrap.full { animation: none; }
       <button class="qb" id="qPrev" aria-label="Résultat précédent" hidden>↑</button>
       <button class="qb" id="qNext" aria-label="Résultat suivant" hidden>↓</button>
     </div>
+    <div class="qalt" id="qAlt" hidden><span>Pas dans la messe. Chercher dans :</span><button type="button" data-q-in="prieres">Prières</button><button type="button" data-q-in="chants">Chants</button></div>
   </div>
 </header>
 <div class="spage-scrim" id="setScrim" hidden></div>
@@ -2333,6 +2358,8 @@ body.eco .lmap-wrap.full { animation: none; }
       <div class="row"><span>Credo chanté</span>
         <select id="optCredo"><option value="749">Credo III</option><option value="344">Credo I</option><option value="2983">Credo II</option><option value="678">Credo IV</option><option value="955">Credo V</option><option value="2934">Credo VI</option></select>
       </div>
+      <label class="ck"><input type="checkbox" id="optEglise"><span>Mode église<small>Pendant la messe, l’écran devient sombre et moins lumineux, pour ne pas gêner vos voisins.</small></span></label>
+      <label class="ck"><input type="checkbox" id="optMsBas" checked><span>Toucher le bas de la carte pour avancer<small>Dans la messe en cartes, touchez le bas de la carte pour passer à la suivante.</small></span></label>
             <label class="ck"><input type="checkbox" id="optGestes" checked><span>Positions et gestes des fidèles<small>Debout, assis, à genoux, signes de croix… Ce sont des usages courants en France, pas des obligations : ils changent selon les pays et les communautés.</small></span></label>
       </div></details>
       <details class="sgrp" data-sgrp="pri"><summary><i class="sgrp-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg></i><span class="sgrp-t">Prière<small>Mon guide de prière, notifications</small></span><svg class="sgrp-chev" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2l8 8-8 8"/></svg></summary>
@@ -2349,6 +2376,7 @@ body.eco .lmap-wrap.full { animation: none; }
       </div></details>
       <details class="sgrp" data-sgrp="app"><summary><i class="sgrp-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></i><span class="sgrp-t">L’application<small>Partager, avis, signaler un problème, mentions légales</small></span><svg class="sgrp-chev" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2l8 8-8 8"/></svg></summary>
       <div class="sgrp-in">
+      <div class="row"><span>Tout avoir hors ligne<small class="row-sub" id="dlAllSub">Messe, bréviaire, Bible et livres, même sans réseau dans l’église.</small></span><button type="button" class="btn" id="dlAll">Tout télécharger</button></div>
       <label class="ck"><input type="checkbox" id="optCloud" checked><span>Sauvegarde automatique<small>Votre carnet, votre journal, vos intentions et votre avancée sont gardés dans le compte de votre téléphone, et reviennent tout seuls sur un nouveau téléphone. Personne d’autre n’y a accès. Dans l’application installée seulement.</small></span></label>
       <button class="guidebtn" data-bk="save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 10.5 12 15l4.5-4.5M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/></svg><span>Sauvegarder mes données<small>Carnet, journal, intentions, avancée dans la Bible, réglages : dans un fichier à garder (pour changer de téléphone)</small></span></button>
       <button class="guidebtn" data-bk="load"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9M7.5 13.5 12 9l4.5 4.5M5 7V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2"/></svg><span>Restaurer une sauvegarde<small>Recharger un fichier de sauvegarde sur ce téléphone</small></span></button>

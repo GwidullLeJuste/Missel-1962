@@ -89,6 +89,14 @@ for f in data:
     if m:
         vfiles.setdefault(m.group(1), []).append('data/' + f)
 pdf = ['pdf/' + f for f in sorted(os.listdir(os.path.join(ROOT, 'pdf')))]
+# « Tout télécharger » (Réglages) : la liste de tous les fichiers de données, y compris le bréviaire, la Bible et les livres (Ludwig, 7 déc. 2026)
+tout = []
+for d in ('data', 'fonts', 'pdf', 'lib'):
+    for base, _, files in os.walk(os.path.join(ROOT, d)):
+        for f in sorted(files):
+            fp = os.path.join(base, f); rel = os.path.relpath(fp, ROOT).replace(os.sep, '/')
+            tout.append([rel, os.path.getsize(fp)])
+json.dump(sorted(tout), open(os.path.join(ROOT, 'tout.json'), 'w'), separators=(',', ':'))
 sw = open(os.path.join(ROOT, 'tools', 'sw.template.js'), encoding='utf-8').read()
 heavy = [u for u in core if u.startswith(('data/', 'fonts/', 'pdf/', 'lib/'))]  # grosses bibliothèques de la carte : gardées d'une version à l'autre
 light = [u for u in core if u not in heavy]
