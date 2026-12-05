@@ -3357,7 +3357,7 @@
   const QZ = [
     { k: 'nom', type: 'text', t: 'Bienvenue', p: 'Quelques questions pour composer votre guide de prière. Tout reste sur votre téléphone.', q: 'Votre prénom (facultatif)', ph: 'Pour vous saluer' },
     { k: 'niveau', type: 'one', t: 'Vous et la messe traditionnelle', o: [['decouvre', 'Je la découvre'], ['parfois', 'J’y vais de temps en temps'], ['habitue', 'J’y vais régulièrement']] },
-    { k: 'buts', type: 'many', t: 'Que souhaitez-vous ?', p: 'Plusieurs choix possibles.', o: [['messe', 'Suivre la messe'], ['comprendre', 'Mieux comprendre la liturgie'], ['quotidien', 'Prier chaque jour'], ['chapelet', 'Dire le chapelet'], ['chants', 'Apprendre les chants'], ['croix', 'Le chemin de croix en Carême']] },
+    { k: 'buts', type: 'many', t: 'Que souhaitez-vous ?', p: 'Plusieurs choix possibles.', o: [['messe', 'Suivre la messe'], ['comprendre', 'Mieux comprendre la liturgie'], ['quotidien', 'Prier chaque jour'], ['chapelet', 'Dire le chapelet'], ['chants', 'Apprendre les chants'], ['croix', 'Le chemin de croix en Carême'], ['neuvaine', 'La neuvaine du moment sur l’accueil']] },
     { k: 'moments', type: 'many', t: 'Quand priez-vous ?', p: 'Nous vous proposerons les prières du moment.', o: [['matin', 'Le matin'], ['soir', 'Le soir'], ['repas', 'Aux repas']] },
     { k: 'angelus', type: 'many', t: 'L’Angélus', p: 'On le dit traditionnellement trois fois par jour. Lesquels voulez-vous dire ? Les trois, un seul ou aucun.', o: [['matin', 'Le matin (vers 7 h)'], ['midi', 'À midi'], ['soir', 'Le soir (vers 19 h)']] },
     { k: 'heures', type: 'many', t: 'La liturgie des heures', p: 'Souhaitez-vous prier l’office divin (bréviaire) ? Choisissez les heures que vous voulez dire ; aucune si vous ne le souhaitez pas.', o: [['matines', 'Matines'], ['laudes', 'Laudes (le matin)'], ['prime', 'Prime'], ['tierce', 'Tierce'], ['sexte', 'Sexte (midi)'], ['none', 'None'], ['vepres', 'Vêpres (le soir)'], ['complies', 'Complies (avant de dormir)']] },
@@ -4073,7 +4073,12 @@
   }
   // neuvaines dont la période est en cours aujourd'hui : [[neuvaine, jour]]
   const nvMoment = (d = new Date()) => NV_LIST.map(n => { const s = nvNext(n, d); return [n, s ? nvDay({ d0: iso(s) }, d) : 0]; }).filter(([, j]) => j >= 1 && j <= 9);
-  const nvHome = () => store('missel-neuv-home') === '1';
+  // « Afficher la neuvaine du moment sur l'accueil » : un souhait de « Mon guide de prière » (profil.buts) ; sans guide, gardé à part
+  const nvHome = () => { const P = profil(); return P ? (P.buts || []).includes('neuvaine') : store('missel-neuv-home') === '1'; };
+  function nvHomeSet(on) {
+    const P = profil(); if (!P) { store('missel-neuv-home', on ? '1' : '0'); return; }
+    P.buts = (P.buts || []).filter(x => x !== 'neuvaine'); if (on) P.buts.push('neuvaine'); store('missel-profil', JSON.stringify(P));
+  }
   const NV = { k: null };
   const nvFmt = d => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
   function nvListHTML() {
@@ -4152,7 +4157,7 @@
           nvSave(o); nvNotif(NV.k); const st = el.querySelector('.spage-body').scrollTop; nvShow().then(() => { el.querySelector('.spage-body').scrollTop = st; }); }
         else if (b.dataset.nvStop) { if (!confirm('Arrêter cette neuvaine ?')) return; delete o[NV.k]; nvSave(o); nvNotif(NV.k); NV.k = null; nvShow(); }
       });
-      el.addEventListener('change', e => { const t = e.target; if (t.hasAttribute('data-nv-home')) { store('missel-neuv-home', t.checked ? '1' : '0'); toast(t.checked ? 'La neuvaine du moment sera sur l’accueil.' : 'La neuvaine du moment n’est plus sur l’accueil.'); return; }
+      el.addEventListener('change', e => { const t = e.target; if (t.hasAttribute('data-nv-home')) { nvHomeSet(t.checked); toast(t.checked ? 'La neuvaine du moment sera sur l’accueil.' : 'La neuvaine du moment n’est plus sur l’accueil.'); return; }
         if (!t.hasAttribute('data-nv-h') || !t.value) return; const o = nvGet(); if (!o[NV.k]) return; o[NV.k].h = t.value; nvSave(o); nvNotif(NV.k); toast('Rappel à ' + t.value.replace(':', ' h ')); });
       document.addEventListener('keydown', e => { if (!el.hidden && e.key === 'Escape') nvClose(); });
     }
