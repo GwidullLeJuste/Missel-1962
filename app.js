@@ -2715,6 +2715,20 @@
     top.style.height = h1 + 'px';
     top._hAnim = setTimeout(() => { top.style.height = ''; top.classList.remove('top-anim'); top._hAnim = 0; setHeadH(); }, 340);
   }
+  // avant la messe : rappel de couper le téléphone (mode avion, notifications, son)
+  function messeAvis() {
+    try { if (localStorage.getItem('missel-messe-avis') === 'non') return; } catch (e) {}
+    if (document.querySelector('.tour, .qz, .sugg-scrim')) return;
+    const el = document.createElement('div'); el.className = 'sugg-scrim ms-scrim'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+    el.innerHTML = '<div class="sugg upd-card ms-card"><div class="ms-ic" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="15" y="5" width="18" height="34" rx="3.5"/><path d="M21 34h6"/><path class="ms-x" d="M8 43L40 9"/></svg></div>' +
+      '<p class="sugg-t">Avant la messe</p><p class="sugg-p">N’oubliez pas de mettre votre téléphone en <b>mode avion</b>, de couper les <b>notifications</b> et le <b>son</b>, pour ne pas troubler le déroulement de la messe.</p>' +
+      '<div class="sugg-b"><button data-ms="non">Ne plus me le rappeler</button><button class="upd-ok" data-ms="ok">C’est fait</button></div></div>';
+    document.body.appendChild(el);
+    el.addEventListener('click', e => { const b = e.target.closest('[data-ms]'); if (!b && e.target !== el) return;
+      if (b && b.dataset.ms === 'non') try { localStorage.setItem('missel-messe-avis', 'non'); } catch (x) {}
+      el.classList.add('out'); setTimeout(() => el.remove(), 300); });
+  }
+  document.addEventListener('click', e => { const t = e.target.closest('.tabs button[data-sect="messe"]'); if (t && S.sect !== 'messe') setTimeout(messeAvis, 350); }, true);
   function setSect(s) {
     const same = s === S.sect, dir = S.swipeDir || (SECT_ORDER[s] || 0) - (SECT_ORDER[S.sect] || 0);
     if (!same && !S.swipeAnim && S.sect && $('#view') && $('#view').childElementCount) takeSnap(S.sect);
@@ -6294,6 +6308,10 @@
     { id: '2026-12-06a', steps: [
       { t: 'La barre du chapitre', p: 'Dans les livres, la petite barre en bas suit votre lecture du chapitre : elle se remplit et s’illumine à mesure que vous avancez.', ic: 'logo' },
       { t: 'Une croix pour finir', p: 'Quand vous avez lu un chapitre, « Deo grátias » s’affiche maintenant avec une croix dorée.', ic: 'logo' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-06b', steps: [
+      { sel: '.tabs button[data-sect="messe"]', t: 'Avant la messe', p: 'En touchant l’onglet Messe, un rappel vous invite à mettre le téléphone en mode avion et à couper les notifications et le son. Vous pouvez ne plus l’afficher.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];

@@ -1799,6 +1799,14 @@ body.classic .am-list li { border-radius: 6px; }
 .sugg-scrim { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: max(20px, env(safe-area-inset-top, 0px)) 16px max(20px, env(safe-area-inset-bottom, 0px));
   background: rgba(0, 0, 0, .45); -webkit-backdrop-filter: blur(12px) saturate(1.2); backdrop-filter: blur(12px) saturate(1.2); animation: fadeIn .3s ease both; }
 .sugg-scrim.out { animation: fadeOut .3s ease both; }
+.ms-card { text-align: center !important; }
+.ms-ic { width: 64px; height: 64px; margin: 2px auto 8px; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--acc) 16%, transparent); animation: msRing .9s .35s var(--spring) both; }
+.ms-ic svg { width: 40px; height: 40px; fill: none; stroke: var(--acc); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.ms-ic .ms-x { stroke-dasharray: 46; stroke-dashoffset: 46; animation: msCut .45s .75s ease-out forwards; }
+.ms-card .sugg-b { justify-content: center; flex-wrap: wrap; }
+@keyframes msRing { 0% { transform: rotate(0); } 20% { transform: rotate(-14deg); } 40% { transform: rotate(12deg); } 60% { transform: rotate(-8deg); } 80% { transform: rotate(4deg); } 100% { transform: rotate(0); } }
+@keyframes msCut { to { stroke-dashoffset: 0; } }
+body.eco .ms-ic { animation: none; } body.eco .ms-ic .ms-x { animation: none; stroke-dashoffset: 0; }
 .sugg-scrim .sugg.upd-card { width: min(380px, 100%); margin: 0; padding: 20px 18px 14px; text-align: left; animation: bubbleGrow .5s var(--pop) both; }
 .sugg-scrim.out .sugg { animation: suggOut .3s var(--spring) both; }
 @keyframes suggOut { to { opacity: 0; transform: scale(.92); } }
