@@ -94,7 +94,21 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE p, PWSTR args, int show) {
 
   /* 2. la fenêtre du programme, en priorité basse */
   J(cmd, 4096, L"\"", python, L"\" \"", D, L"\\programme\\fabrique.py\" ", args ? args : L"", NULL);
-  lancer(cmd, 1, BELOW_NORMAL_PRIORITY_CLASS, 1);
+  DWORD rc = lancer(cmd, 1, BELOW_NORMAL_PRIORITY_CLASS, 1);
+  if (rc == 9999) {   /* Python introuvable : installation abîmée, on la refera au prochain lancement */
+    J(f, MAX_PATH, W, L"\\venv\\PRET", NULL); DeleteFileW(f);
+    MessageBoxW(NULL, L"Le programme n’a pas pu démarrer. Relancez « Fabriquer les voix.exe » : la préparation sera refaite.", TITRE, MB_ICONWARNING);
+    return 1;
+  }
+  J(f, MAX_PATH, D, L"\\programme\\NETTOYER", NULL);
+  if (rc != 0 && !existe(f)) {
+    J(cmd, 4096, L"Le programme s’est arrêté à cause d’une erreur (code ", NULL);
+    { wchar_t n[16]; _ultow(rc, n, 10); wcscat(cmd, n); }
+    wcscat(cmd, L").\n\nRelancez « Fabriquer les voix.exe » : le travail déjà fait est gardé.\nSi ça recommence, envoyez à Ludwig le fichier journal.txt qui est dans :\n");
+    wcscat(cmd, W);
+    MessageBoxW(NULL, cmd, TITRE, MB_ICONWARNING);
+    return 1;
+  }
 
   /* 3. fini et zip vérifié : on supprime tout ce qui a servi */
   J(f, MAX_PATH, D, L"\\programme\\NETTOYER", NULL);

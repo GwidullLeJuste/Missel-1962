@@ -1,6 +1,6 @@
 @echo off
-rem Nettoyage final (lancé par « Fabriquer les voix.exe » une fois le zip vérifié et copié sur le Bureau).
-rem Ne supprime QUE ce que le programme a apporté ou créé : jamais un dossier entier inconnu.
+rem Nettoyage final (lance par 'Fabriquer les voix.exe' une fois le zip verifie et copie sur le Bureau).
+rem Ne supprime QUE ce que le programme a apporte ou cree : jamais un dossier entier inconnu.
 ping 127.0.0.1 -n 5 >nul
 cd /d "%TEMP%"
 if not "%MFW%"=="" if exist "%MFW%\venv\PRET" rmdir /s /q "%MFW%"

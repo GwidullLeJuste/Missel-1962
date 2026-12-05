@@ -111,6 +111,12 @@ def jeu_en_cours():
     except Exception: pass
     return ''
 
+def pas_de_veille(on):
+    """Empêche Windows de se mettre en veille pendant le travail (l'écran, lui, peut s'éteindre)."""
+    if WIN:
+        try: import ctypes; ctypes.windll.kernel32.SetThreadExecutionState(0x80000001 if on else 0x80000000)
+        except Exception: pass
+
 def bureau():
     if WIN:
         try:
@@ -130,7 +136,7 @@ def demarrage_auto(on):
     if not WIN: return
     try:
         if on:
-            open(DEMARRAGE, 'w', encoding='utf-8').write('@echo off\r\nstart "" "%s" --auto\r\n' % EXE)
+            open(DEMARRAGE, 'w', encoding='utf-8').write('@echo off\r\nchcp 65001 >nul\r\nstart "" "%s" --auto\r\n' % EXE)   # chemin avec accents possible
         elif os.path.exists(DEMARRAGE): os.remove(DEMARRAGE)
     except Exception: pass
 
@@ -153,6 +159,46 @@ def zipper_et_nettoyer(log):
         shutil.rmtree(os.path.join(hub, d), ignore_errors=True)
     demarrage_auto(False)
     open(os.path.join(HERE, 'NETTOYER'), 'w').write('1')   # le lanceur supprime ensuite Python, le moteur et le dossier du projet
+
+# ------------------------------------------------------------------ messages d'erreur compréhensibles (demande de Ludwig)
+JOURNAL = os.path.join(os.environ.get('MFW') or HERE, 'journal.txt')
+
+def place_libre_go(chemin):
+    import shutil
+    try: return shutil.disk_usage(chemin).free / 1e9
+    except Exception: return 1e9
+
+def expliquer(e):
+    """(titre, explication, quoi faire) pour une erreur, en mots simples."""
+    n, t = type(e).__name__, str(e)
+    tl = (n + ' ' + t).lower()
+    if 'outofmemory' in tl or 'out of memory' in tl:
+        return ('La carte graphique n’a plus de mémoire libre.',
+                'Un autre programme l’utilise beaucoup (jeu, montage vidéo, navigateur avec beaucoup d’onglets…).',
+                'Fermez ce programme, puis relancez « Fabriquer les voix.exe ». Le travail déjà fait est gardé.')
+    if getattr(e, 'errno', None) == 28 or 'no space left' in tl or 'espace insuffisant' in tl or 'disk full' in tl:
+        return ('Le disque est plein.',
+                'Il faut environ 12 Go libres sur le disque C: pendant la fabrication.',
+                'Libérez de la place (Corbeille, Téléchargements…), puis relancez. Le travail déjà fait est gardé.')
+    if any(k in tl for k in ('connection', 'timed out', 'timeout', 'getaddrinfo', 'name resolution', 'ssl', 'httperror', 'max retries',
+                              'localentrynotfound', 'offline', 'proxy', 'remote end closed', 'connexion')):
+        return ('Pas de connexion internet.',
+                'La première fois, le programme doit télécharger le moteur de voix (environ 3 Go). Internet est coupé, ou un antivirus / pare-feu bloque huggingface.co.',
+                'Vérifiez internet, puis relancez « Fabriquer les voix.exe ». Ensuite, il n’aura plus besoin d’internet.')
+    if isinstance(e, PermissionError) or 'access is denied' in tl or 'accès refusé' in tl or 'permission' in tl:
+        return ('Windows refuse l’accès à un fichier.',
+                'Un antivirus, OneDrive ou un autre programme bloque un fichier du programme.',
+                'Redémarrez le PC, puis relancez « Fabriquer les voix.exe ». Si ça recommence, mettez le dossier sur le Bureau ou dans Documents.')
+    if 'cuda' in tl or 'cudnn' in tl or 'nvidia' in tl:
+        return ('Problème avec la carte graphique NVIDIA.',
+                'Le pilote de la carte graphique est peut-être trop ancien.',
+                'Mettez à jour le pilote NVIDIA (application NVIDIA App ou GeForce Experience), redémarrez le PC, puis relancez.')
+    if isinstance(e, (ImportError, ModuleNotFoundError)):
+        return ('L’installation est incomplète.',
+                'Un morceau du moteur de voix manque (installation interrompue ?).',
+                'Supprimez le dossier %s, puis relancez « Fabriquer les voix.exe » : la préparation sera refaite.' % (os.environ.get('MFW') or 'MFvoix'))
+    return ('Une erreur inattendue est survenue.', '%s : %s' % (n, t[:300]),
+            'Fermez puis relancez « Fabriquer les voix.exe » (le travail déjà fait est gardé). Si ça recommence, faites une capture de cette fenêtre pour Ludwig.')
 
 # ------------------------------------------------------------------ le travail (dans un fil à part, la fenêtre reste libre)
 class Travail:
@@ -184,7 +230,7 @@ class Travail:
         try: s._run()
         except Exception as e:
             import traceback; traceback.print_exc()
-            s.ui('erreur', '%s : %s' % (type(e).__name__, e))
+            s.ui('erreur', expliquer(e))
 
     def _run(s):
         import numpy as np, torch, lameenc
@@ -192,8 +238,13 @@ class Travail:
             import perth
             if getattr(perth, 'PerthImplicitWatermarker', None) is None: perth.PerthImplicitWatermarker = perth.DummyWatermarker
         except Exception: pass
-        priorite_basse()
+        priorite_basse(); pas_de_veille(True)
         o, T = s.o, s.T
+        for ch, besoin in ((os.environ.get('MFW') or HERE, 4), (OUT if os.path.isdir(OUT) else ROOT, 1.5), (os.path.dirname(ZIP), 1)):
+            if place_libre_go(ch) < besoin:
+                s.ui('erreur', ('Le disque est presque plein.', 'Il reste %.1f Go libres là où le programme travaille (%s) ; il en faut au moins %d.' % (place_libre_go(ch), os.path.splitdrive(os.path.abspath(ch))[0] or ch, besoin),
+                                'Libérez de la place (Corbeille, Téléchargements…), puis relancez « Fabriquer les voix.exe ». Le travail déjà fait est gardé.'))
+                return
         s.dev = 'cuda' if torch.cuda.is_available() else 'cpu'
         if s.dev == 'cpu': torch.set_num_threads(max(1, (os.cpu_count() or 2) // 2))
         s.ui('materiel', 'Calcul sur : ' + ('la carte graphique NVIDIA (rapide)' if s.dev == 'cuda' else 'le processeur (lent : pas de carte NVIDIA trouvée)'))
@@ -243,13 +294,21 @@ class Travail:
             cur = p
             quoi = '%s · %s · %s' % (T['packs'].get(p, 'Essai'), VOIX[v][0], LANG[l])
             s.ui('quoi', quoi)
-            t1 = time.time(); x = lire(txt, l, os.path.join(HERE, 'ref', v + '.wav'), quoi)
+            t1 = time.time(); x = None
+            for essai in range(3):   # une erreur passagère (mémoire de la carte graphique prise par un autre programme…) : on réessaie
+                try: x = lire(txt, l, os.path.join(HERE, 'ref', v + '.wav'), quoi); break
+                except Exception as e:
+                    import traceback; traceback.print_exc()
+                    if s.m is None and essai == 2: raise   # le moteur ne se charge pas du tout (internet ?) : on le dit au lieu de sauter les textes
+                    s.ui('mode', 'Petit souci : %s Nouvel essai dans une minute (essai %d sur 3)…' % (expliquer(e)[0], essai + 1)); s.liberer(); time.sleep(60)
+            else:
+                print('texte sauté après 3 essais :', path, flush=True); fait += len(txt); continue
             if x is None: break
             mp3(x, os.path.join(OUT, path + '.mp3'))
             actif += time.time() - t1; fait += len(txt)
             vit = (fait - fait0) / actif if actif else 0          # caractères par seconde de vrai travail
             s.ui('progres', (fait / tot, (tot - fait) / vit if vit else None))
-        index(T)
+        index(T); pas_de_veille(False)
         if s.stop or o.limite: s.ui('fin_partielle', None); return
         s.liberer()
         zipper_et_nettoyer(lambda m: s.ui('etat', m))
@@ -318,7 +377,11 @@ def fenetre(o, T):
             elif k == 'mode': mode.config(text=v, fg='#a05a00' if 'pause' in v.lower() or 'Ralenti' in v else '#2a6b3a')
             elif k == 'materiel': mat.config(text=v)
             elif k == 'etat': quoi.config(text=v); phrase.config(text='')
-            elif k == 'erreur': mode.config(text='Erreur : ' + v + '\nFermez puis relancez le programme. Si ça recommence, faites une capture d’écran pour Ludwig.', fg='#b00020')
+            elif k == 'erreur':
+                titre, pourquoi, faire = v
+                eta.config(text='Arrêté : ' + titre, fg='#b00020'); quoi.config(text='Pourquoi : ' + pourquoi); phrase.config(text='')
+                mode.config(text='Que faire : ' + faire + '\n(Détails techniques pour Ludwig : ' + JOURNAL + ')', fg='#b00020')
+                bp.config(state='disabled')
             elif k == 'fin_partielle': mode.config(text='Arrêté. Relancez le programme pour continuer.')
             elif k == 'fini':
                 bar['value'] = 1000; pct.config(text='100 %'); eta.config(text='Terminé !')
@@ -328,6 +391,11 @@ def fenetre(o, T):
         root.after(400, tick)
     threading.Thread(target=w.run, daemon=True).start()
     tick(); root.mainloop()
+    # fenêtre fermée : on quitte tout de suite (le travail en cours peut être au milieu d'un calcul sur la carte graphique) ;
+    # code 0 = fermeture normale pour le lanceur. Les fichiers déjà faits sont complets (écrits d'un coup).
+    try: sys.stdout.flush()
+    except Exception: pass
+    os._exit(0)
 
 def main():
     ap = argparse.ArgumentParser()
