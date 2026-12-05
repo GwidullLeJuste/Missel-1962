@@ -1638,6 +1638,13 @@ body:not(.classic) .qz-card.upd-card { background: linear-gradient(160deg, color
 body.classic .qz-o, body.classic .qz-in-t { border-radius: 10px; }
 .qz-dots { justify-content: flex-start !important; margin: 0 0 4px !important; }
 .qz-plan { margin-top: 4px; }
+.qz-plan.qz-c { gap: 2px; }
+.qz-plan.qz-c li { min-height: 40px; }
+.qz-plan.qz-c li:not(.qz-now) .qz-go span { display: none; }
+.qz-plan.qz-c .qz-go b { font-size: 15px; }
+.qz-plan.qz-c li.qz-more { display: none; }
+.qz-plan.qz-c.all li.qz-more { display: grid; }
+.qz-all { display: block; margin: 4px 0 0; min-height: 40px; padding: 0 2px; border: 0; background: transparent; font: inherit; font-family: var(--caps); font-size: 14px; color: var(--acc); cursor: pointer; }
 .ang-tg { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 12px; }
 .ang-tg svg { width: 14px; height: 14px; fill: currentColor; }
 .ang-n { margin: 10px 0 4px; color: var(--ink-soft); font-style: italic; font-size: 15.5px; }
@@ -2360,9 +2367,9 @@ body.eco .lmap-wrap.full { animation: none; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=607ae7e943"></script>
-<script src="./calendar.js?v=607ae7e943"></script>
-<script src="./app.js?v=607ae7e943"></script>
+<script src="./exsurge.min.js?v=53efdea842"></script>
+<script src="./calendar.js?v=53efdea842"></script>
+<script src="./app.js?v=53efdea842"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

@@ -3513,9 +3513,17 @@
     const it = qzPlan(P);
     if (!it.length) return '<p class="qz-p">Choisissez au moins un souhait ou un moment pour composer votre programme.</p>';
     const [cur, lab] = preview ? [-1, ''] : qzNow(it);
-    return '<ul class="hm-obl qz-plan' + (preview ? '' : ' dn-l') + '">' + it.map(([k, s, a], i) => '<li class="' + (i === cur ? 'qz-now' + (lab === 'Ensuite' ? ' qz-next' : '') : '') + (!preview && dnHas(dnKey(it[i])) ? ' dn-on' : '') + '">' +
-      (preview ? '<b>' + esc(k) + '</b><span>' + esc(s) + '</span>' : '<button class="qz-go" data-qz-go="' + a + '">' + (i === cur ? '<em class="qz-badge">' + lab + '</em>' : '') + '<b>' + esc(k) + '</b><span>' + esc(s) + '</span></button>' + dnCk(dnKey(it[i]), k)) + '</li>').join('') + '</ul>';
+    // programme compact (demande de Ludwig : « il prend toute la place ») : une ligne par prière, le détail seulement pour celle du moment,
+    // et seulement 4 lignes à partir du moment présent ; « Tout le programme » montre le reste (choix gardé dans missel-plan-all)
+    const st = Math.max(0, Math.min(cur < 0 ? 0 : cur, it.length - 4)), more = i => !preview && (i < st || i >= st + 4);
+    const all = store('missel-plan-all') === '1', nMore = it.filter((_, i) => more(i)).length;
+    return '<ul class="hm-obl qz-plan' + (preview ? '' : ' dn-l qz-c' + (all ? ' all' : '')) + '">' + it.map(([k, s, a], i) => '<li class="' + (i === cur ? 'qz-now' + (lab === 'Ensuite' ? ' qz-next' : '') : '') + (more(i) ? ' qz-more' : '') + (!preview && dnHas(dnKey(it[i])) ? ' dn-on' : '') + '">' +
+      (preview ? '<b>' + esc(k) + '</b><span>' + esc(s) + '</span>' : '<button class="qz-go" data-qz-go="' + a + '">' + (i === cur ? '<em class="qz-badge">' + lab + '</em>' : '') + '<b>' + esc(k) + '</b><span>' + esc(s) + '</span></button>' + dnCk(dnKey(it[i]), k)) + '</li>').join('') + '</ul>' +
+      (nMore ? '<button class="qz-all" data-plan-all="1" aria-expanded="' + all + '">' + (all ? 'Réduire' : 'Tout le programme (' + it.length + ')') + '</button>' : '');
   }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-plan-all]'); if (!b) return; const ul = b.previousElementSibling, on = !ul.classList.contains('all');
+    ul.classList.toggle('all', on); store('missel-plan-all', on ? '1' : '0'); b.setAttribute('aria-expanded', on);
+    b.textContent = on ? 'Réduire' : 'Tout le programme (' + ul.children.length + ')'; });
   // ------------------------------------------------------------------ prières faites et hauts faits (demande de Ludwig, 5 déc. 2026)
   // Une case à cocher sur chaque élément du programme du jour et sur l'épître et l'évangile ; tout reste sur le téléphone
   // (localStorage « missel-done » : { 'AAAA-MM-JJ': [clés faites] }, « * » = programme complet ce jour-là).
