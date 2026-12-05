@@ -110,6 +110,38 @@
     } catch (e) {}
   }
   setTimeout(papeCheck, 4000);
+  // titres des lectures et petites rubriques restés en latin dans la traduction française (demande de Ludwig, 5 déc. 2026) :
+  // « Sequéntia ++ sancti Evangélii secúndum Lucam » → « Suite ++ du saint Évangile selon saint Luc », etc.
+  const FR_EV = { lucam: 'Luc', joannem: 'Jean', matthaeum: 'Matthieu', marcum: 'Marc' };
+  const FR_AD = { romanos: 'Romains', ephesios: 'Éphésiens', hebraeos: 'Hébreux', corinthios: 'Corinthiens', philippenses: 'Philippiens', timotheum: 'Timothée',
+    galatas: 'Galates', thessalonicenses: 'Thessaloniciens', colossenses: 'Colossiens', titum: 'Tite', philemonem: 'Philémon' };
+  const FR_AP = { petri: 'Pierre', jacobi: 'Jacques', joannis: 'Jean', joanni: 'Jean', judae: 'Jude' };
+  const FR_LIB = { sapientiae: 'de la Sagesse', genesis: 'de la Genèse', levitici: 'du Lévitique', regum: 'des Rois', exodi: 'de l’Exode', deuteronomii: 'du Deutéronome',
+    judith: 'de Judith', numeri: 'des Nombres', machabaeorum: 'des Maccabées', esther: 'd’Esther', esdrae: 'd’Esdras', tobiae: 'de Tobie', ecclesiastici: 'de l’Ecclésiastique',
+    proverbiorum: 'des Proverbes', ruth: 'de Ruth', josue: 'de Josué', judicum: 'des Juges', paralipomenon: 'des Chroniques', cantici: 'du Cantique des cantiques' };
+  const FR_PR = { isaiae: 'Isaïe', danielis: 'Daniel', jeremiae: 'Jérémie', ezechielis: 'Ézéchiel', joelis: 'Joël', jonae: 'Jonas', amos: 'Amos', osee: 'Osée',
+    michaeae: 'Michée', michaeae2: 'Michée', zachariae: 'Zacharie', malachiae: 'Malachie', aggaei: 'Aggée', sophoniae: 'Sophonie', baruch: 'Baruch', habacuc: 'Habacuc' };
+  function frRubric(ln) {
+    const m0 = /^((?:§R[VM]§)?!?\s*)(.*?)(\s*)$/.exec(ln); if (!m0) return ln;
+    const pre = m0[1], body = m0[2];
+    const n = body.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/æ|ǽ/g, 'ae').replace(/Æ/g, 'Ae').toLowerCase().replace(/\.\s*\w?$/, '').trim();
+    const cross = /\+\+?/.test(body) ? ' ++' : '';
+    let m, t = null;
+    if ((m = /^sequentia\s*(?:\+\+?\s*)*sancti evangel\w*\s+secundum\s+(\w+)/.exec(n)) && FR_EV[m[1]]) t = 'Suite' + cross + ' du saint Évangile selon saint ' + FR_EV[m[1]] + '.';
+    else if ((m = /^initium\s*(?:\+\+?\s*)*sancti evangel\w*\s+secundum\s+(\w+)/.exec(n)) && FR_EV[m[1]]) t = 'Commencement' + cross + ' du saint Évangile selon saint ' + FR_EV[m[1]] + '.';
+    else if ((m = /^lectio sancti evangel\w*\s+secundum\s+(\w+)/.exec(n)) && FR_EV[m[1]]) t = 'Lecture du saint Évangile selon saint ' + FR_EV[m[1]] + '.';
+    else if ((m = /^passio domini nostri jesu christi secundum\s+(\w+)/.exec(n)) && FR_EV[m[1]]) t = 'La Passion de notre Seigneur Jésus-Christ selon saint ' + FR_EV[m[1]] + '.';
+    else if ((m = /^lectio (?:prima )?epistolae (?:beati|sancti) pauli apostoli ad (\w+)/.exec(n)) && FR_AD[m[1]]) t = 'Lecture de l’Épître de saint Paul, Apôtre, aux ' + FR_AD[m[1]] + '.';
+    else if ((m = /^lectio prima sancti pauli apostoli ad (\w+)/.exec(n)) && FR_AD[m[1]]) t = 'Lecture de la première Épître de saint Paul, Apôtre, aux ' + FR_AD[m[1]] + '.';
+    else if ((m = /^lectio epistolae (?:beati|sancti) (\w+) apostoli/.exec(n)) && FR_AP[m[1]]) t = 'Lecture de l’Épître de saint ' + FR_AP[m[1]] + ', Apôtre.';
+    else if (/^lectio actuum apostolorum/.test(n)) t = 'Lecture des Actes des Apôtres.';
+    else if (/^lectio libri apocalypsis/.test(n)) t = 'Lecture du livre de l’Apocalypse de saint Jean, Apôtre.';
+    else if ((m = /^lectio libri (\w+)/.exec(n)) && FR_LIB[m[1]]) t = 'Lecture du livre ' + FR_LIB[m[1]] + '.';
+    else if ((m = /^lectio (\w+) prophetae/.exec(n)) && FR_PR[m[1]]) t = 'Lecture du prophète ' + FR_PR[m[1]] + '.';
+    if (t) return pre + t + m0[3];
+    return ln.replace(/\(Hic genuflectitur\)/g, '(Ici, on fait la génuflexion)').replace(/Hic genuflectitur, et pausatur aliquantulum\.?/g, 'Ici, on fait la génuflexion et l’on s’arrête un moment.')
+      .replace(/^(R\.\s*)Leváte\.$/, '$1Levez-vous.').replace(/^(v\.|V\.)\s*Orémus\.?:?\s*$/, '$1 Prions.').replace(/^Flectámus génua\.?$/, 'Fléchissons les genoux.');
+  }
   function fmt(lines, ctx) {
     if (typeof lines === 'string') lines = lines.split('\n');
     const out = [];
@@ -126,6 +158,7 @@
     for (let ln of L) {
       ln = ln.replace(/\s+$/, '');
       // indications restées en latin dans la traduction française
+      if (S.vl === 'fr' && ctx && ctx.lang === 'fr') ln = frRubric(ln);
       if (S.vl === 'fr') ln = ln.replace('Et extendens ac jungens manus, clara voce dicit:', 'Puis, étendant et joignant les mains, il dit à haute voix :')
         .replace('Postea Sacerdos, junctis manibus, facit absolutionem, dicens:', 'Puis le prêtre, les mains jointes, donne l’absolution en disant :');
       if (!ln.trim()) continue;
@@ -3817,8 +3850,6 @@
     if (!s) return '';
     const head = '<p class="of-k">' + esc(title) + '</p>';
     let fr = s.fr || s.la;
-    // titre resté en latin dans la traduction (« Léctio Epístolæ… ») : on ne le garde que dans la colonne latine
-    { const a = String(s.la || '').split('\n'), f = String(fr).split('\n'); if (s.fr && a[0] && f[0] && a[0].trim() === f[0].trim()) fr = f.slice(1).join('\n'); }
     if (lang === 'fr') return head + '<section class="of-part one lc-txt"><div class="of-col fr">' + fmt(fr, { lang: 'fr' }) + '</div></section>';
     return head + '<section class="of-part lc-txt"><div class="of-col fr">' + fmt(fr, { lang: 'fr' }) + '</div><div class="of-col la" lang="la">' + fmt(s.la || '', { lang: 'la' }) + '</div></section>';
   }
