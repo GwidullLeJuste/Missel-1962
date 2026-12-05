@@ -2865,8 +2865,8 @@
           '<div class="hm-row">' + mapLinks(nx[0].a) + '<button data-lieu-rem-sem="1">' + bell + ' Notifications</button><button data-home="lieux">Changer</button></div></section>'; }
       if (!L.length) h += '<section class="part"><p class="hm-k">Mes messes</p><p class="hm-s">Ajoutez vos églises en favori, puis, dans « Mes messes favorites » en bas de « Trouver une messe », choisissez votre grand-messe et votre messe basse : elles s’afficheront ici avec leurs horaires.</p><div class="hm-row"><button data-home="lieux">Choisir mes messes</button></div></section>'; }
     { const act = nvActive(); for (const [n, x, j] of act) h += '<section class="part hm-vc"><p class="hm-k">Neuvaine · jour ' + j + ' sur 9</p><p class="hm-t">' + esc(n.t) + '</p><p class="hm-s">' + esc(n.i[j - 1]) + '</p><div class="hm-row"><button data-nv-open="' + n.k + '">' + ((x.done || []).includes(j) ? 'Prière du jour faite ✓' : 'Prier le jour ' + j) + '</button></div></section>';
-      if (!act.length) { const td0 = new Date(); td0.setHours(0, 0, 0, 0); const up = NV_LIST.map(n => [n, nvNext(n)]).filter(([n, s]) => s && (s - td0) / 864e5 >= -1 && (s - td0) / 864e5 <= 3).sort((a, b) => a[1] - b[1])[0];
-        if (up) h += '<section class="part hm-vc"><p class="hm-k">Neuvaine · ' + (+up[1] === +td0 ? 'commence aujourd’hui' : up[1] < td0 ? 'a commencé hier' : 'commence le ' + esc(nvFmt(up[1]))) + '</p><p class="hm-t">' + esc(up[0].t) + '</p><p class="hm-s">Neuf jours de prière pour préparer : ' + esc(up[0].f) + '.</p><div class="hm-row"><button data-nv-open="' + up[0].k + '">Voir la neuvaine</button></div></section>'; } }
+      if (nvHome()) for (const [n, j] of nvMoment().filter(([n]) => !act.some(a => a[0] === n)))
+        h += '<section class="part hm-vc hm-nv"><p class="hm-k">Neuvaine du moment · jour ' + j + ' sur 9</p><p class="hm-t">' + esc(n.t) + '</p><p class="hm-s">' + esc(n.i[j - 1]) + '</p><div class="hm-row"><button data-nv-open="' + n.k + '">Prier le jour ' + j + '</button></div></section>'; }
     { const rg = rogToday(); if (rg) h += '<section class="part hm-vc"><p class="hm-k">Rogations · litanies ' + rg + '</p><p class="hm-s">' +
       (rg === 'majeures' ? 'Aujourd’hui, les grandes litanies : l’Église prie pour les récoltes et pour être préservée des fléaux. On chante les litanies des saints, en procession.'
         : 'Les trois jours avant l’Ascension, l’Église demande la bénédiction de Dieu sur les champs et le travail des hommes. On chante les litanies des saints, en procession.') +
@@ -4071,13 +4071,23 @@
       if (!n || j > 11) { delete o[k]; ch = true; } else if (j >= 1 && j <= 9) r.push([n, x, j]); }
     if (ch) nvSave(o); return r;
   }
+  // neuvaines dont la période est en cours aujourd'hui : [[neuvaine, jour]]
+  const nvMoment = (d = new Date()) => NV_LIST.map(n => { const s = nvNext(n, d); return [n, s ? nvDay({ d0: iso(s) }, d) : 0]; }).filter(([, j]) => j >= 1 && j <= 9);
+  const nvHome = () => store('missel-neuv-home') === '1';
   const NV = { k: null };
   const nvFmt = d => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
   function nvListHTML() {
     const o = nvGet(), act = nvActive(), now = new Date();
-    let h = '<p class="cf-lead">Une neuvaine, c’est neuf jours de prière, souvent pour se préparer à une grande fête, comme les Apôtres avec la Vierge Marie avant la Pentecôte. Chaque jour : une intention, une prière, puis un Notre Père, un Je vous salue Marie et un Gloire au Père.</p>';
-    if (act.length) h += '<h3 class="cf-h">En cours</h3><ul class="nv-l">' + act.map(([n, x, j]) => '<li><button class="qz-go" data-nv="' + n.k + '"><b>' + esc(n.t) + '</b><span>Jour ' + j + ' sur 9' + ((x.done || []).includes(j) ? ' · fait aujourd’hui ✓' : ' · à prier aujourd’hui') + '</span></button></li>').join('') + '</ul>';
-    const rest = NV_LIST.filter(n => !act.some(a => a[0] === n.k)).map(n => [n, nvNext(n, now)]).sort((a, b) => (a[1] || 9e15) - (b[1] || 9e15));
+    const intro = '<p class="cf-lead">Une neuvaine, c’est neuf jours de prière, souvent pour se préparer à une grande fête, comme les Apôtres avec la Vierge Marie avant la Pentecôte. Chaque jour : une intention, une prière, puis un Notre Père, un Je vous salue Marie et un Gloire au Père.</p>';
+    // la neuvaine du moment (période en cours d'après le calendrier) : tout en haut, en surbrillance
+    const mom = nvMoment(now).filter(([n]) => !act.some(a => a[0] === n));
+    let h = '';
+    if (mom.length || act.length) h += '<h3 class="cf-h">En ce moment</h3><ul class="nv-l">' +
+      mom.map(([n, j]) => '<li class="nv-now"><button class="qz-go" data-nv="' + n.k + '"><em class="nv-tag">Neuvaine du moment</em><b>' + esc(n.t) + '</b><span>Aujourd’hui : jour ' + j + ' sur 9 · avant ' + esc(n.f) + '</span></button></li>').join('') +
+      act.map(([n, x, j]) => '<li class="nv-now"><button class="qz-go" data-nv="' + n.k + '"><em class="nv-tag">Commencée</em><b>' + esc(n.t) + '</b><span>Jour ' + j + ' sur 9' + ((x.done || []).includes(j) ? ' · fait aujourd’hui ✓' : ' · à prier aujourd’hui') + '</span></button></li>').join('') + '</ul>' +
+      '<label class="nv-home"><input type="checkbox" data-nv-home' + (nvHome() ? ' checked' : '') + '><span>Afficher la neuvaine du moment sur l’accueil</span></label>';
+    h += intro;
+    const rest = NV_LIST.filter(n => !act.some(a => a[0] === n.k) && !mom.some(m => m[0] === n)).map(n => [n, nvNext(n, now)]).sort((a, b) => (a[1] || 9e15) - (b[1] || 9e15));
     h += '<h3 class="cf-h">Les neuvaines</h3><ul class="nv-l">' + rest.map(([n, s]) => { const e = s && new Date(s.getFullYear(), s.getMonth(), s.getDate() + 8);
       return '<li><button class="qz-go" data-nv="' + n.k + '"><b>' + esc(n.t) + '</b><span>' + (s ? 'Du ' + nvFmt(s) + ' au ' + nvFmt(e) + (n.f ? ' · avant ' + esc(n.f) : '') : 'À commencer quand vous voulez') + '</span></button></li>'; }).join('') + '</ul>';
     return h;
@@ -4087,6 +4097,7 @@
     let h = '<h3 class="cf-h">' + esc(n.t) + '</h3>' + (n.f ? '<p class="cf-lead">Pour préparer la fête : ' + esc(n.f) + '.</p>' : '');
     if (!on) {
       const inP = s && (new Date() - s) / 864e5 >= 0;
+      if (nvMoment().some(([m]) => m === n)) h += '<label class="nv-home"><input type="checkbox" data-nv-home' + (nvHome() ? ' checked' : '') + '><span>Afficher la neuvaine du moment sur l’accueil</span></label>';
       h += '<p class="cf-lead">' + (s ? (inP ? 'Elle a commencé le ' + nvFmt(s) + ' : vous pouvez la prendre en route, ou la faire en entier à partir d’aujourd’hui.' : 'Elle commence le ' + nvFmt(s) + ' ; vous pouvez aussi la faire dès aujourd’hui.') : 'Confiez à Notre-Dame une intention, pendant neuf jours.') + '</p><div class="nv-act">' +
         (s && inP ? '<button class="btn primary" data-nv-start="' + iso(s) + '">Suivre la neuvaine (jour ' + (nvDay({ d0: iso(s) })) + ')</button>' : '') +
         '<button class="btn' + (s && inP ? '' : ' primary') + '" data-nv-start="' + iso(new Date()) + '">Commencer aujourd’hui</button></div>';
@@ -4141,7 +4152,8 @@
           nvSave(o); nvNotif(NV.k); const st = el.querySelector('.spage-body').scrollTop; nvShow().then(() => { el.querySelector('.spage-body').scrollTop = st; }); }
         else if (b.dataset.nvStop) { if (!confirm('Arrêter cette neuvaine ?')) return; delete o[NV.k]; nvSave(o); nvNotif(NV.k); NV.k = null; nvShow(); }
       });
-      el.addEventListener('change', e => { const t = e.target; if (!t.hasAttribute('data-nv-h') || !t.value) return; const o = nvGet(); if (!o[NV.k]) return; o[NV.k].h = t.value; nvSave(o); nvNotif(NV.k); toast('Rappel à ' + t.value.replace(':', ' h ')); });
+      el.addEventListener('change', e => { const t = e.target; if (t.hasAttribute('data-nv-home')) { store('missel-neuv-home', t.checked ? '1' : '0'); toast(t.checked ? 'La neuvaine du moment sera sur l’accueil.' : 'La neuvaine du moment n’est plus sur l’accueil.'); return; }
+        if (!t.hasAttribute('data-nv-h') || !t.value) return; const o = nvGet(); if (!o[NV.k]) return; o[NV.k].h = t.value; nvSave(o); nvNotif(NV.k); toast('Rappel à ' + t.value.replace(':', ' h ')); });
       document.addEventListener('keydown', e => { if (!el.hidden && e.key === 'Escape') nvClose(); });
     }
     NV.k = k || null; NV.only = !!k; nvShow();
@@ -4946,7 +4958,7 @@
     { id: '2026-12-03i', steps: [
       { t: 'Nouveautés', p: 'Deux nouveautés dans la page Prières : un guide pour se confesser (examen de conscience, contrition, déroulement au confessionnal) et la liturgie des heures, le bréviaire du jour en latin et en français.', ic: 'logo' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-cf-open]'], g: 'tap', a: 'À vous : touchez « Se confesser ».', t: 'Se confesser', p: 'Cinq étapes : se préparer, l’examen de conscience (cochez ce que vous avez à dire : ça reste dans votre téléphone et s’efface après la confession), la contrition, ce que l’on dit au confessionnal, et après.' },
-      { sect: 'prieres', list: true, sel: ['.libfeat [data-nv-open]'], g: 'tap', a: 'À vous : touchez « Neuvaines ».', t: 'Les neuvaines', p: 'Neuf jours de prière avant les grandes fêtes (Immaculée Conception, Noël, saint Joseph, Pentecôte, Sacré-Cœur, Assomption…) ou pour une intention : chaque jour une intention et une prière, une case à cocher, et un rappel à l’heure choisie. L’accueil vous prévient quand une neuvaine commence.' },
+      { sect: 'prieres', list: true, sel: ['.libfeat [data-nv-open]'], g: 'tap', a: 'À vous : touchez « Neuvaines ».', t: 'Les neuvaines', p: 'Neuf jours de prière avant les grandes fêtes (Immaculée Conception, Noël, saint Joseph, Pentecôte, Sacré-Cœur, Assomption…) ou pour une intention : chaque jour une intention et une prière, une case à cocher, et un rappel à l’heure choisie. La neuvaine du moment est tout en haut, en surbrillance ; cochez « Afficher sur l’accueil » pour la retrouver chaque jour sur l’accueil.' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-office-open]'], g: 'tap', a: 'À vous : touchez « Liturgie des heures ».', t: 'Liturgie des heures', p: 'Matines, Laudes, Prime, Tierce, Sexte, None, Vêpres et Complies du jour, selon le Bréviaire romain de 1962. L’heure qui correspond au moment s’ouvre d’elle-même ; choisissez latin, français ou les deux.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
@@ -4985,7 +4997,7 @@
     { id: '2026-12-05g', steps: [
       { sect: 'accueil', sel: ['main #view .hm-lc'], t: 'Écouter les lectures', p: 'Sur l’accueil, « Écouter l’épître et l’évangile » lit les deux lectures du jour à la suite, avec la voix choisie (une fois les voix des lectures téléchargées dans Réglages › Voix).' },
       { t: 'Les Rogations', p: 'Le 25 avril et les trois jours avant l’Ascension, l’accueil vous propose les litanies des saints.', ic: 'logo' },
-      { sect: 'prieres', list: true, sel: ['.libfeat [data-nv-open]'], g: 'tap', a: 'À vous : touchez « Neuvaines ».', t: 'Les neuvaines', p: 'Dans Prières : neuf jours de prière avant les grandes fêtes, avec une intention chaque jour et un rappel. L’accueil vous prévient quand une neuvaine commence.' },
+      { sect: 'prieres', list: true, sel: ['.libfeat [data-nv-open]'], g: 'tap', a: 'À vous : touchez « Neuvaines ».', t: 'Les neuvaines', p: 'Dans Prières : neuf jours de prière avant les grandes fêtes, avec une intention chaque jour et un rappel. La neuvaine du moment est tout en haut, en surbrillance ; cochez « Afficher sur l’accueil » pour la retrouver chaque jour sur l’accueil.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
