@@ -2922,10 +2922,6 @@
     { const vc = vcToday(); if (vc) h += '<section class="part hm-vc"><p class="hm-k">Le chemin de croix · ' + vc + '</p><p class="hm-s">' +
       (vc === 'Vendredi saint' ? 'Aujourd’hui, jour de la mort du Seigneur, on fait le chemin de croix, en union avec sa Passion.' : 'Chaque vendredi de Carême, on suit Jésus sur le chemin du Calvaire, station par station.') +
       '</p><div class="hm-row"><button data-home-vc="1">Prier le chemin de croix</button></div></section>'; }
-    // catéchèse : comprendre la messe, les sacrements, la confession, les règles (demande de Ludwig : sur l'accueil, pas dans Messe)
-    h += '<section class="part hm-cq"><p class="hm-k">Catéchèse</p><ul class="hm-obl">' +
-      [['guide', 'Découvrir la messe tridentine', 'Déroulement, gestes, communion'], ['rt', 'Sacrements et bénédictions', 'Baptême, mariage, malades, funérailles, maison'], ['cf', 'La confession', 'Examen de conscience et déroulement'], ['rg', 'Les règles de l’Église', 'Dimanche, fêtes d’obligation, jeûne, abstinence']]
-        .map(([k, t, x]) => '<li><button class="qz-go" data-cq-open="' + k + '"><b>' + t + '</b><span>' + x + '</span></button></li>').join('') + '</ul></section>';
     const next = []; for (let k = 1; k <= 7; k++) { const d = new Date(td.getFullYear(), td.getMonth(), td.getDate() + k); next.push([d, Calendar1962.computeDay(d)]); }
     h += '<section class="part"><p class="hm-k">Les prochains jours</p><ul class="hm-list">' + next.map(([d, x]) => '<li><button data-home-date="' + iso(d) + '" style="--c: var(--lit-' + x.color + ')"><span class="d">' + esc(cap(new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric' }).format(d).replace('.', ''))) + '</span><i></i><span>' + esc(dayTitle(x)) + '</span><span class="ch">›</span></button></li>').join('') + '</ul></section></div>';
     $('#view').innerHTML = h; afterView(); setHeadH();
@@ -4524,7 +4520,7 @@
   function rgClose() { const el = $('#regles'); if (!el || el.hidden) return; el.classList.remove('open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll');
     setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); }
   window.rgOpen = rgOpen;
-  // Catéchèse (demande de Ludwig) : une carte sur la page Aujourd'hui (pas dans Messe : « ça fait beaucoup trop »), et cette page à part — comprendre la messe, les sacrements, les règles de l'Église
+  // Catéchèse (demande de Ludwig) : petit bouton livre à côté des réglages, en haut de la page Aujourd'hui (#catBtn) ; ni dans Messe, ni en carte en bas — comprendre la messe, les sacrements, les règles de l'Église
   function cqOpen() {
     let el = $('#catechese');
     if (!el) {
@@ -5659,7 +5655,7 @@
       { sect: 'prieres', list: true, sel: ['.libfeat [data-office-open]'], g: 'tap', a: 'À vous : touchez « Bréviaire ».', t: 'Le bréviaire', p: 'Matines, Laudes, Prime, Tierce, Sexte, None, Vêpres et Complies du jour, selon le Bréviaire romain de 1962 ; l’heure du moment s’ouvre d’elle-même. En haut, passez de « Office du jour » à « Petit Office de la Vierge », l’office marial plus court que prient beaucoup de fidèles.' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-im-open]'], g: 'tap', a: 'À vous : touchez « L’Imitation de Jésus-Christ ».', t: 'L’Imitation de Jésus-Christ', p: 'Le grand livre de la vie intérieure, un chapitre chaque jour avec la réflexion qui le suit. « J’ai lu ce chapitre » vous garde la page : demain, le suivant. « Tous les chapitres » montre ce que vous avez lu.' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-bi-open]'], g: 'tap', a: 'À vous : touchez « La Bible en un an ».', t: 'La Bible en un an', p: 'Toute la Bible en 365 jours (traduction Crampon) : chaque jour quelques chapitres de l’Ancien Testament et un passage du Nouveau Testament ou des Psaumes. « J’ai lu ce jour » vous garde la page. « Tous les livres » pour lire n’importe quel chapitre.' },
-      { sect: 'accueil', sel: ['main #view .hm-cq'], t: 'Catéchèse', p: 'En bas de la page Aujourd’hui, la catéchèse : le guide pour découvrir la messe tridentine, les sacrements et bénédictions (baptême, et comment baptiser en cas d’urgence, confirmation, mariage, malades, funérailles, bénir sa maison, avec les paroles du prêtre en latin et en français), la confession et les règles de l’Église.' },
+      { sect: 'accueil', sel: ['#catBtn'], t: 'Catéchèse', p: 'Le petit livre à côté des réglages, en haut de la page Aujourd’hui, ouvre la catéchèse : le guide pour découvrir la messe tridentine, les sacrements et bénédictions (baptême, et comment baptiser en cas d’urgence, confirmation, mariage, malades, funérailles, bénir sa maison, avec les paroles du prêtre en latin et en français), la confession et les règles de l’Église.' },
       { t: 'Partager en image', p: 'Une prière ou un verset à offrir : dans une prière, touchez la petite icône d’image à côté du titre ; dans « La Bible en un an », touchez un ou plusieurs versets, puis « Partager en image ». Une jolie carte avec le vitrail part par message, WhatsApp ou mail.', ic: 'logo' },
       { sect: 'accueil', sel: ['main #view .hm-mois'], t: 'Le mois du moment', p: 'Chaque mois a sa dévotion : saint Joseph en mars, Marie en mai, le Sacré-Cœur en juin, le Rosaire en octobre, les défunts en novembre… L’accueil vous la rappelle, avec la prière qui va avec ; une notification l’annonce le 1er du mois.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
@@ -5718,12 +5714,12 @@
     ] },
     { id: '2026-12-05m', steps: [
       { sect: 'prieres', list: true, sel: ['.libfeat [data-office-open]'], g: 'tap', a: 'À vous : touchez « Bréviaire ».', t: 'Le bréviaire', p: 'Matines, Laudes, Prime, Tierce, Sexte, None, Vêpres et Complies du jour, selon le Bréviaire romain de 1962 ; l’heure du moment s’ouvre d’elle-même. En haut, passez de « Office du jour » à « Petit Office de la Vierge », l’office marial plus court que prient beaucoup de fidèles.' },
-      { sect: 'accueil', sel: ['main #view .hm-cq'], t: 'Catéchèse', p: 'En bas de la page Aujourd’hui, la catéchèse : le guide pour découvrir la messe tridentine, les sacrements et bénédictions (baptême, et comment baptiser en cas d’urgence, confirmation, mariage, malades, funérailles, bénir sa maison, avec les paroles du prêtre en latin et en français), la confession et les règles de l’Église.' },
+      { sect: 'accueil', sel: ['#catBtn'], t: 'Catéchèse', p: 'Le petit livre à côté des réglages, en haut de la page Aujourd’hui, ouvre la catéchèse : le guide pour découvrir la messe tridentine, les sacrements et bénédictions (baptême, et comment baptiser en cas d’urgence, confirmation, mariage, malades, funérailles, bénir sa maison, avec les paroles du prêtre en latin et en français), la confession et les règles de l’Église.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-05n', steps: [
       { sect: 'accueil', sel: ['main #view .hm-mois'], t: 'Le mois du moment', p: 'Chaque mois a sa dévotion : saint Joseph en mars, Marie en mai, le Sacré-Cœur en juin, le Rosaire en octobre, les défunts en novembre… L’accueil vous la rappelle, avec la prière qui va avec ; une notification l’annonce le 1er du mois.' },
-      { t: 'Jeûnes et fêtes d’obligation', p: 'La veille d’un jour de jeûne, d’abstinence ou d’une fête d’obligation, une notification vous prévient le soir (le jeudi soir pour le vendredi). « Les règles », sur l’accueil (carte Catéchèse), explique simplement ce que l’Église demande. Les rappels se règlent dans les notifications.', ic: 'logo' },
+      { t: 'Jeûnes et fêtes d’obligation', p: 'La veille d’un jour de jeûne, d’abstinence ou d’une fête d’obligation, une notification vous prévient le soir (le jeudi soir pour le vendredi). « Les règles », sur l’accueil ou dans la Catéchèse, explique simplement ce que l’Église demande. Les rappels se règlent dans les notifications.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-05o', steps: [
@@ -5743,7 +5739,7 @@
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-05s', steps: [
-      { sect: 'accueil', sel: ['main #view .hm-cq'], t: 'Catéchèse', p: 'Les sacrements et bénédictions ont quitté la page Prières : ils sont maintenant dans la carte « Catéchèse » en bas de la page Aujourd’hui, avec le guide pour découvrir la messe tridentine, la confession et les règles de l’Église.' },
+      { sect: 'accueil', sel: ['#catBtn'], t: 'Catéchèse', p: 'Les sacrements et bénédictions ont quitté la page Prières : ils sont maintenant dans la Catéchèse : le petit livre à côté des réglages, en haut de la page Aujourd’hui, avec le guide pour découvrir la messe tridentine, la confession et les règles de l’Église.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
