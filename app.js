@@ -3278,7 +3278,7 @@
       t2.getAnimations().forEach(a => a.cancel());
       t2.animate([{ transform: 'perspective(1400px) rotateY(' + (-dir * 90) + 'deg)' }, { transform: 'perspective(1400px) rotateY(0deg)' }], { duration: 300, easing: 'cubic-bezier(.2,.7,.3,1)' }); };
   }
-  function roSwipe(el) {
+  function roSwipe(el, go = roGo) {
     const side = el.querySelector('.ro-side'), tx = el.querySelector('.ro-text'); let t0 = null;
     side.addEventListener('touchstart', e => { if (e.target.closest('.ro-nav')) return; const t = e.touches[0]; t0 = { y: t.clientY, x: t.clientX, s: tx.scrollTop }; }, { passive: true });
     // carte agrandie (6 déc. 2026, mêmes gestes que toutes les cartes) : glisser à gauche = grain suivant, à droite = précédent ; toucher = retourner
@@ -3286,7 +3286,7 @@
       if (!t0.h) { if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.3) t0.h = 1; else return; }
       if (e.cancelable) e.preventDefault(); tx.style.transition = 'none'; tx.style.transform = 'translateX(' + dx + 'px) rotate(' + dx * .035 + 'deg)'; }, { passive: false });
     side.addEventListener('touchend', e => { if (!t0) return; const t = e.changedTouches[0], dy = t.clientY - t0.y, dx = t.clientX - t0.x, full = el.classList.contains('ro-full');
-      if (t0.h) { t0 = null; if (Math.abs(dx) > 60) { tx.style.transition = ''; tx.style.transform = ''; roGo(dx < 0 ? 1 : -1); } else { tx.style.transition = 'transform .3s'; tx.style.transform = ''; setTimeout(() => { tx.style.transition = ''; }, 320); } return; }
+      if (t0.h) { t0 = null; if (Math.abs(dx) > 60) { tx.style.transition = ''; tx.style.transform = ''; go(dx < 0 ? 1 : -1); } else { tx.style.transition = 'transform .3s'; tx.style.transform = ''; setTimeout(() => { tx.style.transition = ''; }, 320); } return; }
       if (Math.abs(dy) > 45 && Math.abs(dy) > Math.abs(dx) * 1.3) {
         if (dy < 0 && !full) roFull(el, true);
         else if (dy > 0 && full && t0.s <= 2) { roFull(el, false); RO.fullBefore = null; }
@@ -3446,6 +3446,7 @@
       el.classList.toggle('ro-night', !!o.night); vxShow();
     });
     roTapText(el, () => vxGo(1));
+    if (el.querySelector('.ro-side')) roSwipe(el, vxGo);
     const stage = el.querySelector('.ro-stage'); let drag = null;
     const ang = ev => { const r = stage.querySelector('svg').getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * ((RO_CY + 215) / 420); return Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI; };
     stage.addEventListener('pointerdown', ev => { drag = { a: ang(ev), x: ev.clientX, y: ev.clientY, acc: 0, moved: false }; try { stage.setPointerCapture(ev.pointerId); } catch (e) {} });
