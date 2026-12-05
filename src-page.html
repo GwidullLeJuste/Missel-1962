@@ -316,7 +316,9 @@ body.pr-la .prayer .prl { display: block; }
 [lang="la"] { font-feature-settings: "locl" 0; }
 /* cartes de prière : recto français, verso latin, la carte se retourne quand on la touche (demande de Ludwig) */
 .pcard { perspective: 1600px; padding: 0; border: 0; background: none; margin: 0 0 22px; }
+.pcard { perspective: 1400px; }
 .pcard .pc-in { display: grid; transition: transform .7s cubic-bezier(.3,.7,.2,1); transform-style: preserve-3d; }
+.pc-shine { position: absolute; inset: 0; z-index: 5; pointer-events: none; border-radius: 22px; background: linear-gradient(105deg, transparent 30%, rgba(255, 226, 150, .45) 50%, transparent 70%); mix-blend-mode: screen; }
 .pcard.flip .pc-in { transform: rotateY(180deg); }
 .pc-face { grid-area: 1 / 1; -webkit-backface-visibility: hidden; backface-visibility: hidden; position: relative; padding: 26px 22px 18px; border-radius: 22px; border: 1px solid color-mix(in srgb, #b08a3e 45%, var(--line));
   background: linear-gradient(color-mix(in srgb, var(--sheet) 93%, transparent), color-mix(in srgb, var(--sheet) 93%, transparent)), url("icons/vitrail.svg") center 30% / cover no-repeat, var(--sheet);

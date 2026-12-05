@@ -2867,8 +2867,23 @@
   // retourner la carte (sauf en touchant un bouton, un lien, ou en sélectionnant du texte)
   document.addEventListener('click', e => { const c = e.target.closest('.pcard.pc-two'); if (!c || e.target.closest('button, a, input, select, label, audio')) return;
     const sel = window.getSelection && String(window.getSelection()); if (sel && sel.length > 2) return;
-    c.classList.toggle('flip'); const f = c.classList.contains('flip');
-    c.querySelector('.pc-fr').setAttribute('aria-hidden', f); c.querySelector('.pc-la').setAttribute('aria-hidden', !f); });
+    pcFlip(c); });
+  // retournement façon jeu de cartes : la carte se soulève, tourne en 3D avec un reflet doré, puis se repose
+  function pcFlip(c) {
+    const pin = c.querySelector('.pc-in'), was = c.classList.contains('flip'), a0 = was ? 180 : 0, a1 = was ? 360 : 180;
+    c.classList.toggle('flip'); const f = !was;
+    c.querySelector('.pc-fr').setAttribute('aria-hidden', f); c.querySelector('.pc-la').setAttribute('aria-hidden', !f);
+    if (!pin || !pin.animate || document.body.classList.contains('eco')) return;
+    pin.style.transition = 'none';
+    const an = pin.animate([
+      { transform: 'translateZ(0) rotateY(' + a0 + 'deg) scale(1)' },
+      { transform: 'translateY(-14px) rotateY(' + (a0 + 70) + 'deg) rotateZ(-2deg) scale(1.1)', offset: .35 },
+      { transform: 'translateY(-14px) rotateY(' + (a0 + 150) + 'deg) rotateZ(1deg) scale(1.1)', offset: .7 },
+      { transform: 'translateZ(0) rotateY(' + a1 + 'deg) scale(1)' }], { duration: 720, easing: 'cubic-bezier(.35,.1,.25,1)' });
+    an.onfinish = () => { pin.style.transition = ''; };
+    const sh = document.createElement('i'); sh.className = 'pc-shine'; c.appendChild(sh);
+    sh.animate([{ opacity: 0, transform: 'translateX(-60%)' }, { opacity: .9, offset: .5 }, { opacity: 0, transform: 'translateX(60%)' }], { duration: 720, easing: 'ease-out' }).onfinish = () => sh.remove();
+  }
   // gestes des cartes (demande de Ludwig, 6 déc. 2026), pour TOUTES les cartes (messe, Office, prières) :
   // glisser vers la gauche = carte suivante, vers la droite = carte précédente, toucher = retourner ; rien vers le haut ou le bas
   (() => {
@@ -5422,7 +5437,7 @@
     deckBuild(meas, '<section class="pcard mc-card"><div class="pc-in"><div class="pc-face pc-fr">' + head('Mesure', 'x') + '<div class="mc-body"></div>' + hint('x') + '</div></div></section>');
     const face = meas.querySelector('.pc-fr'), body = face.querySelector('.mc-body'), over = () => face.scrollHeight > face.clientHeight + 1;
     const fit = g => { face.querySelector('.ph h3').textContent = g.t; g.n.forEach(p => body.appendChild(p)); let z = 1;
-      body.style.zoom = 1; if (over()) { let lo = .62, hi = 1; for (let k = 0; k < 7; k++) { const m = (lo + hi) / 2; body.style.zoom = m; if (over()) hi = m; else lo = m; } z = lo; body.style.zoom = z; g.scroll = over(); }
+      g.scroll = over();   // taille du texte normale ; trop long : il défile dans la carte (demande de Ludwig)
       g.z = z; const f = document.createDocumentFragment(); g.n.forEach(p => f.appendChild(p)); g.f = f; body.style.zoom = 1; };
     const cardHTML = (g, gi) => '<section class="pcard mc-card' + (g.sc.length ? ' pc-two' : '') + (g.scroll ? ' mc-scroll' : '') + '" id="r' + gi + '" data-toc="' + esc(g.toc) + '"><div class="pc-in"><div class="pc-face pc-fr">' + head(g.t, g.a) + '<div class="mc-body"' + (g.z < 1 ? ' style="zoom:' + g.z.toFixed(3) + '"' : '') + '></div>' +
       (g.sc.length ? hint('Touchez pour la partition') + '</div><div class="pc-face pc-la" aria-hidden="true">' + head(g.t, g.a) + '<div class="mc-body mc-sc"></div>' + hint('Touchez pour le texte') : '') + '</div></div></section>';
