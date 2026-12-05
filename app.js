@@ -4478,9 +4478,15 @@
   function moisHTML(d) {
     const [t, x, b, k] = MOIS[d.getMonth()];
     // dans la carte du jour, tout en haut de l'accueil, sous la messe du jour (demande de Ludwig)
-    return '<div class="hm-mois"><p class="hm-k">' + esc(t) + '</p><p class="hm-s">' + esc(x) + '</p><div class="hm-row">' +
-      (k === 'ro' ? '<button data-ro-open="1">' : '<button data-home-open="prieres|' + k + '">') + esc(b) + '</button>' + (d.getMonth() === 10 ? '<button data-cn-open="def">Mes défunts</button>' : '') + '</div></div>';
+    // petite flèche pour replier le mois et ne garder que la messe du jour (choix gardé dans missel-mois-off), avec animation
+    const off = store('missel-mois-off') === '1';
+    return '<button class="hm-mois-tog" data-mois-tog="1" aria-expanded="' + !off + '" aria-label="' + (off ? 'Afficher le mois du moment' : 'Réduire : seulement la messe du jour') + '"><svg viewBox="0 0 20 12" aria-hidden="true"><path d="M2 2l8 8 8-8"/></svg></button>' +
+      '<div class="hm-mois' + (off ? ' off' : '') + '"><div class="hm-mois-in"><p class="hm-k">' + esc(t) + '</p><p class="hm-s">' + esc(x) + '</p><div class="hm-row">' +
+      (k === 'ro' ? '<button data-ro-open="1">' : '<button data-home-open="prieres|' + k + '">') + esc(b) + '</button>' + (d.getMonth() === 10 ? '<button data-cn-open="def">Mes défunts</button>' : '') + '</div></div></div>';
   }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-mois-tog]'); if (!b) return; const m = b.parentNode.querySelector('.hm-mois'); if (!m) return;
+    const off = !m.classList.contains('off'); m.classList.toggle('off', off); store('missel-mois-off', off ? '1' : '0');
+    b.setAttribute('aria-expanded', !off); b.setAttribute('aria-label', off ? 'Afficher le mois du moment' : 'Réduire : seulement la messe du jour'); });
   // ------------------------------------------------------------------ rappels de pénitence et du mois (ids 6000-6099 et 6100-6111)
   async function penReminders(c) {
     const N = LN(); if (!N) return; c = c || notifCfg();
@@ -4550,6 +4556,28 @@
   function cqClose() { const el = $('#catechese'); if (!el || el.hidden) return; el.classList.remove('open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll');
     setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); }
   window.cqOpen = cqOpen;
+  // Lectures de l'année (demande de Ludwig) : une page qui rassemble les lectures à suivre jour après jour, avec où l'on en est
+  function lxOpen() {
+    let el = $('#lectures');
+    if (!el) {
+      el = document.createElement('section'); el.id = 'lectures'; el.className = 'spage cf lx'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Lectures de l’année'); el.hidden = true;
+      el.innerHTML = '<div class="spage-head"><button class="spage-back" data-lx="close" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2>Lectures de l’année</h2></div>' +
+        '<div class="spage-body"><div class="sheet-in cf-in"><p class="cf-lead">Un peu chaque jour : le téléphone garde la page où vous en êtes.</p><div class="libfeat lx-list"></div></div></div>';
+      document.body.appendChild(el);
+      el.addEventListener('click', e => { if (e.target.closest('[data-lx="close"]')) lxClose(); });
+      document.addEventListener('keydown', e => { if (!el.hidden && e.key === 'Escape' && !document.querySelector('.spage.open:not(#lectures)')) lxClose(); });
+    }
+    const bi = biGet(), im = imGet(), td = iso(new Date()), tag = ok => ok ? '<span class="nowtag">lu aujourd’hui</span>' : '';
+    el.querySelector('.lx-list').innerHTML =
+      '<button class="wide" data-bi-open="1"><b>La Bible en un an' + tag(bi.d === td) + '</b><span>Toute la Bible en 365 jours, traduction Crampon · jour ' + (biToday() + 1) + ' sur 365</span></button>' +
+      '<button class="wide" data-im-open="1"><b>L’Imitation de Jésus-Christ' + tag(im.d === td) + '</b><span>Un chapitre chaque jour, avec sa réflexion · chapitre ' + (imToday() + 1) + ' sur 114</span></button>';
+    el.querySelector('.spage-body').scrollTop = 0;
+    el.hidden = false; void el.offsetWidth; el.classList.add('open'); document.documentElement.classList.add('noscroll');
+  }
+  function lxClose() { const el = $('#lectures'); if (!el || el.hidden) return; el.classList.remove('open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll');
+    setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); }
+  window.lxOpen = lxOpen;
+  document.addEventListener('click', e => { if (e.target.closest('[data-lx-open]')) { e.preventDefault(); lxOpen(); } });
   document.addEventListener('click', e => { const b = e.target.closest('[data-cq-open]'); if (!b) return; e.preventDefault(); const k = b.dataset.cqOpen;
     if (k === 'guide') openGuide(false); else if (k === 'rt') rtOpen(); else if (k === 'cf') cfOpen(); else if (k === 'rg') rgOpen(); else cqOpen(); });
   document.addEventListener('click', e => { const b = e.target.closest('[data-rg-open]'); if (!b) return; e.preventDefault(); rgOpen(); });
@@ -5301,8 +5329,8 @@
           '<button data-nv-open="1" class="wide"><b>Neuvaines</b><span>Neuf jours de prière avant les grandes fêtes, avec un rappel chaque jour</span></button>' +
           // un seul bouton « Bréviaire » (demande de Ludwig) : l'office du jour et le Petit Office de la Vierge, au choix en haut de la page
           '<button data-office-open="1" class="wide"><b>Bréviaire</b><span>La liturgie des heures du jour et le Petit Office de la Sainte Vierge, en latin et en français</span></button>' +
-          '<button data-im-open="1" class="wide"><b>L’Imitation de Jésus-Christ</b><span>Un chapitre chaque jour, avec sa réflexion</span></button>' +
-          '<button data-bi-open="1" class="wide"><b>La Bible en un an</b><span>Toute la Bible en 365 jours, traduction Crampon</span></button>' +
+          // un seul bouton pour les lectures de chaque jour (demande de Ludwig) : la Bible en un an, l'Imitation…
+          '<button data-lx-open="1" class="wide"><b>Lectures de l’année</b><span>Chaque jour une page : la Bible en un an, l’Imitation de Jésus-Christ</span></button>' +
           // « Se confesser » en bas ; les sacrements sont partis dans la page « Catéchèse » (page Messe, demande de Ludwig)
           '<button data-cf-open="1" class="wide"><b>Se confesser</b><span>Examen de conscience et déroulement de la confession</span></button></div>';
         // trois grands moments : pendant la messe, après la messe, chez soi (choix de Ludwig)
@@ -5661,8 +5689,8 @@
       { sect: 'prieres', list: true, sel: ['.libfeat [data-cn-open]'], g: 'tap', a: 'À vous : touchez « Mon carnet de prière ».', t: 'Mon carnet de prière', p: 'Vos intentions (depuis combien de jours vous priez pour elles ; « Rendre grâce » les range dans vos anciennes intentions), vos défunts (rappel le jour anniversaire et en novembre) vos saints patrons, autant que vous voulez (rappel le jour de leur fête), et votre journal : vos résolutions (le soir, l’application demande si vous les avez tenues) et vos notes. Tout reste dans votre téléphone.' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-nv-open]'], g: 'tap', a: 'À vous : touchez « Neuvaines ».', t: 'Les neuvaines', p: 'Neuf jours de prière avant les grandes fêtes (Immaculée Conception, Noël, saint Joseph, Pentecôte, Sacré-Cœur, Assomption…) ou pour une intention : chaque jour une intention et une prière, une case à cocher, et un rappel à l’heure choisie. La neuvaine du moment est tout en haut, en surbrillance. Choisissez « La neuvaine du moment » dans Mon guide de prière : elle entre dans votre programme du jour, et une notification vous prévient quand une neuvaine commence.' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-office-open]'], g: 'tap', a: 'À vous : touchez « Bréviaire ».', t: 'Le bréviaire', p: 'Matines, Laudes, Prime, Tierce, Sexte, None, Vêpres et Complies du jour, selon le Bréviaire romain de 1962 ; l’heure du moment s’ouvre d’elle-même. En haut, passez de « Office du jour » à « Petit Office de la Vierge », l’office marial plus court que prient beaucoup de fidèles.' },
-      { sect: 'prieres', list: true, sel: ['.libfeat [data-im-open]'], g: 'tap', a: 'À vous : touchez « L’Imitation de Jésus-Christ ».', t: 'L’Imitation de Jésus-Christ', p: 'Le grand livre de la vie intérieure, un chapitre chaque jour avec la réflexion qui le suit. « J’ai lu ce chapitre » vous garde la page : demain, le suivant. « Tous les chapitres » montre ce que vous avez lu.' },
-      { sect: 'prieres', list: true, sel: ['.libfeat [data-bi-open]'], g: 'tap', a: 'À vous : touchez « La Bible en un an ».', t: 'La Bible en un an', p: 'Toute la Bible en 365 jours (traduction Crampon) : chaque jour quelques chapitres de l’Ancien Testament et un passage du Nouveau Testament ou des Psaumes. « J’ai lu ce jour » vous garde la page. « Tous les livres » pour lire n’importe quel chapitre.' },
+      { sect: 'prieres', list: true, sel: ['.libfeat [data-lx-open]'], t: 'L’Imitation de Jésus-Christ', p: 'Dans « Lectures de l’année » : le grand livre de la vie intérieure, un chapitre chaque jour avec la réflexion qui le suit. « J’ai lu ce chapitre » vous garde la page : demain, le suivant. « Tous les chapitres » montre ce que vous avez lu.' },
+      { sect: 'prieres', list: true, sel: ['.libfeat [data-lx-open]'], t: 'La Bible en un an', p: 'Dans « Lectures de l’année » : toute la Bible en 365 jours (traduction Crampon) : chaque jour quelques chapitres de l’Ancien Testament et un passage du Nouveau Testament ou des Psaumes. « J’ai lu ce jour » vous garde la page. « Tous les livres » pour lire n’importe quel chapitre.' },
       { sect: 'accueil', sel: ['#catBtn'], t: 'Catéchèse', p: 'Le petit livre à côté des réglages, en haut de la page Aujourd’hui, ouvre la catéchèse : le guide pour découvrir la messe tridentine, les sacrements et bénédictions (baptême, et comment baptiser en cas d’urgence, confirmation, mariage, malades, funérailles, bénir sa maison, avec les paroles du prêtre en latin et en français), la confession et les règles de l’Église.' },
       { t: 'Partager en image', p: 'Une prière ou un verset à offrir : dans une prière, touchez la petite icône d’image à côté du titre ; dans « La Bible en un an », touchez un ou plusieurs versets, puis « Partager en image ». Une jolie carte avec le vitrail part par message, WhatsApp ou mail.', ic: 'logo' },
       { sect: 'accueil', sel: ['main #view .hm-mois'], t: 'Le mois du moment', p: 'Chaque mois a sa dévotion : saint Joseph en mars, Marie en mai, le Sacré-Cœur en juin, le Rosaire en octobre, les défunts en novembre… L’accueil vous la rappelle, avec la prière qui va avec ; une notification l’annonce le 1er du mois.' },
@@ -5713,11 +5741,11 @@
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-05k', steps: [
-      { sect: 'prieres', list: true, sel: ['.libfeat [data-im-open]'], g: 'tap', a: 'À vous : touchez « L’Imitation de Jésus-Christ ».', t: 'L’Imitation de Jésus-Christ', p: 'Le grand livre de la vie intérieure, un chapitre chaque jour avec la réflexion qui le suit. « J’ai lu ce chapitre » vous garde la page : demain, le suivant. « Tous les chapitres » montre ce que vous avez lu.' },
+      { sect: 'prieres', list: true, sel: ['.libfeat [data-lx-open]'], t: 'L’Imitation de Jésus-Christ', p: 'Dans « Lectures de l’année » : le grand livre de la vie intérieure, un chapitre chaque jour avec la réflexion qui le suit. « J’ai lu ce chapitre » vous garde la page : demain, le suivant. « Tous les chapitres » montre ce que vous avez lu.' },
       { t: 'C’est tout !', p: 'Bonne lecture avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-05l', steps: [
-      { sect: 'prieres', list: true, sel: ['.libfeat [data-bi-open]'], g: 'tap', a: 'À vous : touchez « La Bible en un an ».', t: 'La Bible en un an', p: 'Toute la Bible en 365 jours (traduction Crampon) : chaque jour quelques chapitres de l’Ancien Testament et un passage du Nouveau Testament ou des Psaumes. « J’ai lu ce jour » vous garde la page. « Tous les livres » pour lire n’importe quel chapitre.' },
+      { sect: 'prieres', list: true, sel: ['.libfeat [data-lx-open]'], t: 'La Bible en un an', p: 'Dans « Lectures de l’année » : toute la Bible en 365 jours (traduction Crampon) : chaque jour quelques chapitres de l’Ancien Testament et un passage du Nouveau Testament ou des Psaumes. « J’ai lu ce jour » vous garde la page. « Tous les livres » pour lire n’importe quel chapitre.' },
       { t: 'C’est tout !', p: 'Bonne lecture avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-05m', steps: [
@@ -5748,6 +5776,11 @@
     ] },
     { id: '2026-12-05s', steps: [
       { sect: 'accueil', sel: ['#catBtn'], t: 'Catéchèse', p: 'Les sacrements et bénédictions ont quitté la page Prières : ils sont maintenant dans la Catéchèse : le petit livre à côté des réglages, en haut de la page Aujourd’hui, avec le guide pour découvrir la messe tridentine, la confession et les règles de l’Église.' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-05t', steps: [
+      { sect: 'accueil', sel: ['main #view .today-card'], t: 'Le mois dans la carte du jour', p: 'Le mois du moment (par exemple le mois de l’Immaculée Conception) est maintenant dans la carte du haut, avec la messe du jour. La petite flèche en bas à droite le replie pour ne garder que la messe du jour.' },
+      { sect: 'prieres', list: true, sel: ['.libfeat [data-lx-open]'], t: 'Lectures de l’année', p: 'La Bible en un an et l’Imitation de Jésus-Christ sont réunies sous un seul bouton, « Lectures de l’année », qui montre où vous en êtes.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];

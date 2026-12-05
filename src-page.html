@@ -110,7 +110,7 @@ button:active:not(:disabled) { transform: scale(.94); transition-duration: .08s;
 /* réglages : la carte s'agrandit en douceur, l'icône tourne */
 /* réglages : une page à part qui glisse depuis la droite (comme iOS) */
 .spage[hidden] { display: none; }
-#catechese { z-index: 59; }
+#catechese, #lectures { z-index: 59; }
 .spage { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background: var(--paper); transform: translateX(100%); transition: transform .45s var(--spring); will-change: transform; }
 .spage.open { transform: none; }
 .spage-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: max(10px, env(safe-area-inset-top, 0px)) 12px 10px; border-bottom: 1px solid var(--line); }
@@ -188,7 +188,16 @@ body[data-sect="messe"] :is(#prev, #next, #dateBtn, #today, .brand) { display: n
 body[data-sect="messe"] .secttl { display: block; }
 /* Calendrier : la date du jour en grand et retour à la messe du jour */
 .today-card { border-left: 4px solid var(--c); }
-.today-card .hm-mois { margin-top: 14px; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--gold) 45%, var(--line)); }
+.today-card { position: relative; }
+.today-card .hm-mois { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .45s var(--spring, ease), opacity .3s; }
+.today-card .hm-mois.off { grid-template-rows: 0fr; opacity: 0; }
+.today-card .hm-mois-in { overflow: hidden; min-height: 0; }
+.today-card .hm-mois-in > .hm-k { margin-top: 14px; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--gold) 45%, var(--line)); }
+.hm-mois-tog { position: absolute; right: 6px; bottom: 6px; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--ink-soft); cursor: pointer; padding: 0; }
+.hm-mois-tog svg { width: 16px; height: 10px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transform: rotate(180deg); transition: transform .45s var(--spring, ease); }
+.hm-mois-tog[aria-expanded="false"] svg { transform: none; }
+body.eco .today-card .hm-mois, body.eco .hm-mois-tog svg { transition: none; }
+@media (prefers-reduced-motion: reduce) { .today-card .hm-mois, .hm-mois-tog svg { transition: none; } }
 .today-card .hm-mois .hm-k { color: var(--gold); }
 .today-card .hm-mois .hm-s { font-size: 16px; }
 .today-card .hm-mois .hm-row { margin-top: 8px; }
