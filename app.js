@@ -6512,7 +6512,11 @@
     if (!profil() && !store('missel-profil-later') && !document.querySelector('.qz')) { qzOpen(false); return; }
     setTimeout(() => window.maybeSugg && window.maybeSugg(), 2500);
     if (!store('missel-tour')) startTour();
-    else if (NEWS_ID && store('missel-news') !== NEWS_ID) { const n = NEWS[NEWS.length - 1]; startTour(n.steps); }
+    else if (NEWS_ID && store('missel-news') !== NEWS_ID) {
+      // toutes les nouveautés pas encore vues, à la suite (pas seulement la dernière) ; un seul « C'est tout » à la fin
+      const k = NEWS.findIndex(n => n.id === store('missel-news')), L = NEWS.slice(k >= 0 ? k + 1 : Math.max(0, NEWS.length - 3));
+      const steps = L.flatMap(n => n.steps.filter(st => !st.last)); steps.push(NEWS[NEWS.length - 1].steps.find(st => st.last) || { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true });
+      startTour(steps); }
   };
   document.addEventListener('keydown', e => {
     if (!Tour.el) return;
