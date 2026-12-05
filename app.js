@@ -4639,7 +4639,7 @@
           '<button data-cf-open="1"' + (vcNow ? '' : ' class="wide"') + '><b>Se confesser</b><span>Examen de conscience et déroulement de la confession</span></button>' +
           '<button data-nv-open="1" class="wide"><b>Neuvaines</b><span>Neuf jours de prière avant les grandes fêtes, avec un rappel chaque jour</span></button>' +
           '<button data-office-open="1" class="wide"><b>Liturgie des heures</b><span>Le bréviaire du jour, en latin et en français : Laudes, Vêpres, Complies…</span></button>' +
-          '<button data-pv-open="1" class="wide"><b>Petit Office de la Sainte Vierge</b><span>L’office marial des fidèles, plus court, en latin et en français</span></button></div>';
+          '<button data-pv-open="1" class="wide"><b>Petit Office de la Sainte Vierge</b><span>L’office marial des fidèles, plus court que le bréviaire</span></button></div>';
         // trois grands moments : pendant la messe, après la messe, chez soi (choix de Ludwig)
         const MOM = [['messe', 'Pendant la messe', 'Préparation, avant et après la communion, chapelet'], ['apres', 'Après la messe', 'Action de grâces'], ['maison', 'Chez soi et hors de la messe', 'Matin, soir, Vierge Marie, litanies…']];
         let ci = 0;
