@@ -4425,12 +4425,12 @@
     const sec = b.closest('.pc-face') || b.closest('section'), t = sec.querySelector('h3').textContent.trim(), body = sec.querySelector('.prv') || sec.querySelector('.prl');
     const txt = body.innerText.replace(/\n{3,}/g, '\n\n').trim(); imgShare(t, txt, ''); });
   // Bible : toucher des versets les sélectionne, puis « Partager en image »
-  document.addEventListener('click', e => { const v = e.target.closest('#bible .bi-v'); if (!v) return;
-    v.classList.toggle('sel'); const el = $('#bible'), sel = [...el.querySelectorAll('.bi-v.sel')];
+  document.addEventListener('click', e => { const v = e.target.closest('#bible .bi-v, #livre .bi-v'); if (!v) return;
+    v.classList.toggle('sel'); const el = v.closest('.spage'), sel = [...el.querySelectorAll('.bi-v.sel')];
     let bar = el.querySelector('.bi-bar'); if (!sel.length) { if (bar) bar.remove(); return; }
     if (!bar) { bar = document.createElement('div'); bar.className = 'bi-bar'; el.appendChild(bar); }
     bar.innerHTML = '<button class="btn" data-bi-unsel="1">Annuler</button><button class="btn primary" data-bi-img="1">Partager en image (' + sel.length + ' verset' + (sel.length > 1 ? 's' : '') + ')</button>'; });
-  document.addEventListener('click', e => { const b = e.target.closest('[data-bi-img], [data-bi-unsel]'); if (!b) return; const el = $('#bible'), sel = [...el.querySelectorAll('.bi-v.sel')];
+  document.addEventListener('click', e => { const b = e.target.closest('[data-bi-img], [data-bi-unsel]'); if (!b) return; const el = b.closest('.spage') || $('#bible'), sel = [...el.querySelectorAll('.bi-v.sel')];
     if (b.dataset.biImg && sel.length) { const ch = sel[0].closest('.bi-ch'), vs = sel.filter(x => x.closest('.bi-ch') === ch), n = vs.map(x => +x.dataset.v);
       const txt = vs.map(x => { const c = x.cloneNode(true); c.querySelector('sup').remove(); return c.textContent.trim(); }).join(' ');
       const nm = ch.dataset.bkT.replace(/^Évangile selon /, ''), ref = nm + ' ' + ch.dataset.bkC + ', ' + (n.length > 1 && n[n.length - 1] - n[0] === n.length - 1 ? n[0] + '-' + n[n.length - 1] : n.join('.'));
@@ -4639,7 +4639,7 @@
     const cover = ([id, t, a, n, col]) => { const o = lvGet(id), k = lvToday(id), pct = Math.round(100 * (o.lu || []).length / n), rd = lvReadToday(id), started = (o.lu || []).length || o.d;
       return '<button class="lx-book" style="--bk:' + col + '" data-lv-open="' + id + '">' + (rd ? '<span class="lx-ok" aria-label="lu aujourd’hui">✓</span>' : '') +
         '<span class="lx-t">' + esc(t) + '</span><span class="lx-a">' + esc(a) + '</span>' +
-        '<span class="lx-p">' + (o.fini ? 'TERMINÉ' : started ? esc((id === 'im' ? 'Ch. ' + (k + 1) : (id === 'bi' ? 'Jour ' : 'Ch. ') + (k + 1)) + ' / ' + n) : 'COMMENCER') + '</span>' +
+        '<span class="lx-p">' + (o.fini ? n + ' / ' + n + ' · terminé' : (started ? k + 1 : 0) + ' / ' + n) + '</span>' +
         '<span class="lx-pb"><i style="width:' + (o.fini ? 100 : pct) + '%"></i></span></button>'; };
     el.querySelector('.lx-in').innerHTML = '<p class="cf-lead">Un peu chaque jour : le téléphone garde la page où vous en êtes.</p>' +
       (mine.length ? '<div class="lx-today"><p class="hm-k">Aujourd’hui</p>' + mine.map(id => { const B = lvBook(id), rd = lvReadToday(id);
@@ -4652,12 +4652,17 @@
   window.lxOpen = lxOpen;
   document.addEventListener('click', e => { if (e.target.closest('[data-lx-open]')) { e.preventDefault(); lxOpen(); return; }
     const b = e.target.closest('[data-lv-open]'); if (!b) return; e.preventDefault(); const id = b.dataset.lvOpen;
-    if (id === 'bi') biOpen(); else lvOpen(id); });
+    lvOpen(id); });
 
   // ---- A : la page de livre ancien, en pages à tourner
   const LVR = { id: null, k: 0, p: 0, n: 1, list: false, data: {} };
   const lvLoad = id => LVR.data[id] || (LVR.data[id] = (id === 'im' ? imLoad() : getJSON('data/livres/' + id + '.json')).catch(e => { LVR.data[id] = null; throw e; }));
   // un chapitre, quel que soit le livre : {ref, t, x: [html]}
+  async function lvChapBi(k) {
+    const P = await biPlan(), R0 = P.jours[k], parts = await Promise.all(R0.map(([b]) => biBook(b))); let last = -1; const x = [];
+    R0.forEach(([b, c], j) => { const L = P.livres[b]; x.push('<h4>' + esc(b !== last ? L[1] : '') + (L[2] > 1 ? (b !== last ? ', chapitre ' : 'Chapitre ') + c : '') + '</h4>'); x.push(biCh(parts[j], c)); last = b; });
+    return { ref: 'Jour ' + (k + 1) + ' sur 365', t: biRef(P, k), x, src: 'La Sainte Bible, traduction Crampon, édition de 1923 (domaine public), d’après Wikisource. Touchez des versets pour les partager en image' };
+  }
   function lvChap(id, D, k) {
     if (id === 'im') { const c = D.ch[k]; return { ref: imRef(k), t: c.t, x: c.p.concat(c.r.length ? ['<h4>Réflexion</h4>'].concat(c.r) : []) }; }
     const c = D.ch[k]; let n = 0; for (let j = 0; j <= k; j++) if (D.ch[j].p === c.p) n++;
@@ -4666,7 +4671,8 @@
   async function lvShow() {
     const el = $('#livre'), B = lvBook(LVR.id), pg = el.querySelector('.lv-page'); let D;
     el.querySelector('.lv-bt').textContent = B[6]; el.style.setProperty('--rib', B[4]);
-    try { D = await lvLoad(LVR.id); } catch (e) { pg.innerHTML = '<p class="cf-lead">Le texte n’a pas pu être chargé. Vérifiez la connexion, puis réessayez.</p>'; return; }
+    if (LVR.id === 'bi') { LVR.list = false; }
+    try { D = LVR.id === 'bi' ? { ch: [] } : await lvLoad(LVR.id); } catch (e) { pg.innerHTML = '<p class="cf-lead">Le texte n’a pas pu être chargé. Vérifiez la connexion, puis réessayez.</p>'; return; }
     const o = lvGet(LVR.id), lu = new Set(o.lu || []);
     if (LVR.list) {
       el.classList.add('lv-list'); let h = '<p class="cf-lead">' + lu.size + ' sur ' + B[3] + ' lus. Touchez un chapitre pour le lire.</p>', part = null;
@@ -4676,15 +4682,16 @@
       pg.innerHTML = '<div class="lv-scroll">' + h + '</ul></div>'; LVR.n = 1; lvNav(); return;
     }
     el.classList.remove('lv-list');
-    const k = LVR.k, c = lvChap(LVR.id, D, k), today = k === lvToday(LVR.id), rd = o.d === iso(new Date()) && o.t === k;
+    let c; try { c = LVR.id === 'bi' ? await lvChapBi(LVR.k) : lvChap(LVR.id, D, LVR.k); } catch (e) { pg.innerHTML = '<p class="cf-lead">Le texte n’a pas pu être chargé. Vérifiez la connexion, puis réessayez.</p>'; return; }
+    const k = LVR.k, today = k === lvToday(LVR.id), rd = o.d === iso(new Date()) && o.t === k;
     const j0 = c.x.findIndex(x => !x.startsWith('<h4>')), drop = j0 >= 0 && /^[A-Za-zÀ-ÿ«]/.test(c.x[j0].replace(/<[^>]+>/g, ''));
-    const body = c.x.map((x, j) => x.startsWith('<h4>') ? x : '<p' + (j === j0 && drop ? ' class="lv-drop"' : '') + '>' + x + '</p>').join('');
+    const body = c.x.map((x, j) => x.startsWith('<h4>') || x.startsWith('<div') ? x : '<p' + (j === j0 && drop ? ' class="lv-drop"' : '') + '>' + x + '</p>').join('');
     pg.innerHTML = '<div class="lv-flow"><div class="lv-col">' +
       '<p class="lv-ref">' + (today ? 'Lecture du jour' + (c.ref ? ' · ' : '') : '') + esc(c.ref) + '</p><h3 class="lv-t">' + esc(c.t) + '</h3><p class="lv-au">' + esc(B[2]) + ' · ' + esc(B[1]) + '</p><p class="lv-orn" aria-hidden="true">❦</p>' +
       '<div class="lv-txt">' + body + '</div>' +
       '<div class="lv-end"><p class="lv-orn" aria-hidden="true">✠</p>' + (rd || (lu.has(k) && !today) ? '<p class="lv-ok">' + (rd ? 'Lu aujourd’hui. Demain : ' + esc(lvLabel(LVR.id, (k + 1) % B[3]).toLowerCase()) + '.' : 'Chapitre déjà lu.') + '</p>'
         : '<button class="lv-seal" data-lv-lu="' + k + '"><span class="lv-wax" aria-hidden="true">✠</span><span><b>J’ai lu ce chapitre</b><small>Touchez le sceau</small></span></button>') +
-      '<p class="of-src">' + esc(D.src) + '.</p></div></div></div>';
+      '<p class="of-src">' + esc(c.src || D.src) + '.</p></div></div></div>';
     LVR.p = 0; requestAnimationFrame(() => { lvPaginate(); });
   }
   // découpe en pages : colonnes CSS de la largeur de la page ; on glisse d'une colonne à l'autre
@@ -4720,6 +4727,7 @@
         if (b.dataset.lvCh) { LVR.k = +b.dataset.lvCh; LVR.list = false; LVR.back = true; lvShow(); }
         else if (b.dataset.lvLu) lvMark(LVR.id, +b.dataset.lvLu, b);
         else if (b.dataset.lv === 'prev') lvGo(LVR.p - 1); else if (b.dataset.lv === 'next') lvGo(LVR.p + 1);
+        else if (b.dataset.lv === 'list' && LVR.id === 'bi') biOpen('jours');
         else if (b.dataset.lv === 'list') { LVR.list = !LVR.list; if (!LVR.list) LVR.k = lvToday(LVR.id); lvShow(); }
         // Retour : chapitre ouvert depuis la liste → la liste ; liste → le chapitre du jour ; sinon on ferme
         else if (LVR.back) { LVR.back = false; LVR.list = true; lvShow(); }
@@ -4737,7 +4745,7 @@
         const v = Math.abs(k.dx) / Math.max(1, performance.now() - k.t), go = Math.abs(k.dx) > 60 || (v > .3 && Math.abs(k.dx) > 20);
         lvGo(LVR.p + (go ? (k.dx < 0 ? 1 : -1) : 0)); };
       pgEl.addEventListener('touchend', end); pgEl.addEventListener('touchcancel', end);
-      pgEl.addEventListener('click', e => { if (LVR.list || e.target.closest('button, a') || LVR.n < 2) return; const r = pgEl.getBoundingClientRect(), x = e.clientX - r.left;
+      pgEl.addEventListener('click', e => { if (LVR.list || e.target.closest('button, a, .bi-v') || LVR.n < 2) return; const r = pgEl.getBoundingClientRect(), x = e.clientX - r.left;
         if (x > r.width * .75) lvGo(LVR.p + 1); else if (x < r.width * .25) lvGo(LVR.p - 1); });
       document.addEventListener('keydown', e => { if (el.hidden) return; if (e.key === 'Escape') lvClose(); else if (e.key === 'ArrowRight') lvGo(LVR.p + 1); else if (e.key === 'ArrowLeft') lvGo(LVR.p - 1); });
       addEventListener('resize', () => { if (!el.hidden && !LVR.list) setTimeout(lvPaginate, 120); });
@@ -4882,13 +4890,15 @@
   }
   async function biDays() {
     const el = $('#bible'), box = el.querySelector('.cf-in'), P = await biPlan(), o = biGet(), lu = new Set(o.lu);
-    box.innerHTML = '<p class="cf-lead">' + lu.size + ' jour' + (lu.size > 1 ? 's' : '') + ' lu' + (lu.size > 1 ? 's' : '') + ' sur 365. Touchez un jour pour le lire.</p><ul class="im-l">' +
+    box.innerHTML = '<p class="cf-lead">' + lu.size + ' jour' + (lu.size > 1 ? 's' : '') + ' lu' + (lu.size > 1 ? 's' : '') + ' sur 365. Touchez un jour pour le lire.</p><div class="nv-act"><button class="btn" data-bi-nav="livres">Tous les livres de la Bible</button></div><ul class="im-l">' +
       P.jours.map((_, k) => '<li><button data-bi-day="' + k + '"' + (lu.has(k) ? ' class="lu"' : '') + '><span>' + (k + 1) + '</span>' + esc(biRef(P, k)) + '</button></li>').join('') + '</ul>';
     const cur = box.querySelector('[data-bi-day="' + (o.i % 365) + '"]'); el.querySelector('.spage-body').scrollTop = cur ? Math.max(0, cur.offsetTop - 120) : 0;
   }
   // pile de navigation : Retour remonte d'un cran
   const biRender = () => BI.nav === 'jours' ? biDays() : biShow();
-  function biOpen() {
+  // la lecture du jour s'ouvre dans la page de livre (comme tous les livres) ; cette page sert à choisir un jour ou un chapitre (« jours »)
+  function biOpen(mode) {
+    if (mode !== 'jours') return lvOpen('bi');
     let el = $('#bible');
     if (!el) {
       el = document.createElement('section'); el.id = 'bible'; el.className = 'spage cf of im bi'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'La Bible en un an'); el.hidden = true;
@@ -4899,7 +4909,7 @@
         if (b.dataset.biNav) { BI.stack.push([BI.nav, BI.view, BI.day]); BI.nav = b.dataset.biNav; BI.view = null; }
         else if (b.dataset.biBook) { BI.stack.push([BI.nav, BI.view, BI.day]); BI.nav = 'b' + b.dataset.biBook; }
         else if (b.dataset.biCh) { if (!BI.view) BI.stack.push([BI.nav, BI.view, BI.day]); BI.view = b.dataset.biCh.split('|').map(Number); BI.nav = null; }
-        else if (b.dataset.biDay) { BI.stack.push([BI.nav, BI.view, BI.day]); BI.day = +b.dataset.biDay; BI.nav = null; BI.view = null; }
+        else if (b.dataset.biDay) { biClose(); lvOpen('bi', +b.dataset.biDay); return; }
         else if (b.dataset.biLu) { const k = +b.dataset.biLu, o = biGet(); if (!o.lu.includes(k)) o.lu.push(k);
           if (BI.day == null || k === o.i % 365) { o.i = (k + 1) % 365; o.d = iso(new Date()); o.t = k; }
           if (k === 364 && o.d === iso(new Date())) { o.fini = true; setTimeout(() => lvNext('bi'), 2900); } store('missel-bible', JSON.stringify(o)); lvReminders(); deoGratias('« Ta parole est une lampe pour mes pieds » (Ps\u00a0118,\u00a0105).', 'Lecture du jour faite'); }
@@ -4908,7 +4918,7 @@
         biRender(); });
       document.addEventListener('keydown', e => { if (!el.hidden && e.key === 'Escape') biClose(); });
     }
-    BI.nav = null; BI.view = null; BI.day = null; BI.stack = []; biShow();
+    BI.nav = 'jours'; BI.view = null; BI.day = null; BI.stack = []; biRender();
     el.hidden = false; void el.offsetWidth; el.classList.add('open'); document.documentElement.classList.add('noscroll');
   }
   function biClose() { const el = $('#bible'); if (!el || el.hidden) return; el.classList.remove('open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll');
