@@ -337,6 +337,29 @@ dialog.guide::backdrop { background: rgba(0,0,0,.55); }
 .g-steps li.g-key { background: var(--acc-soft); border-radius: 0 10px 10px 0; padding-right: 10px; padding-top: 8px; }
 .g-steps li.g-key::before { background: var(--acc); color: var(--paper); top: 9px; }
 .g-cols { display: grid; gap: 4px 20px; }
+.g-note { font-size: 15px; color: var(--ink-soft); }
+/* choix des chants de l'ordinaire */
+.kychip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin: 2px 0 10px; padding: 8px 12px; border-radius: 12px; border: 1px dashed color-mix(in srgb, var(--acc) 45%, var(--line)); font-size: 15px; }
+.kychip-t { color: var(--ink-soft); min-width: 0; }
+.kychip-t b { color: var(--ink); font-weight: 600; }
+.kychip i { font-style: normal; font-family: var(--caps); font-size: 12px; letter-spacing: .04em; border-radius: 999px; padding: 2px 8px; margin-left: 4px; white-space: nowrap; }
+.kychip i.rec { background: color-mix(in srgb, var(--acc) 14%, transparent); color: var(--acc); }
+.kychip i.mine { background: var(--acc); color: #fff; }
+.kychip-b { padding: 6px 14px; font-size: 14px; }
+.kydlg .ky-body { display: grid; gap: 8px; }
+.ky-note { margin: 0; font-size: 15px; color: var(--ink-soft); line-height: 1.45; }
+.ky-rec { margin: 0; font-size: 15px; }
+.ky-sub { margin: 6px 0 0; font-family: var(--caps); font-size: 13px; letter-spacing: .05em; color: var(--ink-soft); }
+.ky-scope { display: flex; flex-wrap: wrap; gap: 6px; }
+.ky-scope button { flex: 1 1 auto; border: 1px solid var(--line); background: var(--sheet); color: var(--ink-soft); border-radius: 999px; padding: 8px 12px; font-family: var(--caps); font-size: 14px; cursor: pointer; }
+.ky-scope button[aria-pressed="true"] { background: var(--acc); border-color: var(--acc); color: #fff; }
+.ky-row { display: grid; grid-template-columns: 92px 1fr; align-items: center; gap: 10px; font-size: 15px; }
+.ky-row select { width: 100%; min-width: 0; font: inherit; font-size: 15px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--sheet); color: var(--ink); }
+.ky-btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
+.row-sub { display: block; font-size: 13px; color: var(--ink-soft); }
+body:not(.classic) .kychip { background: color-mix(in srgb, var(--glass) 70%, transparent); }
+body:not(.classic) .ky-scope button:not([aria-pressed="true"]), body:not(.classic) .ky-row select { background: var(--glass); border-color: var(--glass-edge); }
+@media (max-width: 300px) { .ky-row { grid-template-columns: 1fr; gap: 4px; } }
 @media (min-width: 640px) { .g-cols { grid-template-columns: 1fr 1fr; } }
 .g-cols ul, .g-ul { margin: 0 0 10px; padding: 0; list-style: none; }
 .g-cols li { padding: 4px 0; border-bottom: 1px solid var(--line); }
@@ -1415,6 +1438,26 @@ body.classic .qz-o, body.classic .qz-in-t { border-radius: 10px; }
 .qz-plan { margin-top: 4px; }
 .qz-go { display: grid; gap: 2px; text-align: left; width: 100%; border: 0; background: transparent; padding: 0; font: inherit; color: inherit; cursor: pointer; }
 .hm-plan .hm-obl li { border-left-color: var(--gold); }
+.hm-plan .hm-obl li.qz-now { border-left-color: var(--acc); background: color-mix(in srgb, var(--acc) 10%, transparent); border-radius: 0 12px 12px 0; padding: 8px 10px 9px 12px; margin: -2px 0;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--acc) 30%, transparent), 0 0 18px color-mix(in srgb, var(--acc) 28%, transparent); animation: qzGlow 3.2s ease-in-out infinite; }
+.hm-plan .hm-obl li.qz-now.qz-next { background: transparent; box-shadow: 0 0 0 1px var(--line); animation: none; border-left-color: var(--gold); }
+@keyframes qzGlow { 50% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--acc) 45%, transparent), 0 0 26px color-mix(in srgb, var(--acc) 42%, transparent); } }
+.qz-badge { justify-self: start; font-style: normal; font-family: var(--caps); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; padding: 2px 9px; border-radius: 999px; background: var(--acc); color: var(--acc-ink, #fff); margin-bottom: 3px; }
+.qz-next .qz-badge { background: transparent; color: var(--ink-soft); border: 1px solid var(--line); }
+body.classic .hm-plan .hm-obl li.qz-now { border-radius: 0 6px 6px 0; }
+body.classic .qz-badge { border-radius: 4px; }
+body:not(.classic) .hm-plan .hm-obl li.qz-now { -webkit-backdrop-filter: blur(6px) saturate(1.3); backdrop-filter: blur(6px) saturate(1.3); }
+body.eco .hm-plan .hm-obl li.qz-now { animation: none; }
+@media (prefers-reduced-motion: reduce) { .hm-plan .hm-obl li.qz-now { animation: none; } }
+.hm-lc .hm-obl li { border-left-color: var(--c, var(--acc)); }
+.lc-txt .of-col p { font-size: 18px; line-height: 1.55; }
+.lc-txt .of-col.la { color: var(--ink-soft); font-style: italic; }
+.lc .of-part.one .of-col.fr { color: var(--ink); }
+.lc .of-part:not(.one) .of-col.fr { color: var(--ink); border-left: 0; padding-left: 0; }
+.lc .of-part:not(.one) .of-col.la { border-left: 2px solid var(--line); padding-left: 10px; }
+@media (min-width: 720px) { .lc .of-part:not(.one) .of-col.la { border-left: 0; padding-left: 0; } }
+.lc .of-date span { color: var(--ink-soft); }
+.lc-more { justify-content: center; margin: 18px 0 6px; }
 .hm-hello { margin: 2px 4px 10px; font-family: var(--serif, inherit); font-size: 24px; color: var(--ink); }
 /* traduction sous les chants de la messe : cachée si l'utilisateur le choisit dans les réglages */
 body.no-mtr[data-sect="messe"] main #view .trans { display: none; }
@@ -1681,9 +1724,13 @@ body.eco .lmap-wrap.full { animation: none; }
         </select>
       </div>
       <div class="row"><span>Credo chanté</span>
-        <select id="optCredo"><option value="749">Credo III</option><option value="344">Credo I</option></select>
+        <select id="optCredo"><option value="749">Credo III</option><option value="344">Credo I</option><option value="2983">Credo II</option><option value="678">Credo IV</option><option value="955">Credo V</option><option value="2934">Credo VI</option></select>
+      </div>
+      <div class="row"><span>Chants de l’ordinaire<small class="row-sub">Messe du Kyriale ou chaque chant, ad libitum compris</small></span>
+        <button type="button" class="btn" data-ky-open="1" data-ky-scope="tout">Choisir</button>
       </div>
       <p id="foldState" role="status"></p>
+      <label class="ck"><input type="checkbox" id="optGestes" checked><span>Positions et gestes des fidèles<small>Debout, assis, à genoux, signes de croix… Ce sont des usages courants en France, pas des obligations : ils changent selon les pays et les communautés.</small></span></label>
       <label class="ck"><input type="checkbox" id="optRub" checked><span>Rubriques détaillées<small>Les longues indications en rouge sur les gestes du prêtre.</small></span></label>
       <label class="ck"><input type="checkbox" id="optMsTr" checked><span>Messe : afficher la traduction<small>La traduction française sous les chants latins de la messe (Introït, Graduel…).</small></span></label>
       <label class="ck"><input type="checkbox" id="optPrTr"><span>Prières : afficher la traduction<small>Sous une prière en français, son texte latin ; sous une prière latine, sa traduction française.</small></span></label>
@@ -1848,7 +1895,8 @@ body.eco .lmap-wrap.full { animation: none; }
     </section>
 
     <section id="g5"><h3>Debout, assis, à genoux</h3>
-      <p>Les habitudes varient selon les pays et les communautés&nbsp;: <b>dans le doute, faites comme vos voisins.</b> Voici les plus courantes.</p>
+      <p>Ces positions <b>ne sont pas des rubriques</b>&nbsp;: le missel ne les impose pas. Ce sont des <b>usages</b>, qui changent selon les pays et parfois selon les communautés, et l’on peut faire autrement. <b>Dans le doute, faites comme l’assemblée.</b> Voici les usages les plus courants en France.</p>
+      <p class="g-note">Dans le texte de la messe, ces usages sont signalés par « Usage des fidèles ». On peut les masquer dans les réglages (« Positions et gestes des fidèles »).</p>
       <div class="g-cols">
         <div><h4>Messe basse</h4><ul>
           <li><span class="g-pos k">À genoux</span> du début jusqu’à l’Évangile</li>
