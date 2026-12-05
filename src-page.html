@@ -1378,13 +1378,16 @@ body.ms-deck #view .kychip-top { margin-bottom: 6px; }
 body:not(.ms-deck) .top .bar #msFsBtn, body:not([data-sect="messe"]) .top .bar #msFsBtn { display: none !important; }
 .top .bar #msFsBtn { margin-left: 6px; }   /* tout en haut à droite, après les réglages (demande de Ludwig) */
 /* plein écran : la page ne bouge pas sous la carte (animations de page coupées) et la carte passe au-dessus de tout le reste */
-body.ms-full.ms-deck[data-sect="messe"] #view { z-index: 22; animation: none !important; transform: none !important; }
-body.ms-full.ms-deck[data-sect="messe"] #view .mc-deck:not(.mc-meas) { position: fixed; z-index: 21; margin: 0; height: auto !important;
-  top: max(8px, env(safe-area-inset-top, 0px)); bottom: max(8px, env(safe-area-inset-bottom, 0px));
-  left: max(10px, env(safe-area-inset-left, 0px)); right: max(10px, env(safe-area-inset-right, 0px)); animation: fadeIn .35s ease both; }
+body.ms-full.ms-deck[data-sect="messe"] #view { animation: none !important; transform: none !important; }
+/* la carte reste dans la page (position fixe = carte coupée par Safari sur iPhone, bug vu par Ludwig) : c'est la page qui prend tout l'écran */
+body.ms-full.ms-deck[data-sect="messe"] main { padding: max(8px, env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-right, 0px)) 0 max(10px, env(safe-area-inset-left, 0px)) !important; max-width: none; }
+body.ms-full.ms-deck[data-sect="messe"] #view { margin: 0; gap: 0; }
+body.ms-full.ms-deck[data-sect="messe"] #view .mc-deck:not(.mc-meas) { margin: 0; animation: fadeIn .35s ease both;
+  height: calc(100vh - max(8px, env(safe-area-inset-top, 0px)) - max(8px, env(safe-area-inset-bottom, 0px))) !important;
+  height: calc(100dvh - max(8px, env(safe-area-inset-top, 0px)) - max(8px, env(safe-area-inset-bottom, 0px))) !important; }
 body.ms-full.ms-deck[data-sect="messe"] #view .mc-deck .dk-stack { height: 100%; min-height: 0; }
-body.ms-full.ms-deck[data-sect="messe"] #view .mc-deck .pc-face { padding-right: 60px; }
-body.ms-full.ms-deck[data-sect="messe"] .top, body.ms-full.ms-deck[data-sect="messe"] .tabs { opacity: 0; visibility: hidden; pointer-events: none; }
+body.ms-full.ms-deck[data-sect="messe"] #view .mc-deck .pc-fr > .ph, body.ms-full.ms-deck[data-sect="messe"] #view .mc-deck .pc-la > .ph { padding: 0 44px; }
+body.ms-full.ms-deck[data-sect="messe"] .top, body.ms-full.ms-deck[data-sect="messe"] .tabs { display: none !important; }
 body.ms-deck[data-sect="messe"] .top, body.ms-deck[data-sect="messe"] .tabs { transition: opacity .3s, visibility .3s, transform .35s var(--spring), bottom .35s var(--spring); }
 body.ms-full.ms-deck[data-sect="messe"] #msBarBtn { display: grid; place-items: center; position: fixed; z-index: 27; width: 44px; height: 44px; padding: 0; border-radius: 50%;
   top: calc(max(8px, env(safe-area-inset-top, 0px)) + 8px); right: calc(max(10px, env(safe-area-inset-right, 0px)) + 8px);
@@ -1393,8 +1396,8 @@ body.ms-full.ms-deck[data-sect="messe"] #msBarBtn { display: grid; place-items: 
 #msBarBtn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 body.eco.ms-deck .mc-deck, body.eco #msBarBtn { animation: none !important; }
 /* première carte de la messe : la bulle du jour */
-.mc-day .day-band { flex: none; height: 10px; margin: -16px -16px 0; background: var(--lit); box-shadow: inset 0 -1px 0 var(--line); }
-.mc-day .mc-body { display: flex; flex-direction: column; justify-content: center; } .mc-day .day-in { padding: 18px 4px; gap: 8px; }
+.mc-day .day-band { flex: none; height: 10px; margin: -16px -16px 0; width: calc(100% + 32px); background: var(--lit); box-shadow: inset 0 -1px 0 var(--line); }
+.mc-day .day-in { text-align: center; justify-items: center; } .mc-day .mc-body { display: flex; flex-direction: column; justify-content: center; } .mc-day .day-in { padding: 18px 4px; gap: 8px; }
 .mc-day .day-title { font-size: clamp(28px, 7.4vw, 38px); }
 #office .spage-body { overflow: hidden; padding-bottom: 0; display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto !important; height: auto !important; max-height: none !important; } #office .of-in.deck { flex: 1; min-height: 0; width: 100%; }
 .deck { display: flex; flex-direction: column; } .dk-stack { position: relative; flex: 1; min-height: 120px; margin: 4px 0 0; }
