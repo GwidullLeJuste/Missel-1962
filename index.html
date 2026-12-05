@@ -1592,6 +1592,28 @@ body:not(.classic) .dn-grid li { -webkit-backdrop-filter: blur(6px); backdrop-fi
 .dn-grid li.ok { border-color: color-mix(in srgb, var(--gold) 55%, transparent); background: color-mix(in srgb, var(--gold) 10%, transparent); }
 .dn-grid li.ok .dn-ic { color: var(--gold); opacity: 1; filter: none; text-shadow: 0 0 12px color-mix(in srgb, var(--gold) 55%, transparent); }
 
+/* amis */
+.am-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 8px; }
+.am-list li { border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--ink) 3%, transparent); }
+body.classic .am-list li { border-radius: 6px; }
+.am-list summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 10px 12px; min-height: 44px; cursor: pointer; }
+.am-list summary::-webkit-details-marker { display: none; }
+.am-av { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center; font-family: var(--caps); font-size: 18px; color: #fff; background: linear-gradient(140deg, var(--gold), color-mix(in srgb, var(--gold) 60%, var(--acc))); }
+.am-tx { display: grid; min-width: 0; }
+.am-tx b { font-family: var(--caps); font-size: 16px; color: var(--ink); }
+.am-tx span { font-size: 14px; color: var(--ink-soft); }
+.am-tx small { font-size: 12px; color: var(--ink-soft); opacity: .8; }
+.am-ach { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 12px; }
+.am-ach span { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; font-size: 16px; color: var(--ink-soft); opacity: .3; filter: grayscale(1); }
+.am-ach span.ok { color: var(--gold); opacity: 1; filter: none; background: color-mix(in srgb, var(--gold) 12%, transparent); }
+.am-got { margin: 6px 12px 4px; font-size: 13px; color: var(--ink-soft); }
+.am-rm { margin: 4px 12px 10px; min-height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--rubric); font-family: var(--caps); font-size: 13px; cursor: pointer; }
+.am-none { margin: 4px 0; font-size: 15px; color: var(--ink-soft); }
+.am-btns { display: flex; gap: 8px; margin: 10px 0 2px; }
+.am-btns .btn { flex: 1; min-height: 44px; margin: 0; }
+.am-in { width: 100%; margin-top: 12px; box-sizing: border-box; min-height: 44px; }
+.am-err { margin: 6px 0 0; font-size: 14px; color: var(--rubric); }
+
 /* ---------- suggestion de prière : fond assombri et flou, bulle au centre de l'écran ---------- */
 .sugg-scrim { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: max(20px, env(safe-area-inset-top, 0px)) 16px max(20px, env(safe-area-inset-bottom, 0px));
   background: rgba(0, 0, 0, .45); -webkit-backdrop-filter: blur(12px) saturate(1.2); backdrop-filter: blur(12px) saturate(1.2); animation: fadeIn .3s ease both; }
@@ -2141,9 +2163,9 @@ body.eco .lmap-wrap.full { animation: none; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=dacb88a255"></script>
-<script src="./calendar.js?v=dacb88a255"></script>
-<script src="./app.js?v=dacb88a255"></script>
+<script src="./exsurge.min.js?v=14c52a5aac"></script>
+<script src="./calendar.js?v=14c52a5aac"></script>
+<script src="./app.js?v=14c52a5aac"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

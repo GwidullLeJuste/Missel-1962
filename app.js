@@ -3509,10 +3509,11 @@
       '<div class="dn-head"><div class="dn-big">' + DN_ACH.filter(a => got.has(a[0])).length + '<small>/' + DN_ACH.length + '</small></div><div><p class="dn-k">Niveau ' + (lv.i + 1) + '</p><p class="dn-lvn">' + esc(lv.name) + '</p></div></div>' +
       '<div class="dn-lv"><span class="dn-prog"><i style="width:' + lv.pct + '%"></i></span><small>' + (lv.next ? s.total + ' / ' + lv.to + ' prières vers « ' + esc(lv.next) + ' »' : s.total + ' prières · niveau le plus haut') + '</small></div>' +
       '<div class="dn-nums"><div><b>' + (t ? t.n + '/' + t.t : '–') + '</b><span>aujourd’hui</span></div><div><b>' + s.streak + '</b><span>jours de suite</span></div><div><b>' + s.best + '</b><span>meilleure série</span></div><div><b>' + s.total + '</b><span>prières</span></div></div>' +
+      amHTML() +
       '<p class="dn-k dn-sec">Hauts faits</p><ul class="dn-grid">' + DN_ACH.map(a => { const v = Math.min(a[4](s), a[5]), ok = got.has(a[0]);
         return '<li class="' + (ok ? 'ok' : '') + '"><span class="dn-ic" aria-hidden="true">' + a[1] + '</span><b>' + esc(a[2]) + '</b><span>' + esc(a[3]) + '</span>' +
           (ok ? '<em>Obtenu</em>' : '<span class="dn-prog sm"><i style="width:' + Math.round(100 * v / a[5]) + '%"></i></span><small>' + v + ' / ' + a[5] + '</small>') + '</li>'; }).join('') + '</ul>' +
-      '<p class="of-src">Cochez la case à côté de chaque prière du programme du jour et des lectures. Tout reste sur votre téléphone.</p>';
+      '<p class="of-src">Cochez la case à côté de chaque prière du programme du jour et des lectures. Tout reste sur votre téléphone, sauf ce que vous envoyez à vos amis.</p>';
   }
   function dnOpen() {
     let el = $('#trophees');
@@ -3534,6 +3535,95 @@
     const b = e.target.closest('[data-done]'); if (b) { e.preventDefault(); e.stopPropagation(); dnToggle(b.dataset.done, b.dataset.doneD ? new Date(b.dataset.doneD + 'T12:00:00') : new Date()); return; }
     if (e.target.closest('[data-dn-open]')) { e.preventDefault(); dnOpen(); }
   }, true);
+  // ------------------------------------------------------------------ amis (demande de Ludwig, 5 déc. 2026) : sans serveur.
+  // On envoie à un ami un lien (…/?ami=CODE) qui contient un résumé de ses hauts faits ; l'ami l'ouvre (ou colle le lien
+  // dans « Ajouter un ami ») et vous voit dans « Mes amis ». Rien d'autre ne quitte le téléphone ; renvoyer le lien met à jour.
+  const AM_K = 'missel-amis';
+  const amAll = () => { try { return JSON.parse(store(AM_K) || '{}') || {}; } catch (e) { return {}; } };
+  const amSave = A => store(AM_K, JSON.stringify(A));
+  const amMyId = () => { let i = store('missel-me-id'); if (!i) { i = Math.random().toString(36).slice(2, 10); store('missel-me-id', i); } return i; };
+  const amMyName = () => ((profil() || {}).nom || store('missel-me-nom') || '').trim();
+  const b64e = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
+  function amCode() {
+    const s = dnStats(), got = new Set(dnGot(s));
+    return b64e(JSON.stringify({ v: 1, i: amMyId(), n: amMyName().slice(0, 30), t: s.total, s: s.streak, b: s.best, a: DN_ACH.filter(a => got.has(a[0])).map(a => a[0]), d: iso(new Date()) }));
+  }
+  function amParse(txt) {
+    const m = /[?&#]ami=([A-Za-z0-9_-]+)/.exec(txt || '') || /^\s*([A-Za-z0-9_-]{20,})\s*$/.exec(txt || ''); if (!m) return null;
+    try { const o = JSON.parse(b64d(m[1])); if (!o || o.v !== 1 || !o.i || typeof o.t !== 'number') return null;
+      return { i: String(o.i).slice(0, 12), n: String(o.n || 'Un ami').slice(0, 30), t: +o.t || 0, s: +o.s || 0, b: +o.b || 0, a: (Array.isArray(o.a) ? o.a : []).filter(x => DN_ACH.some(a => a[0] === x)), d: String(o.d || '').slice(0, 10) }; } catch (e) { return null; } }
+  function amName(cb) {
+    if (amMyName()) return cb();
+    const el = document.createElement('div'); el.className = 'sugg-scrim'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+    el.innerHTML = '<div class="sugg upd-card"><p class="sugg-t">Votre prénom</p><p class="sugg-p">Vos amis verront ce prénom à côté de vos hauts faits.</p><input class="qz-in-t am-in" type="text" maxlength="30" autocomplete="given-name" placeholder="Prénom">' +
+      '<div class="sugg-b"><button data-am="no">Annuler</button><button class="upd-ok" data-am="ok">Continuer</button></div></div>';
+    document.body.appendChild(el); const inp = el.querySelector('input'); setTimeout(() => inp.focus(), 300);
+    const done = ok => { const v = inp.value.trim(); if (ok && !v) { inp.focus(); return; } el.classList.add('out'); setTimeout(() => el.remove(), 300);
+      if (ok) { const P = profil(); if (P) { P.nom = v; store('missel-profil', JSON.stringify(P)); } else store('missel-me-nom', v); cb(); } };
+    el.addEventListener('click', e => { const b = e.target.closest('[data-am]'); if (b) done(b.dataset.am === 'ok'); else if (e.target === el) done(false); });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); done(true); } });
+  }
+  function amShare() { amName(async () => {
+    const url = APP_URL + '?ami=' + amCode(), s = dnStats(), lv = dnLevel(s.total);
+    const data = { title: 'Mes hauts faits · Missale Fidelium', text: amMyName() + ' vous invite à prier ensemble (' + lv.name + (s.streak > 1 ? ', ' + s.streak + ' jours de suite' : '') + '). Ouvrez le lien pour m’ajouter à vos amis :', url };
+    const Sh = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share;
+    try { if (Sh) { await Sh.share(Object.assign({ dialogTitle: 'Envoyer mes hauts faits' }, data)); return; } if (navigator.share) { await navigator.share(data); return; } } catch (e) { return; }
+    try { await navigator.clipboard.writeText(data.text + ' ' + url); toast('Lien copié : collez-le dans un message.'); } catch (e) { prompt('Copiez ce lien :', url); }
+  }); }
+  function amAsk(f) {
+    if (!f || f.i === amMyId()) return;
+    const A = amAll(), known = A[f.i], el = document.createElement('div'); el.className = 'sugg-scrim'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+    const lv = dnLevel(f.t);
+    el.innerHTML = '<div class="sugg upd-card dn-card"><div class="dn-big">✦</div><p class="dn-k">' + (known ? 'Mise à jour d’un ami' : 'Nouvel ami') + '</p><p class="sugg-t">' + esc(f.n) + '</p>' +
+      '<p class="sugg-p">' + esc(lv.name) + ' · ' + f.a.length + '/' + DN_ACH.length + ' hauts faits' + (f.s > 1 ? ' · ' + f.s + ' jours de suite' : '') + '</p>' +
+      '<div class="sugg-b"><button data-am="no">' + (known ? 'Fermer' : 'Non merci') + '</button><button class="upd-ok" data-am="ok">' + (known ? 'Mettre à jour' : 'Ajouter à mes amis') + '</button></div></div>';
+    document.body.appendChild(el);
+    el.addEventListener('click', e => { const b = e.target.closest('[data-am]') || (e.target === el ? { dataset: { am: 'no' } } : null); if (!b) return;
+      el.classList.add('out'); setTimeout(() => el.remove(), 300);
+      if (b.dataset.am === 'ok') { const A2 = amAll(); A2[f.i] = Object.assign(f, { at: Date.now() }); amSave(A2);
+        if ($('#trophees') && !$('#trophees').hidden) dnShow();
+        if (!known) setTimeout(() => amBack(f), 350); } });
+  }
+  // après l'ajout : proposer d'envoyer ses propres hauts faits en retour
+  function amBack(f) {
+    const el = document.createElement('div'); el.className = 'sugg-scrim'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+    el.innerHTML = '<div class="sugg upd-card"><p class="sugg-t">' + esc(f.n) + ' fait partie de vos amis</p><p class="sugg-p">Envoyez-lui aussi votre lien, pour qu’il ou elle voie vos hauts faits.</p>' +
+      '<div class="sugg-b"><button data-am="no">Plus tard</button><button class="upd-ok" data-am="ok">Envoyer mon lien</button></div></div>';
+    document.body.appendChild(el);
+    el.addEventListener('click', e => { const b = e.target.closest('[data-am]') || (e.target === el ? { dataset: { am: 'no' } } : null); if (!b) return;
+      el.classList.add('out'); setTimeout(() => el.remove(), 300); if (b.dataset.am === 'ok') amShare(); });
+  }
+  // dans l'application installée, le lien s'ouvre dans le navigateur : on peut le coller ici
+  function amPaste() {
+    const el = document.createElement('div'); el.className = 'sugg-scrim'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+    el.innerHTML = '<div class="sugg upd-card"><p class="sugg-t">Ajouter un ami</p><p class="sugg-p">Collez ici le lien reçu de votre ami.</p><input class="qz-in-t am-in" type="url" placeholder="https://…?ami=…" autocomplete="off">' +
+      '<p class="am-err" hidden>Ce lien n’est pas un lien d’ami de Missale Fidelium.</p><div class="sugg-b"><button data-am="no">Annuler</button><button class="upd-ok" data-am="ok">Ajouter</button></div></div>';
+    document.body.appendChild(el); const inp = el.querySelector('input'); setTimeout(() => inp.focus(), 300);
+    const go = () => { const f = amParse(inp.value); if (!f || f.i === amMyId()) { el.querySelector('.am-err').hidden = false; return; } el.remove(); amAsk(f); };
+    el.addEventListener('click', e => { const b = e.target.closest('[data-am]'); if (b) { if (b.dataset.am === 'ok') go(); else { el.classList.add('out'); setTimeout(() => el.remove(), 300); } } else if (e.target === el) { el.classList.add('out'); setTimeout(() => el.remove(), 300); } });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+  }
+  function amHTML() {
+    const A = Object.values(amAll()).sort((x, y) => y.s - x.s || y.t - x.t), ago = d => { const n = Math.round((Date.now() - new Date(d + 'T12:00:00')) / 864e5); return n <= 0 ? 'aujourd’hui' : n === 1 ? 'hier' : 'il y a ' + n + ' jours'; };
+    return '<p class="dn-k dn-sec">Mes amis</p>' +
+      (A.length ? '<ul class="am-list">' + A.map(f => { const lv = dnLevel(f.t), got = new Set(f.a);
+        return '<li><details><summary><span class="am-av" aria-hidden="true">' + esc((f.n || '?').charAt(0).toUpperCase()) + '</span><span class="am-tx"><b>' + esc(f.n) + '</b><span>' + esc(lv.name) + ' · ' + f.a.length + '/' + DN_ACH.length + ' hauts faits' + (f.s > 1 ? ' · ' + f.s + ' j. de suite' : '') + '</span><small>Mis à jour ' + ago(f.d) + '</small></span></summary>' +
+          '<div class="am-ach">' + DN_ACH.map(a => '<span class="' + (got.has(a[0]) ? 'ok' : '') + '" title="' + esc(a[2]) + '">' + a[1] + '</span>').join('') + '</div>' +
+          '<p class="am-got">' + (f.a.length ? DN_ACH.filter(a => got.has(a[0])).map(a => esc(a[2])).join(' · ') : 'Pas encore de haut fait.') + '</p>' +
+          '<button class="am-rm" data-am-rm="' + esc(f.i) + '">Retirer de mes amis</button></details></li>'; }).join('') + '</ul>'
+        : '<p class="am-none">Invitez des amis à prier avec vous : ils verront vos hauts faits, et vous les leurs.</p>') +
+      '<div class="am-btns"><button class="btn primary" data-am-share="1">Envoyer mes hauts faits</button><button class="btn" data-am-add="1">Ajouter un ami</button></div>' +
+      '<p class="of-src">Seuls les amis à qui vous envoyez votre lien voient vos hauts faits (votre prénom, votre niveau, vos séries et vos trophées), tels qu’ils sont au moment de l’envoi : renvoyez le lien de temps en temps pour qu’ils voient vos progrès. Aucun serveur : tout passe par vos messages.</p>';
+  }
+  document.addEventListener('click', e => {
+    if (e.target.closest('[data-am-share]')) amShare();
+    else if (e.target.closest('[data-am-add]')) amPaste();
+    else { const b = e.target.closest('[data-am-rm]'); if (b) { const A = amAll(), f = A[b.dataset.amRm]; if (f && confirm('Retirer ' + f.n + ' de vos amis ?')) { delete A[b.dataset.amRm]; amSave(A); dnShow(); } } }
+  });
+  // ouverture d'un lien d'ami (…/?ami=CODE) : on propose l'ajout, puis on nettoie l'adresse
+  setTimeout(() => { try { const f = amParse(location.search); if (!f) return;
+    history.replaceState(null, '', location.pathname + location.hash); if (window.tourAbort && document.querySelector('.tour')) tourAbort(); amAsk(f); } catch (e) {} }, 1600);
   // à la réouverture : une petite bulle propose d'ajouter un moment de prière (au plus une fois par jour ;
   // « Plus tard » ne repropose pas ce moment avant une semaine)
   const SUGG = [['matin', 'Et si vous commenciez la journée avec Dieu ?', 'Une prière du matin et l’offrande de la journée : deux minutes au réveil.', 'Ajouter le matin'],
@@ -4531,6 +4621,10 @@
       { sect: 'accueil', sel: ['main #view .hm-plan .dn-ck', 'main #view .hm-plan'], t: 'Cocher ses prières', p: 'À côté de chaque prière du programme du jour, et de l’épître et de l’évangile, une case ronde : touchez-la quand c’est fait. La barre dorée montre où vous en êtes aujourd’hui.' },
       { sect: 'accueil', sel: ['main #view .hm-plan [data-dn-open]', 'main #view .hm-plan'], t: 'Mes hauts faits', p: 'Des hauts faits à obtenir (7 évangiles, une semaine de prière de suite, 21 Angélus…) et des niveaux, de Catéchumène à Âme d’oraison. Tout reste sur votre téléphone.' },
       { t: 'Des rappels pour tout', p: 'Dans l’application installée, une notification arrive à chaque moment de votre programme : lectures du jour, heures de l’office, chemin de croix le vendredi, et avant vos messes (la veille, le matin et 30 minutes avant). Les heures se règlent dans Réglages › Prière.', ic: 'logo' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-05c', steps: [
+      { t: 'Prier avec ses amis', p: 'Dans « Mes hauts faits », touchez « Envoyer mes hauts faits » : un lien part par message à qui vous voulez. Votre ami l’ouvre et vous ajoute ; il voit votre niveau, vos séries et vos trophées. Renvoyez le lien de temps en temps pour qu’il voie vos progrès. Pour ajouter un ami, ouvrez son lien ou collez-le dans « Ajouter un ami ». Aucun serveur : tout passe par vos messages.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
