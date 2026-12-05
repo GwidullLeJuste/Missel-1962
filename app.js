@@ -4154,7 +4154,7 @@
         '<h3 class="cf-h">Mon journal</h3><p class="cf-lead">Une grâce reçue, une pensée après la messe, une lumière dans la prière : notez-la, avec la date.</p>' +
         '<form class="cn-add cn-jr" data-cn-form="jr"><textarea rows="3" maxlength="4000" placeholder="Écrire…" aria-label="Nouvelle page du journal"></textarea><button class="btn primary">Enregistrer</button></form>' +
         (J.length ? '<ul class="cn-l cn-jl">' + J.map(x => '<li><div><small>' + esc(cnDate(x.d)) + '</small><p>' + esc(x.t) + '</p></div><button class="cn-del" data-cn-del="jr|' + x.id + '" aria-label="Supprimer">×</button></li>').join('') + '</ul>' : '') +
-        '<p class="cf-priv">Rien ne quitte votre téléphone.</p>';
+        '<p class="cf-priv">Rien ne quitte votre téléphone : pensez à le sauvegarder de temps en temps, pour ne rien perdre en changeant de téléphone.</p><div class="nv-act"><button class="btn" data-bk="save">Sauvegarder mes données</button></div>';
     } else if (CN.tab === 'def') {
       const L = cnGet('missel-defunts');
       h += '<p class="cf-lead">Les personnes qui vous ont quitté. Le jour anniversaire de leur mort, et pendant le mois de novembre, l’application vous invite à prier pour elles.</p>' +
@@ -4297,6 +4297,38 @@
     setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); if (S.sect === 'accueil') showAccueil(); }
   window.imOpen = imOpen;
   document.addEventListener('click', e => { const b = e.target.closest('[data-im-open]'); if (!b) return; e.preventDefault(); imOpen(); });
+
+  // ------------------------------------------------------------------ sauvegarde / restauration (demande de Ludwig, 5 déc. 2026)
+  // Toutes les clés « missel-… » du téléphone dans un fichier JSON que la personne garde où elle veut (aucun serveur).
+  // Sont laissées de côté : les voix téléchargées (propres à l'appareil) et les très grosses valeurs (caches).
+  const BK_SKIP = /^missel-(voix|voix-idx|voix-base|voix-ok|sugg-log)$/;
+  function bkData() { const o = {};
+    try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!k || !k.startsWith('missel-') || BK_SKIP.test(k)) continue; const v = localStorage.getItem(k); if (v != null && v.length < 300000) o[k] = v; } } catch (e) {}
+    return { app: 'Missale Fidelium', v: 1, date: new Date().toISOString(), data: o }; }
+  async function bkSave() {
+    const txt = JSON.stringify(bkData()), fname = 'Missale-Fidelium-sauvegarde-' + iso(new Date()) + '.json';
+    const C = window.Capacitor && window.Capacitor.Plugins, Fs = C && C.Filesystem, Sh = C && C.Share;
+    // application installée : fichier écrit dans le cache, puis feuille de partage (Fichiers, iCloud Drive, Google Drive, mail…)
+    if (Fs && Sh) { try { const r = await Fs.writeFile({ path: fname, data: txt, directory: 'CACHE', encoding: 'utf8' });
+      await Sh.share({ title: fname, url: r.uri, dialogTitle: 'Enregistrer la sauvegarde' }); toast('Sauvegarde prête.'); return; } catch (e) { if (/cancel/i.test(String(e && e.message))) return; } }
+    const file = typeof File === 'function' ? new File([txt], fname, { type: 'application/json' }) : null;
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: fname }); toast('Sauvegarde prête.'); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    const url = URL.createObjectURL(new Blob([txt], { type: 'application/json' })), a = document.createElement('a');
+    a.href = url; a.download = fname; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 120000);
+    toast('Sauvegarde enregistrée dans vos Téléchargements.');
+  }
+  function bkLoad() {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json,text/plain';
+    inp.onchange = async () => { const f = inp.files && inp.files[0]; if (!f) return; let o;
+      try { o = JSON.parse(await f.text()); } catch (e) { alert('Ce fichier n’est pas une sauvegarde de Missale Fidelium.'); return; }
+      if (!o || o.app !== 'Missale Fidelium' || !o.data) { alert('Ce fichier n’est pas une sauvegarde de Missale Fidelium.'); return; }
+      const n = Object.keys(o.data).length, d = o.date ? new Date(o.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+      if (!confirm('Restaurer la sauvegarde' + (d ? ' du ' + d : '') + ' ? Vos données actuelles sur ce téléphone seront remplacées par celles du fichier.')) return;
+      try { Object.entries(o.data).forEach(([k, v]) => { if (k.startsWith('missel-') && typeof v === 'string') localStorage.setItem(k, v); }); } catch (e) { alert('La restauration n’a pas pu se faire (mémoire du téléphone pleine ?).'); return; }
+      toast('Sauvegarde restaurée (' + n + ' éléments).'); setTimeout(() => location.reload(), 1200); };
+    inp.click();
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-bk]'); if (!b) return; e.preventDefault(); if (b.dataset.bk === 'save') bkSave(); else bkLoad(); });
 
   // ------------------------------------------------------------------ le mois du moment (carte de l'accueil, rappel le 1er du mois)
   // [titre, explication, bouton, ouverture] ; ouverture = clé d'une prière (data-home-open « prieres|… ») ou « ro » (chapelet)
@@ -5545,6 +5577,10 @@
     ] },
     { id: '2026-12-05o', steps: [
       { sect: 'prieres', list: true, sel: ['.libfeat [data-cn-open]'], g: 'tap', a: 'À vous : touchez « Mon carnet de prière ».', t: 'Mon journal spirituel', p: 'Dans « Mon carnet », nouvel onglet « Journal » : notez vos résolutions (le soir, l’accueil vous demande si vous les avez tenues, et compte les jours) et vos pensées, une grâce reçue, une lumière dans la prière. Tout reste dans votre téléphone.' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-05p', steps: [
+      { sel: '#gear', g: 'tap', a: 'À vous : touchez les réglages.', after: 'settings', t: 'Sauvegarder mes données', p: 'Votre carnet, votre journal, vos intentions et votre avancée restent dans votre téléphone. Dans les réglages, rubrique de l’application : « Sauvegarder mes données » crée un fichier à garder (iCloud, Google Drive, mail…), et « Restaurer une sauvegarde » le recharge sur un nouveau téléphone.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];

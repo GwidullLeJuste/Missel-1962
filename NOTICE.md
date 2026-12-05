@@ -13,6 +13,7 @@
 - **L’Imitation de Jésus-Christ** (`data/imitation.json`, `tools/imitation.py`) : traduction de Félicité de Lamennais (1824, mort en 1854), avec ses réflexions ; texte établi par M. Pagès, Bonne Presse, 1890 : domaine public. Transcription relue de [Wikisource](https://fr.wikisource.org/wiki/L%E2%80%99Imitation_de_J%C3%A9sus-Christ_(Lamennais)) (le texte ancien lui-même est libre ; seuls les titres ont été remis en minuscules et les renvois bibliques des notes placés entre parenthèses).
 - **La Bible en un an** (`data/bible/`, `tools/bible.py`) : *La Sainte Bible*, traduction du chanoine Augustin Crampon († 1894), édition de 1923 révisée par des pères de la Compagnie de Jésus (Desclée) : domaine public. Transcription de [Wikisource](https://fr.wikisource.org/wiki/Bible_Crampon_1923). Plan de lecture sur 365 jours calculé pour l’application.
 - **Sacrements et bénédictions** (`data/rituel.json`, `tools/rituel.py`) : formules latines du *Rituale Romanum* (édition de 1952, texte liturgique du domaine public) ; rubriques résumées, introductions et traduction française rédigées pour l’application.
+- **Sauvegarde des données** : dans l’application installée, extensions Capacitor `@capacitor/filesystem` et `@capacitor/share` (licence MIT), à ajouter lors de l’emballage.
 - **Gravure des partitions** : Exsurge (version du projet jgabc).
 - **Export PDF** : [pdfmake](https://github.com/bpampuch/pdfmake), licence MIT.
 - **Police EB Garamond** (PDF) : Georg Duffner et Octavio Pardo, SIL Open Font License 1.1.
