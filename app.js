@@ -4179,7 +4179,15 @@
     return h < 5 ? 'matines' : h < 8 ? 'laudes' : h < 9 ? 'prime' : h < 12 ? 'tierce' : h < 14 ? 'sexte' : h < 17 ? 'none' : h < 20 ? 'vepres' : 'complies';
   }
   const ofJSON = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  // Petit Office de la Sainte Vierge (demande de Ludwig, 5 déc. 2026) : tools/parvum_build.py → data/parvum.json
+  async function pvLoad(isoD, hour) {
+    const P = await (OF.pvData || (OF.pvData = ofJSON('data/parvum.json').catch(e => { OF.pvData = null; throw e; })));
+    const row = P.days[isoD]; if (!row) return null;
+    const ids = P.lists[row[OF_HOURS.findIndex(x => x[0] === hour)]] || [];
+    return { t: 'Officium parvum Beatæ Mariæ Virginis', parts: ids.map(id => P.parts[id]).filter(Boolean) };
+  }
   async function ofLoad(isoD, hour) {
+    if (OF.pv) return pvLoad(isoD, hour);
     if (!OF.idx) OF.idx = await ofJSON('data/office/index.json');
     if (isoD < OF.idx.from || isoD > OF.idx.to) return null;
     const m = isoD.slice(0, 7);
@@ -4206,27 +4214,31 @@
     let feast = ''; try { const c = Calendar1962.computeDay(d); feast = c.titleFr || c.title || ''; el.style.setProperty('--of-c', 'var(--lit-' + (c.color || 'blanc') + ', var(--acc))'); } catch (e) {}
     el.querySelector('.of-date').innerHTML = '<b>' + esc(d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })) + '</b>' + (feast ? '<span>' + esc(feast) + '</span>' : '');
     const box = el.querySelector('.of-in'); box.innerHTML = '<div class="of-wait"><span class="pdf-spin"></span> Préparation de l’office…</div>';
-    const want = isoD + OF.h + lang;
+    const want = isoD + OF.h + lang + OF.pv;
+    el.querySelectorAll('.of-kind button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ofK === (OF.pv ? '1' : '0'))));
+    el.querySelector('.spage-head h2').textContent = OF.pv ? 'Petit Office' : 'Liturgie des heures';
     let r = null, err = false; try { r = await ofLoad(isoD, OF.h); } catch (e) { err = true; }
-    if (want !== iso(OF.d) + OF.h + ofLang()) return; // l'utilisateur a changé d'heure entre-temps
+    if (want !== iso(OF.d) + OF.h + ofLang() + OF.pv) return; // l'utilisateur a changé d'heure entre-temps
     if (!r) { box.innerHTML = '<p class="of-none">' + (err ? 'L’office n’a pas pu être chargé. Vérifiez la connexion : une fois ouvert, chaque jour reste disponible hors ligne.' : 'L’office de ce jour n’est pas encore dans l’application.') + '</p>'; return; }
     const hn = OF_HOURS.find(x => x[0] === OF.h)[1];
     box.innerHTML = '<p class="of-k">' + esc(hn) + '<small>' + esc(r.t) + '</small></p>' + r.parts.map(p => ofPart(p, lang)).join('') +
-      '<p class="of-src">Textes : Divinum Officium (Bréviaire romain, rubriques de 1960), licence MIT.</p>';
+      '<p class="of-src">Textes : Divinum Officium (' + (OF.pv ? 'Petit Office de la Sainte Vierge' : 'Bréviaire romain') + ', rubriques de 1960), licence MIT.</p>';
     el.querySelector('.spage-body').scrollTop = 0;
   }
-  function ofOpen(hour) {
+  function ofOpen(hour, pv) {
     let el = $('#office');
     if (!el) {
       el = document.createElement('section'); el.id = 'office'; el.className = 'spage of'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Liturgie des heures'); el.hidden = true;
       el.innerHTML = '<div class="spage-head"><button class="spage-back" data-of="close" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2>Liturgie des heures</h2></div>' +
         '<div class="of-bar"><div class="of-day"><button data-of="prev" aria-label="Jour précédent">‹</button><div class="of-date"></div><button data-of="next" aria-label="Jour suivant">›</button></div>' +
+        '<div class="of-kind" role="group" aria-label="Office"><button data-of-k="0">Office du jour</button><button data-of-k="1">Petit Office de la Vierge</button></div>' +
         '<div class="of-hours" role="tablist">' + OF_HOURS.map(([k, t]) => '<button data-of-h="' + k + '">' + t + '</button>').join('') + '</div>' +
         '<div class="of-lang" role="group" aria-label="Langue"><button data-of-l="la">Latin</button><button data-of-l="both">Les deux</button><button data-of-l="fr">Français</button></div></div>' +
         '<div class="spage-body"><div class="sheet-in of-in"></div></div>';
       document.body.appendChild(el);
       el.addEventListener('click', e => {
-        const b = e.target.closest('[data-of], [data-of-h], [data-of-l]'); if (!b) return;
+        const b = e.target.closest('[data-of], [data-of-h], [data-of-l], [data-of-k]'); if (!b) return;
+        if (b.dataset.ofK) { OF.pv = b.dataset.ofK === '1'; store('missel-office-pv', OF.pv ? '1' : '0'); ofShow(); return; }
         if (b.dataset.ofH) { OF.h = b.dataset.ofH; ofShow(); return; }
         if (b.dataset.ofL) { store('missel-office-lang', b.dataset.ofL); ofShow(); return; }
         const a = b.dataset.of;
@@ -4235,7 +4247,7 @@
       });
       document.addEventListener('keydown', e => { if (!el.hidden && e.key === 'Escape') ofClose(); });
     }
-    OF.d = new Date(); OF.h = hour || ofHourNow(); ofShow();
+    OF.d = new Date(); OF.h = hour || ofHourNow(); OF.pv = pv != null ? pv : store('missel-office-pv') === '1'; ofShow();
     el.hidden = false; void el.offsetWidth; el.classList.add('open'); document.documentElement.classList.add('noscroll');
     const t = el.querySelector('.of-hours [aria-pressed="true"]'); if (t && t.scrollIntoView) try { t.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {}
   }
@@ -4476,7 +4488,7 @@
     setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); }
   window.lcOpen = lcOpen;
   document.addEventListener('click', e => { const b = e.target.closest('[data-lc-open]'); if (!b) return; e.preventDefault(); lcOpen(b.dataset.lcOpen); });
-  document.addEventListener('click', e => { const b = e.target.closest('[data-office-open]'); if (!b) return; e.preventDefault(); ofOpen(); });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-office-open], [data-pv-open]'); if (!b) return; e.preventDefault(); ofOpen(null, b.hasAttribute('data-pv-open') ? true : false); });
   const JOUR = 'Ma journée de prière';
   const DAY_PLAN = [
     // « Avant la messe » : seulement si l'utilisateur a choisi sa messe habituelle (Mes lieux) ; en tête dans l'heure qui précède
@@ -4610,7 +4622,8 @@
           (vcNow ? '<button data-vc-open="1"><b>Chemin de croix<span class="nowtag">' + vcNow + '</span></b><span>Les 14 stations à l’écran</span></button>' : '') +
           '<button data-cf-open="1"' + (vcNow ? '' : ' class="wide"') + '><b>Se confesser</b><span>Examen de conscience et déroulement de la confession</span></button>' +
           '<button data-nv-open="1" class="wide"><b>Neuvaines</b><span>Neuf jours de prière avant les grandes fêtes, avec un rappel chaque jour</span></button>' +
-          '<button data-office-open="1" class="wide"><b>Liturgie des heures</b><span>Le bréviaire du jour, en latin et en français : Laudes, Vêpres, Complies…</span></button></div>';
+          '<button data-office-open="1" class="wide"><b>Liturgie des heures</b><span>Le bréviaire du jour, en latin et en français : Laudes, Vêpres, Complies…</span></button>' +
+          '<button data-pv-open="1" class="wide"><b>Petit Office de la Sainte Vierge</b><span>L’office marial des fidèles, plus court, en latin et en français</span></button></div>';
         // trois grands moments : pendant la messe, après la messe, chez soi (choix de Ludwig)
         const MOM = [['messe', 'Pendant la messe', 'Préparation, avant et après la communion, chapelet'], ['apres', 'Après la messe', 'Action de grâces'], ['maison', 'Chez soi et hors de la messe', 'Matin, soir, Vierge Marie, litanies…']];
         let ci = 0;
@@ -4965,6 +4978,7 @@
       { sect: 'prieres', list: true, sel: ['.libfeat [data-cf-open]'], g: 'tap', a: 'À vous : touchez « Se confesser ».', t: 'Se confesser', p: 'Cinq étapes : se préparer, l’examen de conscience (cochez ce que vous avez à dire : ça reste dans votre téléphone et s’efface après la confession), la contrition, ce que l’on dit au confessionnal, et après.' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-nv-open]'], g: 'tap', a: 'À vous : touchez « Neuvaines ».', t: 'Les neuvaines', p: 'Neuf jours de prière avant les grandes fêtes (Immaculée Conception, Noël, saint Joseph, Pentecôte, Sacré-Cœur, Assomption…) ou pour une intention : chaque jour une intention et une prière, une case à cocher, et un rappel à l’heure choisie. La neuvaine du moment est tout en haut, en surbrillance ; cochez « Afficher sur l’accueil » pour la retrouver chaque jour sur l’accueil.' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-office-open]'], g: 'tap', a: 'À vous : touchez « Liturgie des heures ».', t: 'Liturgie des heures', p: 'Matines, Laudes, Prime, Tierce, Sexte, None, Vêpres et Complies du jour, selon le Bréviaire romain de 1962. L’heure qui correspond au moment s’ouvre d’elle-même ; choisissez latin, français ou les deux.' },
+      { sect: 'prieres', list: true, sel: ['.libfeat [data-pv-open]'], g: 'tap', a: 'À vous : touchez « Petit Office de la Sainte Vierge ».', t: 'Petit Office de la Sainte Vierge', p: 'L’office marial que beaucoup de fidèles prient chaque jour : plus court que le bréviaire, toujours le même avec quelques changements selon le temps (Avent, Noël, temps pascal). En haut, passez de « Office du jour » à « Petit Office de la Vierge ».' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-05a', steps: [
@@ -4999,10 +5013,11 @@
       { t: 'Le français partout', p: 'Toutes les messes de l’année ont maintenant leur traduction française complète, comme le Christ-Roi ou les saints papes.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
-    { id: '2026-12-05g', steps: [
+    { id: '2026-12-05h', steps: [
       { sect: 'accueil', sel: ['main #view .hm-lc'], t: 'Écouter les lectures', p: 'Sur l’accueil, « Écouter l’épître et l’évangile » lit les deux lectures du jour à la suite, avec la voix choisie (une fois les voix des lectures téléchargées dans Réglages › Voix).' },
       { t: 'Les Rogations', p: 'Le 25 avril et les trois jours avant l’Ascension, l’accueil vous propose les litanies des saints.', ic: 'logo' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-nv-open]'], g: 'tap', a: 'À vous : touchez « Neuvaines ».', t: 'Les neuvaines', p: 'Dans Prières : neuf jours de prière avant les grandes fêtes, avec une intention chaque jour et un rappel. La neuvaine du moment est tout en haut, en surbrillance ; cochez « Afficher sur l’accueil » pour la retrouver chaque jour sur l’accueil.' },
+      { sect: 'prieres', list: true, sel: ['.libfeat [data-pv-open]'], g: 'tap', a: 'À vous : touchez « Petit Office de la Sainte Vierge ».', t: 'Petit Office de la Sainte Vierge', p: 'L’office marial que beaucoup de fidèles prient chaque jour : plus court que le bréviaire, toujours le même avec quelques changements selon le temps (Avent, Noël, temps pascal). En haut, passez de « Office du jour » à « Petit Office de la Vierge ».' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
