@@ -4135,7 +4135,7 @@
     if (+v) toast('Deo gratias !');
     if ($('#carnet') && !$('#carnet').hidden) cnShow(true); else if (S.sect === 'accueil') showAccueil(); });
   async function cnHTML() {
-    const tabs = [['int', 'Intentions'], ['def', 'Défunts'], ['pat', 'Patrons'], ['jr', 'Journal']];
+    const tabs = [['jr', 'Journal'], ['int', 'Intentions'], ['def', 'Défunts'], ['pat', 'Patrons']];
     let h = '<div class="cn-tabs" role="tablist">' + tabs.map(([k, t]) => '<button data-cn-tab="' + k + '" aria-pressed="' + (CN.tab === k) + '">' + t + '</button>').join('') + '</div>';
     if (CN.tab === 'int') {
       // choix de Ludwig : aucun mot sur la réponse de Dieu ; on prie depuis N jours, puis « Rendre grâce » range l'intention dans « Anciennes intentions » (champ g = date)
