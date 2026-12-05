@@ -2756,8 +2756,7 @@
     { const P = profil(); if (P) { const it = qzPlan(P); if (it.length) h += '<section class="part hm-plan"><p class="hm-k">Mon programme du jour</p>' + qzPlanHTML(P) + '<div class="hm-row"><button data-qz-open="1">Modifier</button></div></section>'; }
       else h += '<section class="part hm-plan"><p class="hm-k">Mon guide de prière</p><p class="hm-s">Répondez à quelques questions pour recevoir chaque jour un programme de prière qui vous ressemble.</p><div class="hm-row"><button data-qz-open="1">Composer mon guide</button></div></section>'; }
     // lectures du jour : épître et évangile de la messe du jour (références chargées ensuite)
-    h += '<section class="part hm-lc" style="--c: var(--lit-' + r.color + ')"><p class="hm-k">Lectures du jour</p><ul class="hm-obl hm-lc-l"><li><b>Épître</b><span class="hm-lc-ep">…</span></li><li><b>Évangile</b><span class="hm-lc-ev">…</span></li></ul>' +
-      '<div class="hm-row"><button data-lc-open="ep">Lire l’épître</button><button data-lc-open="ev">Lire l’évangile</button></div></section>';
+    h += '<section class="part hm-lc" style="--c: var(--lit-' + r.color + ')"><p class="hm-k">Lectures du jour</p><ul class="hm-obl hm-lc-l"><li><button class="qz-go" data-lc-open="ep"><b>Épître</b><span class="hm-lc-ep">…</span></button></li><li><button class="qz-go" data-lc-open="ev"><b>Évangile</b><span class="hm-lc-ev">…</span></button></li></ul></section>';
     if (ind.length) h += '<section class="part hm-ind"><p class="hm-k">Indulgence plénière aujourd’hui</p>' + (ind.length > 1 ? '<ul class="hm-obl">' + ind.map(x => '<li><span>' + esc(x) + '</span></li>').join('') + '</ul>' : '<p class="hm-s">' + esc(ind[0]) + '</p>') + '<div class="hm-row"><button data-home="messe">Les conditions</button></div></section>';
     { // mes messes habituelles (favoris principaux) : grand-messe du dimanche et messe basse en semaine
       const L = lieux(), lab = { dim: 'Mes messes · ma grand-messe (dimanche)', sem: 'Mes messes · ma messe basse (semaine)' };
@@ -3232,14 +3231,18 @@
     { k: 'nom', type: 'text', t: 'Bienvenue', p: 'Quelques questions pour composer votre guide de prière. Tout reste sur votre téléphone.', q: 'Votre prénom (facultatif)', ph: 'Pour vous saluer' },
     { k: 'niveau', type: 'one', t: 'Vous et la messe traditionnelle', o: [['decouvre', 'Je la découvre'], ['parfois', 'J’y vais de temps en temps'], ['habitue', 'J’y vais régulièrement']] },
     { k: 'buts', type: 'many', t: 'Que souhaitez-vous ?', p: 'Plusieurs choix possibles.', o: [['messe', 'Suivre la messe'], ['comprendre', 'Mieux comprendre la liturgie'], ['quotidien', 'Prier chaque jour'], ['chapelet', 'Dire le chapelet'], ['chants', 'Apprendre les chants'], ['croix', 'Le chemin de croix en Carême']] },
-    { k: 'moments', type: 'many', t: 'Quand priez-vous ?', p: 'Nous vous proposerons les prières du moment.', o: [['matin', 'Le matin'], ['midi', 'L’Angélus (matin, midi et soir)'], ['soir', 'Le soir'], ['repas', 'Aux repas']] },
+    { k: 'moments', type: 'many', t: 'Quand priez-vous ?', p: 'Nous vous proposerons les prières du moment.', o: [['matin', 'Le matin'], ['soir', 'Le soir'], ['repas', 'Aux repas']] },
+    { k: 'angelus', type: 'many', t: 'L’Angélus', p: 'On le dit traditionnellement trois fois par jour. Lesquels voulez-vous dire ? Les trois, un seul ou aucun.', o: [['matin', 'Le matin (vers 7 h)'], ['midi', 'À midi'], ['soir', 'Le soir (vers 19 h)']] },
     { k: 'heures', type: 'many', t: 'La liturgie des heures', p: 'Souhaitez-vous prier l’office divin (bréviaire) ? Choisissez les heures que vous voulez dire ; aucune si vous ne le souhaitez pas.', o: [['matines', 'Matines'], ['laudes', 'Laudes (le matin)'], ['prime', 'Prime'], ['tierce', 'Tierce'], ['sexte', 'Sexte (midi)'], ['none', 'None'], ['vepres', 'Vêpres (le soir)'], ['complies', 'Complies (avant de dormir)']] },
     { k: 'texte', type: 'one', t: 'Comment lire les textes ?', o: [['both', 'Latin et français'], ['fr', 'Surtout en français'], ['la', 'En latin']] },
   ];
+  // les Angélus choisis (matin, midi, soir) ; anciens profils : « midi » dans les moments = les trois
+  const angSet = P => Array.isArray(P && P.angelus) ? P.angelus : ((P && P.moments) || []).includes('midi') ? ['matin', 'midi', 'soir'] : [];
   const profil = () => { try { return JSON.parse(store('missel-profil') || 'null'); } catch (e) { return null; } };
   function qzOpen(fromSettings) {
     if (document.querySelector('.qz')) return;
     const P = Object.assign({ nom: '', niveau: '', buts: [], moments: [], heures: [], texte: store('missel-lang') || 'both' }, profil() || {});
+    P.angelus = angSet(P).slice(); P.moments = P.moments.filter(x => x !== 'midi');
     const el = document.createElement('div'); el.className = 'qz'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
     el.innerHTML = '<div class="qz-card upd-card"><div class="tour-dots qz-dots" aria-hidden="true">' + QZ.map(() => '<b></b>').concat('<b></b>').join('') + '</div><div class="qz-body"></div>' +
       '<div class="tour-btns"><button class="tour-skip" data-qz="skip">Plus tard</button><button class="tour-prev" data-qz="prev" aria-label="Question précédente">‹</button><button class="upd-ok tour-next" data-qz="next">Suivant</button></div></div>';
@@ -3260,7 +3263,8 @@
       const inp = body.querySelector('.qz-in-t'); if (inp) { inp.addEventListener('input', () => { P.nom = inp.value.trim(); }); inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); i++; show(); } }); }
     };
     const close = save => {
-      if (save) { P.at = Date.now(); store('missel-profil', JSON.stringify(P)); prayerReminders(P); if (P.texte && P.texte !== (store('missel-lang') || 'both')) setLang(P.texte, true);
+      if (save) { P.at = Date.now();
+        if (P.notif) [['angm', 'matin'], ['midi', 'midi'], ['angs', 'soir']].forEach(([k, v]) => { if (P.notif[k]) P.notif[k].on = P.angelus.includes(v); }); store('missel-profil', JSON.stringify(P)); prayerReminders(P); if (P.texte && P.texte !== (store('missel-lang') || 'both')) setLang(P.texte, true);
         if (P.niveau === 'decouvre' && $('#optRub')) { $('#optRub').checked = true; document.body.classList.remove('no-rub'); store('missel-rub', '1'); } }
       else store('missel-profil-later', String(Date.now()));
       el.classList.add('out'); setTimeout(() => { el.remove(); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll'); if (S.sect === 'accueil') showAccueil(); if (!fromSettings && window.maybeTour) window.maybeTour(); }, 240);
@@ -3287,10 +3291,9 @@
     const ang = pasc ? 'Regina cæli (temps pascal)' : 'L’Angélus';
     const hm = t => { const [h, mi] = t.split(':').map(Number); return h * 60 + mi; };
     if (m.includes('matin')) it.push(['Le matin', 'Prière du matin et offrande de la journée', 'prieres|matin', [[240, 450]]]);
-    if (m.includes('midi')) {
-      it.push(['L’Angélus du matin', ang + ' · vers 7 h', 'prieres|angelus', [[420, 570]]]);
-      it.push(['L’Angélus de midi', ang, 'prieres|angelus', [[690, 780]]]);
-    }
+    const A = angSet(P);
+    if (A.includes('matin')) it.push(['L’Angélus du matin', ang + ' · vers 7 h', 'prieres|angelus', [[420, 570]]]);
+    if (A.includes('midi')) it.push(['L’Angélus de midi', ang, 'prieres|angelus', [[690, 780]]]);
     if (m.includes('repas')) it.push(['Aux repas', 'Bénédicité et grâces', 'prieres|benedicite', [[780, 810], [1170, 1230]]]);
     // la messe : seulement si une de « Mes messes » a lieu aujourd'hui ; sinon, l'évangile du jour
     const todayM = lieux().filter(x => x.t && x.d === d.getDay()).sort((x, y) => hm(x.t) - hm(y.t))[0];
@@ -3299,7 +3302,7 @@
     else it.push(['L’évangile du jour', 'Lire l’épître et l’évangile de la messe du jour', 'ev', [[540, 1080]]]);
     const vc = vcSuggest(d); if (vc) it.push(['Le chemin de croix', vc === 'Vendredi' ? 'Le vendredi, en union avec la Passion' : vc, 'vc', [[840, 960]]]);
     if (b.includes('chapelet')) it.push(['Le chapelet', 'Une dizaine ou un chapelet entier, avec les mystères du jour', 'ro', [[1020, 1170]]]);
-    if (m.includes('midi')) it.push(['L’Angélus du soir', ang + ' · vers 19 h', 'prieres|angelus', [[1110, 1200]]]);
+    if (A.includes('soir')) it.push(['L’Angélus du soir', ang + ' · vers 19 h', 'prieres|angelus', [[1110, 1200]]]);
     if (m.includes('soir')) it.push(['Le soir', 'Prière du soir et confiance à la Vierge', 'prieres|soir', [[1230, 1440], [0, 120]]]);
     // l'examen de conscience : chaque soir, pour tous (même sans avoir choisi « le soir »)
     it.push(['Examen de conscience', 'Chaque soir, quelques minutes devant Dieu', 'prieres|examen', [[1260, 1440]]]);
@@ -3337,7 +3340,7 @@
     ['repas', 'Prier aux repas ?', 'Le bénédicité avant, les grâces après.', 'Ajouter les repas']];
   function suggPick(P) {
     const m = P.moments || [], now = Date.now();
-    return SUGG.find(([k]) => !m.includes(k) && now - +(store('missel-sugg-no-' + k) || 0) > 7 * 864e5);
+    return SUGG.find(([k]) => !(k === 'midi' ? angSet(P).length : m.includes(k)) && now - +(store('missel-sugg-no-' + k) || 0) > 7 * 864e5);
   }
   window.maybeSugg = function () {
     if (document.querySelector('.tour, .qz, .upd-scrim, .sugg-scrim') || document.querySelector('dialog[open]')) return;
@@ -3352,7 +3355,7 @@
       '<div class="sugg-b"><button data-sugg="no">Plus tard</button><button class="upd-ok" data-sugg="yes">' + esc(s[3]) + '</button></div></div>';
     document.body.appendChild(el);
     el.addEventListener('click', e => { const b = e.target.closest('[data-sugg]') || (e.target === el ? { dataset: { sugg: 'no' } } : null); if (!b) return;
-      if (b.dataset.sugg === 'yes') { P.moments = (P.moments || []).concat(s[0]); store('missel-profil', JSON.stringify(P)); prayerReminders(P); if (S.sect === 'accueil') showAccueil(); }
+      if (b.dataset.sugg === 'yes') { if (s[0] === 'midi') P.angelus = ['midi']; else P.moments = (P.moments || []).concat(s[0]); store('missel-profil', JSON.stringify(P)); prayerReminders(P); if (S.sect === 'accueil') showAccueil(); }
       else store('missel-sugg-no-' + s[0], String(Date.now()));
       el.classList.add('out'); setTimeout(() => el.remove(), 300); });
   };
@@ -3433,7 +3436,7 @@
     ['angm', 'L’Angélus du matin', '07:00', 'L’ange du Seigneur annonça à Marie…', 'prieres|angelus'], ['angs', 'L’Angélus du soir', '19:00', 'L’ange du Seigneur annonça à Marie…', 'prieres|angelus']];
   function notifCfg(P) {
     P = P || profil() || {}; const c = Object.assign({}, P.notif || {});
-    NOTIF.forEach(([k, , h]) => { if (!c[k]) c[k] = { on: k === 'examen' || (P.moments || []).includes(k === 'angm' || k === 'angs' ? 'midi' : k) || (k === 'chapelet' && (P.buts || []).includes('chapelet')), h }; });
+    NOTIF.forEach(([k, , h]) => { if (!c[k]) c[k] = { on: k === 'examen' || (k === 'midi' || k === 'angm' || k === 'angs' ? angSet(P).includes({ midi: 'midi', angm: 'matin', angs: 'soir' }[k]) : (P.moments || []).includes(k)) || (k === 'chapelet' && (P.buts || []).includes('chapelet')), h }; });
     return c;
   }
   async function prayerReminders(P) {
@@ -3764,7 +3767,7 @@
     })().catch(e => { delete LC.cache[k]; throw e; }));
   }
   // référence biblique : la ligne « !Matt 2:1-12 » devient « Matt 2, 1-12 »
-  const lcRef = t => { const l = String(t || '').split('\n').find(x => /^!\s*\S/.test(x)); return l ? l.replace(/^!\s*/, '').replace(/(\d):(\d)/g, '$1, $2') : ''; };
+  const lcRef = t => { const l = String(t || '').split('\n').find(x => /^!\s*\S/.test(x)); return l ? l.replace(/^!\s*/, '').replace(/(\d):(\d)/g, '$1, $2').replace(/\.\s*$/, '') : ''; };
   async function lcRefs(d) { const r = await lcLoad(d); return { ep: lcRef(r.ep && (r.ep.la || r.ep.fr)), ev: lcRef(r.ev && (r.ev.la || r.ev.fr)) }; }
   function lcPart(title, s, lang) {
     if (!s) return '';
@@ -4175,7 +4178,7 @@
     { sect: 'prieres', list: true, sel: '#roBtn', g: 'tap', a: 'À vous : touchez le chapelet, en haut.', after: 'ro', t: 'Le chapelet', p: 'Les grains à l’écran : touchez-les pour avancer, ou faites-les tourner du doigt. Chaque mystère a son vitrail et sa méditation ; dans les options, choisissez le style du chapelet.' },
     { sect: 'chants', sel: 'main #view > :first-child', a: 'À vous : touchez « En ce moment » ou une catégorie.', t: 'Chants', p: 'Chants grégoriens et cantiques, avec partition et mélodie. Les bulles en haut affichent ou masquent les traductions et les partitions (en couleur : affichées ; transparentes : masquées). Vous pouvez aussi ajouter vos propres cantiques.' },
     { sel: '#gear', g: 'tap', a: 'À vous : touchez les réglages.', after: 'settings', t: 'Réglages', p: 'Latin, traduction ou les deux, thème clair ou sombre, style Verre ou Classique, votre fond d’écran, l’icône de l’application, l’économie d’énergie pour les téléphones anciens… Le guide de la messe et ce tutoriel s’y trouvent aussi, avec « Partager l’application » pour la faire connaître à vos amis et « Donner mon avis » sur l’App Store ou le Play Store.' },
-    { sect: 'accueil', sel: ['main #view .hm-lc [data-lc-open="ev"]', 'main #view .hm-lc'], g: 'tap', a: 'À vous : touchez « Lire l’évangile ».', t: 'Lectures du jour', p: 'L’épître et l’évangile de la messe du jour, en français ; « Français et latin » ajoute le texte latin. Les flèches passent au jour d’avant ou d’après.' },
+    { sect: 'accueil', sel: ['main #view .hm-lc [data-lc-open="ev"]', 'main #view .hm-lc'], g: 'tap', a: 'À vous : touchez « Évangile ».', t: 'Lectures du jour', p: 'Touchez « Épître » ou « Évangile » pour les lire, en français ; « Français et latin » ajoute le texte latin. Les flèches passent au jour d’avant ou d’après.' },
     { sect: 'accueil', t: 'Vous êtes prêt', p: 'Bonne prière ! Cette visite reste disponible dans les réglages.', ic: 'ok', last: true },
   ];
   const TOUR_IC = {
@@ -4295,7 +4298,7 @@
       { t: 'Nouveautés', p: 'Debout, assis, à genoux, signes de croix : ce sont des usages, qui changent selon les pays et les communautés, pas des obligations. Ils sont maintenant signalés « Usage des fidèles », et on peut les masquer dans les réglages. On peut aussi choisir les chants de l’ordinaire, lire l’épître et l’évangile du jour depuis la page Aujourd’hui, et le programme du jour montre la prière du moment.', ic: 'logo' },
       { sect: 'messe', sel: ['main #view .kychip-b', 'main #view .kychip'], g: 'tap', a: 'À vous : touchez « Changer ».', t: 'Choisir les chants', p: 'La messe du Kyriale indiquée pour le jour est un conseil. Touchez « Changer » : une autre messe entière, ou chaque chant (Kyrie, Gloria, Credo, Sanctus, Agnus Dei, ad libitum compris), pour toutes les messes ou pour celle-ci seulement.' },
       { sect: 'accueil', sel: ['main #view .hm-plan .qz-now', 'main #view .hm-plan'], t: 'Mon programme du jour', p: 'La prière du moment est mise en valeur (« En ce moment »). L’Angélus trois fois par jour, le chemin de croix le vendredi et en Carême, la messe si une de vos messes a lieu aujourd’hui (sinon l’évangile du jour), et les heures de l’office choisies dans le questionnaire.' },
-      { sect: 'accueil', sel: ['main #view .hm-lc [data-lc-open="ev"]', 'main #view .hm-lc'], g: 'tap', a: 'À vous : touchez « Lire l’évangile ».', t: 'Lectures du jour', p: 'L’épître et l’évangile de la messe du jour, en français ; « Français et latin » ajoute le texte latin. Les flèches passent au jour d’avant ou d’après.' },
+      { sect: 'accueil', sel: ['main #view .hm-lc [data-lc-open="ev"]', 'main #view .hm-lc'], g: 'tap', a: 'À vous : touchez « Évangile ».', t: 'Lectures du jour', p: 'Touchez « Épître » ou « Évangile » pour les lire, en français ; « Français et latin » ajoute le texte latin. Les flèches passent au jour d’avant ou d’après.' },
       { t: 'C’est tout !', p: 'Bonne messe avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
