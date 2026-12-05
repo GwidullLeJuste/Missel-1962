@@ -4120,12 +4120,13 @@
     const tabs = [['int', 'Intentions'], ['def', 'Défunts'], ['pat', 'Saints patrons']];
     let h = '<div class="cn-tabs" role="tablist">' + tabs.map(([k, t]) => '<button data-cn-tab="' + k + '" aria-pressed="' + (CN.tab === k) + '">' + t + '</button>').join('') + '</div>';
     if (CN.tab === 'int') {
-      // pas de « exaucée » (choix de Ludwig) : on prie depuis N jours, puis on « rend grâce » en la retirant, quelle que soit la réponse de Dieu
-      const L = cnGet('missel-intentions').filter(x => !x.ok), today = fromIso(iso(new Date()));
+      // choix de Ludwig : aucun mot sur la réponse de Dieu ; on prie depuis N jours, puis « Rendre grâce » range l'intention dans « Anciennes intentions » (champ g = date)
+      const A = cnGet('missel-intentions'), L = A.filter(x => !x.ok && !x.g), O = A.filter(x => x.ok || x.g), today = fromIso(iso(new Date()));
       const since = x => { const n = Math.round((today - fromIso(x.d)) / 864e5); return n <= 0 ? 'Confiée aujourd’hui' : 'Je prie pour cela depuis ' + n + ' jour' + (n > 1 ? 's' : ''); };
-      h += '<p class="cf-lead">Notez ce que vous confiez à Dieu. Quand vous voulez retirer une intention, rendez grâce : Dieu sait ce qui est bon pour nous, quelle que soit sa réponse.</p>' +
+      h += '<p class="cf-lead">Notez ce que vous confiez à Dieu. Quand vous voulez la retirer, rendez grâce : elle va dans vos anciennes intentions.</p>' +
         '<form class="cn-add" data-cn-form="int"><input type="text" maxlength="200" placeholder="Une intention (ex. : la santé de ma mère)" aria-label="Nouvelle intention"><button class="btn primary">Ajouter</button></form>' +
         (L.length ? '<ul class="cn-l">' + L.map(x => '<li><div><b>' + esc(x.t) + '</b><small>' + since(x) + '</small></div><button class="btn" data-cn-grace="' + x.id + '">Rendre grâce</button></li>').join('') + '</ul>' : '<p class="cf-priv">Aucune intention pour l’instant.</p>');
+      if (O.length) h += '<details class="cn-old"><summary>Anciennes intentions (' + O.length + ')</summary><ul class="cn-l">' + O.map(x => '<li><div><b>' + esc(x.t) + '</b><small>Confiée le ' + esc(cnDate(x.d)) + (x.g ? ' · grâce rendue le ' + esc(cnDate(x.g)) : '') + '</small></div><button class="cn-del" data-cn-del="int|' + x.id + '" aria-label="Supprimer">×</button></li>').join('') + '</ul></details>';
     } else if (CN.tab === 'def') {
       const L = cnGet('missel-defunts');
       h += '<p class="cf-lead">Les personnes qui vous ont quitté. Le jour anniversaire de leur mort, et pendant le mois de novembre, l’application vous invite à prier pour elles.</p>' +
@@ -4184,8 +4185,8 @@
         const b = e.target.closest('[data-cn-tab], [data-cn-close], [data-cn-grace], [data-cn-del], [data-cn-pat]'); if (!b) return;
         if (b.dataset.cnTab) { CN.tab = b.dataset.cnTab; cnShow(); return; }
         if (b.dataset.cnClose) { cnClose(); return; }
-        if (b.dataset.cnGrace) { if (!confirm('Rendre grâce à Dieu et retirer cette intention de votre carnet ?')) return;
-          cnSet('missel-intentions', cnGet('missel-intentions').filter(x => x.id !== b.dataset.cnGrace)); toast('Deo gratias !'); cnShow(true); return; }
+        if (b.dataset.cnGrace) { if (!confirm('Rendre grâce à Dieu pour cette intention ? Elle ira dans « Anciennes intentions ».')) return;
+          cnSet('missel-intentions', cnGet('missel-intentions').map(x => x.id === b.dataset.cnGrace ? Object.assign(x, { g: iso(new Date()) }) : x)); toast('Deo gratias !'); cnShow(true); return; }
         if (b.dataset.cnDel) { const [t, id] = b.dataset.cnDel.split('|'), k = { int: 'missel-intentions', def: 'missel-defunts', pat: 'missel-patrons' }[t];
           if (t !== 'pat' && !confirm('Supprimer ?')) return;
           cnSet(k, cnGet(k).filter(x => (t === 'pat' ? x : x.id) !== id)); if (t !== 'int') cnNotif(); cnShow(true); return; }
@@ -5172,7 +5173,7 @@
     { id: '2026-12-03i', steps: [
       { t: 'Nouveautés', p: 'Deux nouveautés dans la page Prières : un guide pour se confesser (examen de conscience, contrition, déroulement au confessionnal) et la liturgie des heures, le bréviaire du jour en latin et en français.', ic: 'logo' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-cf-open]'], g: 'tap', a: 'À vous : touchez « Se confesser ».', t: 'Se confesser', p: 'Cinq étapes : se préparer, l’examen de conscience (cochez ce que vous avez à dire : ça reste dans votre téléphone et s’efface après la confession), la contrition, ce que l’on dit au confessionnal, et après.' },
-      { sect: 'prieres', list: true, sel: ['.libfeat [data-cn-open]'], g: 'tap', a: 'À vous : touchez « Mon carnet de prière ».', t: 'Mon carnet de prière', p: 'Vos intentions (depuis combien de jours vous priez pour elles ; « Rendre grâce » pour les retirer), vos défunts (rappel le jour anniversaire et en novembre) et vos saints patrons, autant que vous voulez (rappel le jour de leur fête). Tout reste dans votre téléphone.' },
+      { sect: 'prieres', list: true, sel: ['.libfeat [data-cn-open]'], g: 'tap', a: 'À vous : touchez « Mon carnet de prière ».', t: 'Mon carnet de prière', p: 'Vos intentions (depuis combien de jours vous priez pour elles ; « Rendre grâce » les range dans vos anciennes intentions), vos défunts (rappel le jour anniversaire et en novembre) et vos saints patrons, autant que vous voulez (rappel le jour de leur fête). Tout reste dans votre téléphone.' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-nv-open]'], g: 'tap', a: 'À vous : touchez « Neuvaines ».', t: 'Les neuvaines', p: 'Neuf jours de prière avant les grandes fêtes (Immaculée Conception, Noël, saint Joseph, Pentecôte, Sacré-Cœur, Assomption…) ou pour une intention : chaque jour une intention et une prière, une case à cocher, et un rappel à l’heure choisie. La neuvaine du moment est tout en haut, en surbrillance. Choisissez « La neuvaine du moment » dans Mon guide de prière : elle entre dans votre programme du jour, et une notification vous prévient quand une neuvaine commence.' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-office-open]'], g: 'tap', a: 'À vous : touchez « Liturgie des heures ».', t: 'Liturgie des heures', p: 'Matines, Laudes, Prime, Tierce, Sexte, None, Vêpres et Complies du jour, selon le Bréviaire romain de 1962. L’heure qui correspond au moment s’ouvre d’elle-même ; choisissez latin, français ou les deux.' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-pv-open]'], g: 'tap', a: 'À vous : touchez « Petit Office de la Sainte Vierge ».', t: 'Petit Office de la Sainte Vierge', p: 'L’office marial que beaucoup de fidèles prient chaque jour : plus court que le bréviaire, toujours le même avec quelques changements selon le temps (Avent, Noël, temps pascal). En haut, passez de « Office du jour » à « Petit Office de la Vierge ».' },
