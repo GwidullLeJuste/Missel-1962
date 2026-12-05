@@ -2248,6 +2248,20 @@ html body .sugg .sugg-t { font-family: var(--caps) !important; color: var(--acc)
 html body .sugg .sugg-t::after { content: ''; display: block; width: 90px; height: 2px; margin: 8px 0 8px; background: #b08a3e; border-radius: 2px; }
 html body .ms-card .sugg-t::after, html body .sugg.ask .sugg-t::after, html body .dn-card .sugg-t::after { margin-left: auto; margin-right: auto; }
 html body .sugg-b button:not(.upd-ok) { border: 1px solid var(--line); background: transparent; color: var(--ink-soft); border-radius: 999px; padding: 10px 14px; font-family: var(--caps); font-size: 14px; cursor: pointer; min-height: 44px; }
+
+/* ==================== bordure « cartouche » baroque (choix B de Ludwig, 7 déc. 2026) : double filet doré, motif en haut et en bas ;
+   le texte qui défile s'efface avant les motifs (masque plus haut) ==================== */
+:is(.dk-stack > .dk-card, body.pc-fix #view .pcard) .pc-in::after { border: 2px solid color-mix(in srgb, #b08a3e 75%, var(--line)) !important; border-radius: 18px !important;
+  box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--sheet) 85%, transparent), inset 0 0 0 5px color-mix(in srgb, #b08a3e 60%, transparent) !important;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%2030%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23b08a3e%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M60%204c-10%2010-26%2012-40%206c-10-4-20%202-18%2010c2%207%2012%206%2012%200%22/%3E%3Cpath%20d%3D%22M60%204c10%2010%2026%2012%2040%206c10-4%2020%202%2018%2010c-2%207-12%206-12%200%22/%3E%3Cpath%20d%3D%22M60%204v14M54%2011h12%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2224%22%20r%3D%223%22%20fill%3D%22%23b08a3e%22/%3E%3C/svg%3E") top 3px center / 116px 29px no-repeat, url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%2030%22%3E%3Cg%20transform%3D%22translate%280%2030%29%20scale%281%20-1%29%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23b08a3e%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M60%204c-10%2010-26%2012-40%206c-10-4-20%202-18%2010c2%207%2012%206%2012%200%22/%3E%3Cpath%20d%3D%22M60%204c10%2010%2026%2012%2040%206c10-4%2020%202%2018%2010c-2%207-12%206-12%200%22/%3E%3Cpath%20d%3D%22M60%204v14M54%2011h12%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2224%22%20r%3D%223%22%20fill%3D%22%23b08a3e%22/%3E%3C/g%3E%3C/svg%3E") bottom 3px center / 116px 29px no-repeat; }
+:is(.dk-stack > .dk-card, body.pc-fix #view .pcard):not(.pc-anim) .pc-face { -webkit-mask-image: linear-gradient(transparent 0, transparent 36px, #000 50px, #000 calc(100% - 50px), transparent calc(100% - 36px)) !important; mask-image: linear-gradient(transparent 0, transparent 36px, #000 50px, #000 calc(100% - 50px), transparent calc(100% - 36px)) !important; padding-top: 48px !important; padding-bottom: 44px !important; }
+:is(.dk-stack > .dk-card, body.pc-fix #view .pcard) .pc-in, :is(.dk-stack > .dk-card, body.pc-fix #view .pcard) .pc-face { border-radius: 18px; }
+html body :is(.upd-card, .mcdlg) { border: 2px solid color-mix(in srgb, #b08a3e 75%, var(--line)) !important; border-radius: 18px !important;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%2030%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23b08a3e%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M60%204c-10%2010-26%2012-40%206c-10-4-20%202-18%2010c2%207%2012%206%2012%200%22/%3E%3Cpath%20d%3D%22M60%204c10%2010%2026%2012%2040%206c10-4%2020%202%2018%2010c-2%207-12%206-12%200%22/%3E%3Cpath%20d%3D%22M60%204v14M54%2011h12%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2224%22%20r%3D%223%22%20fill%3D%22%23b08a3e%22/%3E%3C/svg%3E") top 3px center / 116px 29px no-repeat, url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%2030%22%3E%3Cg%20transform%3D%22translate%280%2030%29%20scale%281%20-1%29%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23b08a3e%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M60%204c-10%2010-26%2012-40%206c-10-4-20%202-18%2010c2%207%2012%206%2012%200%22/%3E%3Cpath%20d%3D%22M60%204c10%2010%2026%2012%2040%206c10-4%2020%202%2018%2010c-2%207-12%206-12%200%22/%3E%3Cpath%20d%3D%22M60%204v14M54%2011h12%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2224%22%20r%3D%223%22%20fill%3D%22%23b08a3e%22/%3E%3C/g%3E%3C/svg%3E") bottom 3px center / 116px 29px no-repeat, linear-gradient(color-mix(in srgb, var(--sheet) 94%, transparent), color-mix(in srgb, var(--sheet) 94%, transparent)), url("icons/vitrail.svg") center 30% / cover no-repeat, var(--paper) !important;
+  box-shadow: 0 14px 40px rgba(40,20,60,.28), inset 0 0 0 4px color-mix(in srgb, var(--sheet) 85%, transparent), inset 0 0 0 5px color-mix(in srgb, #b08a3e 60%, transparent) !important; }
+html body .upd-card:not(.tour-card) { padding-top: 40px !important; padding-bottom: 36px !important; }
+html body .tour-card.upd-card { padding-top: 34px !important; padding-bottom: 30px !important; }
+html body .mcdlg { padding-top: 30px; padding-bottom: 26px; }
 </style>
 </head>
 <body>
@@ -2644,9 +2658,9 @@ html body .sugg-b button:not(.upd-ok) { border: 1px solid var(--line); backgroun
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=c302d851b0"></script>
-<script src="./calendar.js?v=c302d851b0"></script>
-<script src="./app.js?v=c302d851b0"></script>
+<script src="./exsurge.min.js?v=921eec9ca1"></script>
+<script src="./calendar.js?v=921eec9ca1"></script>
+<script src="./app.js?v=921eec9ca1"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
