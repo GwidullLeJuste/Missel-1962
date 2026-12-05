@@ -5394,7 +5394,9 @@
     cards.forEach((c, j) => { const r = j - st.i; c.style.opacity = ''; c.style.zIndex = n - Math.abs(r);
       c.classList.toggle('dk-cur', r === 0); c.setAttribute('aria-hidden', String(r !== 0));
       c.style.transform = r < 0 ? 'translate(-118%, -24px) rotate(-13deg)' : r === 0 ? '' : 'translateY(' + Math.min(r, 3) * 9 + 'px) scale(' + (1 - Math.min(r, 3) * .035) + ')';
-      if (r < 0 || r > 3) c.style.opacity = '0'; });
+      if (r < 0 || r > 3) c.style.opacity = '0';
+      // seules les cartes autour de celle qu'on lit restent affichées (200 cartes superposées faisaient planter Safari sur iPhone)
+      c.style.display = r < -1 || r > 3 ? 'none' : ''; });
     box.querySelector('.dk-n').textContent = n ? (st.i + 1) + ' / ' + n : '';
     box.querySelector('[data-dk="prev"]').disabled = st.i === 0; box.querySelector('[data-dk="next"]').disabled = st.i >= n - 1;
     const cur = cards[st.i]; if (cur) cur.querySelectorAll('.pc-face').forEach(f => { f.scrollTop = 0; });
@@ -5433,23 +5435,38 @@
   // option à part (bouton en haut de la page Messe, et Réglages › Messe) : chaque bulle de la messe devient une carte ;
   // recto = latin + traduction, verso = la partition (s'il y en a une). On glisse vers le haut pour la partie suivante.
   const msCards = () => store('missel-mscartes') === '1';
-  function msDeck() {
+  // découpage en cartes, groupe par groupe, sans figer l'écran (la messe entière fait plus de 200 cartes) :
+  // les premières cartes s'affichent tout de suite, la suite est préparée pendant qu'on lit
+  async function msDeck() {
+    const id = msDeck.id = (msDeck.id || 0) + 1;
     const v = $('#view'), secs = [...v.querySelectorAll(':scope > section.part')]; if (!secs.length) return;
     const G = [];
     secs.forEach(p => { const h = p.querySelector('.ph h3'), t = h ? h.textContent.trim() : '', alt = p.querySelector('.ph .alt'), ph = p.querySelector('.ph'); if (ph) ph.remove();
       if (t || !G.length) G.push({ t: t || 'La messe', a: alt ? alt.textContent.trim() : '', toc: p.dataset.toc || t, n: [p] }); else G[G.length - 1].n.push(p); });
     G.forEach(g => { g.sc = g.n.flatMap(p => [...p.querySelectorAll('.chant')]); g.sc.forEach(c => c.remove());
-      g.n.forEach(p => { p.classList.add('mc-sec'); p.removeAttribute('data-toc'); p.removeAttribute('id'); p.querySelectorAll('details').forEach(d => { d.open = true; }); }); });
+      g.n.forEach(p => { p.classList.add('mc-sec'); p.removeAttribute('data-toc'); p.removeAttribute('id'); p.querySelectorAll('details').forEach(d => { d.open = true; }); p.remove(); }); });
     const head = (t, a) => '<div class="ph"><h3>' + esc(t) + '</h3>' + (a ? '<span class="alt">' + esc(a) + '</span>' : '') + '</div><span class="pc-rule" aria-hidden="true"></span>';
     const hint = t => '<p class="pc-hint"><span class="pc-flip">↻</span> ' + t + '</p>';
-    const box = document.createElement('div'); box.className = 'mc-deck'; secs[0].before(box);
-    { const d = document.createElement('p'); d.className = 'mc-day'; const t = document.querySelector('#day .day-title'); d.textContent = (t ? t.textContent : '') + ' · ' + new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).format(S.date); box.before(d); }
+    const box = document.createElement('div'); box.className = 'mc-deck'; v.appendChild(box);
     window.scrollTo(0, 0); msFit();
-    // carte de mesure : même taille que les vraies ; le texte qui ne tient plus passe sur une nouvelle carte (pas de défilement dans une carte)
-    deckBuild(box, '<section class="pcard mc-card"><div class="pc-in"><div class="pc-face pc-fr">' + head('Mesure', 'x') + '<div class="mc-body"></div>' + hint('x') + '</div></div></section>');
-    const face = box.querySelector('.pc-fr'), body = face.querySelector('.mc-body'), over = () => face.scrollHeight > face.clientHeight + 1;
-    const P = [];
-    G.forEach((g, gi) => {
+    // carte de mesure, cachée, de la même taille que les vraies
+    const meas = document.createElement('div'); meas.className = 'mc-deck mc-meas'; meas.style.height = box.style.height; v.appendChild(meas);
+    deckBuild(meas, '<section class="pcard mc-card"><div class="pc-in"><div class="pc-face pc-fr">' + head('Mesure', 'x') + '<div class="mc-body"></div>' + hint('x') + '</div></div></section>');
+    const face = meas.querySelector('.pc-fr'), body = face.querySelector('.mc-body'), over = () => face.scrollHeight > face.clientHeight + 1;
+    const cardHTML = p => { const sc = p.k === 0 && p.g.sc.length, t = p.g.t + (p.n > 1 ? ' (' + (p.k + 1) + '/' + p.n + ')' : '');
+      return '<section class="pcard mc-card' + (sc ? ' pc-two' : '') + '"' + (p.k === 0 ? ' id="r' + p.gi + '" data-toc="' + esc(p.g.toc) + '"' : '') + ' data-g="' + p.gi + '"><div class="pc-in"><div class="pc-face pc-fr">' + head(t, p.k === 0 ? p.g.a : '') + '<div class="mc-body"></div>' +
+        (sc ? hint('Touchez ou glissez pour la partition') + '</div><div class="pc-face pc-la" aria-hidden="true">' + head(p.g.t, p.g.a) + '<div class="mc-body mc-sc"></div>' + hint('Touchez ou glissez pour le texte') : '') + '</div></div></section>'; };
+    const fill = (card, p) => { card.querySelector('.pc-fr .mc-body').appendChild(p.f); if (p.k === 0 && p.g.sc.length) { const b = card.querySelector('.pc-la .mc-body'); p.g.sc.forEach(c => b.appendChild(c)); } };
+    let built = false, waiting = [];
+    const flush = () => {
+      if (!waiting.length) return;
+      if (!built) { deckBuild(box, waiting.map(cardHTML).join('')); box.querySelectorAll('.dk-card').forEach((c, i) => fill(c, waiting[i])); built = true; }
+      else { const st = box.querySelector('.dk-stack'), tmp = document.createElement('div'); tmp.innerHTML = waiting.map(cardHTML).join('');
+        [...tmp.children].forEach((c, i) => { c.classList.add('dk-card'); c.style.opacity = '0'; st.appendChild(c); fill(c, waiting[i]); }); deckLay(box); }
+      waiting = [];
+    };
+    for (let gi = 0; gi < G.length; gi++) {
+      const g = G[gi];
       face.querySelector('.ph h3').textContent = g.t;
       let pages = [], placed = 0, path = []; const held = [];
       const top = () => path.length ? path[path.length - 1].el : body;
@@ -5482,14 +5499,12 @@
       newPage();
       pages = pages.filter(f => f.textContent.trim() || f.querySelector('img, svg'));
       if (!pages.length) pages = [document.createDocumentFragment()];
-      pages.forEach((f, k) => P.push({ g, gi, f, k, n: pages.length }));
-    });
-    const html = P.map((p, i) => { const sc = p.k === 0 && p.g.sc.length, t = p.g.t + (p.n > 1 ? ' (' + (p.k + 1) + '/' + p.n + ')' : '');
-      return '<section class="pcard mc-card' + (sc ? ' pc-two' : '') + '"' + (p.k === 0 ? ' id="r' + p.gi + '" data-toc="' + esc(p.g.toc) + '"' : '') + ' data-g="' + p.gi + '"><div class="pc-in"><div class="pc-face pc-fr">' + head(t, p.k === 0 ? p.g.a : '') + '<div class="mc-body"></div>' +
-        (sc ? hint('Touchez ou glissez pour la partition') + '</div><div class="pc-face pc-la" aria-hidden="true">' + head(p.g.t, p.g.a) + '<div class="mc-body mc-sc"></div>' + hint('Touchez ou glissez pour le texte') : '') + '</div></div></section>'; }).join('');
-    deckBuild(box, html);
-    const cards = box.querySelectorAll('.dk-card');
-    P.forEach((p, i) => { cards[i].querySelector('.pc-fr .mc-body').appendChild(p.f); if (p.k === 0 && p.g.sc.length) { const b = cards[i].querySelector('.pc-la .mc-body'); p.g.sc.forEach(c => b.appendChild(c)); } });
+      pages.forEach((f, k) => waiting.push({ g, gi, f, k, n: pages.length }));
+      if (!built ? gi >= 1 || gi === G.length - 1 : waiting.length >= 6) flush();
+      if (built) { await new Promise(r => setTimeout(r, 0)); if (id !== msDeck.id || !box.isConnected) { meas.remove(); return; } }
+    }
+    flush(); meas.remove();
+    afterView();   // sommaire complet (menu des parties) une fois toutes les cartes prêtes
   }
   function msFit() { const box = document.querySelector('#view .mc-deck'); if (!box) return;
     const top = document.querySelector('.top'), tabs = document.querySelector('.tabs'), tr = tabs && getComputedStyle(tabs).display !== 'none' ? tabs.getBoundingClientRect() : null;
