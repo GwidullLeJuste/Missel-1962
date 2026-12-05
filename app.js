@@ -5003,14 +5003,15 @@
         // Le chemin de croix garde en plus sa grande carte les jours où l'Église le recommande : le vendredi et pendant le Carême.
         const vcNow = vcSuggest();
         h += '<div class="libfeat"><button class="libfeat-jour" data-lib-cat="' + JOUR + '"><b>Ma journée de prière</b><span>Matin, journée, repas, soir et examen de conscience</span></button>' +
-          (vcNow ? '<button data-vc-open="1"><b>Chemin de croix<span class="nowtag">' + vcNow + '</span></b><span>Les 14 stations à l’écran</span></button>' : '') +
-          '<button data-cf-open="1"' + (vcNow ? '' : ' class="wide"') + '><b>Se confesser</b><span>Examen de conscience et déroulement de la confession</span></button>' +
+          (vcNow ? '<button data-vc-open="1" class="wide"><b>Chemin de croix<span class="nowtag">' + vcNow + '</span></b><span>Les 14 stations à l’écran</span></button>' : '') +
           '<button data-cn-open="1" class="wide"><b>Mon carnet de prière</b><span>Mes intentions, mes défunts, mes saints patrons</span></button>' +
           '<button data-nv-open="1" class="wide"><b>Neuvaines</b><span>Neuf jours de prière avant les grandes fêtes, avec un rappel chaque jour</span></button>' +
           // un seul bouton « Bréviaire » (demande de Ludwig) : l'office du jour et le Petit Office de la Vierge, au choix en haut de la page
           '<button data-office-open="1" class="wide"><b>Bréviaire</b><span>La liturgie des heures du jour et le Petit Office de la Sainte Vierge, en latin et en français</span></button>' +
           '<button data-im-open="1" class="wide"><b>L’Imitation de Jésus-Christ</b><span>Un chapitre chaque jour, avec sa réflexion</span></button>' +
           '<button data-bi-open="1" class="wide"><b>La Bible en un an</b><span>Toute la Bible en 365 jours, traduction Crampon</span></button>' +
+          // « Se confesser » en bas, juste au-dessus des sacrements (demande de Ludwig)
+          '<button data-cf-open="1" class="wide"><b>Se confesser</b><span>Examen de conscience et déroulement de la confession</span></button>' +
           '<button data-rt-open="1" class="wide"><b>Sacrements et bénédictions</b><span>Baptême, mariage, malades, funérailles, bénir sa maison</span></button></div>';
         // trois grands moments : pendant la messe, après la messe, chez soi (choix de Ludwig)
         const MOM = [['messe', 'Pendant la messe', 'Préparation, avant et après la communion, chapelet'], ['apres', 'Après la messe', 'Action de grâces'], ['maison', 'Chez soi et hors de la messe', 'Matin, soir, Vierge Marie, litanies…']];
