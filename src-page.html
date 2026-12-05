@@ -806,6 +806,30 @@ body:not(.classic) .hm-pdf { background: var(--glass); border-color: color-mix(i
 .fold-tabletop .pl-row { font-size: 15px; }
 .fold-tabletop .pl-row input[type=range] { width: 200px; }
 #foldState:empty { display: none; }
+/* réglages rangés par rubriques repliables, comme les réglages de l'iPhone (demande de Ludwig, 5 déc. 2026) */
+#settings .sheet-in { gap: 10px; }
+.sgrp { border-radius: 16px; border: 1px solid var(--line); background: var(--sheet); overflow: hidden; }
+.sgrp > summary { list-style: none; display: flex; align-items: center; gap: 12px; padding: 12px 14px; cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; }
+.sgrp > summary::-webkit-details-marker { display: none; }
+.sgrp-ic { flex: none; width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: var(--acc); color: var(--acc-ink, #fff); }
+.sgrp-ic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sgrp[data-sgrp="aff"] .sgrp-ic { background: #3d7be0; } .sgrp[data-sgrp="txt"] .sgrp-ic { background: #8a6d3b; } .sgrp[data-sgrp="mes"] .sgrp-ic { background: #b3473b; }
+.sgrp[data-sgrp="pri"] .sgrp-ic { background: #7a4fb0; } .sgrp[data-sgrp="aide"] .sgrp-ic { background: #2f9a72; } .sgrp[data-sgrp="app"] .sgrp-ic { background: #d19a1f; }
+.sgrp-ic { color: #fff; }
+.sgrp-t { flex: 1; min-width: 0; display: grid; gap: 1px; font-size: 17px; color: var(--ink); }
+.sgrp-t small { font-size: 13.5px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sgrp-chev { flex: none; width: 9px; height: 15px; fill: none; stroke: var(--ink-soft); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s var(--spring); }
+.sgrp[open] .sgrp-chev { transform: rotate(90deg); }
+.sgrp[open] > summary { border-bottom: 1px solid var(--line); }
+.sgrp-in { display: grid; gap: 14px; padding: 14px; }
+.sgrp[open] .sgrp-in { animation: sgrpIn .32s var(--spring); }
+@keyframes sgrpIn { from { opacity: 0; transform: translateY(-6px); } }
+body.eco .sgrp[open] .sgrp-in, body.eco .sgrp-chev { animation: none; transition: none; }
+@media (prefers-reduced-motion: reduce) { .sgrp[open] .sgrp-in { animation: none; } .sgrp-chev { transition: none; } }
+.sgrp-in .nt-box { padding-top: 0; }
+body.classic .sgrp { border-radius: 10px; } body.classic .sgrp-ic { border-radius: 7px; }
+body:not(.classic) .sgrp { background: var(--glass); border-color: var(--glass-edge); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); }
+body.eco:not(.classic) .sgrp { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--sheet); }
 #foldState { font-size: 14px; color: var(--acc); margin: 0; }
 .loading { padding: 30px 0; text-align: center; color: var(--ink-soft); font-style: italic; }
 .err { background: var(--rubric-soft); color: var(--rubric); padding: 12px 16px; border-radius: 10px; }
@@ -1687,13 +1711,9 @@ body.eco .lmap-wrap.full { animation: none; }
   </div>
   <div class="spage-body">
     <div class="gut sheet-in">
-      <div class="row"><span>Texte</span>
-        <div class="seg" role="group" aria-label="Texte affiché">
-          <button id="lang-la" data-lang="la" aria-pressed="false">Latin</button>
-          <button id="lang-both" data-lang="both" aria-pressed="true">Les deux</button>
-          <button id="lang-fr" data-lang="fr" aria-pressed="false">Traduction</button>
-        </div>
-      </div>
+      <p id="foldState" role="status"></p>
+      <details class="sgrp" data-sgrp="aff"><summary><i class="sgrp-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.9-.6-1.3-.6-2.1 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4C21 6.9 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7.3" r="1.2"/><circle cx="14.5" cy="7.3" r="1.2"/></svg></i><span class="sgrp-t">Apparence<small>Thème, style, icône, fond d’écran, économie d’énergie</small></span><svg class="sgrp-chev" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2l8 8-8 8"/></svg></summary>
+      <div class="sgrp-in">
       <div class="row"><span>Thème</span>
         <div class="seg" role="group" aria-label="Thème">
           <button data-theme-set="auto" aria-pressed="true">Auto</button>
@@ -1727,33 +1747,55 @@ body.eco .lmap-wrap.full { animation: none; }
         </div>
       </div>
       <p class="wpnote">Remplace le vitrail du fond (style Verre). L’image reste seulement sur ce téléphone.</p>
+      </div></details>
+      <details class="sgrp" data-sgrp="txt"><summary><i class="sgrp-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13"/></svg></i><span class="sgrp-t">Textes et langues<small>Latin, traduction, rubriques</small></span><svg class="sgrp-chev" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2l8 8-8 8"/></svg></summary>
+      <div class="sgrp-in">
+      <div class="row"><span>Texte</span>
+        <div class="seg" role="group" aria-label="Texte affiché">
+          <button id="lang-la" data-lang="la" aria-pressed="false">Latin</button>
+          <button id="lang-both" data-lang="both" aria-pressed="true">Les deux</button>
+          <button id="lang-fr" data-lang="fr" aria-pressed="false">Traduction</button>
+        </div>
+      </div>
       <div class="row"><span>Traduction</span>
         <select id="vlang" aria-label="Langue de la traduction">
           <option value="auto">Automatique (langue du téléphone)</option>
           <option value="fr">Français</option><option value="en">English</option><option value="it">Italiano</option><option value="es">Español</option><option value="pt">Português</option><option value="pl">Polski</option><option value="nl">Nederlands</option>
         </select>
       </div>
-      <div class="row"><span>Credo chanté</span>
-        <select id="optCredo"><option value="749">Credo III</option><option value="344">Credo I</option><option value="2983">Credo II</option><option value="678">Credo IV</option><option value="955">Credo V</option><option value="2934">Credo VI</option></select>
-      </div>
-      <div class="row"><span>Chants de l’ordinaire<small class="row-sub">Messe du Kyriale ou chaque chant, ad libitum compris</small></span>
-        <button type="button" class="btn" data-ky-open="1" data-ky-scope="tout">Choisir</button>
-      </div>
-      <p id="foldState" role="status"></p>
-      <label class="ck"><input type="checkbox" id="optGestes" checked><span>Positions et gestes des fidèles<small>Debout, assis, à genoux, signes de croix… Ce sont des usages courants en France, pas des obligations : ils changent selon les pays et les communautés.</small></span></label>
       <label class="ck"><input type="checkbox" id="optRub" checked><span>Rubriques détaillées<small>Les longues indications en rouge sur les gestes du prêtre.</small></span></label>
       <label class="ck"><input type="checkbox" id="optMsTr" checked><span>Messe : afficher la traduction<small>La traduction française sous les chants latins de la messe (Introït, Graduel…).</small></span></label>
       <label class="ck"><input type="checkbox" id="optPrTr"><span>Prières : afficher la traduction<small>Sous une prière en français, son texte latin ; sous une prière latine, sa traduction française.</small></span></label>
       <label class="ck"><input type="checkbox" id="optChTr" checked><span>Chants : afficher la traduction<small>Sous un chant latin, sa traduction française ; sous un cantique français, son texte latin s’il existe.</small></span></label>
+      </div></details>
+      <details class="sgrp" data-sgrp="mes"><summary><i class="sgrp-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10M8 3v4a4 4 0 0 0 8 0V3M12 11v7M8 21h8M10 18h4"/></svg></i><span class="sgrp-t">Messe et chants<small>Chants de l’ordinaire, Credo, usages des fidèles</small></span><svg class="sgrp-chev" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2l8 8-8 8"/></svg></summary>
+      <div class="sgrp-in">
+      <div class="row"><span>Chants de l’ordinaire<small class="row-sub">Messe du Kyriale ou chaque chant, ad libitum compris</small></span>
+        <button type="button" class="btn" data-ky-open="1" data-ky-scope="tout">Choisir</button>
+      </div>
+      <div class="row"><span>Credo chanté</span>
+        <select id="optCredo"><option value="749">Credo III</option><option value="344">Credo I</option><option value="2983">Credo II</option><option value="678">Credo IV</option><option value="955">Credo V</option><option value="2934">Credo VI</option></select>
+      </div>
+      <label class="ck"><input type="checkbox" id="optGestes" checked><span>Positions et gestes des fidèles<small>Debout, assis, à genoux, signes de croix… Ce sont des usages courants en France, pas des obligations : ils changent selon les pays et les communautés.</small></span></label>
+      </div></details>
+      <details class="sgrp" data-sgrp="pri"><summary><i class="sgrp-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg></i><span class="sgrp-t">Prière<small>Mon guide de prière, notifications</small></span><svg class="sgrp-chev" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2l8 8-8 8"/></svg></summary>
+      <div class="sgrp-in">
+      <button class="guidebtn" data-qz-open="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg><span>Mon guide de prière<small>Vos souhaits et vos moments de prière : le programme de la page Aujourd’hui.</small></span></button>
+      <div class="nt-box"><span class="nt-t">Notifications de prière</span><div id="notifBox"></div></div>
+      </div></details>
+      <details class="sgrp" data-sgrp="aide"><summary><i class="sgrp-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.6V14M12 17.2v.3"/></svg></i><span class="sgrp-t">Aide<small>Guide de la messe, visite guidée</small></span><svg class="sgrp-chev" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2l8 8-8 8"/></svg></summary>
+      <div class="sgrp-in">
       <button class="guidebtn" id="guideOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H10c1.1 0 2 .9 2 2v14c0-1.1-.9-2-2-2H4zM20 5.5c0-.8-.7-1.5-1.5-1.5H14c-1.1 0-2 .9-2 2v14c0-1.1.9-2 2-2h6z"/></svg><span>Découvrir la messe tridentine<small>Le guide pour débuter : déroulement, gestes, communion…</small></span></button>
+      <button class="guidebtn" id="tourOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a6 6 0 0 1-4.6-2.2L4.6 15.6a1.5 1.5 0 0 1 2.3-1.9L9 16"/></svg><span>Voir le tutoriel<small>La visite guidée : chaque partie de l’application et les gestes, en bulles.</small></span></button>
+      </div></details>
+      <details class="sgrp" data-sgrp="app"><summary><i class="sgrp-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></i><span class="sgrp-t">L’application<small>Partager, avis, signaler un problème, mentions légales</small></span><svg class="sgrp-chev" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2l8 8-8 8"/></svg></summary>
+      <div class="sgrp-in">
+      <button class="guidebtn" data-app-share="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>Partager l’application<small>Faites connaître Missale Fidelium à vos amis et à votre paroisse.</small></span></button>
+      <button class="guidebtn" data-app-rate="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg><span>Donner mon avis<small>Une note sur l’App Store ou le Play Store aide d’autres fidèles à trouver l’application.</small></span></button>
       <button class="guidebtn" id="bugOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5M7 10h10v4a5 5 0 0 1-10 0v-4zM4 12h3M17 12h3M5 18l2.5-1.5M19 18l-2.5-1.5M5 6.5L7.5 9M19 6.5L16.5 9M12 10v9"/></svg><span>Signaler un bug<small>Un problème, une erreur dans un texte ? Dites-le-nous.</small></span></button>
       <button class="guidebtn" id="ideaOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><span>Proposer une idée<small>Une fonction qui vous manque, une amélioration ? Écrivez-nous.</small></span></button>
       <button class="guidebtn" id="legalOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/></svg><span>Mentions légales<small>Éditeur, hébergement, licences, données personnelles</small></span></button>
-      <div class="nt-box"><span class="nt-t">Notifications de prière</span><div id="notifBox"></div></div>
-      <button class="guidebtn" data-qz-open="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg><span>Mon guide de prière<small>Vos souhaits et vos moments de prière : le programme de la page Aujourd’hui.</small></span></button>
-      <button class="guidebtn" id="tourOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a6 6 0 0 1-4.6-2.2L4.6 15.6a1.5 1.5 0 0 1 2.3-1.9L9 16"/></svg><span>Voir le tutoriel<small>La visite guidée : chaque partie de l’application et les gestes, en bulles.</small></span></button>
-      <button class="guidebtn" data-app-share="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>Partager l’application<small>Faites connaître Missale Fidelium à vos amis et à votre paroisse.</small></span></button>
-      <button class="guidebtn" data-app-rate="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg><span>Donner mon avis<small>Une note sur l’App Store ou le Play Store aide d’autres fidèles à trouver l’application.</small></span></button>
+      </div></details>
     </div>
   </div>
   <div class="spage-grip" aria-hidden="true"></div>
