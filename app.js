@@ -1974,7 +1974,7 @@
         $('#ddLbl').textContent = a.textContent;
       });
     }, { rootMargin: '-60px 0px -60% 0px' });
-    secs.forEach(x => spy.observe(x));
+    if (document.body.classList.contains('ms-deck')) { const box = document.querySelector('#view .mc-deck'); if (box && box._dk) deckLay(box); } else secs.forEach(x => spy.observe(x));
   }
   function setHeadH() { document.documentElement.style.setProperty('--head-h', document.querySelector('.top').offsetHeight + 'px'); }
 
@@ -2008,6 +2008,9 @@
     if (v !== 'avenir' && !ctx.special) body = kyChip(ctx.kyriale).replace('class="kychip"', 'class="kychip kychip-top"') + body;
     Player.stop();
     $('#view').innerHTML = body;
+    const deck = S.sect === 'messe' && v !== 'avenir' && msCards() && cardsOK();
+    document.body.classList.toggle('ms-deck', deck);
+    if (deck) msDeck();
     afterView();
     if (($('#q').value || '').trim().length >= 2) runSearch(false);
 
@@ -2048,7 +2051,7 @@
       h += '<div class="variants" role="group" aria-label="Choix de la messe">' + ctx.variants.map((r, k) => '<button class="btn' + (r === ctx.rel ? ' primary' : '') + '" data-variant="' + (k + 1) + '">' + names[k] + '</button>').join('') + '</div>';
     }
     h += indulgenceHTML(day);
-    h += '<div class="actions"><button class="pdfbtn" id="pdfBtn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h7l3 3v11H3zM9 2v3h3M5 8h6M5 10.5h6M5 13h4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span>PDF<span class="lg"> de la messe</span></span></button>' + (mcOn() ? '<button class="pdfbtn" data-mc-open="1"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h8v11H4zM6 1h8v11" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span>En cartes</span></button>' : '') + '</div>';
+    h += '<div class="actions"><button class="pdfbtn" id="pdfBtn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h7l3 3v11H3zM9 2v3h3M5 8h6M5 10.5h6M5 13h4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span>PDF<span class="lg"> de la messe</span></span></button>' + '</div>';
     dIn.innerHTML = h;
     showView();
   }
@@ -2643,7 +2646,7 @@
     document.addEventListener('touchstart', e => {
       if (e.touches.length !== 1) { sw = null; return; }
       if (window.tourAllowsSwipe && !window.tourAllowsSwipe()) { sw = null; return; }
-      if (document.body.classList.contains('wv-open') || e.target.closest('input, select, textarea, .poly-v, .ddlist, .player, dialog, .spage, .top, .tabs, .tocside, .webview, .lmap, .rosary, .pcard.pc-two')) { sw = null; return; }
+      if (document.body.classList.contains('wv-open') || e.target.closest('input, select, textarea, .poly-v, .ddlist, .player, dialog, .spage, .top, .tabs, .tocside, .webview, .lmap, .rosary, .pcard.pc-two, .deck')) { sw = null; return; }
       const t = e.touches[0];
       sw = { x: X(t), y: Y(t), t: performance.now(), dx: 0, mode: null };
     }, { passive: true });
@@ -2726,11 +2729,10 @@
     document.body.appendChild(el);
     el.addEventListener('click', e => { const b = e.target.closest('[data-ms]'); if (!b && e.target !== el) return;
       if (b && b.dataset.ms === 'non') try { localStorage.setItem('missel-messe-avis', 'non'); } catch (x) {}
-      el.classList.add('out'); setTimeout(() => el.remove(), 300); if (mcOn()) setTimeout(mcOpen, 320); });
+      el.classList.add('out'); setTimeout(() => el.remove(), 300); });
   }
   document.addEventListener('click', e => { const t = e.target.closest('.tabs button[data-sect="messe"]'); if (!t || S.sect === 'messe') return;
-    let off = false; try { off = localStorage.getItem('missel-messe-avis') === 'non'; } catch (x) {}
-    setTimeout(off ? () => { if (mcOn()) mcOpen(); } : messeAvis, 350); }, true);
+    setTimeout(messeAvis, 350); }, true);
   function setSect(s) {
     const same = s === S.sect, dir = S.swipeDir || (SECT_ORDER[s] || 0) - (SECT_ORDER[S.sect] || 0);
     if (!same && !S.swipeAnim && S.sect && $('#view') && $('#view').childElementCount) takeSnap(S.sect);
@@ -5379,9 +5381,9 @@
   // Les cartes sont empilées comme un jeu : on voit le bord des suivantes ; « suivante » (glisser vers le haut, flèche ›)
   // jette la carte du dessus sur le côté et tire la suivante du paquet ; « précédente » la reprend de la défausse.
   // Glisser de côté retourne toujours la carte (français / latin). À l'ouverture, les cartes sont distribuées.
-  function deckBuild(box, html) {
+  function deckBuild(box, html, i0) {
     box.classList.add('deck'); box.innerHTML = '<div class="dk-stack">' + html + '</div><div class="dk-foot"><button class="dk-arr" data-dk="prev" aria-label="Carte précédente">‹</button><span class="dk-n"></span><button class="dk-arr" data-dk="next" aria-label="Carte suivante">›</button></div>';
-    box._dk = { i: 0 }; const cards = [...box.querySelectorAll('.dk-stack > .pcard')], calm = document.body.classList.contains('eco');
+    box._dk = { i: i0 || 0 }; const cards = [...box.querySelectorAll('.dk-stack > .pcard')], calm = document.body.classList.contains('eco');
     cards.forEach((c, j) => { c.classList.add('dk-card'); if (!calm) { c.style.transition = 'none'; c.style.transform = 'translate(30px, 70vh) rotate(' + (8 + j * 3) + 'deg)'; c.style.opacity = '0'; } });
     if (calm) return deckLay(box);
     void box.offsetWidth; requestAnimationFrame(() => { cards.forEach((c, j) => { c.style.transition = ''; c.style.transitionDelay = Math.min(j, 4) * 70 + 'ms'; }); deckLay(box);
@@ -5396,6 +5398,7 @@
     box.querySelector('.dk-n').textContent = n ? (st.i + 1) + ' / ' + n : '';
     box.querySelector('[data-dk="prev"]').disabled = st.i === 0; box.querySelector('[data-dk="next"]').disabled = st.i >= n - 1;
     const cur = cards[st.i]; if (cur) cur.querySelectorAll('.pc-face').forEach(f => { f.scrollTop = 0; });
+    if (cur && box.classList.contains('mc-deck')) { const a = document.querySelector('#toc [data-r="' + cur.id + '"]'); document.querySelectorAll('#toc .cur, #tocSide .cur').forEach(x => x.classList.remove('cur')); if (a) { a.classList.add('cur'); $('#ddLbl').textContent = a.textContent; const sa = document.querySelector('#tocSide [data-r="' + cur.id + '"]'); if (sa) sa.classList.add('cur'); } }
   }
   const deckGo = (box, d) => { if (!box || !box._dk) return; const n = box.querySelectorAll('.dk-stack > .dk-card').length, i = box._dk.i + d; if (i < 0 || i >= n) return deckLay(box); box._dk.i = i; deckLay(box); };
   document.addEventListener('click', e => { const b = e.target.closest('[data-dk]'); if (b) deckGo(b.closest('.deck'), b.dataset.dk === 'next' ? 1 : -1); });
@@ -5416,41 +5419,84 @@
   // ------------------------------------------------------------------ la messe en cartes (demande de Ludwig, 6 déc. 2026)
   // option des réglages : après le rappel « mode avion », l'ordinaire et le propre du jour défilent carte par carte, écran allumé
   // « Affichage en cartes » (Réglages, demande de Ludwig, 6 déc. 2026) : activé par défaut ; désactivé, prières et Office en page simple, messe sans cartes
-  const mcOn = () => store('missel-cartes') !== '0';
+  // les cartes ne servent qu'au téléphone tenu en portrait (demande de Ludwig, 6 déc. 2026) : en paysage ou sur tablette, page simple
+  const cardsOK = () => innerHeight > innerWidth && innerWidth <= 760 && innerHeight >= 560;   // pas l'écran extérieur du Flip (trop petit)
+  const mcPref = () => store('missel-cartes') !== '0';
+  const mcOn = () => mcPref() && cardsOK();
   const cardsSync = () => document.body.classList.toggle('nocards', !mcOn());
   cardsSync();
-  const MC = { lock: null };
-  async function mcOpen() {
-    for (let i = 0; i < 40 && !S.ctx; i++) await new Promise(r => setTimeout(r, 100));
-    if (!S.ctx) return;
-    let el = $('#mcards');
-    if (!el) {
-      el = document.createElement('section'); el.id = 'mcards'; el.className = 'spage of'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'La messe en cartes'); el.hidden = true;
-      el.innerHTML = '<div class="spage-head"><button class="spage-back" data-mc="close" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2>La messe</h2></div>' +
-        '<p class="mc-day"></p><div class="spage-body"><div class="sheet-in of-in mc-in"></div></div>';
-      document.body.appendChild(el);
-      el.addEventListener('click', e => { if (e.target.closest('[data-mc="close"]')) mcClose(); });
-      document.addEventListener('keydown', e => { if (!el.hidden && e.key === 'Escape') mcClose(); });
-    }
-    const tmp = document.createElement('div'); tmp.innerHTML = S.ctx.special ? propreHTML(S.ctx, S.day) : ordoHTML(S.ctx, S.day);
-    // une carte par partie titrée ; les morceaux sans titre (versets, rubriques) rejoignent la partie d'avant
+  addEventListener('resize', () => { clearTimeout(cardsSync.t); cardsSync.t = setTimeout(() => { const was = !document.body.classList.contains('nocards'), now = mcOn(); cardsSync();
+    const msWas = document.body.classList.contains('ms-deck'), msNow = msCards() && cardsOK() && S.sect === 'messe' && S.view !== 'avenir';
+    if (msWas !== msNow || (msNow && Math.abs((msFit.h || 0) - innerHeight) > 40)) showView();
+    if (was !== now) { if (S.sect === 'prieres' && S.libSel.prieres) showLib('prieres'); if ($('#office') && !$('#office').hidden) ofShow(); } }, 250); });
+  // ------------------------------------------------------------------ la messe en cartes (demande de Ludwig, 6 déc. 2026)
+  // option à part (bouton en haut de la page Messe, et Réglages › Messe) : chaque bulle de la messe devient une carte ;
+  // recto = latin + traduction, verso = la partition (s'il y en a une). On glisse vers le haut pour la partie suivante.
+  const msCards = () => store('missel-mscartes') === '1';
+  function msDeck() {
+    const v = $('#view'), secs = [...v.querySelectorAll(':scope > section.part')]; if (!secs.length) return;
     const G = [];
-    tmp.querySelectorAll('section.part').forEach(p => { const h = p.querySelector('.ph h3'), t = h ? h.textContent.trim() : '', alt = p.querySelector('.ph .alt');
-      const ph = p.querySelector('.ph'); if (ph) ph.remove();
-      if (t || !G.length) G.push({ t: t || 'La messe', a: alt ? alt.textContent.trim() : '', h: p.innerHTML }); else G[G.length - 1].h += p.innerHTML; });
-    const cards = G.map(g => '<section class="pcard mc-card"><div class="pc-in"><div class="pc-face pc-fr"><div class="ph"><h3>' + esc(g.t) + '</h3>' + (g.a ? '<span class="alt">' + esc(g.a) + '</span>' : '') + '</div><span class="pc-rule" aria-hidden="true"></span><div class="mc-body">' + g.h + '</div></div></div></section>');
-    const dt = document.querySelector('#day .day-title');
-    el.querySelector('.mc-day').textContent = (dt ? dt.textContent : S.day.title || '') + ' · ' + cards.length + ' cartes';
-    el.hidden = false; void el.offsetWidth; el.classList.add('open'); document.documentElement.classList.add('noscroll');
-    deckBuild(el.querySelector('.mc-in'), cards.join(''));
-    try { if ('wakeLock' in navigator) MC.lock = await navigator.wakeLock.request('screen'); } catch (e) {}
+    secs.forEach(p => { const h = p.querySelector('.ph h3'), t = h ? h.textContent.trim() : '', alt = p.querySelector('.ph .alt'), ph = p.querySelector('.ph'); if (ph) ph.remove();
+      if (t || !G.length) G.push({ t: t || 'La messe', a: alt ? alt.textContent.trim() : '', toc: p.dataset.toc || t, n: [p] }); else G[G.length - 1].n.push(p); });
+    G.forEach(g => { g.sc = g.n.flatMap(p => [...p.querySelectorAll('.chant')]); g.sc.forEach(c => c.remove());
+      g.n.forEach(p => { p.classList.add('mc-sec'); p.removeAttribute('data-toc'); p.removeAttribute('id'); p.querySelectorAll('details').forEach(d => { d.open = true; }); }); });
+    const head = (t, a) => '<div class="ph"><h3>' + esc(t) + '</h3>' + (a ? '<span class="alt">' + esc(a) + '</span>' : '') + '</div><span class="pc-rule" aria-hidden="true"></span>';
+    const hint = t => '<p class="pc-hint"><span class="pc-flip">↻</span> ' + t + '</p>';
+    const box = document.createElement('div'); box.className = 'mc-deck'; secs[0].before(box);
+    { const d = document.createElement('p'); d.className = 'mc-day'; const t = document.querySelector('#day .day-title'); d.textContent = (t ? t.textContent : '') + ' · ' + new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).format(S.date); box.before(d); }
+    window.scrollTo(0, 0); msFit();
+    // carte de mesure : même taille que les vraies ; le texte qui ne tient plus passe sur une nouvelle carte (pas de défilement dans une carte)
+    deckBuild(box, '<section class="pcard mc-card"><div class="pc-in"><div class="pc-face pc-fr">' + head('Mesure', 'x') + '<div class="mc-body"></div>' + hint('x') + '</div></div></section>');
+    const face = box.querySelector('.pc-fr'), body = face.querySelector('.mc-body'), over = () => face.scrollHeight > face.clientHeight + 1;
+    const P = [];
+    G.forEach((g, gi) => {
+      face.querySelector('.ph h3').textContent = g.t;
+      let pages = [], placed = 0, path = []; const held = [];
+      const top = () => path.length ? path[path.length - 1].el : body;
+      const newPage = () => {
+        // une référence (« Ps 24:4 ») ou un titre seul en bas de carte passe sur la carte suivante, avec son texte
+        let orphan = null; { let e = body.lastElementChild; while (e && e.lastElementChild && !e.matches('.ref, h4, summary')) e = e.lastElementChild; if (e && e.matches('.ref, h4, summary') && e.parentNode) { orphan = e; e.remove(); } }
+        // les coquilles vides laissées en bas (bloc coupé dont rien n'a tenu) prennent de la place : on les retire
+        { let e = body.lastElementChild; while (e) { const d = e.lastElementChild; if (!e.textContent.trim() && !e.querySelector('img, svg')) { const p = e.parentNode; e.remove(); e = p === body ? body.lastElementChild : p.lastElementChild; } else e = d; } }
+        const f = document.createDocumentFragment(); while (body.firstChild) f.appendChild(body.firstChild); pages.push(f); placed = 0;
+        if (orphan) held.push(orphan);
+        let par = body; path.forEach(x => { x.el = x.orig.cloneNode(false); par.appendChild(x.el); par = x.el; });
+        while (held.length) { top().appendChild(held.shift()); placed++; } };
+      const place = n => {
+        if (n.nodeType === 3 && !n.textContent.trim()) { top().appendChild(n); return; }
+        top().appendChild(n); if (!over()) { placed++; return; }
+        n.remove();
+        if (n.nodeType === 3) {   // texte trop long : on coupe entre deux mots
+          const w = n.textContent.split(/(\s+)/), t = document.createTextNode(''); top().appendChild(t); let lo = 0, hi = w.length;
+          while (lo < hi) { const m = (lo + hi + 1) >> 1; t.textContent = w.slice(0, m).join(''); if (over()) hi = m - 1; else lo = m; }
+          if (!lo) { t.remove(); if (placed) { newPage(); place(n); } else { top().appendChild(n); placed++; } return; }
+          t.textContent = w.slice(0, lo).join(''); placed++; newPage(); place(document.createTextNode(w.slice(lo).join('').replace(/^\s+/, ''))); return;
+        }
+        const leaf = !n.childNodes.length || n.matches('svg, img, .ges, h4, button, .vr, .rb');
+        if (leaf) { if (placed) { newPage(); top().appendChild(n); placed++; return; } top().appendChild(n); placed++; return; }
+        // trop long : on le coupe (ce qui tient reste sur cette carte, la suite passe sur la suivante)
+        const sh = { orig: n, el: n.cloneNode(false) }; top().appendChild(sh.el); if (over() && placed) { sh.el.remove(); newPage(); sh.el = n.cloneNode(false); top().appendChild(sh.el); } path.push(sh);
+        [...n.childNodes].forEach(place); path.pop();
+      };
+      g.n.forEach(place);
+      newPage();
+      pages = pages.filter(f => f.textContent.trim() || f.querySelector('img, svg'));
+      if (!pages.length) pages = [document.createDocumentFragment()];
+      pages.forEach((f, k) => P.push({ g, gi, f, k, n: pages.length }));
+    });
+    const html = P.map((p, i) => { const sc = p.k === 0 && p.g.sc.length, t = p.g.t + (p.n > 1 ? ' (' + (p.k + 1) + '/' + p.n + ')' : '');
+      return '<section class="pcard mc-card' + (sc ? ' pc-two' : '') + '"' + (p.k === 0 ? ' id="r' + p.gi + '" data-toc="' + esc(p.g.toc) + '"' : '') + ' data-g="' + p.gi + '"><div class="pc-in"><div class="pc-face pc-fr">' + head(t, p.k === 0 ? p.g.a : '') + '<div class="mc-body"></div>' +
+        (sc ? hint('Touchez ou glissez pour la partition') + '</div><div class="pc-face pc-la" aria-hidden="true">' + head(p.g.t, p.g.a) + '<div class="mc-body mc-sc"></div>' + hint('Touchez ou glissez pour le texte') : '') + '</div></div></section>'; }).join('');
+    deckBuild(box, html);
+    const cards = box.querySelectorAll('.dk-card');
+    P.forEach((p, i) => { cards[i].querySelector('.pc-fr .mc-body').appendChild(p.f); if (p.k === 0 && p.g.sc.length) { const b = cards[i].querySelector('.pc-la .mc-body'); p.g.sc.forEach(c => b.appendChild(c)); } });
   }
-  function mcClose() { const el = $('#mcards'); if (!el || el.hidden) return; el.classList.remove('open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll');
-    try { if (MC.lock) MC.lock.release(); } catch (e) {} MC.lock = null;
-    setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); }
-  document.addEventListener('visibilitychange', async () => { const el = $('#mcards'); if (document.visibilityState === 'visible' && el && !el.hidden && !MC.lock) try { MC.lock = await navigator.wakeLock.request('screen'); } catch (e) {} });
-  window.mcOpen = mcOpen;
-  document.addEventListener('click', e => { if (e.target.closest('[data-mc-open]')) mcOpen(); });
+  function msFit() { const box = document.querySelector('#view .mc-deck'); if (!box) return;
+    const top = document.querySelector('.top'), tabs = document.querySelector('.tabs'), tr = tabs && getComputedStyle(tabs).display !== 'none' ? tabs.getBoundingClientRect() : null;
+    const low = tr && tr.top > innerHeight / 2 ? innerHeight - tr.top : 0;
+    msFit.h = innerHeight; box.style.height = Math.max(300, innerHeight - (box.getBoundingClientRect().top + window.scrollY) - low - 10) + 'px'; }
+  function msSet(on) { store('missel-mscartes', on ? '1' : '0'); const b = $('#msCdBtn'); if (b) { b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Messe en page' : 'Messe en cartes'); }
+    if ($('#optMsCards')) $('#optMsCards').checked = on; if (S.sect === 'messe') { showView(); window.scrollTo(0, 0); } }
   function ofDeck() {} // hauteur des cartes : mise en page en colonne (CSS), plus de calcul (il bouclait en paysage)
   function ofOpen(hour, pv) {
     let el = $('#office');
@@ -6353,8 +6399,9 @@
     ] },
     { id: '2026-12-06b', steps: [
       { sel: '.tabs button[data-sect="messe"]', t: 'Avant la messe', p: 'En touchant l’onglet Messe, un rappel vous invite à mettre le téléphone en mode avion et à couper les notifications et le son. Vous pouvez ne plus l’afficher.' },
-      { t: 'La messe en cartes', p: 'Après ce rappel, la messe du jour s’ouvre en jeu de cartes : une carte par partie (Introït, Kyrie, Collecte, Épître…). Glissez vers le haut pour la suivante ; l’écran reste allumé. Le bouton « En cartes » la rouvre.', ic: 'logo' },
-      { t: 'Cartes ou page simple', p: 'Dans Réglages › Affichage, « Affichage en cartes » permet de choisir : prières, Liturgie des heures et messe en cartes, ou en page simple.', ic: 'logo' },
+      { sect: 'messe', sel: '#msCdBtn', t: 'La messe en cartes', p: 'Le nouveau bouton en haut de la page Messe (ou Réglages › Messe) affiche la messe en cartes : une carte par partie, le latin et sa traduction au recto ; retournez la carte pour voir la partition. Glissez vers le haut pour la partie suivante. Touchez-le encore pour revenir à la page habituelle.' },
+      { t: 'Cartes ou page simple', p: 'Dans Réglages › Affichage, « Affichage en cartes » permet de choisir : prières et Liturgie des heures en cartes, ou en page simple. Les cartes ne s’affichent que sur le téléphone tenu droit ; en largeur, c’est la page simple.', ic: 'logo' },
+      { sect: 'accueil', sel: '#gear', t: 'Les réglages', p: 'Le bouton des réglages est maintenant seulement en haut de la page Aujourd’hui.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
@@ -6532,6 +6579,8 @@
       closeDD();
       $('#ddLbl').textContent = a.textContent;
       const t = document.getElementById(a.dataset.r);
+      if (t && t.closest('.mc-deck')) { const box = t.closest('.mc-deck'); box._dk.i = [...box.querySelectorAll('.dk-card')].indexOf(t); deckLay(box); window.scrollTo({ top: 0, behavior: 'smooth' });
+        document.querySelectorAll('#toc .cur, #tocSide .cur').forEach(x => x.classList.remove('cur')); a.classList.add('cur'); return; }
       if (t) {
         Head.lock(1400); Head.hide();
         const go2 = smooth => window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - 10, behavior: smooth ? 'smooth' : 'auto' });
@@ -6697,6 +6746,8 @@
   document.addEventListener('click', e => { const b = e.target.closest('[data-ges-tg]'); if (!b) return;
     const on = !gestesOn(); store('missel-gestes', on ? '1' : '0'); if ($('#optGestes')) $('#optGestes').checked = on;
     b.outerHTML = gesBtn(); const y = window.scrollY; showView(); window.scrollTo(0, y); });
+  $('#optMsCards').onchange = e => msSet(e.target.checked);
+  { const b = $('#msCdBtn'); if (b) { b.onclick = () => msSet(!msCards()); b.setAttribute('aria-pressed', String(msCards())); } }
   $('#optCards').onchange = e => { store('missel-cartes', e.target.checked ? '1' : '0'); cardsSync(); if (S.ctx) render(); if (S.sect === 'prieres' && S.libSel.prieres) showLib('prieres'); if ($('#office') && !$('#office').hidden) ofShow(); };
   $('#optGestes').onchange = e => { store('missel-gestes', e.target.checked ? '1' : '0'); document.querySelectorAll('[data-ges-tg]').forEach(x => { x.outerHTML = gesBtn(); }); showView(); };
   $('#optRub').onchange = e => { document.body.classList.toggle('no-rub', !e.target.checked); store('missel-rub', e.target.checked ? '1' : '0'); };
@@ -6786,7 +6837,7 @@
     setMode(store('missel-mode') || 'chant');
     if (store('missel-rub') === '0') { $('#optRub').checked = false; document.body.classList.add('no-rub'); }
     if (store('missel-gestes') === '0') $('#optGestes').checked = false;
-    $('#optCards').checked = mcOn();
+    $('#optCards').checked = mcPref(); $('#optMsCards').checked = msCards();
     S.view = store('missel-view') === 'messe' ? 'messe' : 'propre';
     const cr = store('missel-credo'); if (cr) $('#optCredo').value = cr;
     try {
