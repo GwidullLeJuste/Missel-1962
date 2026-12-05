@@ -1317,6 +1317,17 @@ body.classic .vc .vc-nav .btn { border-radius: 10px; }
 .of-none { padding: 24px 0; color: var(--ink-soft); font-size: 16px; text-align: center; }
 .of-src { font-size: 13px; color: var(--ink-soft); margin: 14px 0 0; }
 .st .of-col p { margin-bottom: 12px; }
+.im-ref { font-family: var(--caps); color: var(--muted); font-size: 13px; letter-spacing: .04em; margin: 12px 0 0; }
+.im-t { margin-top: 4px; }
+.im-txt p { margin: 0 0 12px; line-height: 1.55; } .im-txt h4 { font-family: var(--caps); color: var(--acc); font-size: 17px; margin: 20px 0 8px; }
+.im-rh { font-family: var(--caps); color: var(--acc); font-size: 17px; margin: 24px 0 8px; }
+.im-r { color: var(--ink-soft); }
+.im-ok { color: var(--acc); margin: 6px 0; flex-basis: 100%; }
+.im-l { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 4px; }
+.im-l button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; gap: 10px; align-items: baseline; width: 100%; min-height: 44px; padding: 8px 10px; border-radius: 10px; line-height: 1.35; }
+.im-l button span { min-width: 36px; white-space: nowrap; color: var(--muted); font-variant-numeric: tabular-nums; }
+.im-l button.lu span::after { content: ' ✓'; color: var(--acc); }
+.im-l button:focus-visible { outline: 2px solid var(--acc); }
 .hm-st .hm-st-x { color: var(--ink-soft); }
 @media (min-width: 720px) { .spage.of .of-in { max-width: 1000px; } .of-part:not(.one) { grid-template-columns: 1fr 1fr; gap: 20px; } .of-part:not(.one) .of-col.fr { border-left: 0; padding-left: 0; } .of-hours { justify-content: center; } }
 /* écrans bas (paysage, petit écran du Flip) : la barre (date, heures, langue) défile avec le texte */
@@ -2291,9 +2302,9 @@ body.eco .lmap-wrap.full { animation: none; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=87922ab300"></script>
-<script src="./calendar.js?v=87922ab300"></script>
-<script src="./app.js?v=87922ab300"></script>
+<script src="./exsurge.min.js?v=7418bea3aa"></script>
+<script src="./calendar.js?v=7418bea3aa"></script>
+<script src="./app.js?v=7418bea3aa"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

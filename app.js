@@ -3361,7 +3361,7 @@
   const QZ = [
     { k: 'nom', type: 'text', t: 'Bienvenue', p: 'Quelques questions pour composer votre guide de prière. Tout reste sur votre téléphone.', q: 'Votre prénom (facultatif)', ph: 'Pour vous saluer' },
     { k: 'niveau', type: 'one', t: 'Vous et la messe traditionnelle', o: [['decouvre', 'Je la découvre'], ['parfois', 'J’y vais de temps en temps'], ['habitue', 'J’y vais régulièrement']] },
-    { k: 'buts', type: 'many', t: 'Que souhaitez-vous ?', p: 'Plusieurs choix possibles.', o: [['messe', 'Suivre la messe'], ['comprendre', 'Mieux comprendre la liturgie'], ['quotidien', 'Prier chaque jour'], ['chapelet', 'Dire le chapelet'], ['chants', 'Apprendre les chants'], ['croix', 'Le chemin de croix en Carême'], ['neuvaine', 'La neuvaine du moment sur l’accueil']] },
+    { k: 'buts', type: 'many', t: 'Que souhaitez-vous ?', p: 'Plusieurs choix possibles.', o: [['messe', 'Suivre la messe'], ['comprendre', 'Mieux comprendre la liturgie'], ['quotidien', 'Prier chaque jour'], ['chapelet', 'Dire le chapelet'], ['chants', 'Apprendre les chants'], ['croix', 'Le chemin de croix en Carême'], ['neuvaine', 'La neuvaine du moment sur l’accueil'], ['imitation', 'Un chapitre de l’Imitation chaque jour']] },
     { k: 'moments', type: 'many', t: 'Quand priez-vous ?', p: 'Nous vous proposerons les prières du moment.', o: [['matin', 'Le matin'], ['soir', 'Le soir'], ['repas', 'Aux repas']] },
     { k: 'angelus', type: 'many', t: 'L’Angélus', p: 'On le dit traditionnellement trois fois par jour. Lesquels voulez-vous dire ? Les trois, un seul ou aucun.', o: [['matin', 'Le matin (vers 7 h)'], ['midi', 'À midi'], ['soir', 'Le soir (vers 19 h)']] },
     { k: 'heures', type: 'many', t: 'La liturgie des heures', p: 'Souhaitez-vous prier l’office divin (bréviaire) ? Choisissez les heures que vous voulez dire ; aucune si vous ne le souhaitez pas.', o: [['matines', 'Matines'], ['laudes', 'Laudes (le matin)'], ['prime', 'Prime'], ['tierce', 'Tierce'], ['sexte', 'Sexte (midi)'], ['none', 'None'], ['vepres', 'Vêpres (le soir)'], ['complies', 'Complies (avant de dormir)']] },
@@ -3443,6 +3443,7 @@
     // la neuvaine (souhait « La neuvaine du moment ») : celle commencée, sinon celle du moment (demande de Ludwig)
     if (b.includes('neuvaine')) { const act = nvActive(d), L = act.map(([n, , j]) => [n, j]).concat(nvMoment(d).filter(([n]) => !act.some(a => a[0] === n)));
       for (const [n, j] of L) it.push(['La neuvaine', n.t.replace(/^Neuvaine /, '') + ' · jour ' + j + ' sur 9', 'nv|' + n.k, [[1080, 1260]]]); }
+    if (b.includes('imitation')) it.push(['L’Imitation de Jésus-Christ', imRef(imToday()), 'im', null]);
     if (b.includes('chants')) it.push(['Un chant', 'Apprendre un chant du moment, avec sa partition', 'chants', null]);
     if (b.includes('quotidien') && !m.length) it.push(['Chaque jour', 'Ma journée de prière', 'jour', null]);
     // dans l'ordre de la journée (les éléments sans heure à la fin)
@@ -3807,7 +3808,7 @@
   }
   // toucher la notification ouvre directement la prière, le chapelet…
   try { const N = LN(); if (N && N.addListener) N.addListener('localNotificationActionPerformed', a => { const o = a && a.notification && a.notification.extra && a.notification.extra.open; if (!o) return;
-    setTimeout(() => { if (o === 'ro') roOpen(); else if (o === 'ev') lcOpen('ev'); else if (o === 'vc') vxOpen(); else if (o.startsWith('of|')) ofOpen(o.slice(3)); else if (o.startsWith('nv|')) nvOpen(o.slice(3)); else if (o.startsWith('pat|')) stOpen(null, o.slice(4)); else if (o.startsWith('cn|')) cnOpen(o.slice(3));
+    setTimeout(() => { if (o === 'ro') roOpen(); else if (o === 'ev') lcOpen('ev'); else if (o === 'vc') vxOpen(); else if (o.startsWith('of|')) ofOpen(o.slice(3)); else if (o === 'im') imOpen(); else if (o.startsWith('nv|')) nvOpen(o.slice(3)); else if (o.startsWith('pat|')) stOpen(null, o.slice(4)); else if (o.startsWith('cn|')) cnOpen(o.slice(3));
       else if (o === 'messe') { S.view = 'propre'; setSect('messe'); } else if (o.startsWith('prieres|')) { setSect('prieres'); setTimeout(() => openLib(o.split('|')[1]), 60); } }, 400); }); } catch (e) {}
   // à chaque ouverture de l'app installée : les rappels sont reprogrammés (messes favorites changées, heures de l'office…)
   setTimeout(() => { try { if (LN() && profil()) prayerReminders(); } catch (e) {} }, 2500);
@@ -3833,7 +3834,7 @@
     if (b.dataset.qzOpen) { if (!$('#settings').hidden) closeSettings(); qzOpen(true); return; }
     const a = b.dataset.qzGo;
     if (a === 'ro') roOpen(); else if (a === 'vc') vxOpen(); else if (a === 'guide') openGuide(false);
-    else if (a === 'ev') lcOpen('ev'); else if (a.startsWith('of|')) ofOpen(a.slice(3)); else if (a.startsWith('nv|')) nvOpen(a.slice(3));
+    else if (a === 'ev') lcOpen('ev'); else if (a.startsWith('of|')) ofOpen(a.slice(3)); else if (a === 'im') imOpen(); else if (a.startsWith('nv|')) nvOpen(a.slice(3));
     else if (a === 'messe') { S.view = 'propre'; setSect('messe'); }
     else if (a === 'chants') setSect('chants'); else if (a === 'jour') { setSect('prieres'); setTimeout(() => setLibCat(JOUR), 60); }
     else if (a.startsWith('prieres|')) { setSect('prieres'); setTimeout(() => openLib(a.split('|')[1], 'accueil'), 60); }
@@ -4202,6 +4203,67 @@
   window.cnOpen = cnOpen;
   setTimeout(() => { if (LN() && (cnGet('missel-patrons').length || cnGet('missel-defunts').length)) cnNotif(); }, 3500);
   document.addEventListener('click', e => { const b = e.target.closest('[data-cn-open]'); if (!b) return; e.preventDefault(); cnOpen(b.dataset.cnOpen === '1' ? null : b.dataset.cnOpen); });
+
+  // L'Imitation de Jésus-Christ (trad. Lamennais, domaine public ; data/imitation.json fait par tools/imitation.py) : un chapitre par jour.
+  // missel-imit = {i: prochain chapitre (0-113), d: date du dernier « J'ai lu », t: chapitre lu ce jour-là, lu: [chapitres lus]}. Rien ne quitte le téléphone.
+  const IM = { data: null, view: null, list: false };
+  // fonctions (et non const) : le programme du jour (qzPlan, plus haut) les appelle avant que ce bloc soit lu
+  var IM_N = [25, 12, 59, 18], IM_B = ['premier', 'deuxième', 'troisième', 'quatrième'];
+  function imGet() { try { return Object.assign({ i: 0, lu: [] }, JSON.parse(store('missel-imit') || '{}')); } catch (e) { return { i: 0, lu: [] }; } }
+  function imSet(o) { store('missel-imit', JSON.stringify(o)); }
+  function imRef(k) { const N = [25, 12, 59, 18], B = ['premier', 'deuxième', 'troisième', 'quatrième']; let b = 0; while (b < 3 && k >= N[b]) k -= N[b++]; return 'Livre ' + B[b] + ', chapitre ' + (k + 1); }
+  // le chapitre du jour : celui lu aujourd'hui, sinon le prochain
+  function imToday() { const o = imGet(); return o.d === iso(new Date()) && o.t != null ? o.t : o.i % 114; }
+  const imLoad = () => IM.data || (IM.data = getJSON('data/imitation.json').catch(e => { IM.data = null; throw e; }));
+  async function imShow() {
+    const el = $('#imit'), box = el.querySelector('.cf-in'); let D;
+    try { D = await imLoad(); } catch (e) { box.innerHTML = '<p class="cf-lead">Le texte n’a pas pu être chargé. Vérifiez la connexion, puis réessayez.</p>'; return; }
+    const o = imGet(), lu = new Set(o.lu);
+    if (IM.list) {
+      let h = '<p class="cf-lead">' + lu.size + ' chapitre' + (lu.size > 1 ? 's' : '') + ' lu' + (lu.size > 1 ? 's' : '') + ' sur 114. Touchez un chapitre pour le lire.</p>', k = 0;
+      IM_N.forEach((n, b) => { h += '<h3 class="cf-h">Livre ' + IM_B[b] + '</h3><ul class="im-l">';
+        for (let c = 0; c < n; c++, k++) h += '<li><button data-im-ch="' + k + '"' + (lu.has(k) ? ' class="lu"' : '') + '><span>' + (c + 1) + '</span>' + esc(D.ch[k].t) + '</button></li>';
+        h += '</ul>'; });
+      box.innerHTML = h; el.querySelector('.spage-body').scrollTop = 0; return;
+    }
+    const k = IM.view != null ? IM.view : imToday(), c = D.ch[k], today = k === imToday() && IM.view == null;
+    const readToday = o.d === iso(new Date()) && o.t === k;
+    box.innerHTML = '<p class="im-ref">' + (today ? 'Chapitre du jour · ' : '') + imRef(k) + '</p><h3 class="cf-h im-t">' + esc(c.t) + '</h3>' +
+      '<div class="im-txt">' + c.p.map(x => x.startsWith('<h4>') ? x : '<p>' + x + '</p>').join('') + '</div>' +
+      (c.r.length ? '<h4 class="im-rh">Réflexion</h4><div class="im-txt im-r">' + c.r.map(x => '<p>' + x + '</p>').join('') + '</div>' : '') +
+      '<div class="nv-act">' + (readToday ? '<p class="im-ok">Lu aujourd’hui. Demain : ' + imRef((k + 1) % 114).toLowerCase() + '.</p>' :
+        lu.has(k) && !today ? '<p class="im-ok">Chapitre déjà lu.</p>' : '<button class="btn primary" data-im-lu="' + k + '">J’ai lu ce chapitre</button>') +
+      '<button class="btn" data-im-list="1">Tous les chapitres</button></div>' +
+      '<p class="of-src">' + esc(D.src) + '.</p>';
+    el.querySelector('.spage-body').scrollTop = 0;
+  }
+  function imOpen(k) {
+    let el = $('#imit');
+    if (!el) {
+      el = document.createElement('section'); el.id = 'imit'; el.className = 'spage cf of im'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'L’Imitation de Jésus-Christ'); el.hidden = true;
+      el.innerHTML = '<div class="spage-head"><button class="spage-back" data-im="close" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2>L’Imitation</h2></div>' +
+        '<div class="spage-body"><div class="sheet-in cf-in"></div></div>';
+      document.body.appendChild(el);
+      el.addEventListener('click', e => { const b = e.target.closest('[data-im], [data-im-ch], [data-im-lu], [data-im-list]'); if (!b) return;
+        if (b.dataset.imCh) { IM.view = +b.dataset.imCh; IM.list = false; IM.back = true; imShow(); }
+        else if (b.dataset.imList) { IM.list = true; IM.view = null; imShow(); }
+        else if (b.dataset.imLu) { const k = +b.dataset.imLu, o = imGet(); if (!o.lu.includes(k)) o.lu.push(k);
+          // le chapitre du jour fait avancer la lecture ; un autre chapitre est seulement coché
+          if (IM.view == null || k === o.i % 114) { o.i = (k + 1) % 114; o.d = iso(new Date()); o.t = k; }
+          imSet(o); toast('Deo gratias !'); imShow(); }
+        // Retour : chapitre ouvert depuis la liste → la liste ; liste ou autre chapitre → le chapitre du jour ; sinon on ferme
+        else if (IM.view != null && IM.back) { IM.view = null; IM.back = false; IM.list = true; imShow(); }
+        else if (IM.list || IM.view != null) { IM.list = false; IM.view = null; imShow(); }
+        else imClose(); });
+      document.addEventListener('keydown', e => { if (!el.hidden && e.key === 'Escape') imClose(); });
+    }
+    IM.list = false; IM.back = false; IM.view = k != null ? k : null; imShow();
+    el.hidden = false; void el.offsetWidth; el.classList.add('open'); document.documentElement.classList.add('noscroll');
+  }
+  function imClose() { const el = $('#imit'); if (!el || el.hidden) return; el.classList.remove('open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll');
+    setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); if (S.sect === 'accueil') showAccueil(); }
+  window.imOpen = imOpen;
+  document.addEventListener('click', e => { const b = e.target.closest('[data-im-open]'); if (!b) return; e.preventDefault(); imOpen(); });
   // cartes de l'accueil : fête d'un de mes patrons, anniversaire d'un défunt, mois de novembre
   async function cnHome(d = new Date()) {
     const md = String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -4819,7 +4881,8 @@
           '<button data-cn-open="1" class="wide"><b>Mon carnet de prière</b><span>Mes intentions, mes défunts, mes saints patrons</span></button>' +
           '<button data-nv-open="1" class="wide"><b>Neuvaines</b><span>Neuf jours de prière avant les grandes fêtes, avec un rappel chaque jour</span></button>' +
           '<button data-office-open="1" class="wide"><b>Liturgie des heures</b><span>Le bréviaire du jour, en latin et en français : Laudes, Vêpres, Complies…</span></button>' +
-          '<button data-pv-open="1" class="wide"><b>Petit Office de la Sainte Vierge</b><span>L’office marial des fidèles, plus court que le bréviaire</span></button></div>';
+          '<button data-pv-open="1" class="wide"><b>Petit Office de la Sainte Vierge</b><span>L’office marial des fidèles, plus court que le bréviaire</span></button>' +
+          '<button data-im-open="1" class="wide"><b>L’Imitation de Jésus-Christ</b><span>Un chapitre chaque jour, avec sa réflexion</span></button></div>';
         // trois grands moments : pendant la messe, après la messe, chez soi (choix de Ludwig)
         const MOM = [['messe', 'Pendant la messe', 'Préparation, avant et après la communion, chapelet'], ['apres', 'Après la messe', 'Action de grâces'], ['maison', 'Chez soi et hors de la messe', 'Matin, soir, Vierge Marie, litanies…']];
         let ci = 0;
@@ -5177,6 +5240,7 @@
       { sect: 'prieres', list: true, sel: ['.libfeat [data-nv-open]'], g: 'tap', a: 'À vous : touchez « Neuvaines ».', t: 'Les neuvaines', p: 'Neuf jours de prière avant les grandes fêtes (Immaculée Conception, Noël, saint Joseph, Pentecôte, Sacré-Cœur, Assomption…) ou pour une intention : chaque jour une intention et une prière, une case à cocher, et un rappel à l’heure choisie. La neuvaine du moment est tout en haut, en surbrillance. Choisissez « La neuvaine du moment » dans Mon guide de prière : elle entre dans votre programme du jour, et une notification vous prévient quand une neuvaine commence.' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-office-open]'], g: 'tap', a: 'À vous : touchez « Liturgie des heures ».', t: 'Liturgie des heures', p: 'Matines, Laudes, Prime, Tierce, Sexte, None, Vêpres et Complies du jour, selon le Bréviaire romain de 1962. L’heure qui correspond au moment s’ouvre d’elle-même ; choisissez latin, français ou les deux.' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-pv-open]'], g: 'tap', a: 'À vous : touchez « Petit Office de la Sainte Vierge ».', t: 'Petit Office de la Sainte Vierge', p: 'L’office marial que beaucoup de fidèles prient chaque jour : plus court que le bréviaire, toujours le même avec quelques changements selon le temps (Avent, Noël, temps pascal). En haut, passez de « Office du jour » à « Petit Office de la Vierge ».' },
+      { sect: 'prieres', list: true, sel: ['.libfeat [data-im-open]'], g: 'tap', a: 'À vous : touchez « L’Imitation de Jésus-Christ ».', t: 'L’Imitation de Jésus-Christ', p: 'Le grand livre de la vie intérieure, un chapitre chaque jour avec la réflexion qui le suit. « J’ai lu ce chapitre » vous garde la page : demain, le suivant. « Tous les chapitres » montre ce que vous avez lu.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-05a', steps: [
@@ -5222,6 +5286,10 @@
     { id: '2026-12-05j', steps: [
       { sect: 'prieres', list: true, sel: ['.libfeat [data-cn-open]'], g: 'tap', a: 'À vous : touchez « Mon carnet de prière ».', t: 'Mon carnet de prière', p: 'Dans Prières : vos intentions, vos défunts et vos saints patrons (autant que vous voulez). L’accueil et une notification vous préviennent le jour de leur fête et à l’anniversaire de vos défunts. Tout reste dans votre téléphone.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-05k', steps: [
+      { sect: 'prieres', list: true, sel: ['.libfeat [data-im-open]'], g: 'tap', a: 'À vous : touchez « L’Imitation de Jésus-Christ ».', t: 'L’Imitation de Jésus-Christ', p: 'Le grand livre de la vie intérieure, un chapitre chaque jour avec la réflexion qui le suit. « J’ai lu ce chapitre » vous garde la page : demain, le suivant. « Tous les chapitres » montre ce que vous avez lu.' },
+      { t: 'C’est tout !', p: 'Bonne lecture avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
   const NEWS_ID = NEWS.length ? NEWS[NEWS.length - 1].id : '';
