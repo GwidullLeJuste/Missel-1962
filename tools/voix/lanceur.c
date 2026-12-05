@@ -2,7 +2,7 @@
  *
  * 1. Première fois : installe tout ce qu'il faut (programme\installer.cmd, fenêtre noire avec explications),
  *    dans %LOCALAPPDATA%\MFvoix (chemin court : évite les chemins trop longs de Windows).
- * 2. Lance la fenêtre du programme (pythonw programme\fabrique.py), en priorité basse, et attend qu'elle se ferme.
+ * 2. Lance la fenêtre du programme (python programme\fabrique.py, console cachée), en priorité basse, et attend qu'elle se ferme.
  * 3. Si le travail est fini et le zip vérifié (fichier programme\NETTOYER), supprime tout : MFvoix, ce dossier,
  *    le démarrage automatique. Il ne reste que « Voix Missale Fidelium.zip » sur le Bureau.
  *
@@ -76,11 +76,12 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE p, PWSTR args, int show) {
   SetEnvironmentVariableW(L"UV_NO_CONFIG", L"1");
   SetEnvironmentVariableW(L"HF_HUB_DISABLE_XET", L"1");
   SetEnvironmentVariableW(L"HF_HUB_DISABLE_TELEMETRY", L"1");
+  SetEnvironmentVariableW(L"HF_HUB_DISABLE_SYMLINKS_WARNING", L"1");
   SetEnvironmentVariableW(L"PYTHONIOENCODING", L"utf-8");
   SetEnvironmentVariableW(L"PYTHONUTF8", L"1");
 
   /* 1. installation (première fois, ou installation interrompue) */
-  J(python, MAX_PATH, W, L"\\venv\\Scripts\\pythonw.exe", NULL);
+  J(python, MAX_PATH, W, L"\\venv\\Scripts\\python.exe", NULL);
   J(f, MAX_PATH, W, L"\\venv\\PRET", NULL);
   if (!existe(f)) {
     J(cmd, 4096, L"cmd.exe /c \"\"", D, L"\\programme\\installer.cmd\"\"", NULL);
@@ -92,9 +93,10 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE p, PWSTR args, int show) {
     }
   }
 
-  /* 2. la fenêtre du programme, en priorité basse */
+  /* 2. la fenêtre du programme, en priorité basse. python.exe avec console cachée (CREATE_NO_WINDOW) :
+     le pythonw de l'environnement uv ouvrait une fenêtre noire chez Steven. */
   J(cmd, 4096, L"\"", python, L"\" \"", D, L"\\programme\\fabrique.py\" ", args ? args : L"", NULL);
-  DWORD rc = lancer(cmd, 1, BELOW_NORMAL_PRIORITY_CLASS, 1);
+  DWORD rc = lancer(cmd, 1, BELOW_NORMAL_PRIORITY_CLASS | CREATE_NO_WINDOW, 1);
   if (rc == 9999) {   /* Python introuvable : installation abîmée, on la refera au prochain lancement */
     J(f, MAX_PATH, W, L"\\venv\\PRET", NULL); DeleteFileW(f);
     MessageBoxW(NULL, L"Le programme n’a pas pu démarrer. Relancez « Fabriquer les voix.exe » : la préparation sera refaite.", TITRE, MB_ICONWARNING);

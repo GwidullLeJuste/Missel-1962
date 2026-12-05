@@ -13,7 +13,7 @@ Option : --paquets prieres,chapelet  (seulement ces paquets) ; --voix basse ; --
 import argparse, json, os, re, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))          # <paquet>/programme
 ROOT = os.path.dirname(HERE)                                # <paquet> : à côté de « Fabriquer les voix.exe »
-if sys.stdout is None or sys.stderr is None:                # lancé sans console (pythonw) : journal dans un fichier
+if sys.stdout is None or sys.stderr is None or (os.name == 'nt' and '--console' not in sys.argv):   # lancé par le .exe (console cachée) : journal dans un fichier
     sys.stdout = sys.stderr = open(os.path.join(os.environ.get('MFW') or HERE, 'journal.txt'), 'a', encoding='utf-8', buffering=1)
 OUT = os.path.join(ROOT, 'voix')
 VOIX = {'basse': ('Voix de basse', 'Homme, voix très grave'), 'chaude': ('Voix chaude', 'Homme, voix grave et chaleureuse')}
@@ -92,7 +92,8 @@ def jeu_en_cours():
     if not WIN: return ''
     try:
         import subprocess
-        out = subprocess.run(['tasklist', '/fo', 'csv', '/nh'], capture_output=True, text=True, creationflags=0x08000000).stdout.lower()
+        # octets, pas text=True : la sortie de tasklist est dans l'encodage de la console (espace insécable 0xff en français)
+        out = subprocess.run(['tasklist', '/fo', 'csv', '/nh'], capture_output=True, creationflags=0x08000000).stdout.decode('ascii', 'ignore').lower()
         for l in out.splitlines():
             n = l.split('","')[0].strip('"')
             if n in JEUX: return n
@@ -120,8 +121,8 @@ def pas_de_veille(on):
 def bureau():
     if WIN:
         try:
-            import subprocess
-            p = subprocess.run(['powershell', '-NoProfile', '-Command', "[Environment]::GetFolderPath('Desktop')"], capture_output=True, text=True, creationflags=0x08000000).stdout.strip()
+            import ctypes   # dossier Bureau réel (OneDrive compris), sans passer par une console
+            b = ctypes.create_unicode_buffer(260); ctypes.windll.shell32.SHGetFolderPathW(None, 0x10, None, 0, b); p = b.value
             if p and os.path.isdir(p): return p
         except Exception: pass
     p = os.path.join(os.path.expanduser('~'), 'Desktop')
