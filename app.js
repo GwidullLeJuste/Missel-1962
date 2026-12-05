@@ -2755,6 +2755,9 @@
         ob.map(([k, s]) => '<li><b>' + esc(k) + '</b><span>' + esc(s) + '</span></li>').join('') + '</ul></section>'; }
     { const P = profil(); if (P) { const it = qzPlan(P); if (it.length) h += '<section class="part hm-plan"><p class="hm-k">Mon programme du jour</p>' + qzPlanHTML(P) + '<div class="hm-row"><button data-qz-open="1">Modifier</button></div></section>'; }
       else h += '<section class="part hm-plan"><p class="hm-k">Mon guide de prière</p><p class="hm-s">Répondez à quelques questions pour recevoir chaque jour un programme de prière qui vous ressemble.</p><div class="hm-row"><button data-qz-open="1">Composer mon guide</button></div></section>'; }
+    // lectures du jour : épître et évangile de la messe du jour (références chargées ensuite)
+    h += '<section class="part hm-lc" style="--c: var(--lit-' + r.color + ')"><p class="hm-k">Lectures du jour</p><ul class="hm-obl hm-lc-l"><li><b>Épître</b><span class="hm-lc-ep">…</span></li><li><b>Évangile</b><span class="hm-lc-ev">…</span></li></ul>' +
+      '<div class="hm-row"><button data-lc-open="ep">Lire l’épître</button><button data-lc-open="ev">Lire l’évangile</button></div></section>';
     if (ind.length) h += '<section class="part hm-ind"><p class="hm-k">Indulgence plénière aujourd’hui</p>' + (ind.length > 1 ? '<ul class="hm-obl">' + ind.map(x => '<li><span>' + esc(x) + '</span></li>').join('') + '</ul>' : '<p class="hm-s">' + esc(ind[0]) + '</p>') + '<div class="hm-row"><button data-home="messe">Les conditions</button></div></section>';
     { // mes messes habituelles (favoris principaux) : grand-messe du dimanche et messe basse en semaine
       const L = lieux(), lab = { dim: 'Mes messes · ma grand-messe (dimanche)', sem: 'Mes messes · ma messe basse (semaine)' };
@@ -2775,9 +2778,6 @@
             return '<li><button type="button" data-home-cal="' + iso(w) + '" style="--c: var(--lit-' + r.color + ')" aria-label="' + esc(cap(FR_DAY.format(w)) + ' : ' + dayTitle(r)) + '"><i class="dot"></i><b>' + cap(JRX[x.d]) + ' ' + hFmt(x.t) + '</b><span>' + esc(x.n) + '<small>' + esc(dayTitle(r)) + '</small></span></button></li>'; }).join('') + '</ul>' +
           '<div class="hm-row">' + mapLinks(nx[0].a) + '<button data-lieu-rem-sem="1">' + bell + ' Notifications</button><button data-home="lieux">Changer</button></div></section>'; }
       if (!L.length) h += '<section class="part"><p class="hm-k">Mes messes</p><p class="hm-s">Ajoutez vos églises en favori, puis, dans « Mes messes favorites » en bas de « Trouver une messe », choisissez votre grand-messe et votre messe basse : elles s’afficheront ici avec leurs horaires.</p><div class="hm-row"><button data-home="lieux">Choisir mes messes</button></div></section>'; }
-    // lectures du jour : épître et évangile de la messe du jour (références chargées ensuite)
-    h += '<section class="part hm-lc" style="--c: var(--lit-' + r.color + ')"><p class="hm-k">Lectures du jour</p><ul class="hm-obl hm-lc-l"><li><b>Épître</b><span class="hm-lc-ep">…</span></li><li><b>Évangile</b><span class="hm-lc-ev">…</span></li></ul>' +
-      '<div class="hm-row"><button data-lc-open="ep">Lire l’épître</button><button data-lc-open="ev">Lire l’évangile</button></div></section>';
     { const vc = vcToday(); if (vc) h += '<section class="part hm-vc"><p class="hm-k">Le chemin de croix · ' + vc + '</p><p class="hm-s">' +
       (vc === 'Vendredi saint' ? 'Aujourd’hui, jour de la mort du Seigneur, on fait le chemin de croix, en union avec sa Passion.' : 'Chaque vendredi de Carême, on suit Jésus sur le chemin du Calvaire, station par station.') +
       '</p><div class="hm-row"><button data-home-vc="1">Prier le chemin de croix</button></div></section>'; }
