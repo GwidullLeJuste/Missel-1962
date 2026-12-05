@@ -198,6 +198,10 @@ body[data-sect="messe"] :is(#prev, #next, #dateBtn, #today, .brand) { display: n
 body[data-sect="messe"] .secttl { display: block; }
 /* Calendrier : la date du jour en grand et retour à la messe du jour */
 .today-card { border-left: 4px solid var(--c); }
+.today-card .hm-mois { margin-top: 14px; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--gold) 45%, var(--line)); }
+.today-card .hm-mois .hm-k { color: var(--gold); }
+.today-card .hm-mois .hm-s { font-size: 16px; }
+.today-card .hm-mois .hm-row { margin-top: 8px; }
 .today-card .tdc-l { font-family: var(--caps); font-size: 14px; letter-spacing: .06em; color: var(--ink-soft); }
 .today-card .tdc-d { font-size: 28px; line-height: 1.15; margin: 2px 0 4px; color: var(--ink); }
 .today-card .tdc-t { color: var(--ink); font-size: 21px; line-height: 1.25; margin-top: 4px; }
@@ -2367,9 +2371,9 @@ body.eco .lmap-wrap.full { animation: none; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=ba8c3f2a44"></script>
-<script src="./calendar.js?v=ba8c3f2a44"></script>
-<script src="./app.js?v=ba8c3f2a44"></script>
+<script src="./exsurge.min.js?v=4886e2561b"></script>
+<script src="./calendar.js?v=4886e2561b"></script>
+<script src="./app.js?v=4886e2561b"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

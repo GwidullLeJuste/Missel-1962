@@ -2884,11 +2884,10 @@
       (dayTitle(r) !== r.title ? '<p class="hm-s"><i>' + esc(r.title) + '</i></p>' : '') +
       '<div class="cal-sel-m"><span class="chip"><i class="dot"></i>' + COLOR_NAME[r.color] + '</span><span class="chip">' + classLbl(r.classe) + '</span></div>' +
       '<div class="hm-gorow"><button class="btn primary hm-go" data-home="messe">Voir la messe du jour</button>' +
-      '<button class="hm-pdf" id="hmPdf" aria-label="PDF de la messe du jour (télécharger, partager, imprimer)" title="PDF de la messe du jour"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h7l3 3v11H3zM9 2v3h3M5 8h6M5 10.5h6M5 13h4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>' + goNextBtn(td) + '</div></section>';
+      '<button class="hm-pdf" id="hmPdf" aria-label="PDF de la messe du jour (télécharger, partager, imprimer)" title="PDF de la messe du jour"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h7l3 3v11H3zM9 2v3h3M5 8h6M5 10.5h6M5 13h4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>' + goNextBtn(td) + '</div>' + moisHTML(td) + '</section>';
     h += '<div class="hm-cn-slot"></div><div class="hm-st-slot"></div>';
     { const ob = obligations(r); if (ob.length) h += '<section class="part hm-ob"><p class="hm-k">Aujourd’hui, l’Église demande</p><ul class="hm-obl">' +
         ob.map(([k, s]) => '<li><b>' + esc(k) + '</b><span>' + esc(s) + '</span></li>').join('') + '</ul><div class="hm-row"><button data-rg-open="1">Les règles</button></div></section>'; }
-    h += moisHTML(td);
     { const P = profil(); if (P) { const it = qzPlan(P); if (it.length) h += '<section class="part hm-plan"><p class="hm-k">Mon programme du jour</p>' + dnBarHTML() + qzPlanHTML(P) + '<div class="hm-row"><button data-qz-open="1">Modifier</button><button data-dn-open="1">Mes hauts faits</button></div></section>'; }
       else h += '<section class="part hm-plan"><p class="hm-k">Mon guide de prière</p><p class="hm-s">Répondez à quelques questions pour recevoir chaque jour un programme de prière qui vous ressemble.</p><div class="hm-row"><button data-qz-open="1">Composer mon guide</button></div></section>'; }
     // lectures du jour : épître et évangile de la messe du jour (références chargées ensuite)
@@ -4478,8 +4477,9 @@
     ['Le mois de l’Immaculée Conception', 'Décembre, au temps de l’Avent, honore l’Immaculée Conception de la Vierge Marie, fêtée le 8 décembre.', 'Souvenez-vous', 'memorare']];
   function moisHTML(d) {
     const [t, x, b, k] = MOIS[d.getMonth()];
-    return '<section class="part hm-mois"><p class="hm-k">' + esc(t) + '</p><p class="hm-s">' + esc(x) + '</p><div class="hm-row">' +
-      (k === 'ro' ? '<button data-ro-open="1">' : '<button data-home-open="prieres|' + k + '">') + esc(b) + '</button>' + (d.getMonth() === 10 ? '<button data-cn-open="def">Mes défunts</button>' : '') + '</div></section>';
+    // dans la carte du jour, tout en haut de l'accueil, sous la messe du jour (demande de Ludwig)
+    return '<div class="hm-mois"><p class="hm-k">' + esc(t) + '</p><p class="hm-s">' + esc(x) + '</p><div class="hm-row">' +
+      (k === 'ro' ? '<button data-ro-open="1">' : '<button data-home-open="prieres|' + k + '">') + esc(b) + '</button>' + (d.getMonth() === 10 ? '<button data-cn-open="def">Mes défunts</button>' : '') + '</div></div>';
   }
   // ------------------------------------------------------------------ rappels de pénitence et du mois (ids 6000-6099 et 6100-6111)
   async function penReminders(c) {
