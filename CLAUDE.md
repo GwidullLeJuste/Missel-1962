@@ -317,7 +317,7 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
   - dans l'app installée : feuille d'actions **native** via l'extension Capacitor `@capacitor/action-sheet` (MIT, **à ajouter lors de l'emballage**, licence à noter dans NOTICE.md) ;
   - sur le web : la même feuille **redessinée au style du téléphone, pas de l'app** (`.sys-sheet.ios` = feuille d'actions iOS, police système, bleu système ; `.sys-sheet.md` = feuille du bas Material sur Android ; clair/sombre selon le téléphone).
 - **Barres du haut et du bas (5 déc. 2026, demande de Ludwig)** : elles ne se cachent au défilement que sur l'onglet Messe, ou dans Chants quand un chant est ouvert avec sa partition (`Head.canHide()`). Ailleurs, elles restent toujours affichées.
-- **Voix de synthèse : à faire plus tard, quand Ludwig le demandera (5 déc. 2026)** :
+- **Voix de synthèse (5 déc. 2026)** :
   - **Autorisation d'utilisation de la voix.** Brouillon commencé dans un document Claude : https://claude.ai/artifact/UUmEiMg4peEMRT6n5pc3cw. Il contient les parties et les articles 1 à 7 (objet, étendue, limites, mention « voix de synthèse » exigée par l'AI Act, RGPD, retrait, droit français). **Il manque les signatures** (« Lu et approuvé », lieu, date, deux exemplaires). Ludwig l'a mis en pause : ne pas le reprendre sans sa demande. But : une voix d'homme de son entourage, enregistrée avec un accord écrit. C'est plus sûr que les voix CML-TTS, pour lesquelles le clonage n'a pas été accepté explicitement par les lecteurs.
   - **Onglet « Voix » dans les réglages**, une fois les voix choisies dans l'artefact de démonstration (https://claude.ai/artifact/P8GxGeTYf4ENRWKF9NUo11) :
     - voix d'homme uniquement, avec un court essai de chaque voix inclus dans l'app ;
@@ -329,11 +329,14 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
     - mention « Voix de synthèse ».
   - **Fabrication des voix.** Elle se fait sur une machine de travail, idéalement le MacBook Air M1 de Ludwig via Remote Control : environ 25 à 40 h par voix et par langue pour toute l'année. Commencer par les prières, le chapelet, le chemin de croix et les dimanches.
   - **Hébergement des voix (choix de Ludwig, 5 déc. 2026).**
-    - **Avant la sortie sur les stores** : les paquets de voix sont des fichiers d'une **GitHub Release** du dépôt. Il y a un fichier par paquet (voix × langue × contenu ou période), avec un index JSON (taille, version) lu par l'app.
+    - **Avant la sortie sur les stores** : prévu au départ sur une GitHub Release. Mais le téléchargement depuis une Release est **bloqué dans le navigateur** : GitHub n'envoie pas d'en-tête CORS (vérifié le 5 déc. 2026). Les fichiers sont donc **dans le site lui-même** (dossier `voix/`, GitHub Pages, même origine), en mp3 mono à 32 kbit/s, soit environ 610 Mo pour 2 voix × 2 langues. Index : `voix/index.json`.
     - **Une fois l'app sur les stores** : on passe aux **paquets des boutiques**, « On-Demand Resources » d'Apple pour iOS et « Play Asset Delivery » de Google pour Android. Il faudra une petite extension Capacitor pour chacun.
     - Le code de l'onglet Voix doit passer par une seule fonction de téléchargement, pour changer de source sans toucher au reste.
     - Dans les deux cas, pas de serveur et aucune donnée utilisateur envoyée. Ajouter une ligne dans `confidentialite.html` : d'où viennent les voix ; seule l'adresse IP est vue.
-  - **RÈGLE — fabrication des voix seulement sur le Mac de Ludwig (5 déc. 2026).** Une fois les voix choisies, **ne pas lancer la fabrication des paquets** (lectures de l'année, prières…) sur le serveur cloud. On attend que Ludwig ait connecté son MacBook Air M1 (Remote Control) et on fabrique là-bas. Les démos courtes pour l'artefact sont permises ici.
+  - **RÈGLE — les voix ne sont jamais fabriquées sur le serveur cloud (5 déc. 2026).** Une fois les voix choisies, **ne pas lancer la fabrication des paquets** (lectures de l'année, prières…) ici.
+    - La fabrication se fait sur le **PC Windows du frère de Ludwig** (RTX 4060 Laptop, 8 Go), avec le programme `tools/voix/` lancé par un `.exe` en double-clic, sans compte Claude. Estimation : 15 à 25 h.
+    - Le programme crée « Voix Missale Fidelium.zip » sur le Bureau. Ludwig l'envoie, et on le décompresse à la racine du dépôt (dossier `voix/`).
+    - Les démos courtes pour l'artefact sont permises ici.
   - **Voix choisies par Ludwig (5 déc. 2026)** : Chatterbox (MIT) avec deux voix de référence CML-TTS fr (CC BY 4.0) :
     - « voix de basse » `ref/4193_3103_000004-0001_enhanced.wav` (F0 ≈ 85 Hz), en français **et en latin** (texte transformé pour la prononciation romaine, `language_id='it'`) ;
     - « voix chaude » `ref/1406_1028_000009-0003_enhanced.wav` (F0 ≈ 100 Hz), en français **et en latin**.
