@@ -2843,7 +2843,7 @@
     { const P = profil(); if (P) { const it = qzPlan(P); if (it.length) h += '<section class="part hm-plan"><p class="hm-k">Mon programme du jour</p>' + dnBarHTML() + qzPlanHTML(P) + '<div class="hm-row"><button data-qz-open="1">Modifier</button><button data-dn-open="1">Mes hauts faits</button></div></section>'; }
       else h += '<section class="part hm-plan"><p class="hm-k">Mon guide de prière</p><p class="hm-s">Répondez à quelques questions pour recevoir chaque jour un programme de prière qui vous ressemble.</p><div class="hm-row"><button data-qz-open="1">Composer mon guide</button></div></section>'; }
     // lectures du jour : épître et évangile de la messe du jour (références chargées ensuite)
-    h += '<section class="part hm-lc" style="--c: var(--lit-' + r.color + ')"><p class="hm-k">Lectures du jour</p><ul class="hm-obl hm-lc-l dn-l"><li' + (dnHas('ep') ? ' class="dn-on"' : '') + '><button class="qz-go" data-lc-open="ep"><b>Épître</b><span class="hm-lc-ep">…</span></button>' + dnCk('ep', 'Épître lue') + '</li><li' + (dnHas('ev') ? ' class="dn-on"' : '') + '><button class="qz-go" data-lc-open="ev"><b>Évangile</b><span class="hm-lc-ev">…</span></button>' + dnCk('ev', 'Évangile lu') + '</li></ul></section>';
+    h += '<section class="part hm-lc" style="--c: var(--lit-' + r.color + ')"><p class="hm-k">Lectures du jour</p><div class="hm-lc-vx"></div><ul class="hm-obl hm-lc-l dn-l"><li' + (dnHas('ep') ? ' class="dn-on"' : '') + '><button class="qz-go" data-lc-open="ep"><b>Épître</b><span class="hm-lc-ep">…</span></button>' + dnCk('ep', 'Épître lue') + '</li><li' + (dnHas('ev') ? ' class="dn-on"' : '') + '><button class="qz-go" data-lc-open="ev"><b>Évangile</b><span class="hm-lc-ev">…</span></button>' + dnCk('ev', 'Évangile lu') + '</li></ul></section>';
     if (ind.length) h += '<section class="part hm-ind"><p class="hm-k">Indulgence plénière aujourd’hui</p>' + (ind.length > 1 ? '<ul class="hm-obl">' + ind.map(x => '<li><span>' + esc(x) + '</span></li>').join('') + '</ul>' : '<p class="hm-s">' + esc(ind[0]) + '</p>') + '<div class="hm-row"><button data-home="messe">Les conditions</button></div></section>';
     { // mes messes habituelles (favoris principaux) : grand-messe du dimanche et messe basse en semaine
       const L = lieux(), lab = { dim: 'Mes messes · ma grand-messe (dimanche)', sem: 'Mes messes · ma messe basse (semaine)' };
@@ -2864,6 +2864,10 @@
             return '<li><button type="button" data-home-cal="' + iso(w) + '" style="--c: var(--lit-' + r.color + ')" aria-label="' + esc(cap(FR_DAY.format(w)) + ' : ' + dayTitle(r)) + '"><i class="dot"></i><b>' + cap(JRX[x.d]) + ' ' + hFmt(x.t) + '</b><span>' + esc(x.n) + '<small>' + esc(dayTitle(r)) + '</small></span></button></li>'; }).join('') + '</ul>' +
           '<div class="hm-row">' + mapLinks(nx[0].a) + '<button data-lieu-rem-sem="1">' + bell + ' Notifications</button><button data-home="lieux">Changer</button></div></section>'; }
       if (!L.length) h += '<section class="part"><p class="hm-k">Mes messes</p><p class="hm-s">Ajoutez vos églises en favori, puis, dans « Mes messes favorites » en bas de « Trouver une messe », choisissez votre grand-messe et votre messe basse : elles s’afficheront ici avec leurs horaires.</p><div class="hm-row"><button data-home="lieux">Choisir mes messes</button></div></section>'; }
+    { const rg = rogToday(); if (rg) h += '<section class="part hm-vc"><p class="hm-k">Rogations · litanies ' + rg + '</p><p class="hm-s">' +
+      (rg === 'majeures' ? 'Aujourd’hui, les grandes litanies : l’Église prie pour les récoltes et pour être préservée des fléaux. On chante les litanies des saints, en procession.'
+        : 'Les trois jours avant l’Ascension, l’Église demande la bénédiction de Dieu sur les champs et le travail des hommes. On chante les litanies des saints, en procession.') +
+      '</p><div class="hm-row"><button data-home-open="prieres|lit-saints">Prier les litanies des saints</button></div></section>'; }
     { const vc = vcToday(); if (vc) h += '<section class="part hm-vc"><p class="hm-k">Le chemin de croix · ' + vc + '</p><p class="hm-s">' +
       (vc === 'Vendredi saint' ? 'Aujourd’hui, jour de la mort du Seigneur, on fait le chemin de croix, en union avec sa Passion.' : 'Chaque vendredi de Carême, on suit Jésus sur le chemin du Calvaire, station par station.') +
       '</p><div class="hm-row"><button data-home-vc="1">Prier le chemin de croix</button></div></section>'; }
@@ -2872,6 +2876,9 @@
     $('#view').innerHTML = h; afterView(); setHeadH();
     lcRefs(td).then(R => { const a = document.querySelector('.hm-lc-ep'), b = document.querySelector('.hm-lc-ev');
       if (a) a.textContent = R.ep || 'Voir la messe du jour'; if (b) b.textContent = R.ev || 'Voir la messe du jour'; }).catch(() => {});
+    // écouter l'épître puis l'évangile à la suite (si les voix de ces lectures sont téléchargées)
+    lcLoad(td).then(L => { const x = document.querySelector('.hm-lc-vx'); if (!x) return;
+      x.innerHTML = voixBtn([L.ep && voixKey(L.ep.la), L.ev && voixKey(L.ev.la)], { t: 'Écouter l’épître et l’évangile' }); }).catch(() => {});
   }
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-home], [data-home-date], [data-home-open], [data-home-cal]'); if (!t) return;
@@ -4158,7 +4165,7 @@
     if (!ls.length && o.l) ls = voixLangs(c).filter(l => list.every(id => voixHas(id, c.v, l))).slice(0, 1);
     if (!ls.length) return '';
     return '<span class="vxp">' + ls.map(l => '<button class="vxp-b" data-voix="' + list.join(',') + '" data-voix-l="' + l + '"' + (o.chain ? ' data-voix-chain="' + o.chain + '"' : '') +
-      ' aria-label="Écouter' + (l === 'la' ? ' en latin' : ' en français') + ' (voix de synthèse)">' + PLAY_SVG + '<span>' + (ls.length > 1 ? (l === 'fr' ? 'Français' : 'Latin') : 'Écouter') + '</span></button>').join('') + '</span>';
+      ' aria-label="Écouter' + (l === 'la' ? ' en latin' : ' en français') + ' (voix de synthèse)">' + PLAY_SVG + '<span>' + (ls.length > 1 ? (o.t ? o.t + ' · ' : '') + (l === 'fr' ? 'français' : 'latin') : (o.t || 'Écouter')) + '</span></button>').join('') + '</span>';
   }
   // lecture : un seul son à la fois ; « chain » : à la fin, le chapelet ou le chemin de croix passe à l'étape suivante et la lit
   const VP = { a: null, btn: null, q: [], l: 'fr', v: 'basse', url: null, chain: null };
@@ -4358,6 +4365,15 @@
     const w = r.weekname || '', s = r.season || '';
     if (/^Quad\d/.test(w) || (w === 'Quadp3' && d.getDay() >= 3) || /Quadragesimae|Passionis/.test(s)) return 'Carême'; // du mercredi des Cendres au Samedi saint (pas la Septuagésime)
     return d.getDay() === 5 ? 'Vendredi' : '';
+  }
+  // Rogations (rubriques de 1960) : litanies majeures le 25 avril (le mardi suivant si c'est le jour de Pâques),
+  // litanies mineures les lundi, mardi et mercredi avant l'Ascension ; on chante les litanies des saints, en procession.
+  function rogToday(d = new Date()) {
+    const y = d.getFullYear(), e = easterOf(y), j = new Date(y, d.getMonth(), d.getDate()), dfe = Math.round((j - e) / 864e5);
+    const m25 = new Date(y, 3, 25), maj = +m25 === +e ? new Date(y, 3, 27) : m25;
+    if (+j === +maj) return 'majeures';
+    if (dfe >= 36 && dfe <= 38) return 'mineures';
+    return '';
   }
   function vcToday(d = new Date()) {
     if (d.getDay() !== 5) return '';
@@ -4691,7 +4707,8 @@
     { sect: 'prieres', list: true, sel: '#roBtn', g: 'tap', a: 'À vous : touchez le chapelet, en haut.', after: 'ro', t: 'Le chapelet', p: 'Les grains à l’écran : touchez-les pour avancer, ou faites-les tourner du doigt. Chaque mystère a son vitrail et sa méditation ; dans les options, choisissez le style du chapelet.' },
     { sect: 'chants', sel: 'main #view > :first-child', a: 'À vous : touchez « En ce moment » ou une catégorie.', t: 'Chants', p: 'Chants grégoriens et cantiques, avec partition et mélodie. Les bulles en haut affichent ou masquent les traductions et les partitions (en couleur : affichées ; transparentes : masquées). Vous pouvez aussi ajouter vos propres cantiques.' },
     { sel: '#gear', g: 'tap', a: 'À vous : touchez les réglages.', after: 'settings', t: 'Réglages', p: 'Latin, traduction ou les deux, thème clair ou sombre, style Verre ou Classique, votre fond d’écran, l’icône de l’application, l’économie d’énergie pour les téléphones anciens… Le guide de la messe et ce tutoriel s’y trouvent aussi, avec « Partager l’application » pour la faire connaître à vos amis et « Donner mon avis » sur l’App Store ou le Play Store.' },
-    { sect: 'accueil', sel: ['main #view .hm-lc [data-lc-open="ev"]', 'main #view .hm-lc'], g: 'tap', a: 'À vous : touchez « Évangile ».', t: 'Lectures du jour', p: 'Touchez « Épître » ou « Évangile » pour les lire, en français ; « Français et latin » ajoute le texte latin. Les flèches passent au jour d’avant ou d’après.' },
+    { sect: 'accueil', sel: ['main #view .hm-lc [data-lc-open="ev"]', 'main #view .hm-lc'], g: 'tap', a: 'À vous : touchez « Évangile ».', t: 'Lectures du jour', p: 'Touchez « Épître » ou « Évangile » pour les lire, en français ; « Français et latin » ajoute le texte latin. Les flèches passent au jour d’avant ou d’après. Si les voix des lectures sont téléchargées, « Écouter l’épître et l’évangile » les lit à la suite.' },
+    { t: 'Les Rogations', p: 'Le 25 avril et les trois jours avant l’Ascension, l’accueil vous propose les litanies des saints, que l’Église chante ces jours-là pour les récoltes et le travail des hommes.', ic: 'logo' },
     { sect: 'accueil', sel: ['main #view .dn-ck', 'main #view .hm-lc'], t: 'Prières faites et hauts faits', p: 'Touchez la case ronde à côté d’une prière ou d’une lecture quand c’est fait : la barre dorée avance, et des hauts faits s’obtiennent (« Mes hauts faits »).' },
     { t: 'Écouter avec les voix', p: 'Dans Réglages › Voix : choisissez une voix d’homme (voix de basse ou voix chaude), le français, le latin ou les deux, puis ce que vous voulez écouter (prières, chapelet, chemin de croix, épîtres et évangiles par temps de l’année). Une fois téléchargé, un bouton « Écouter » apparaît à côté des textes ; dans le chapelet, la lecture enchaîne les grains toute seule. Ce sont des voix de synthèse.', ic: 'logo' },
     { sect: 'accueil', t: 'Vous êtes prêt', p: 'Bonne prière ! Cette visite reste disponible dans les réglages.', ic: 'ok', last: true },
@@ -4839,6 +4856,11 @@
     { id: '2026-12-05e', steps: [
       { sel: '#gear', g: 'tap', a: 'À vous : touchez les réglages.', after: 'settings', t: 'Les voix', p: 'Nouvelle rubrique « Voix » dans les réglages : faites lire les prières, le chapelet, le chemin de croix et les lectures du jour par une voix d’homme, en français ou en latin. Vous ne téléchargez que ce que vous voulez ; tout reste dans le téléphone. Les voix arrivent dans une prochaine mise à jour.' },
       { t: 'Le français partout', p: 'Toutes les messes de l’année ont maintenant leur traduction française complète, comme le Christ-Roi ou les saints papes.', ic: 'logo' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-05f', steps: [
+      { sect: 'accueil', sel: ['main #view .hm-lc'], t: 'Écouter les lectures', p: 'Sur l’accueil, « Écouter l’épître et l’évangile » lit les deux lectures du jour à la suite, avec la voix choisie (une fois les voix des lectures téléchargées dans Réglages › Voix).' },
+      { t: 'Les Rogations', p: 'Le 25 avril et les trois jours avant l’Ascension, l’accueil vous propose les litanies des saints.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
