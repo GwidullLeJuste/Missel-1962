@@ -260,6 +260,7 @@ class Travail:
                 t1 = time.time()
                 w = s.m.generate(c, language_id='it' if lang == 'la' else 'fr', audio_prompt_path=ref, exaggeration=0.4, cfg_weight=0.5, temperature=0.7)
                 a.append(w.squeeze().detach().cpu().numpy().astype(np.float32)); a.append(np.zeros(int(s.sr * 0.28), dtype=np.float32))
+                s.calc += time.time() - t1   # vrai temps de calcul (sans chargement du moteur ni pauses)
                 s.ui('phrase', '%s · phrase %d sur %d : « %s »' % (quoi, k + 1, len(parts), c[:90] + ('…' if len(c) > 90 else '')))
                 # quelqu'un se sert du PC : on ralentit (une phrase, puis une pause deux fois plus longue)
                 if inactif_depuis() < 120:
@@ -287,7 +288,7 @@ class Travail:
         tot = sum(len(t[4]) for t in todo)
         reste = [t for t in todo if not os.path.exists(os.path.join(OUT, t[3] + '.mp3'))]
         if o.limite: reste = reste[:o.limite]
-        fait = tot - sum(len(t[4]) for t in reste); fait0 = fait; t0 = time.time(); actif = 0.0; cur = None
+        fait = tot - sum(len(t[4]) for t in reste); fait0 = fait; t0 = time.time(); s.calc = 0.0; cur = None
         s.ui('progres', (fait / tot if tot else 1, None))
         for p, v, l, path, txt in reste:
             if s.stop: break
@@ -306,8 +307,9 @@ class Travail:
                 print('texte sauté après 3 essais :', path, flush=True); fait += len(txt); continue
             if x is None: break
             mp3(x, os.path.join(OUT, path + '.mp3'))
-            actif += time.time() - t1; fait += len(txt)
-            vit = (fait - fait0) / actif if actif else 0          # caractères par seconde de vrai travail
+            fait += len(txt)
+            # caractères par seconde de vrai calcul : estimation « PC libre », sans le téléchargement ni les pauses
+            vit = (fait - fait0) / s.calc if s.calc > 20 else 0
             s.ui('progres', (fait / tot, (tot - fait) / vit if vit else None))
         index(T); pas_de_veille(False)
         if s.stop or o.limite: s.ui('fin_partielle', None); return
@@ -372,7 +374,7 @@ def fenetre(o, T):
             k, v = q.get()
             if k == 'progres':
                 p, r = v; bar['value'] = p * 1000; pct.config(text='%.1f %%' % (100 * p))
-                if r is not None: eta.config(text='Temps restant : environ %d h %02d min' % (r // 3600, r % 3600 // 60) if r >= 60 else 'Temps restant : moins d’une minute')
+                if r is not None: eta.config(text='Temps restant : environ %d h %02d min (si le PC n’est pas utilisé)' % (r // 3600, r % 3600 // 60) if r >= 60 else 'Temps restant : moins d’une minute')
             elif k == 'quoi': quoi.config(text='En cours : ' + v)
             elif k == 'phrase': phrase.config(text=v)
             elif k == 'mode': mode.config(text=v, fg='#a05a00' if 'pause' in v.lower() or 'Ralenti' in v else '#2a6b3a')
