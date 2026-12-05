@@ -2860,8 +2860,11 @@
   function pcDeal(anim = true) {
     const cards = [...document.querySelectorAll('#view .pcard')]; if (!cards.length) return;
     const tabs = document.querySelector('.tabs'), tr = tabs && getComputedStyle(tabs).display !== 'none' ? tabs.getBoundingClientRect() : null;
-    const ft = document.querySelector('#view .pr-foot'), bottom = (tr && tr.top > innerHeight / 2 ? tr.top - 14 : innerHeight - 14) - (ft ? ft.offsetHeight + 4 : 0), top0 = cards[0].getBoundingClientRect().top;
-    cards.forEach((c, j) => c.style.setProperty('--pc-h', Math.max(150, bottom - (j ? 80 : top0) - 22) + 'px'));
+    // comme la messe : la carte va jusqu'au-dessus de ce qui est en bas de l'écran (onglets en portrait, toute la bulle en paysage), 10 px de marge
+    const low = Math.max(0, ...['.tabs', '.top'].map(q => { const e = document.querySelector(q); if (!e || getComputedStyle(e).display === 'none') return 0; const r = e.getBoundingClientRect(); return r.height && r.top > innerHeight / 2 ? innerHeight - r.top : 0; }));
+    const sb = parseFloat(getComputedStyle(document.documentElement).paddingBottom) || 0;   // barre du bas du téléphone (marge de sécurité de :root)
+    const ft = document.querySelector('#view .pr-foot'), bottom = innerHeight - Math.max(low, sb) - 10 - (ft ? ft.offsetHeight + 4 : 0), top0 = cards[0].getBoundingClientRect().top + (document.body.classList.contains('pc-fix') ? 0 : window.scrollY);
+    cards.forEach((c, j) => c.style.setProperty('--pc-h', Math.max(150, bottom - (j ? 80 : top0)) + 'px'));
     if (anim === 'down') { if (!document.body.classList.contains('eco')) pgDown(); return; }
     if (!anim || !mcOn() || document.body.classList.contains('eco') || !cards[0].animate) return;
     if (anim === 'dk') { cards[0].animate([{ transform: 'translateY(16px) scale(.94)', opacity: .6 }, { transform: 'none', opacity: 1 }], { duration: 480, easing: 'cubic-bezier(.3,.7,.2,1)' }); return; }
@@ -2888,13 +2891,13 @@
     c.classList.toggle('flip'); const f = !was;
     c.querySelector('.pc-fr').setAttribute('aria-hidden', f); c.querySelector('.pc-la').setAttribute('aria-hidden', !f);
     if (!pin || !pin.animate || document.body.classList.contains('eco')) return;
-    pin.style.transition = 'none';
+    c.classList.add('pc-anim'); pin.style.transition = 'none';
     const an = pin.animate([
       { transform: 'translateZ(0) rotateY(' + a0 + 'deg) scale(1)' },
       { transform: 'translateY(-14px) rotateY(' + (a0 + 70) + 'deg) rotateZ(-2deg) scale(1.1)', offset: .35 },
       { transform: 'translateY(-14px) rotateY(' + (a0 + 150) + 'deg) rotateZ(1deg) scale(1.1)', offset: .7 },
       { transform: 'translateZ(0) rotateY(' + a1 + 'deg) scale(1)' }], { duration: 720, easing: 'cubic-bezier(.35,.1,.25,1)' });
-    an.onfinish = () => { pin.style.transition = ''; };
+    an.onfinish = an.oncancel = () => { pin.style.transition = ''; c.classList.remove('pc-anim'); };
     const sh = document.createElement('i'); sh.className = 'pc-shine'; c.appendChild(sh);
     sh.animate([{ opacity: 0, transform: 'translateX(-60%)' }, { opacity: .9, offset: .5 }, { opacity: 0, transform: 'translateX(60%)' }], { duration: 720, easing: 'ease-out' }).onfinish = () => sh.remove();
   }
@@ -2903,7 +2906,7 @@
   (() => {
     let g = null;
     const target = el => { const d = el.closest('.deck .dk-card.dk-cur'); if (d) return { c: d, box: d.closest('.deck') };
-      const p = (S.sect === 'prieres' || (S.sect === 'chants' && mcOn())) && el.closest('#view .pcard'); return p ? { c: p, box: null } : null; };
+      const p = null;   /* prières et chants : pas de glisser d'une carte à l'autre (demande de Ludwig, 7 déc. 2026) ; la carte reste fixe, le texte défile, toucher = retourner */ return p ? { c: p, box: null } : null; };
     document.addEventListener('touchstart', e => {
       const T = e.touches.length === 1 && target(e.target);
       if (!T || e.target.closest('button, a, input, select, label, audio')) { g = null; return; }
@@ -5870,14 +5873,18 @@
       h = '<button class="libback" data-lib-back="1">‹ ' + (S.libFrom && S.libFrom.lib === kind ? 'Aujourd’hui' : S.libCat[kind] && !q0 ? esc(S.libCat[kind]) : (isCh ? 'Tous les chants' : 'Toutes les prières')) + '</button>' + sel.html();
       // prières de la même rubrique : on passe de l'une à l'autre comme dans un jeu de cartes (glisser haut / bas, flèches)
       if (!isCh) { const sib = items.filter(x => x.grp === sel.grp), k = sib.indexOf(sel); S.prSib = sib.map(x => x.key);
-        if (sib.length > 1) h += '<div class="dk-foot pr-foot"><button class="dk-arr" data-pr-go="-1" aria-label="Prière précédente"' + (k ? '' : ' disabled') + '>‹</button><span class="dk-n">' + (k + 1) + ' / ' + sib.length + '</span><button class="dk-arr" data-pr-go="1" aria-label="Prière suivante"' + (k < sib.length - 1 ? '' : ' disabled') + '>›</button></div>'; }
+      }   // plus de flèches ni de « 1 / 16 » sous la carte de prière (demande de Ludwig : la carte reste fixe)
       const chCd = isCh && mcOn();
       if (isCh) { S.chSib = items.filter(x => x.grp === sel.grp).map(x => x.key); const k = S.chSib.indexOf(sel.key);
-        if (chCd && S.chSib.length > 1) h += '<div class="dk-foot pr-foot"><button class="dk-arr" data-pr-go="-1" aria-label="Chant précédent"' + (k ? '' : ' disabled') + '>‹</button><span class="dk-n">' + (k + 1) + ' / ' + S.chSib.length + '</span><button class="dk-arr" data-pr-go="1" aria-label="Chant suivant"' + (k < S.chSib.length - 1 ? '' : ' disabled') + '>›</button></div>'; }
+      }
       { const sb = $('#chScBtn'); if (sb) { sb.disabled = chCd; sb.title = chCd ? 'Partitions : au dos de la carte' : 'Partitions'; } }
       $('#view').innerHTML = h;
       if (chCd) chCard();
-      pcFix(mcOn() && document.querySelectorAll('#view .pcard').length === 1);
+      { const fx = mcOn() && document.querySelectorAll('#view .pcard').length === 1; pcFix(fx);
+        // en-tête au style du bréviaire : « ‹ Retour » à gauche, la rubrique au milieu
+        const bk = document.querySelector('#view > .libback'); if (fx && bk) { const hd = document.createElement('div'); hd.className = 'spage-head pc-head';
+          hd.innerHTML = '<button class="spage-back" data-lib-back="1" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2></h2>';
+          hd.querySelector('h2').textContent = bk.textContent.replace(/^‹\s*/, ''); bk.replaceWith(hd); } }
       afterView();
       setHeadH();
       pcDeal(S.prDir === 'down' ? 'down' : S.prDir ? 'dk' : true); S.prDir = 0;
@@ -6407,7 +6414,7 @@
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-05z', steps: [
-      { sect: 'prieres', list: true, sel: ['.tabs [data-sect="prieres"]'], t: 'D’une prière à l’autre', p: 'Dans une rubrique (pendant la messe, après la messe…), glissez vers le haut ou vers le bas pour passer à la prière suivante ou précédente, comme on tire une carte du jeu. Les flèches en dessous font la même chose.' },
+      { sect: 'prieres', list: true, sel: ['.tabs [data-sect="prieres"]'], t: 'D’une prière à l’autre', p: 'Dans une rubrique (pendant la messe, après la messe…), chaque prière est une carte : elle reste en place, son texte défile dedans, et la toucher la retourne.' },
       { t: 'Le chapelet en carte', p: 'Dans le chapelet pas à pas, quand vous faites glisser le texte vers le haut, la prière s’affiche en grande carte de prière.', ic: 'logo' },
       { t: 'Deux pages sur grand écran', p: 'Sur un téléphone pliable ouvert ou une tablette en largeur, les livres s’ouvrent sur deux pages, comme un vrai livre.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
@@ -6425,7 +6432,7 @@
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-06c', steps: [
-      { t: 'Les gestes des cartes', p: 'Pour toutes les cartes (messe, prières, Liturgie des heures) : glissez vers la gauche pour la carte suivante, vers la droite pour la précédente, et touchez la carte pour la retourner (latin, traduction ou partition).', ic: 'logo' },
+      { t: 'Les gestes des cartes', p: 'Pour les cartes de la messe et de la Liturgie des heures : glissez vers la gauche pour la carte suivante, vers la droite pour la précédente, et touchez la carte pour la retourner (latin, traduction ou partition).', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-06d', steps: [
@@ -6439,13 +6446,16 @@
       { sect: 'messe', sel: '#msFsBtn', t: 'Plein écran', p: 'Dans la messe, en cartes ou en page, le bouton plein écran (quatre petits coins, tout en haut à droite) cache la barre du haut et celle du bas. Pour les faire revenir, touchez le bouton rond. Les barres ne se cachent plus toutes seules quand on fait défiler la messe.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },    { id: '2026-12-07c', steps: [
-      { t: 'Les chants en cartes', p: 'Dans Chants, chaque chant ouvert est une carte : le texte devant, la partition derrière (touchez la carte pour la retourner). Glissez vers la gauche pour le chant suivant de la même catégorie, vers la droite pour revenir.', ic: 'logo' },
+      { t: 'Les chants en cartes', p: 'Dans Chants, chaque chant ouvert est une carte : le texte devant, la partition derrière (touchez la carte pour la retourner). La carte reste en place : seul le texte défile.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },    { id: '2026-12-07d', steps: [
+      { t: 'Prières et chants en cartes', p: 'Les cartes des prières et des chants ont le même format que celles de la messe : elles restent en place, leur texte défile dedans, et les toucher les retourne. On ne glisse plus d’une prière ou d’un chant à l’autre.', ic: 'logo' },
       { t: 'Mes couronnes', p: 'Les récompenses de vos prières s’appellent maintenant des couronnes : « Mes couronnes » sur la page Aujourd’hui.', ic: 'logo' },
       { t: 'Des cartes qui restent en place', p: 'Messe, prières et chants : la carte reste fixe et seul son texte défile quand il est long. Toutes les bulles ont maintenant les couleurs des cartes, avec leur bord doré.', ic: 'logo' },
       { t: 'Avant de jouer une partition', p: 'Avant de jouer une partition à voix haute, l’application demande si vous êtes dans une église, pour que le son ne parte pas d’un coup pendant la messe.', ic: 'logo' },
       { sect: 'chants', t: 'La traduction des chants', p: 'Dans les chants, le bouton des traductions, en haut, affiche ou cache la traduction ; elle est présentée comme celle de la messe.', ic: 'logo' },
+      { sect: 'prieres', t: 'Comme le bréviaire', p: 'Prières, chants, bréviaire et lectures s’ouvrent désormais sur toute la hauteur de l’écran, avec un fond uni et un simple « Retour » en haut.', ic: 'logo' },
+      { sect: 'messe', t: 'Trouver une messe et l’agenda', p: 'Dans la Messe, les boutons pour trouver une messe près de vous et pour ouvrir l’agenda sont maintenant tout à gauche, en haut.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];

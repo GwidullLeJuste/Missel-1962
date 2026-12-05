@@ -71,3 +71,5 @@ Avant une publication sur les stores, il est prudent de prévenir les responsabl
 
 - *Introduction à la vie dévote*, saint François de Sales (texte de 1619), édition F. Boulenger, 1909 — domaine public ; transcription fr.wikisource.org (CC BY-SA pour la mise en forme Wikisource) ; notes, préface et lexique de l'éditeur retirés (`tools/livres.py`).
 - *Le Combat spirituel*, Laurent Scupoli, traduction du P. Jean Brignon s.j. (Luxembourg, 1703), suivi de *De la paix de l’âme* — domaine public ; transcription fr.wikisource.org (CC BY-SA pour la mise en forme Wikisource) ; orthographe d’époque gardée, notes retirées (`tools/livres.py`).
+
+- Prières, chants, bréviaire et lectures sur toute la hauteur de l’écran, style du bréviaire. Dans la Messe, « Trouver une messe » et l’agenda tout à gauche de la barre du haut.
