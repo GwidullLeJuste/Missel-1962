@@ -317,3 +317,14 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
   - dans l'app installée : feuille d'actions **native** via l'extension Capacitor `@capacitor/action-sheet` (MIT, **à ajouter lors de l'emballage**, licence à noter dans NOTICE.md) ;
   - sur le web : la même feuille **redessinée au style du téléphone, pas de l'app** (`.sys-sheet.ios` = feuille d'actions iOS, police système, bleu système ; `.sys-sheet.md` = feuille du bas Material sur Android ; clair/sombre selon le téléphone).
 - **Barres du haut et du bas (5 déc. 2026, demande de Ludwig)** : elles ne se cachent au défilement que sur l'onglet Messe, ou dans Chants quand un chant est ouvert avec sa partition (`Head.canHide()`). Ailleurs, elles restent toujours affichées.
+- **Voix de synthèse : à faire plus tard, quand Ludwig le demandera (5 déc. 2026)** :
+  - **Autorisation d'utilisation de la voix.** Brouillon commencé dans un document Claude : https://claude.ai/artifact/UUmEiMg4peEMRT6n5pc3cw. Il contient les parties et les articles 1 à 7 (objet, étendue, limites, mention « voix de synthèse » exigée par l'AI Act, RGPD, retrait, droit français). **Il manque les signatures** (« Lu et approuvé », lieu, date, deux exemplaires). Ludwig l'a mis en pause : ne pas le reprendre sans sa demande. But : une voix d'homme de son entourage, enregistrée avec un accord écrit. C'est plus sûr que les voix CML-TTS, pour lesquelles le clonage n'a pas été accepté explicitement par les lecteurs.
+  - **Onglet « Voix » dans les réglages**, une fois les voix choisies dans l'artefact de démonstration (https://claude.ai/artifact/P8GxGeTYf4ENRWKF9NUo11) :
+    - voix d'homme uniquement, avec un court essai de chaque voix inclus dans l'app ;
+    - langue : Français / Latin / Les deux ;
+    - contenus à cocher : épître et évangile, chapelet, chemin de croix, Angélus ;
+    - pour les lectures, périodes à cocher : Avent et Noël, Septuagésime et Carême, Semaine sainte, Temps pascal, après la Pentecôte, sanctoral, et « Toute l'année » ;
+    - taille affichée pour chaque choix ; téléchargement à la demande, gardé hors ligne, avec un bouton « Supprimer » ;
+    - bouton ▶ « Écouter » dans les textes seulement si la voix est téléchargée ;
+    - mention « Voix de synthèse ».
+  - **Fabrication des voix.** Elle se fait sur une machine de travail, idéalement le MacBook Air M1 de Ludwig via Remote Control : environ 25 à 40 h par voix et par langue pour toute l'année. Commencer par les prières, le chapelet, le chemin de croix et les dimanches.
