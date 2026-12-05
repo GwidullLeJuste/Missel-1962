@@ -367,7 +367,7 @@
   const PLAY_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>';
   // auto = partition affichée directement (propres) ; sinon bouton « Afficher la partition » (ordinaire)
   function chantBlock(ids, label, auto, force) {
-    if (S.mode === 'texte' && !force && !(S.sect === 'messe' && msCards() && cardsOK())) return '';   // messe en cartes : la partition est au dos  // force : partitions demandées exprès (Angélus, Salve Regina chantés)
+    if (S.mode === 'texte' && !force && !(S.sect === 'messe' && msCards() && cardsOK()) && !(S.sect === 'chants' && mcOn())) return '';   // chants en cartes : partition au dos   // messe en cartes : la partition est au dos  // force : partitions demandées exprès (Angélus, Salve Regina chantés)
     auto = true;
     ids = (Array.isArray(ids) ? ids : [ids]).filter(Boolean);
     return ids.map(id => {
@@ -2857,8 +2857,8 @@
   }
   // passer à la prière suivante / précédente : la carte est jetée de côté (ou repart dans le paquet), la suivante sort du paquet
   function prGo(d) {
-    const L = S.prSib || [], k = L.indexOf(S.libSel.prieres), j = k + d; if (k < 0 || j < 0 || j >= L.length) return;
-    const c = document.querySelector('#view .pcard'), go = () => { S.prDir = d; S.libSel.prieres = L[j]; window.scrollTo(0, 0); showLib('prieres'); };
+    const kd = S.sect === 'chants' ? 'chants' : 'prieres', L = (kd === 'chants' ? S.chSib : S.prSib) || [], k = L.indexOf(S.libSel[kd]), j = k + d; if (k < 0 || j < 0 || j >= L.length) return;
+    const c = document.querySelector('#view .pcard'), go = () => { S.prDir = d; S.libSel[kd] = L[j]; window.scrollTo(0, 0); showLib(kd); };
     if (!c || document.body.classList.contains('eco') || !c.animate) return go();
     const cur = getComputedStyle(c).transform, to = d > 0 ? 'translate(-118%, -30px) rotate(-13deg)' : 'translate(118%, -30px) rotate(13deg)';
     c.animate([{ transform: cur === 'none' ? 'none' : cur }, { transform: to, opacity: 1 }], { duration: 360, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' }).onfinish = go;
@@ -2890,7 +2890,7 @@
   (() => {
     let g = null;
     const target = el => { const d = el.closest('.deck .dk-card.dk-cur'); if (d) return { c: d, box: d.closest('.deck') };
-      const p = S.sect === 'prieres' && el.closest('#view .pcard'); return p ? { c: p, box: null } : null; };
+      const p = (S.sect === 'prieres' || (S.sect === 'chants' && mcOn())) && el.closest('#view .pcard'); return p ? { c: p, box: null } : null; };
     document.addEventListener('touchstart', e => {
       const T = e.touches.length === 1 && target(e.target);
       if (!T || e.target.closest('button, a, input, select, label, audio')) { g = null; return; }
@@ -2908,7 +2908,7 @@
       const v = Math.abs(k.dx) / Math.max(1, performance.now() - k.t), go = Math.abs(k.dx) > 70 || (v > .4 && Math.abs(k.dx) > 30), d = k.dx < 0 ? 1 : -1;
       k.c.style.transition = '';
       if (k.box) { if (go) deckGo(k.box, d); else deckLay(k.box); return; }
-      const L = S.prSib || [], i = L.indexOf(S.libSel.prieres);
+      const kd = S.sect === 'chants' ? 'chants' : 'prieres', L = (kd === 'chants' ? S.chSib : S.prSib) || [], i = L.indexOf(S.libSel[kd]);
       if (go && i >= 0 && i + d >= 0 && i + d < L.length) prGo(d);
       else { k.c.style.transition = 'transform .35s cubic-bezier(.3,.7,.2,1)'; k.c.style.transform = ''; setTimeout(() => { k.c.style.transition = ''; }, 380); }
     };
@@ -3018,6 +3018,19 @@
     if (dfe >= 0 && dfe <= 48) set.add('pasch');
     if (dfe >= 49 && dfe <= 55) set.add('pent');
     return set;
+  }
+  // les chants en cartes (demande de Ludwig, 7 déc. 2026), comme les prières : recto = le texte (latin + traduction, ou refrain + couplets),
+  // verso = la partition (toucher la carte la retourne) ; glisser à gauche / à droite = chant suivant / précédent de la même catégorie
+  function chCard() {
+    const sec = document.querySelector('#view > section.part'); if (!sec) return;
+    const ph = sec.querySelector(':scope > .ph'), sc = [...sec.querySelectorAll(':scope > .chant, :scope > .poly, :scope > .chant-wrap')];
+    const card = document.createElement('section'); card.className = 'part pcard ch-card' + (sc.length ? ' pc-two' : ''); card.dataset.toc = sec.dataset.toc || '';
+    const face = (cls, hint) => { const f = document.createElement('div'); f.className = 'pc-face ' + cls; if (ph) f.appendChild(ph.cloneNode(true)); f.insertAdjacentHTML('beforeend', '<span class="pc-rule" aria-hidden="true"></span>');
+      const b = document.createElement('div'); b.className = 'ch-body'; f.appendChild(b); if (hint) f.insertAdjacentHTML('beforeend', '<p class="pc-hint"><span class="pc-flip">↻</span> ' + hint + '</p>'); return [f, b]; };
+    const [fr, fb] = face('pc-fr', sc.length ? 'Touchez pour la partition' : ''), inn = document.createElement('div'); inn.className = 'pc-in'; inn.appendChild(fr);
+    if (ph) ph.remove(); sc.forEach(x => x.remove()); [...sec.childNodes].forEach(x => fb.appendChild(x));
+    if (sc.length) { const [la, lb] = face('pc-la', 'Touchez pour le texte'); la.setAttribute('aria-hidden', 'true'); sc.forEach(x => lb.appendChild(x)); inn.appendChild(la); }
+    card.appendChild(inn); sec.replaceWith(card);
   }
   function cantHTML(it, mine, badge) {
     return '<section class="part cantique' + (mine ? ' mine' : '') + '" data-toc="' + esc(it.t) + '"><div class="ph"><h3>' + esc(it.t) + '</h3></div>' +
@@ -5838,7 +5851,12 @@
       // prières de la même rubrique : on passe de l'une à l'autre comme dans un jeu de cartes (glisser haut / bas, flèches)
       if (!isCh) { const sib = items.filter(x => x.grp === sel.grp), k = sib.indexOf(sel); S.prSib = sib.map(x => x.key);
         if (sib.length > 1) h += '<div class="dk-foot pr-foot"><button class="dk-arr" data-pr-go="-1" aria-label="Prière précédente"' + (k ? '' : ' disabled') + '>‹</button><span class="dk-n">' + (k + 1) + ' / ' + sib.length + '</span><button class="dk-arr" data-pr-go="1" aria-label="Prière suivante"' + (k < sib.length - 1 ? '' : ' disabled') + '>›</button></div>'; }
+      const chCd = isCh && mcOn();
+      if (isCh) { S.chSib = items.filter(x => x.grp === sel.grp).map(x => x.key); const k = S.chSib.indexOf(sel.key);
+        if (chCd && S.chSib.length > 1) h += '<div class="dk-foot pr-foot"><button class="dk-arr" data-pr-go="-1" aria-label="Chant précédent"' + (k ? '' : ' disabled') + '>‹</button><span class="dk-n">' + (k + 1) + ' / ' + S.chSib.length + '</span><button class="dk-arr" data-pr-go="1" aria-label="Chant suivant"' + (k < S.chSib.length - 1 ? '' : ' disabled') + '>›</button></div>'; }
+      { const sb = $('#chScBtn'); if (sb) { sb.disabled = chCd; sb.title = chCd ? 'Partitions : au dos de la carte' : 'Partitions'; } }
       $('#view').innerHTML = h;
+      if (chCd) chCard();
       afterView();
       setHeadH();
       pcDeal(S.prDir === 'down' ? 'down' : S.prDir ? 'dk' : true); S.prDir = 0;
@@ -6397,6 +6415,9 @@
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },    { id: '2026-12-07b', steps: [
       { sect: 'messe', sel: '#msFsBtn', t: 'Plein écran', p: 'Dans la messe, en cartes ou en page, le bouton à trois traits (tout en haut à droite) cache la barre du haut et celle du bas. Pour les faire revenir, touchez le bouton rond à trois traits. Les barres ne se cachent plus toutes seules quand on fait défiler la messe.' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },    { id: '2026-12-07c', steps: [
+      { t: 'Les chants en cartes', p: 'Dans Chants, chaque chant ouvert est une carte : le texte devant, la partition derrière (touchez la carte pour la retourner). Glissez vers la gauche pour le chant suivant de la même catégorie, vers la droite pour revenir.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
