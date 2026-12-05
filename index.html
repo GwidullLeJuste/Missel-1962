@@ -1511,7 +1511,7 @@ body.classic .qz-o, body.classic .qz-in-t { border-radius: 10px; }
 .ang-n { margin: 10px 0 4px; color: var(--ink-soft); font-style: italic; font-size: 15.5px; }
 .qz-go { display: grid; gap: 2px; text-align: left; width: 100%; border: 0; background: transparent; padding: 0; font: inherit; color: inherit; cursor: pointer; }
 .hm-plan .hm-obl li { border-left-color: var(--gold); }
-.hm-plan .hm-obl li.qz-now { border-left-color: var(--acc); background: color-mix(in srgb, var(--acc) 10%, transparent); border-radius: 0 12px 12px 0; padding: 8px 10px 9px 12px; margin: -2px 0;
+.hm-plan .hm-obl li.qz-now { border-left-color: var(--acc); background: color-mix(in srgb, var(--acc) 10%, transparent); border-radius: 0 12px 12px 0; padding: 8px 8px 9px 12px; margin: -2px -8px -2px 0;
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--acc) 30%, transparent), 0 0 18px color-mix(in srgb, var(--acc) 28%, transparent); animation: qzGlow 3.2s ease-in-out infinite; }
 .hm-plan .hm-obl li.qz-now.qz-next { background: transparent; box-shadow: 0 0 0 1px var(--line); animation: none; border-left-color: var(--gold); }
 @keyframes qzGlow { 50% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--acc) 45%, transparent), 0 0 26px color-mix(in srgb, var(--acc) 42%, transparent); } }
@@ -1538,14 +1538,14 @@ body.no-mtr[data-sect="messe"] main #view .trans { display: none; }
 /* ---------- prières faites et hauts faits ---------- */
 .dn-l li { grid-template-columns: 1fr auto; align-items: center; column-gap: 8px; }
 .dn-l li > .qz-go { min-width: 0; }
-.dn-ck { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--gold) 55%, var(--line)); background: transparent; color: transparent; cursor: pointer; padding: 0; transition: background .2s, border-color .2s, color .2s; -webkit-tap-highlight-color: transparent; }
-.dn-ck svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset .3s ease; }
-.dn-ck.on { background: var(--gold); border-color: var(--gold); color: #fff; box-shadow: 0 0 12px color-mix(in srgb, var(--gold) 45%, transparent); }
-.dn-ck.on svg { stroke-dashoffset: 0; }
+.dn-ck { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border: 0; background: transparent; color: transparent; cursor: pointer; padding: 0; margin-right: -6px; -webkit-tap-highlight-color: transparent; }
+.dn-ck svg { box-sizing: border-box; width: 24px; height: 24px; padding: 3px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--gold) 55%, var(--line)); fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset .3s ease, background .2s, border-color .2s; }
+.dn-ck.on { color: #fff; }
+.dn-ck.on svg { stroke-dashoffset: 0; background: var(--gold); border-color: var(--gold); box-shadow: 0 0 8px color-mix(in srgb, var(--gold) 45%, transparent); }
 .dn-ck.pop { animation: dnPop .45s var(--pop, ease) both; }
 @keyframes dnPop { 0% { transform: scale(.7); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
 .dn-l li.dn-on .qz-go b, .dn-l li.dn-on .qz-go span { opacity: .6; }
-body.classic .dn-ck.on { box-shadow: none; }
+body.classic .dn-ck.on svg { box-shadow: none; }
 .dn-bar { display: grid; gap: 6px; width: 100%; margin: 6px 0 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--gold) 8%, transparent); color: inherit; font: inherit; text-align: left; cursor: pointer; min-height: 40px; }
 body.classic .dn-bar { border-radius: 6px; }
 .dn-bar-t { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
@@ -2163,9 +2163,9 @@ body.eco .lmap-wrap.full { animation: none; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=14c52a5aac"></script>
-<script src="./calendar.js?v=14c52a5aac"></script>
-<script src="./app.js?v=14c52a5aac"></script>
+<script src="./exsurge.min.js?v=df66e7c069"></script>
+<script src="./calendar.js?v=df66e7c069"></script>
+<script src="./app.js?v=df66e7c069"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
