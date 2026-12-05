@@ -2295,7 +2295,6 @@
       if (data.length > 1500000) data = c.toDataURL('image/jpeg', 0.6);
       store(WP_KEY, data);
       if (store(WP_KEY) !== data) { alert('Cette image n’a pas pu être gardée sur le téléphone (stockage plein ou bloqué).'); return; }
-      if (document.body.classList.contains('classic')) setStyle('glass');
       applyWallpaper();
     } catch (e) { alert('Cette image n’a pas pu être ouverte.'); }
     finally { URL.revokeObjectURL(url); }

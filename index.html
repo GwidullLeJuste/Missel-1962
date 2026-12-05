@@ -985,6 +985,11 @@ body:not(.classic) .poly-img { box-shadow: 0 1px 0 var(--glass-hi); }
 :root[data-theme="dark"] { --wp-veil: rgba(12, 10, 8, .52); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --wp-veil: rgba(12, 10, 8, .52); } }
 body.has-wp:not(.classic) #bgfix { background: linear-gradient(var(--wp-veil), var(--wp-veil)), var(--wp) center / cover no-repeat, var(--paper); }
+/* le fond choisi reste aussi en style Classique (demande de Ludwig, 5 déc. 2026), sous un voile plus couvrant pour la lecture */
+body.has-wp.classic #bgfix { background: linear-gradient(var(--wp-veil-c), var(--wp-veil-c)), var(--wp) center / cover no-repeat, var(--paper); }
+:root { --wp-veil-c: rgba(251, 250, 247, .62); }
+:root[data-theme="dark"] { --wp-veil-c: rgba(12, 10, 8, .7); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --wp-veil-c: rgba(12, 10, 8, .7); } }
 body.has-wp:not(.classic) { --glass: rgba(255, 255, 255, .74); }
 :root[data-theme="dark"] body.has-wp:not(.classic) { --glass: rgba(30, 27, 23, .74); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body.has-wp:not(.classic) { --glass: rgba(30, 27, 23, .74); } }
@@ -1759,7 +1764,7 @@ body.eco .lmap-wrap.full { animation: none; }
           <button class="wpbtn del" id="wpDel" hidden>Retirer</button>
         </div>
       </div>
-      <p class="wpnote">Remplace le vitrail du fond (style Verre). L’image reste seulement sur ce téléphone.</p>
+      <p class="wpnote">Remplace le vitrail du fond, en style Verre comme en Classique, en clair comme en sombre. L’image reste seulement sur ce téléphone.</p>
       </div></details>
       <details class="sgrp" data-sgrp="txt"><summary><i class="sgrp-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13"/></svg></i><span class="sgrp-t">Textes et langues<small>Latin, traduction, rubriques</small></span><svg class="sgrp-chev" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2l8 8-8 8"/></svg></summary>
       <div class="sgrp-in">
@@ -2054,9 +2059,9 @@ body.eco .lmap-wrap.full { animation: none; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=59c869fabc"></script>
-<script src="./calendar.js?v=59c869fabc"></script>
-<script src="./app.js?v=59c869fabc"></script>
+<script src="./exsurge.min.js?v=b5cf8cae18"></script>
+<script src="./calendar.js?v=b5cf8cae18"></script>
+<script src="./app.js?v=b5cf8cae18"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
