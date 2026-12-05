@@ -66,3 +66,5 @@ Avant une publication sur les stores, il est prudent de prévenir les responsabl
 - Voix de référence `tools/voix/ref/basse.wav` (CML-TTS, enregistrement 4193_3103_000004-0001) et `chaude.wav` (1406_1028_000009-0003) : corpus [CML-TTS](https://huggingface.co/datasets/ylacombe/cml-tts), licence CC BY 4.0 (usage commercial permis en citant la source).
 - Outils installés au besoin : uv (Astral, MIT/Apache 2.0), Python (PSF), PyTorch (BSD), lameenc (LGPL, utilisé tel quel).
 - Lanceur `Fabriquer les voix.exe` : code écrit pour l'application (`lanceur.c`), icône de l'application.
+
+- Sauvegarde automatique (`tools/cloud/`) : code écrit pour l'app ; utilise seulement les services du système (iCloud clé-valeur d'Apple, sauvegarde automatique d'Android) — aucune bibliothèque tierce, aucune licence à ajouter.

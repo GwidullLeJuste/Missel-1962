@@ -26,7 +26,7 @@
   const COLOR_NAME = { or: 'Doré', blanc: 'Blanc', rouge: 'Rouge', vert: 'Vert', violet: 'Violet', rose: 'Rose', noir: 'Noir' };
   const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 
-  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); if (window.__cloudSoon && k !== 'missel-cloud') window.__cloudSoon(); } catch (e) { return null; } }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function fromIso(s) { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
@@ -4458,6 +4458,41 @@
       toast('Sauvegarde restaurée (' + n + ' éléments).'); setTimeout(() => location.reload(), 1200); };
     inp.click();
   }
+  // ------------------------------------------------------------------ sauvegarde automatique iCloud / Google (demande de Ludwig : cochée de base)
+  // Extension native « MissaleCloud » (tools/cloud/, à ajouter à l'emballage) : iCloud clé-valeur (iOS), fichier + Auto Backup (Android).
+  // Les données vont dans le compte de l'utilisateur, jamais chez l'éditeur. Sur le site web : rien ne part.
+  const CLOUD = { ready: false, t: 0 };
+  const cloudP = () => { const C = window.Capacitor && window.Capacitor.Plugins; return C && C.MissaleCloud; };
+  const cloudOn = () => store('missel-cloud') !== '0';
+  async function cloudSave() {
+    const P = cloudP(); if (!P || !cloudOn() || !CLOUD.ready) return;
+    const o = bkData(); let json = JSON.stringify(o);
+    // iCloud : 1 Mo au plus → on retire d'abord les plus gros éléments (fond d'écran…)
+    if (json.length > 950000) { Object.entries(o.data).sort((a, b) => b[1].length - a[1].length).some(([k]) => { delete o.data[k]; json = JSON.stringify(o); return json.length <= 950000; }); }
+    try { await P.save({ json }); store('missel-cloud-date', new Date().toISOString()); } catch (e) {}
+  }
+  window.__cloudSoon = () => { if (!CLOUD.ready || !cloudP()) return; clearTimeout(CLOUD.t); CLOUD.t = setTimeout(cloudSave, 5000); };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') cloudSave(); });
+  // nouveau téléphone : rien ici mais une sauvegarde dans iCloud / Google → proposer de la remettre
+  async function cloudCheck() {
+    const P = cloudP(); if (!P || !cloudOn()) { CLOUD.ready = true; return; }
+    const mine = ['missel-profil', 'missel-journal', 'missel-intentions', 'missel-defunts', 'missel-patrons', 'missel-bible', 'missel-imit', 'missel-resol', 'missel-vd'];
+    const empty = !mine.some(k => store(k));
+    if (empty) try {
+      const r = await P.load(), o = r && r.json ? JSON.parse(r.json) : null;
+      if (o && o.app === 'Missale Fidelium' && o.data && Object.keys(o.data).length) {
+        const d = o.date ? new Date(o.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+        if (confirm('Une sauvegarde de Missale Fidelium' + (d ? ' du ' + d : '') + ' a été trouvée dans votre compte ' + (r.where || 'iCloud / Google') + '. La remettre sur ce téléphone ?')) {
+          Object.entries(o.data).forEach(([k, v]) => { if (k.startsWith('missel-') && typeof v === 'string') try { localStorage.setItem(k, v); } catch (e) {} });
+          toast('Sauvegarde remise en place.'); setTimeout(() => location.reload(), 1200); return; }
+      } } catch (e) {}
+    CLOUD.ready = true; cloudSave();
+  }
+  setTimeout(cloudCheck, 1500);
+  { const c = $('#optCloud'); if (c) { c.checked = cloudOn();
+    c.onchange = async () => { store('missel-cloud', c.checked ? '1' : '0'); const P = cloudP();
+      if (c.checked) { cloudSave(); toast(P ? 'Sauvegarde automatique activée.' : 'Elle se fera dans l’application installée.'); }
+      else { if (P) try { await P.clear(); } catch (e) {} toast('Sauvegarde automatique arrêtée' + (P ? ' : la copie dans votre compte est effacée.' : '.')); } }; } }
   document.addEventListener('click', e => { const b = e.target.closest('[data-bk]'); if (!b) return; e.preventDefault(); if (b.dataset.bk === 'save') bkSave(); else bkLoad(); });
 
   // ------------------------------------------------------------------ le mois du moment (carte de l'accueil, rappel le 1er du mois)
@@ -5781,6 +5816,10 @@
     { id: '2026-12-05t', steps: [
       { sect: 'accueil', sel: ['main #view .today-card'], t: 'Le mois dans la carte du jour', p: 'Le mois du moment (par exemple le mois de l’Immaculée Conception) est maintenant dans la carte du haut, avec la messe du jour. La petite flèche en bas à droite le replie pour ne garder que la messe du jour.' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-lx-open]'], t: 'Lectures de l’année', p: 'La Bible en un an et l’Imitation de Jésus-Christ sont réunies sous un seul bouton, « Lectures de l’année », qui montre où vous en êtes.' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-05u', steps: [
+      { sel: '#gear', g: 'tap', a: 'À vous : touchez les réglages.', after: 'settings', t: 'Sauvegarde automatique', p: 'Dans l’application installée, vos données (carnet, journal, intentions, avancée des lectures, réglages) sont gardées toutes seules dans votre propre compte iCloud ou Google, et reviennent sur un nouveau téléphone. Personne d’autre n’y a accès. La case est dans les réglages, rubrique de l’application.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];

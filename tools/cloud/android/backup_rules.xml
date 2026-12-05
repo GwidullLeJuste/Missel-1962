@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 6 à 11 : seule la sauvegarde de Missale Fidelium part dans le Google Drive de l'utilisateur -->
+<full-backup-content>
+    <include domain="file" path="missale-sauvegarde.json" />
+</full-backup-content>
