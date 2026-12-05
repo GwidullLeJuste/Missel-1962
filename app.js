@@ -121,6 +121,8 @@
     proverbiorum: 'des Proverbes', ruth: 'de Ruth', josue: 'de Josué', judicum: 'des Juges', paralipomenon: 'des Chroniques', cantici: 'du Cantique des cantiques' };
   const FR_PR = { isaiae: 'Isaïe', danielis: 'Daniel', jeremiae: 'Jérémie', ezechielis: 'Ézéchiel', joelis: 'Joël', jonae: 'Jonas', amos: 'Amos', osee: 'Osée',
     michaeae: 'Michée', michaeae2: 'Michée', zachariae: 'Zacharie', malachiae: 'Malachie', aggaei: 'Aggée', sophoniae: 'Sophonie', baruch: 'Baruch', habacuc: 'Habacuc' };
+  let RUBFR = {};
+  fetch('data/t_rub_fr.json').then(r => r.ok ? r.json() : {}).then(j => { RUBFR = j || {}; try { if (S.vl === 'fr' && S.day && S.sect === 'messe') showView(); } catch (e) {} }).catch(() => {});
   function frRubric(ln) {
     const m0 = /^((?:§R[VM]§)?!?\s*)(.*?)(\s*)$/.exec(ln); if (!m0) return ln;
     const pre = m0[1], body = m0[2];
@@ -139,7 +141,10 @@
     else if ((m = /^lectio libri (\w+)/.exec(n)) && FR_LIB[m[1]]) t = 'Lecture du livre ' + FR_LIB[m[1]] + '.';
     else if ((m = /^lectio (\w+) prophetae/.exec(n)) && FR_PR[m[1]]) t = 'Lecture du prophète ' + FR_PR[m[1]] + '.';
     if (t) return pre + t + m0[3];
-    return ln.replace(/\(Hic genuflectitur\)/g, '(Ici, on fait la génuflexion)').replace(/Hic genuflectitur, et pausatur aliquantulum\.?/g, 'Ici, on fait la génuflexion et l’on s’arrête un moment.')
+    // rubriques de la Semaine sainte traduites (data/t_rub_fr.json, traduction faite pour l'app)
+    if (RUBFR[body]) return pre + RUBFR[body] + m0[3];
+    if (RUBFR[ln.trim()]) return RUBFR[ln.trim()];
+    return ln.replace('(Tunc, detecto Calice, dicit:)', '(Alors, ayant découvert le calice, il dit :)').replace(/\(Hic genuflectitur\)/g, '(Ici, on fait la génuflexion)').replace(/Hic genuflectitur, et pausatur aliquantulum\.?/g, 'Ici, on fait la génuflexion et l’on s’arrête un moment.')
       .replace(/^(R\.\s*)Leváte\.$/, '$1Levez-vous.').replace(/^(v\.|V\.)\s*Orémus\.?:?\s*$/, '$1 Prions.').replace(/^Flectámus génua\.?$/, 'Fléchissons les genoux.');
   }
   function fmt(lines, ctx) {
@@ -1443,14 +1448,17 @@
     const [hh, mm] = x.t.split(':').map(Number), startMin = hh * 60 + mm;
     const matin = startMin >= 600 ? 8 * 60 : startMin - 60;
     const base = 1000 + idx * 10;   // identifiants des 2 rappels de ce lieu
-    await ln.cancel({ notifications: [{ id: base }, { id: base + 1 }] }).catch(() => {});
+    await ln.cancel({ notifications: [{ id: base }, { id: base + 1 }, { id: base + 2 }] }).catch(() => {});
+    const av = startMin - 30, wdAv = x.d + 1;
     // Capacitor : weekday 1 = dimanche … 7 = samedi
     const wd = x.d + 1, veilleWd = x.d === 0 ? 7 : x.d;
     await ln.schedule({ notifications: [
       { id: base, title: 'Demain : messe', body: x.n + ' à ' + x.t.replace(':', ' h ') + ' — ' + x.a, schedule: { on: { weekday: veilleWd, hour: 20, minute: 0 }, allowWhileIdle: true } },
-      { id: base + 1, title: 'Aujourd’hui : messe', body: x.n + ' à ' + x.t.replace(':', ' h ') + ' — ' + x.a, schedule: { on: { weekday: wd, hour: Math.floor(matin / 60), minute: matin % 60 }, allowWhileIdle: true } },
+      { id: base + 1, title: 'Aujourd’hui : messe', body: x.n + ' à ' + x.t.replace(':', ' h ') + ' — ' + x.a, schedule: { on: { weekday: wd, hour: Math.floor(matin / 60), minute: matin % 60 }, allowWhileIdle: true }, extra: { open: 'messe' } },
+      // et une demi-heure avant la messe (demande de Ludwig)
+      ...(av >= 0 && av !== matin ? [{ id: base + 2, title: 'Dans 30 minutes : messe', body: x.n + ' à ' + x.t.replace(':', ' h ') + ' — ' + x.a, schedule: { on: { weekday: wdAv, hour: Math.floor(av / 60), minute: av % 60 }, allowWhileIdle: true }, extra: { open: 'messe' } }] : []),
     ] });
-    if (!quiet) alert('Notifications activées : la veille à 20 h et le matin, chaque semaine.');
+    if (!quiet) alert('Notifications activées : la veille à 20 h, le matin et 30 minutes avant, chaque semaine.');
   }
   document.addEventListener('click', async e => {
     if (!e.target.closest('[data-lieu-rem-sem]')) return;
@@ -2804,10 +2812,10 @@
       '<button class="hm-pdf" id="hmPdf" aria-label="PDF de la messe du jour (télécharger, partager, imprimer)" title="PDF de la messe du jour"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h7l3 3v11H3zM9 2v3h3M5 8h6M5 10.5h6M5 13h4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button></div></section>';
     { const ob = obligations(r); if (ob.length) h += '<section class="part hm-ob"><p class="hm-k">Aujourd’hui, l’Église demande</p><ul class="hm-obl">' +
         ob.map(([k, s]) => '<li><b>' + esc(k) + '</b><span>' + esc(s) + '</span></li>').join('') + '</ul></section>'; }
-    { const P = profil(); if (P) { const it = qzPlan(P); if (it.length) h += '<section class="part hm-plan"><p class="hm-k">Mon programme du jour</p>' + qzPlanHTML(P) + '<div class="hm-row"><button data-qz-open="1">Modifier</button></div></section>'; }
+    { const P = profil(); if (P) { const it = qzPlan(P); if (it.length) h += '<section class="part hm-plan"><p class="hm-k">Mon programme du jour</p>' + dnBarHTML() + qzPlanHTML(P) + '<div class="hm-row"><button data-qz-open="1">Modifier</button><button data-dn-open="1">Mes hauts faits</button></div></section>'; }
       else h += '<section class="part hm-plan"><p class="hm-k">Mon guide de prière</p><p class="hm-s">Répondez à quelques questions pour recevoir chaque jour un programme de prière qui vous ressemble.</p><div class="hm-row"><button data-qz-open="1">Composer mon guide</button></div></section>'; }
     // lectures du jour : épître et évangile de la messe du jour (références chargées ensuite)
-    h += '<section class="part hm-lc" style="--c: var(--lit-' + r.color + ')"><p class="hm-k">Lectures du jour</p><ul class="hm-obl hm-lc-l"><li><button class="qz-go" data-lc-open="ep"><b>Épître</b><span class="hm-lc-ep">…</span></button></li><li><button class="qz-go" data-lc-open="ev"><b>Évangile</b><span class="hm-lc-ev">…</span></button></li></ul></section>';
+    h += '<section class="part hm-lc" style="--c: var(--lit-' + r.color + ')"><p class="hm-k">Lectures du jour</p><ul class="hm-obl hm-lc-l dn-l"><li' + (dnHas('ep') ? ' class="dn-on"' : '') + '><button class="qz-go" data-lc-open="ep"><b>Épître</b><span class="hm-lc-ep">…</span></button>' + dnCk('ep', 'Épître lue') + '</li><li' + (dnHas('ev') ? ' class="dn-on"' : '') + '><button class="qz-go" data-lc-open="ev"><b>Évangile</b><span class="hm-lc-ev">…</span></button>' + dnCk('ev', 'Évangile lu') + '</li></ul></section>';
     if (ind.length) h += '<section class="part hm-ind"><p class="hm-k">Indulgence plénière aujourd’hui</p>' + (ind.length > 1 ? '<ul class="hm-obl">' + ind.map(x => '<li><span>' + esc(x) + '</span></li>').join('') + '</ul>' : '<p class="hm-s">' + esc(ind[0]) + '</p>') + '<div class="hm-row"><button data-home="messe">Les conditions</button></div></section>';
     { // mes messes habituelles (favoris principaux) : grand-messe du dimanche et messe basse en semaine
       const L = lieux(), lab = { dim: 'Mes messes · ma grand-messe (dimanche)', sem: 'Mes messes · ma messe basse (semaine)' };
@@ -3341,7 +3349,7 @@
     };
     const close = save => {
       if (save) { P.at = Date.now();
-        if (P.notif) [['angm', 'matin'], ['midi', 'midi'], ['angs', 'soir']].forEach(([k, v]) => { if (P.notif[k]) P.notif[k].on = P.angelus.includes(v); }); store('missel-profil', JSON.stringify(P)); prayerReminders(P); if (P.texte && P.texte !== (store('missel-lang') || 'both')) setLang(P.texte, true);
+        if (P.notif) [['angm', 'matin'], ['midi', 'midi'], ['angs', 'soir']].forEach(([k, v]) => { if (P.notif[k]) P.notif[k].on = P.angelus.includes(v); }); if (P.notif) OF_HOURS.forEach(([k]) => { if (P.notif['of_' + k]) P.notif['of_' + k].on = (P.heures || []).includes(k); }); store('missel-profil', JSON.stringify(P)); prayerReminders(P); if (P.texte && P.texte !== (store('missel-lang') || 'both')) setLang(P.texte, true);
         if (P.niveau === 'decouvre' && $('#optRub')) { $('#optRub').checked = true; document.body.classList.remove('no-rub'); store('missel-rub', '1'); } }
       else store('missel-profil-later', String(Date.now()));
       el.classList.add('out'); setTimeout(() => { el.remove(); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll'); if (S.sect === 'accueil') showAccueil(); if (!fromSettings && window.maybeTour) window.maybeTour(); }, 240);
@@ -3406,9 +3414,126 @@
     const it = qzPlan(P);
     if (!it.length) return '<p class="qz-p">Choisissez au moins un souhait ou un moment pour composer votre programme.</p>';
     const [cur, lab] = preview ? [-1, ''] : qzNow(it);
-    return '<ul class="hm-obl qz-plan">' + it.map(([k, s, a], i) => '<li' + (i === cur ? ' class="qz-now' + (lab === 'Ensuite' ? ' qz-next' : '') + '"' : '') + '>' +
-      (preview ? '<b>' + esc(k) + '</b><span>' + esc(s) + '</span>' : '<button class="qz-go" data-qz-go="' + a + '">' + (i === cur ? '<em class="qz-badge">' + lab + '</em>' : '') + '<b>' + esc(k) + '</b><span>' + esc(s) + '</span></button>') + '</li>').join('') + '</ul>';
+    return '<ul class="hm-obl qz-plan' + (preview ? '' : ' dn-l') + '">' + it.map(([k, s, a], i) => '<li class="' + (i === cur ? 'qz-now' + (lab === 'Ensuite' ? ' qz-next' : '') : '') + (!preview && dnHas(dnKey(it[i])) ? ' dn-on' : '') + '">' +
+      (preview ? '<b>' + esc(k) + '</b><span>' + esc(s) + '</span>' : '<button class="qz-go" data-qz-go="' + a + '">' + (i === cur ? '<em class="qz-badge">' + lab + '</em>' : '') + '<b>' + esc(k) + '</b><span>' + esc(s) + '</span></button>' + dnCk(dnKey(it[i]), k)) + '</li>').join('') + '</ul>';
   }
+  // ------------------------------------------------------------------ prières faites et hauts faits (demande de Ludwig, 5 déc. 2026)
+  // Une case à cocher sur chaque élément du programme du jour et sur l'épître et l'évangile ; tout reste sur le téléphone
+  // (localStorage « missel-done » : { 'AAAA-MM-JJ': [clés faites] }, « * » = programme complet ce jour-là).
+  const DN_K = 'missel-done';
+  const dnAll = () => { try { return JSON.parse(store(DN_K) || '{}') || {}; } catch (e) { return {}; } };
+  const dnHas = (key, d = new Date()) => (dnAll()[iso(d)] || []).includes(key);
+  const dnKey = it => it[2] === 'prieres|angelus' ? 'ang|' + it[0] : it[2];
+  const dnCk = (key, label, d) => { const on = dnHas(key, d || new Date());
+    return '<button type="button" class="dn-ck' + (on ? ' on' : '') + '" data-done="' + esc(key) + '"' + (d ? ' data-done-d="' + iso(d) + '"' : '') + ' aria-pressed="' + on + '" aria-label="' + esc(label) + (on ? ' : fait' : ' : à faire') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>'; };
+  function dnStats(A = dnAll()) {
+    const s = { total: 0, ev: 0, ep: 0, ang: 0, ro: 0, of: 0, vc: 0, ex: 0, messe: 0, full: 0, days: 0, streak: 0, best: 0 };
+    const days = Object.keys(A).filter(k => (A[k] || []).some(x => x !== '*')).sort();
+    s.days = days.length;
+    days.forEach(k => A[k].forEach(x => { if (x === '*') { s.full++; return; } s.total++;
+      if (x === 'ev') s.ev++; else if (x === 'ep') s.ep++; else if (x.startsWith('ang|')) s.ang++; else if (x === 'ro') s.ro++; else if (x.startsWith('of|')) s.of++;
+      else if (x === 'vc') s.vc++; else if (x === 'prieres|examen') s.ex++; else if (x === 'messe') s.messe++; }));
+    // séries : jours de suite avec au moins une prière cochée (la meilleure reste acquise)
+    let run = 0, prev = null;
+    days.forEach(k => { const t = new Date(k + 'T12:00:00'); run = prev && Math.round((t - prev) / 864e5) === 1 ? run + 1 : 1; prev = t; s.best = Math.max(s.best, run); });
+    const td = new Date(), y = new Date(td); y.setDate(y.getDate() - 1);
+    s.streak = prev && (iso(prev) === iso(td) || iso(prev) === iso(y)) ? run : 0;
+    return s;
+  }
+  // [id, icône, titre, description, valeur, objectif]
+  const DN_ACH = [
+    ['first', '✦', 'Premier pas', 'Cocher une première prière', s => s.total, 1],
+    ['ev1', '✠', 'À l’écoute de la Parole', 'Lire l’évangile du jour', s => s.ev, 1],
+    ['ev7', '✠', 'Disciple', 'Lire 7 évangiles du jour', s => s.ev, 7],
+    ['ev30', '✠', 'Nourri de la Parole', 'Lire 30 évangiles du jour', s => s.ev, 30],
+    ['ep7', '✉', 'Avec les Apôtres', 'Lire 7 épîtres du jour', s => s.ep, 7],
+    ['plan1', '☀', 'Journée offerte', 'Faire tout son programme du jour', s => s.full, 1],
+    ['plan7', '☀', 'Semaine offerte', 'Faire tout son programme 7 jours', s => s.full, 7],
+    ['st3', '♨', 'Persévérance', 'Prier 3 jours de suite', s => s.best, 3],
+    ['st7', '♨', 'Une semaine avec Dieu', 'Prier 7 jours de suite', s => s.best, 7],
+    ['st30', '♨', 'Un mois de fidélité', 'Prier 30 jours de suite', s => s.best, 30],
+    ['st100', '♨', 'Cent jours', 'Prier 100 jours de suite', s => s.best, 100],
+    ['ang21', '❀', 'Ami de l’Angélus', 'Dire 21 Angélus', s => s.ang, 21],
+    ['ro10', '✿', 'Couronne de roses', 'Prier 10 chapelets', s => s.ro, 10],
+    ['of20', '♫', 'Louange des heures', 'Prier 20 heures de l’office', s => s.of, 20],
+    ['vc1', '✝', 'Sur le chemin du Calvaire', 'Faire un chemin de croix', s => s.vc, 1],
+    ['ex7', '☾', 'Cœur éclairé', 'Faire 7 examens de conscience', s => s.ex, 7],
+    ['m4', '⛪', 'Au pied de l’autel', 'Préparer 4 messes avec le Propre', s => s.messe, 4],
+    ['t100', '★', 'Cent prières', 'Cocher 100 prières', s => s.total, 100],
+    ['t365', '★', 'Une année de prière', 'Cocher 365 prières', s => s.total, 365]];
+  const DN_LV = [[0, 'Catéchumène'], [5, 'Novice'], [15, 'Fidèle'], [30, 'Fervent'], [60, 'Pieux'], [100, 'Dévot'], [180, 'Zélé'], [300, 'Contemplatif'], [500, 'Pilier de prière'], [800, 'Âme d’oraison']];
+  function dnLevel(n) { let i = 0; DN_LV.forEach(([t], j) => { if (n >= t) i = j; });
+    const nx = DN_LV[i + 1]; return { i, name: DN_LV[i][1], next: nx ? nx[1] : '', from: DN_LV[i][0], to: nx ? nx[0] : DN_LV[i][0], pct: nx ? Math.round(100 * (n - DN_LV[i][0]) / (nx[0] - DN_LV[i][0])) : 100 }; }
+  const dnGot = s => DN_ACH.filter(a => a[4](s) >= a[5]).map(a => a[0]);
+  // programme du jour : combien sont faits
+  function dnToday() { const P = profil(); if (!P) return null; const it = qzPlan(P); if (!it.length) return null;
+    const k = new Set(dnAll()[iso(new Date())] || []); const n = it.filter(x => k.has(dnKey(x))).length; return { n, t: it.length }; }
+  function dnToggle(key, d = new Date()) {
+    const A = dnAll(), k = iso(d), before = dnStats(A), got0 = new Set(dnGot(before)), lv0 = dnLevel(before.total).i;
+    const l = new Set(A[k] || []); const on = !l.has(key); on ? l.add(key) : l.delete(key);
+    // programme complet ce jour-là ?
+    if (k === iso(new Date())) { const P = profil(), it = P ? qzPlan(P) : []; l.delete('*'); if (it.length && it.every(x => l.has(dnKey(x)))) l.add('*'); }
+    if (l.size) A[k] = [...l]; else delete A[k];
+    store(DN_K, JSON.stringify(A));
+    const s = dnStats(A), lv = dnLevel(s.total), fresh = on ? DN_ACH.filter(a => a[4](s) >= a[5] && !got0.has(a[0])) : [];
+    document.querySelectorAll('[data-done="' + key.replace(/"/g, '\\"') + '"]').forEach(b => { if ((b.dataset.doneD || iso(new Date())) !== k) return;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', b.getAttribute('aria-label').replace(/ : (fait|à faire)$/, on ? ' : fait' : ' : à faire'));
+      if (on) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); } const li = b.closest('li'); if (li) li.classList.toggle('dn-on', on); });
+    dnBarUpd();
+    if (on && navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
+    if (fresh.length) setTimeout(() => dnPop(fresh[0], s), 350);
+    else if (on && lv.i > lv0) setTimeout(() => dnPop(null, s), 350);
+    if ($('#trophees') && !$('#trophees').hidden) dnShow();
+  }
+  function dnBarHTML() { const t = dnToday(), s = dnStats(), lv = dnLevel(s.total);
+    return '<button type="button" class="dn-bar" data-dn-open="1" aria-label="Mes hauts faits">' +
+      '<span class="dn-bar-t"><b>' + (t ? t.n + '/' + t.t + ' aujourd’hui' : s.total + ' prières') + '</b><span>' + esc(lv.name) + (s.streak > 1 ? ' · ' + s.streak + ' jours de suite' : '') + ' ›</span></span>' +
+      '<span class="dn-prog"><i style="width:' + (t ? Math.round(100 * t.n / t.t) : lv.pct) + '%"></i></span></button>'; }
+  function dnBarUpd() { document.querySelectorAll('.dn-bar').forEach(b => { b.outerHTML = dnBarHTML(); }); }
+  // petit écran quand un haut fait est obtenu (ou un nouveau niveau)
+  function dnPop(a, s) {
+    if (document.querySelector('.dn-scrim')) return;
+    const lv = dnLevel(s.total), el = document.createElement('div'); el.className = 'sugg-scrim dn-scrim'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+    el.innerHTML = '<div class="sugg upd-card dn-card"><div class="dn-rays" aria-hidden="true"></div><div class="dn-big">' + (a ? a[1] : '✦') + '</div>' +
+      '<p class="dn-k">' + (a ? 'Haut fait obtenu' : 'Nouveau niveau') + '</p><p class="sugg-t">' + esc(a ? a[2] : lv.name) + '</p><p class="sugg-p">' + esc(a ? a[3] + '.' : 'Vous avez coché ' + s.total + ' prières. Continuez : « Priez sans cesse » (1 Th 5, 17).') + '</p>' +
+      '<div class="dn-lv"><span>' + esc(lv.name) + '</span><span class="dn-prog"><i style="width:' + lv.pct + '%"></i></span><small>' + (lv.next ? s.total + ' / ' + lv.to + ' vers « ' + esc(lv.next) + ' »' : 'Niveau le plus haut') + '</small></div>' +
+      '<div class="sugg-b"><button data-dnp="no">Continuer</button><button class="upd-ok" data-dnp="all">Mes hauts faits</button></div></div>';
+    document.body.appendChild(el);
+    el.addEventListener('click', e => { const b = e.target.closest('[data-dnp]') || (e.target === el ? { dataset: { dnp: 'no' } } : null); if (!b) return;
+      el.classList.add('out'); setTimeout(() => el.remove(), 300); if (b.dataset.dnp === 'all') dnOpen(); });
+  }
+  function dnShow() {
+    const el = $('#trophees'); if (!el) return;
+    const s = dnStats(), lv = dnLevel(s.total), t = dnToday(), got = new Set(dnGot(s));
+    el.querySelector('.dn-in').innerHTML =
+      '<div class="dn-head"><div class="dn-big">' + DN_ACH.filter(a => got.has(a[0])).length + '<small>/' + DN_ACH.length + '</small></div><div><p class="dn-k">Niveau ' + (lv.i + 1) + '</p><p class="dn-lvn">' + esc(lv.name) + '</p></div></div>' +
+      '<div class="dn-lv"><span class="dn-prog"><i style="width:' + lv.pct + '%"></i></span><small>' + (lv.next ? s.total + ' / ' + lv.to + ' prières vers « ' + esc(lv.next) + ' »' : s.total + ' prières · niveau le plus haut') + '</small></div>' +
+      '<div class="dn-nums"><div><b>' + (t ? t.n + '/' + t.t : '–') + '</b><span>aujourd’hui</span></div><div><b>' + s.streak + '</b><span>jours de suite</span></div><div><b>' + s.best + '</b><span>meilleure série</span></div><div><b>' + s.total + '</b><span>prières</span></div></div>' +
+      '<p class="dn-k dn-sec">Hauts faits</p><ul class="dn-grid">' + DN_ACH.map(a => { const v = Math.min(a[4](s), a[5]), ok = got.has(a[0]);
+        return '<li class="' + (ok ? 'ok' : '') + '"><span class="dn-ic" aria-hidden="true">' + a[1] + '</span><b>' + esc(a[2]) + '</b><span>' + esc(a[3]) + '</span>' +
+          (ok ? '<em>Obtenu</em>' : '<span class="dn-prog sm"><i style="width:' + Math.round(100 * v / a[5]) + '%"></i></span><small>' + v + ' / ' + a[5] + '</small>') + '</li>'; }).join('') + '</ul>' +
+      '<p class="of-src">Cochez la case à côté de chaque prière du programme du jour et des lectures. Tout reste sur votre téléphone.</p>';
+  }
+  function dnOpen() {
+    let el = $('#trophees');
+    if (!el) {
+      el = document.createElement('section'); el.id = 'trophees'; el.className = 'spage dn'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Mes hauts faits'); el.hidden = true;
+      el.innerHTML = '<div class="spage-head"><button class="spage-back" data-dn="close" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2>Mes hauts faits</h2></div>' +
+        '<div class="spage-body"><div class="sheet-in dn-in"></div></div>';
+      document.body.appendChild(el);
+      el.addEventListener('click', e => { if (e.target.closest('[data-dn="close"]')) dnClose(); });
+      document.addEventListener('keydown', e => { if (!el.hidden && e.key === 'Escape') dnClose(); });
+    }
+    dnShow(); el.querySelector('.spage-body').scrollTop = 0;
+    el.hidden = false; void el.offsetWidth; el.classList.add('open'); document.documentElement.classList.add('noscroll');
+  }
+  function dnClose() { const el = $('#trophees'); if (!el || el.hidden) return; el.classList.remove('open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll');
+    setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); }
+  window.dnOpen = dnOpen;
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-done]'); if (b) { e.preventDefault(); e.stopPropagation(); dnToggle(b.dataset.done, b.dataset.doneD ? new Date(b.dataset.doneD + 'T12:00:00') : new Date()); return; }
+    if (e.target.closest('[data-dn-open]')) { e.preventDefault(); dnOpen(); }
+  }, true);
   // à la réouverture : une petite bulle propose d'ajouter un moment de prière (au plus une fois par jour ;
   // « Plus tard » ne repropose pas ce moment avant une semaine)
   const SUGG = [['matin', 'Et si vous commenciez la journée avec Dieu ?', 'Une prière du matin et l’offrande de la journée : deux minutes au réveil.', 'Ajouter le matin'],
@@ -3510,10 +3635,18 @@
     ['repas', 'Bénédicité', '12:25', 'Bénissez-nous, Seigneur, et ce repas…', 'prieres|benedicite'], ['chapelet', 'Le chapelet', '20:30', 'C’est l’heure du chapelet.', 'ro'],
     ['soir', 'Prière du soir', '21:00', 'Confiez votre nuit à Dieu et à la Vierge Marie.', 'prieres|soir'], ['examen', 'Examen de conscience', '21:30', 'Quelques minutes pour relire votre journée devant Dieu.', 'prieres|examen'],
     // l'Angélus se dit trois fois par jour (ajoutés en fin de liste pour garder les numéros des notifications déjà programmées)
-    ['angm', 'L’Angélus du matin', '07:00', 'L’ange du Seigneur annonça à Marie…', 'prieres|angelus'], ['angs', 'L’Angélus du soir', '19:00', 'L’ange du Seigneur annonça à Marie…', 'prieres|angelus']];
+    ['angm', 'L’Angélus du matin', '07:00', 'L’ange du Seigneur annonça à Marie…', 'prieres|angelus'], ['angs', 'L’Angélus du soir', '19:00', 'L’ange du Seigneur annonça à Marie…', 'prieres|angelus'],
+    // pour tout le programme du jour (demande de Ludwig, 5 déc. 2026) : lectures, chemin de croix le vendredi, heures de l'office, avant mes messes
+    ['ev', 'L’évangile du jour', '08:15', 'L’épître et l’évangile de la messe du jour vous attendent.', 'ev'],
+    ['vc', 'Le chemin de croix (vendredi)', '15:00', 'À l’heure de la mort du Seigneur, suivez-le jusqu’au Calvaire.', 'vc', 6],
+    ['messe', 'Avant mes messes', '', '', 'messe'],
+    ['of_matines', 'Matines', '06:00', 'L’office de Matines.', 'of|matines'], ['of_laudes', 'Laudes', '06:45', 'L’office de Laudes : louez le Seigneur dès l’aurore.', 'of|laudes'],
+    ['of_prime', 'Prime', '08:00', 'L’office de Prime.', 'of|prime'], ['of_tierce', 'Tierce', '09:00', 'L’office de Tierce.', 'of|tierce'],
+    ['of_sexte', 'Sexte', '12:15', 'L’office de Sexte.', 'of|sexte'], ['of_none', 'None', '15:15', 'L’office de None.', 'of|none'],
+    ['of_vepres', 'Vêpres', '18:00', 'L’office des Vêpres.', 'of|vepres'], ['of_complies', 'Complies', '21:15', 'L’office de Complies, avant la nuit.', 'of|complies']];
   function notifCfg(P) {
     P = P || profil() || {}; const c = Object.assign({}, P.notif || {});
-    NOTIF.forEach(([k, , h]) => { if (!c[k]) c[k] = { on: k === 'examen' || (k === 'midi' || k === 'angm' || k === 'angs' ? angSet(P).includes({ midi: 'midi', angm: 'matin', angs: 'soir' }[k]) : (P.moments || []).includes(k)) || (k === 'chapelet' && (P.buts || []).includes('chapelet')), h }; });
+    NOTIF.forEach(([k, , h]) => { if (!c[k]) c[k] = { on: k === 'examen' || (k === 'midi' || k === 'angm' || k === 'angs' ? angSet(P).includes({ midi: 'midi', angm: 'matin', angs: 'soir' }[k]) : (P.moments || []).includes(k)) || (k === 'chapelet' && (P.buts || []).includes('chapelet')) || k === 'ev' || k === 'vc' || (k === 'messe' && lieux().some(x => x.t && (x.kind === 'dim' || x.kind === 'sem'))) || (k.startsWith('of_') && (P.heures || []).includes(k.slice(3))), h }; });
     return c;
   }
   async function prayerReminders(P) {
@@ -3521,19 +3654,29 @@
     try {
       const c = notifCfg(P);
       await N.cancel({ notifications: NOTIF.map((_, i) => ({ id: 3000 + i })) }).catch(() => {});
-      const want = NOTIF.map((n, i) => [n, i]).filter(([[k]]) => c[k].on); if (!want.length) return;
+      const L = lieux(), masses = L.map((x, i) => [x, i]).filter(([x]) => x.t && (x.kind === 'dim' || x.kind === 'sem'));
+      if (!c.messe.on) await N.cancel({ notifications: L.flatMap((_, i) => [0, 1, 2].map(j => ({ id: 1000 + i * 10 + j }))) }).catch(() => {});
+      const want = NOTIF.map((n, i) => [n, i]).filter(([[k]]) => c[k].on && k !== 'messe'); if (!want.length && !(c.messe.on && masses.length)) return;
       const perm = await N.requestPermissions(); if (perm && perm.display !== 'granted') return;
-      await N.schedule({ notifications: want.map(([[k, title, , body, open], i]) => { const [h, m] = c[k].h.split(':').map(Number);
+      if (want.length) await N.schedule({ notifications: want.map(([[k, title, , body, open, wd], i]) => { const [h, m] = c[k].h.split(':').map(Number);
         let b = body; if (k === 'chapelet') { try { b = 'Les mystères ' + roDaySet().replace('x', 'x') + ' du jour vous attendent.'; } catch (e) {} }
-        return { id: 3000 + i, title, body: b, schedule: { on: { hour: h, minute: m }, repeats: true, allowWhileIdle: true }, extra: { open } }; }) });
+        const on = { hour: h, minute: m }; if (wd) on.weekday = wd;   // Capacitor : 1 = dimanche … 6 = vendredi
+        return { id: 3000 + i, title, body: b, schedule: { on, repeats: true, allowWhileIdle: true }, extra: { open } }; }) });
+      if (c.messe.on) for (const [x, i] of masses) await nativeReminders(x, i, true).catch(() => {});
     } catch (e) {}
   }
   // toucher la notification ouvre directement la prière, le chapelet…
   try { const N = LN(); if (N && N.addListener) N.addListener('localNotificationActionPerformed', a => { const o = a && a.notification && a.notification.extra && a.notification.extra.open; if (!o) return;
-    setTimeout(() => { if (o === 'ro') roOpen(); else if (o.startsWith('prieres|')) { setSect('prieres'); setTimeout(() => openLib(o.split('|')[1]), 60); } }, 400); }); } catch (e) {}
+    setTimeout(() => { if (o === 'ro') roOpen(); else if (o === 'ev') lcOpen('ev'); else if (o === 'vc') vxOpen(); else if (o.startsWith('of|')) ofOpen(o.slice(3));
+      else if (o === 'messe') { S.view = 'propre'; setSect('messe'); } else if (o.startsWith('prieres|')) { setSect('prieres'); setTimeout(() => openLib(o.split('|')[1]), 60); } }, 400); }); } catch (e) {}
+  // à chaque ouverture de l'app installée : les rappels sont reprogrammés (messes favorites changées, heures de l'office…)
+  setTimeout(() => { try { if (LN() && profil()) prayerReminders(); } catch (e) {} }, 2500);
   function notifHTML() {
     const c = notifCfg(), native = !!LN();
-    return '<div class="nt-list">' + NOTIF.map(([k, t]) => '<div class="nt-row"><label class="nt-sw"><input type="checkbox" data-nt-on="' + k + '"' + (c[k].on ? ' checked' : '') + '><span>' + esc(t) + '</span></label><input type="time" class="nt-h" data-nt-h="' + k + '" value="' + c[k].h + '"' + (c[k].on ? '' : ' disabled') + ' aria-label="Heure : ' + esc(t) + '"></div>').join('') + '</div>' +
+    const H = (profil() || {}).heures || [];
+    // les heures de l'office : seulement celles choisies dans le questionnaire (ou déjà activées)
+    return '<div class="nt-list">' + NOTIF.filter(([k]) => !k.startsWith('of_') || c[k].on || H.includes(k.slice(3))).sort((x, y) => (c[x[0]].h || '').localeCompare(c[y[0]].h || '')).map(([k, t]) => '<div class="nt-row"><label class="nt-sw"><input type="checkbox" data-nt-on="' + k + '"' + (c[k].on ? ' checked' : '') + '><span>' + esc(t) + (k === 'messe' ? '<small class="nt-sub">La veille à 20 h, le matin et 30 min avant</small>' : '') + '</span></label>' +
+      (k === 'messe' ? '' : '<input type="time" class="nt-h" data-nt-h="' + k + '" value="' + c[k].h + '"' + (c[k].on ? '' : ' disabled') + ' aria-label="Heure : ' + esc(t) + '">') + '</div>').join('') + '</div>' +
       '<p class="wpnote">' + (native ? 'Les notifications arrivent sur votre téléphone aux heures choisies ; toucher une notification ouvre la prière.' : 'Les notifications arrivent dans l’application installée depuis l’App Store ou le Play Store ; vos heures sont déjà gardées.') + '</p>';
   }
   function notifSave(k, field, v) {
@@ -3864,7 +4007,8 @@
     if (want !== iso(LC.d) + lcLang()) return;
     if (!L || (!L.ep && !L.ev)) { box.innerHTML = '<p class="of-none">Les lectures de ce jour n’ont pas pu être chargées. Vérifiez la connexion.</p>'; return; }
     box.innerHTML = '<div id="lc-ep">' + lcPart('Épître', L.ep, lang) + '</div><div id="lc-ev">' + lcPart('Évangile', L.ev, lang) + '</div>' +
-      '<div class="hm-row lc-more"><button class="btn" data-lc="messe">Toute la messe du jour</button></div>';
+      '<div class="lc-done">' + (L.ep ? '<span>' + dnCk('ep', 'Épître lue', d) + 'J’ai lu l’épître</span>' : '') + (L.ev ? '<span>' + dnCk('ev', 'Évangile lu', d) + 'J’ai lu l’évangile</span>' : '') + '</div>' +
+      '<div class="hm-row lc-more"><button class="btn" data-lc="messe">Toute la messe du jour</button><button class="btn" data-dn-open="1">Mes hauts faits</button></div>';
     const body = el.querySelector('.spage-body'), t = focus === 'ev' && L.ep ? box.querySelector('#lc-ev') : null;
     body.scrollTop = 0; if (t) body.scrollTop = t.getBoundingClientRect().top - body.getBoundingClientRect().top - 8;
   }
@@ -4256,6 +4400,7 @@
     { sect: 'chants', sel: 'main #view > :first-child', a: 'À vous : touchez « En ce moment » ou une catégorie.', t: 'Chants', p: 'Chants grégoriens et cantiques, avec partition et mélodie. Les bulles en haut affichent ou masquent les traductions et les partitions (en couleur : affichées ; transparentes : masquées). Vous pouvez aussi ajouter vos propres cantiques.' },
     { sel: '#gear', g: 'tap', a: 'À vous : touchez les réglages.', after: 'settings', t: 'Réglages', p: 'Latin, traduction ou les deux, thème clair ou sombre, style Verre ou Classique, votre fond d’écran, l’icône de l’application, l’économie d’énergie pour les téléphones anciens… Le guide de la messe et ce tutoriel s’y trouvent aussi, avec « Partager l’application » pour la faire connaître à vos amis et « Donner mon avis » sur l’App Store ou le Play Store.' },
     { sect: 'accueil', sel: ['main #view .hm-lc [data-lc-open="ev"]', 'main #view .hm-lc'], g: 'tap', a: 'À vous : touchez « Évangile ».', t: 'Lectures du jour', p: 'Touchez « Épître » ou « Évangile » pour les lire, en français ; « Français et latin » ajoute le texte latin. Les flèches passent au jour d’avant ou d’après.' },
+    { sect: 'accueil', sel: ['main #view .dn-ck', 'main #view .hm-lc'], t: 'Prières faites et hauts faits', p: 'Touchez la case ronde à côté d’une prière ou d’une lecture quand c’est fait : la barre dorée avance, et des hauts faits s’obtiennent (« Mes hauts faits »).' },
     { sect: 'accueil', t: 'Vous êtes prêt', p: 'Bonne prière ! Cette visite reste disponible dans les réglages.', ic: 'ok', last: true },
   ];
   const TOUR_IC = {
@@ -4380,6 +4525,13 @@
       { t: 'Le chapelet en plein écran', p: 'Dans le chapelet, faites glisser le texte vers le haut pour qu’il prenne tout l’écran, et vers le bas pour revoir les grains (ou touchez la petite barre). À la fin, le Salve Regina peut se chanter avec sa partition, affichée en grand.', ic: 'logo' },
       { sel: '#gear', g: 'tap', a: 'À vous : touchez les réglages.', after: 'settings', t: 'Des réglages mieux rangés', p: 'Les réglages sont rangés par rubriques, comme sur l’iPhone : Apparence, Textes et langues, Messe et chants, Prière, Aide, L’application. Touchez une rubrique pour l’ouvrir. En haut de la messe, un bouton affiche ou masque les usages des fidèles.' },
       { t: 'C’est tout !', p: 'Bonne messe avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-05b', steps: [
+      { t: 'Nouveautés', p: 'Cochez vos prières faites, gagnez des hauts faits, et recevez un rappel à chaque moment de prière.', ic: 'logo' },
+      { sect: 'accueil', sel: ['main #view .hm-plan .dn-ck', 'main #view .hm-plan'], t: 'Cocher ses prières', p: 'À côté de chaque prière du programme du jour, et de l’épître et de l’évangile, une case ronde : touchez-la quand c’est fait. La barre dorée montre où vous en êtes aujourd’hui.' },
+      { sect: 'accueil', sel: ['main #view .hm-plan [data-dn-open]', 'main #view .hm-plan'], t: 'Mes hauts faits', p: 'Des hauts faits à obtenir (7 évangiles, une semaine de prière de suite, 21 Angélus…) et des niveaux, de Catéchumène à Âme d’oraison. Tout reste sur votre téléphone.' },
+      { t: 'Des rappels pour tout', p: 'Dans l’application installée, une notification arrive à chaque moment de votre programme : lectures du jour, heures de l’office, chemin de croix le vendredi, et avant vos messes (la veille, le matin et 30 minutes avant). Les heures se règlent dans Réglages › Prière.', ic: 'logo' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
   const NEWS_ID = NEWS.length ? NEWS[NEWS.length - 1].id : '';
