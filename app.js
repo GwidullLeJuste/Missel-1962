@@ -2864,9 +2864,8 @@
             return '<li><button type="button" data-home-cal="' + iso(w) + '" style="--c: var(--lit-' + r.color + ')" aria-label="' + esc(cap(FR_DAY.format(w)) + ' : ' + dayTitle(r)) + '"><i class="dot"></i><b>' + cap(JRX[x.d]) + ' ' + hFmt(x.t) + '</b><span>' + esc(x.n) + '<small>' + esc(dayTitle(r)) + '</small></span></button></li>'; }).join('') + '</ul>' +
           '<div class="hm-row">' + mapLinks(nx[0].a) + '<button data-lieu-rem-sem="1">' + bell + ' Notifications</button><button data-home="lieux">Changer</button></div></section>'; }
       if (!L.length) h += '<section class="part"><p class="hm-k">Mes messes</p><p class="hm-s">Ajoutez vos églises en favori, puis, dans « Mes messes favorites » en bas de « Trouver une messe », choisissez votre grand-messe et votre messe basse : elles s’afficheront ici avec leurs horaires.</p><div class="hm-row"><button data-home="lieux">Choisir mes messes</button></div></section>'; }
-    { const act = nvActive(); for (const [n, x, j] of act) h += '<section class="part hm-vc"><p class="hm-k">Neuvaine · jour ' + j + ' sur 9</p><p class="hm-t">' + esc(n.t) + '</p><p class="hm-s">' + esc(n.i[j - 1]) + '</p><div class="hm-row"><button data-nv-open="' + n.k + '">' + ((x.done || []).includes(j) ? 'Prière du jour faite ✓' : 'Prier le jour ' + j) + '</button></div></section>';
-      if (nvHome()) for (const [n, j] of nvMoment().filter(([n]) => !act.some(a => a[0] === n)))
-        h += '<section class="part hm-vc hm-nv"><p class="hm-k">Neuvaine du moment · jour ' + j + ' sur 9</p><p class="hm-t">' + esc(n.t) + '</p><p class="hm-s">' + esc(n.i[j - 1]) + '</p><div class="hm-row"><button data-nv-open="' + n.k + '">Prier le jour ' + j + '</button></div></section>'; }
+    if (!nvHome()) { const act = nvActive(); for (const [n, x, j] of act) h += '<section class="part hm-vc"><p class="hm-k">Neuvaine · jour ' + j + ' sur 9</p><p class="hm-t">' + esc(n.t) + '</p><p class="hm-s">' + esc(n.i[j - 1]) + '</p><div class="hm-row"><button data-nv-open="' + n.k + '">' + ((x.done || []).includes(j) ? 'Prière du jour faite ✓' : 'Prier le jour ' + j) + '</button></div></section>';
+    }
     { const rg = rogToday(); if (rg) h += '<section class="part hm-vc"><p class="hm-k">Rogations · litanies ' + rg + '</p><p class="hm-s">' +
       (rg === 'majeures' ? 'Aujourd’hui, les grandes litanies : l’Église prie pour les récoltes et pour être préservée des fléaux. On chante les litanies des saints, en procession.'
         : 'Les trois jours avant l’Ascension, l’Église demande la bénédiction de Dieu sur les champs et le travail des hommes. On chante les litanies des saints, en procession.') +
@@ -3436,6 +3435,9 @@
     // les heures de l'office choisies dans le questionnaire, à leur place dans la journée
     const OFW = { matines: [[0, 300]], laudes: [[300, 480]], prime: [[480, 540]], tierce: [[540, 720]], sexte: [[720, 840]], none: [[840, 1020]], vepres: [[1020, 1200]], complies: [[1200, 1440]] };
     (P.heures || []).forEach(k => { const h = OF_HOURS.find(x => x[0] === k); if (h) it.push([h[1], 'Liturgie des heures', 'of|' + k, OFW[k]]); });
+    // la neuvaine (souhait « La neuvaine du moment ») : celle commencée, sinon celle du moment (demande de Ludwig)
+    if (b.includes('neuvaine')) { const act = nvActive(d), L = act.map(([n, , j]) => [n, j]).concat(nvMoment(d).filter(([n]) => !act.some(a => a[0] === n)));
+      for (const [n, j] of L) it.push(['La neuvaine', n.t.replace(/^Neuvaine /, '') + ' · jour ' + j + ' sur 9', 'nv|' + n.k, [[1080, 1260]]]); }
     if (b.includes('chants')) it.push(['Un chant', 'Apprendre un chant du moment, avec sa partition', 'chants', null]);
     if (b.includes('quotidien') && !m.length) it.push(['Chaque jour', 'Ma journée de prière', 'jour', null]);
     // dans l'ordre de la journée (les éléments sans heure à la fin)
@@ -3783,6 +3785,7 @@
   }
   async function prayerReminders(P) {
     const N = LN(); P = P || profil(); if (!N || !P) return;
+    nvAnnounce();
     try {
       const c = notifCfg(P);
       await N.cancel({ notifications: NOTIF.map((_, i) => ({ id: 3000 + i })) }).catch(() => {});
@@ -3825,7 +3828,7 @@
     if (b.dataset.qzOpen) { if (!$('#settings').hidden) closeSettings(); qzOpen(true); return; }
     const a = b.dataset.qzGo;
     if (a === 'ro') roOpen(); else if (a === 'vc') vxOpen(); else if (a === 'guide') openGuide(false);
-    else if (a === 'ev') lcOpen('ev'); else if (a.startsWith('of|')) ofOpen(a.slice(3));
+    else if (a === 'ev') lcOpen('ev'); else if (a.startsWith('of|')) ofOpen(a.slice(3)); else if (a.startsWith('nv|')) nvOpen(a.slice(3));
     else if (a === 'messe') { S.view = 'propre'; setSect('messe'); }
     else if (a === 'chants') setSect('chants'); else if (a === 'jour') { setSect('prieres'); setTimeout(() => setLibCat(JOUR), 60); }
     else if (a.startsWith('prieres|')) { setSect('prieres'); setTimeout(() => openLib(a.split('|')[1], 'accueil'), 60); }
@@ -4036,25 +4039,26 @@
   // Neuf jours de prière avant une grande fête (ou pour une intention, à tout moment). Intentions du jour rédigées pour l'app ;
   // prières reprises de data/prieres.json. Suivi et rappels SEULEMENT dans le téléphone (missel-neuv ; LocalNotifications dans l'app des stores).
   const NV_FIN = 'Puis un Notre Père, un Je vous salue Marie et un Gloire au Père.';
+  const NV_FIN_LA = 'Deinde Pater noster, Ave María et Glória Patri.';
   const NV_LIST = [
     { k: 'immaculee', t: 'Neuvaine à l’Immaculée Conception', f: 'Immaculée Conception (8 décembre)', pr: ['memorare'], d: y => new Date(y, 10, 29),
-      i: ['Pour la pureté du cœur et du corps.', 'Pour être délivré du péché et de ses occasions.', 'Pour l’Église, qu’elle reste fidèle et sainte.', 'Pour les familles chrétiennes.', 'Pour les enfants et les jeunes, que Marie les garde.', 'Pour la conversion des pécheurs.', 'Pour les prêtres, qu’ils soient purs et saints.', 'Pour la France et son retour à la foi.', 'Pour se consacrer tout entier à Marie.'] },
+      i: ['Pour la pureté du cœur et du corps.', 'Pour être délivré du péché et de ses occasions.', 'Pour l’Église, qu’elle reste fidèle et sainte.', 'Pour les familles chrétiennes.', 'Pour les enfants et les jeunes, que Marie les garde.', 'Pour la conversion des pécheurs.', 'Pour les prêtres, qu’ils soient purs et saints.', 'Pour la France et son retour à la foi.', 'Pour se consacrer tout entier à Marie.'], la: ['Pro munditia cordis et corporis.', 'Ut a peccato eiusque occasionibus liberemur.', 'Pro sancta Ecclesia, ut fidelis et sancta permaneat.', 'Pro familiis christianis.', 'Pro pueris et adulescentibus, ut eos Maria custodiat.', 'Pro conversione peccatorum.', 'Pro sacerdotibus, ut puri et sancti sint.', 'Pro Gallia, ut ad fidem redeat.', 'Ut nos totos Mariæ consecremus.'] },
     { k: 'noel', t: 'Neuvaine de Noël', f: 'Noël (25 décembre)', pr: ['avemaris'], d: y => new Date(y, 11, 16),
-      i: ['Pour préparer notre cœur à recevoir l’Enfant Jésus.', 'Pour l’humilité, à l’exemple de la crèche.', 'Pour la pauvreté de cœur et le détachement.', 'Pour les familles, à l’exemple de la Sainte Famille.', 'Pour les pauvres, les sans-abri et ceux qui seront seuls à Noël.', 'Pour les enfants qui vont naître et leurs mères.', 'Pour la paix dans les cœurs et entre les peuples.', 'Pour ceux qui ne connaissent pas encore le Christ.', 'Pour faire une bonne confession et une sainte communion à Noël.'] },
+      i: ['Pour préparer notre cœur à recevoir l’Enfant Jésus.', 'Pour l’humilité, à l’exemple de la crèche.', 'Pour la pauvreté de cœur et le détachement.', 'Pour les familles, à l’exemple de la Sainte Famille.', 'Pour les pauvres, les sans-abri et ceux qui seront seuls à Noël.', 'Pour les enfants qui vont naître et leurs mères.', 'Pour la paix dans les cœurs et entre les peuples.', 'Pour ceux qui ne connaissent pas encore le Christ.', 'Pour faire une bonne confession et une sainte communion à Noël.'], la: ['Ut cor nostrum ad Infantem Iesum suscipiendum præparemus.', 'Pro humilitate, ad exemplum præsepis.', 'Pro paupertate spiritus et cordis abnegatione.', 'Pro familiis, ad exemplum Sanctæ Familiæ.', 'Pro pauperibus, pro iis qui domo carent et qui in Nativitate Domini soli erunt.', 'Pro infantibus nascituris eorumque matribus.', 'Pro pace in cordibus et inter gentes.', 'Pro iis qui Christum nondum cognoscunt.', 'Ut in Nativitate Domini bene confiteamur et sancte communicemus.'] },
     { k: 'lourdes', t: 'Neuvaine à Notre-Dame de Lourdes', f: 'Apparition de Lourdes (11 février)', pr: ['subtuum', 'memorare'], d: y => new Date(y, 1, 2),
-      i: ['Pour les malades, de corps et d’âme.', 'Pour l’esprit de pénitence.', 'Pour la conversion des pécheurs, comme Marie l’a demandé.', 'Pour ceux qui soignent les malades.', 'Pour les mourants.', 'Pour les pèlerins de Lourdes.', 'Pour aimer la prière du chapelet.', 'Pour l’humilité, à l’exemple de sainte Bernadette.', 'Pour une intention personnelle que je confie à Marie.'] },
+      i: ['Pour les malades, de corps et d’âme.', 'Pour l’esprit de pénitence.', 'Pour la conversion des pécheurs, comme Marie l’a demandé.', 'Pour ceux qui soignent les malades.', 'Pour les mourants.', 'Pour les pèlerins de Lourdes.', 'Pour aimer la prière du chapelet.', 'Pour l’humilité, à l’exemple de sainte Bernadette.', 'Pour une intention personnelle que je confie à Marie.'], la: ['Pro infirmis, corpore et anima.', 'Pro spiritu pænitentiæ.', 'Pro conversione peccatorum, ut Maria petivit.', 'Pro iis qui infirmos curant.', 'Pro morientibus.', 'Pro peregrinis Lapurdensibus.', 'Ut Rosarium amemus.', 'Pro humilitate, ad exemplum sanctæ Bernardæ.', 'Pro intentione mea, quam Mariæ committo.'] },
     { k: 'joseph', t: 'Neuvaine à saint Joseph', f: 'Saint Joseph (19 mars)', pr: ['joseph-leon'], d: y => new Date(y, 2, 10),
-      i: ['Pour les pères de famille.', 'Pour les travailleurs et ceux qui cherchent un travail.', 'Pour la sainte Église, dont saint Joseph est le patron.', 'Pour la pureté et la fidélité des époux.', 'Pour les familles en difficulté.', 'Pour les vocations.', 'Pour les exilés et les migrants, comme la Sainte Famille en Égypte.', 'Pour obtenir une bonne mort.', 'Pour une intention personnelle que je confie à saint Joseph.'] },
+      i: ['Pour les pères de famille.', 'Pour les travailleurs et ceux qui cherchent un travail.', 'Pour la sainte Église, dont saint Joseph est le patron.', 'Pour la pureté et la fidélité des époux.', 'Pour les familles en difficulté.', 'Pour les vocations.', 'Pour les exilés et les migrants, comme la Sainte Famille en Égypte.', 'Pour obtenir une bonne mort.', 'Pour une intention personnelle que je confie à saint Joseph.'], la: ['Pro patribus familias.', 'Pro opificibus et pro iis qui opus quærunt.', 'Pro sancta Ecclesia, cuius sanctus Ioseph est patronus.', 'Pro castitate et fidelitate coniugum.', 'Pro familiis in angustiis positis.', 'Pro vocationibus.', 'Pro exsulibus et advenis, sicut Sancta Familia in Ægypto.', 'Ut bonam mortem obtineamus.', 'Pro intentione mea, quam sancto Ioseph committo.'] },
     { k: 'esprit', t: 'Neuvaine à l’Esprit Saint', f: 'Pentecôte', pr: ['venicreator', 'venisancte'], d: y => { const e = easterOf(y); return new Date(y, e.getMonth(), e.getDate() + 40); },
-      i: ['Pour recevoir le don de sagesse.', 'Pour recevoir le don d’intelligence.', 'Pour recevoir le don de conseil.', 'Pour recevoir le don de force.', 'Pour recevoir le don de science.', 'Pour recevoir le don de piété.', 'Pour recevoir le don de crainte de Dieu.', 'Pour ceux qui vont recevoir la confirmation.', 'Pour l’unité et la sainteté de l’Église.'] },
+      i: ['Pour recevoir le don de sagesse.', 'Pour recevoir le don d’intelligence.', 'Pour recevoir le don de conseil.', 'Pour recevoir le don de force.', 'Pour recevoir le don de science.', 'Pour recevoir le don de piété.', 'Pour recevoir le don de crainte de Dieu.', 'Pour ceux qui vont recevoir la confirmation.', 'Pour l’unité et la sainteté de l’Église.'], la: ['Ut donum sapientiæ accipiamus.', 'Ut donum intellectus accipiamus.', 'Ut donum consilii accipiamus.', 'Ut donum fortitudinis accipiamus.', 'Ut donum scientiæ accipiamus.', 'Ut donum pietatis accipiamus.', 'Ut donum timoris Domini accipiamus.', 'Pro iis qui sacramentum Confirmationis recepturi sunt.', 'Pro unitate et sanctitate Ecclesiæ.'] },
     { k: 'sacrecoeur', t: 'Neuvaine au Sacré-Cœur', f: 'Sacré-Cœur de Jésus', pr: ['cor-jesu', 'consecr-mm'], d: y => { const e = easterOf(y); return new Date(y, e.getMonth(), e.getDate() + 59); },
-      i: ['Pour aimer Jésus comme il nous aime.', 'Pour réparer les offenses faites au Sacré-Cœur.', 'Pour les pécheurs endurcis.', 'Pour les familles consacrées au Sacré-Cœur.', 'Pour les prêtres.', 'Pour les âmes tièdes, qu’elles deviennent ferventes.', 'Pour la paix dans le monde.', 'Pour les agonisants.', 'Pour une intention personnelle que je confie au Sacré-Cœur.'] },
+      i: ['Pour aimer Jésus comme il nous aime.', 'Pour réparer les offenses faites au Sacré-Cœur.', 'Pour les pécheurs endurcis.', 'Pour les familles consacrées au Sacré-Cœur.', 'Pour les prêtres.', 'Pour les âmes tièdes, qu’elles deviennent ferventes.', 'Pour la paix dans le monde.', 'Pour les agonisants.', 'Pour une intention personnelle que je confie au Sacré-Cœur.'], la: ['Ut Iesum diligamus, sicut ipse nos dilexit.', 'Ut iniurias Sacratissimo Cordi illatas reparemus.', 'Pro peccatoribus obduratis.', 'Pro familiis Sacratissimo Cordi consecratis.', 'Pro sacerdotibus.', 'Pro animabus tepidis, ut ferventes fiant.', 'Pro pace in mundo.', 'Pro agonizantibus.', 'Pro intentione mea, quam Sacratissimo Cordi committo.'] },
     { k: 'assomption', t: 'Neuvaine à l’Assomption', f: 'Assomption (15 août)', pr: ['avemaris', 'memorare'], d: y => new Date(y, 7, 6),
-      i: ['Pour désirer le Ciel.', 'Pour la France, consacrée à Notre-Dame.', 'Pour les mères de famille.', 'Pour les personnes âgées.', 'Pour les âmes du purgatoire.', 'Pour garder la foi dans les épreuves.', 'Pour les vocations religieuses.', 'Pour vivre dans la grâce de Dieu.', 'Pour une sainte mort, entre les bras de Marie.'] },
+      i: ['Pour désirer le Ciel.', 'Pour la France, consacrée à Notre-Dame.', 'Pour les mères de famille.', 'Pour les personnes âgées.', 'Pour les âmes du purgatoire.', 'Pour garder la foi dans les épreuves.', 'Pour les vocations religieuses.', 'Pour vivre dans la grâce de Dieu.', 'Pour une sainte mort, entre les bras de Marie.'], la: ['Ut cælestia desideremus.', 'Pro Gallia, Dominæ nostræ consecrata.', 'Pro matribus familias.', 'Pro senibus.', 'Pro animabus in purgatorio.', 'Ut fidem in tribulationibus servemus.', 'Pro vocationibus religiosis.', 'Ut in gratia Dei vivamus.', 'Ut sancte moriamur, in brachiis Mariæ.'] },
     { k: 'defunts', t: 'Neuvaine pour les défunts', f: 'Commémoraison des fidèles défunts (2 novembre)', pr: ['deprofundis', 'requiem'], d: y => new Date(y, 9, 24),
-      i: ['Pour les défunts de ma famille.', 'Pour mes amis et bienfaiteurs défunts.', 'Pour les âmes les plus délaissées du purgatoire.', 'Pour les prêtres défunts.', 'Pour ceux qui sont morts subitement.', 'Pour les âmes qui sont près d’entrer au Ciel.', 'Pour ceux qui sont morts à la guerre.', 'Pour les défunts de ma paroisse.', 'Pour tous les fidèles défunts.'] },
+      i: ['Pour les défunts de ma famille.', 'Pour mes amis et bienfaiteurs défunts.', 'Pour les âmes les plus délaissées du purgatoire.', 'Pour les prêtres défunts.', 'Pour ceux qui sont morts subitement.', 'Pour les âmes qui sont près d’entrer au Ciel.', 'Pour ceux qui sont morts à la guerre.', 'Pour les défunts de ma paroisse.', 'Pour tous les fidèles défunts.'], la: ['Pro defunctis familiæ meæ.', 'Pro amicis et benefactoribus meis defunctis.', 'Pro animabus in purgatorio maxime derelictis.', 'Pro sacerdotibus defunctis.', 'Pro iis qui subita morte decesserunt.', 'Pro animabus quæ proxime in cælum ingressuræ sunt.', 'Pro iis qui in bello ceciderunt.', 'Pro defunctis parochiæ meæ.', 'Pro omnibus fidelibus defunctis.'] },
     { k: 'libre', t: 'Neuvaine à Notre-Dame pour une intention', f: '', pr: ['memorare'], d: null,
-      i: Array(9).fill('Pour l’intention que je confie à Notre-Dame.') },
+      i: Array(9).fill('Pour l’intention que je confie à Notre-Dame.'), la: Array(9).fill('Pro intentione quam Dominæ nostræ committo.') },
   ];
   const nvGet = () => { try { return JSON.parse(store('missel-neuv') || '{}') || {}; } catch (e) { return {}; } };
   const nvSave = o => store('missel-neuv', JSON.stringify(o));
@@ -4079,6 +4083,7 @@
     const P = profil(); if (!P) { store('missel-neuv-home', on ? '1' : '0'); return; }
     P.buts = (P.buts || []).filter(x => x !== 'neuvaine'); if (on) P.buts.push('neuvaine'); store('missel-profil', JSON.stringify(P));
   }
+  // (nvHomeSet : appelle aussi nvAnnounce, plus bas)
   const NV = { k: null };
   const nvFmt = d => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
   function nvListHTML() {
@@ -4108,10 +4113,10 @@
         '<button class="btn' + (s && inP ? '' : ' primary') + '" data-nv-start="' + iso(new Date()) + '">Commencer aujourd’hui</button></div>';
     } else {
       h += '<div class="nv-dots" aria-label="Jour ' + j + ' sur 9">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => '<i class="' + ((x.done || []).includes(d) ? 'ok' : d === j ? 'cur' : d < j ? 'miss' : '') + '">' + d + '</i>').join('') + '</div>';
-      h += '<p class="nv-int"><b>Jour ' + j + ' · intention du jour</b>' + esc(n.i[j - 1]) + '</p>';
+      h += '<p class="nv-int"><b>Jour ' + j + ' · intention du jour</b>' + esc(n.i[j - 1]) + (n.la ? '<i lang="la">' + esc(n.la[j - 1]) + '</i>' : '') + '</p>';
     }
     const data = await (S.prieres || (S.prieres = getJSON('data/prieres.json'))), all = data.flatMap(g => g.items);
-    h += n.pr.map(k => all.find(y => y.k === k)).filter(Boolean).map(prayerHTML).join('') + '<p class="cf-lead nv-fin">' + NV_FIN + '</p>';
+    h += n.pr.map(k => all.find(y => y.k === k)).filter(Boolean).map(prayerHTML).join('') + '<p class="cf-lead nv-fin">' + NV_FIN + '<br><span lang="la">' + NV_FIN_LA + '</span></p>';
     if (on) {
       const dn = (x.done || []).includes(j);
       h += '<div class="nv-act"><button class="btn' + (dn ? '' : ' primary') + '" data-nv-done="' + j + '">' + (dn ? 'Prière du jour faite ✓' : 'J’ai prié aujourd’hui') + '</button></div>' +
@@ -4131,6 +4136,17 @@
       for (let d = 1; d <= 9; d++) { const at = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + d - 1, hh, mm); if (at > now && !(x.done || []).includes(d))
         L.push({ id: 5000 + i * 10 + d, title: n.t + ' · jour ' + d, body: n.i[d - 1], schedule: { at, allowWhileIdle: true }, extra: { open: 'nv|' + k } }); }
       if (L.length) await N.schedule({ notifications: L });
+    } catch (e) {}
+  }
+  async function nvAnnounce() {
+    const N = LN(); if (!N) return;
+    try {
+      await N.cancel({ notifications: NV_LIST.map((_, i) => ({ id: 5900 + i })) }).catch(() => {});
+      if (!nvHome()) return; const now = new Date(), L = [];
+      NV_LIST.forEach((n, i) => { const s = nvNext(n, now); if (!s) return; let at = new Date(s.getFullYear(), s.getMonth(), s.getDate(), 9, 0);
+        if (at <= now) { const s2 = n.d(s.getFullYear() + 1); at = new Date(s2.getFullYear(), s2.getMonth(), s2.getDate(), 9, 0); }
+        L.push({ id: 5900 + i, title: 'Une neuvaine commence aujourd’hui', body: n.t + ' : neuf jours de prière pour préparer ' + n.f + '.', schedule: { at, allowWhileIdle: true }, extra: { open: 'nv|' + n.k } }); });
+      if (L.length) { const perm = await N.requestPermissions(); if (perm && perm.display !== 'granted') return; await N.schedule({ notifications: L }); }
     } catch (e) {}
   }
   async function nvShow() {
@@ -4157,7 +4173,7 @@
           nvSave(o); nvNotif(NV.k); const st = el.querySelector('.spage-body').scrollTop; nvShow().then(() => { el.querySelector('.spage-body').scrollTop = st; }); }
         else if (b.dataset.nvStop) { if (!confirm('Arrêter cette neuvaine ?')) return; delete o[NV.k]; nvSave(o); nvNotif(NV.k); NV.k = null; nvShow(); }
       });
-      el.addEventListener('change', e => { const t = e.target; if (t.hasAttribute('data-nv-home')) { nvHomeSet(t.checked); toast(t.checked ? 'La neuvaine du moment sera sur l’accueil.' : 'La neuvaine du moment n’est plus sur l’accueil.'); return; }
+      el.addEventListener('change', e => { const t = e.target; if (t.hasAttribute('data-nv-home')) { nvHomeSet(t.checked); nvAnnounce(); toast(t.checked ? 'La neuvaine du moment sera sur l’accueil.' : 'La neuvaine du moment n’est plus sur l’accueil.'); return; }
         if (!t.hasAttribute('data-nv-h') || !t.value) return; const o = nvGet(); if (!o[NV.k]) return; o[NV.k].h = t.value; nvSave(o); nvNotif(NV.k); toast('Rappel à ' + t.value.replace(':', ' h ')); });
       document.addEventListener('keydown', e => { if (!el.hidden && e.key === 'Escape') nvClose(); });
     }
@@ -4976,7 +4992,7 @@
     { id: '2026-12-03i', steps: [
       { t: 'Nouveautés', p: 'Deux nouveautés dans la page Prières : un guide pour se confesser (examen de conscience, contrition, déroulement au confessionnal) et la liturgie des heures, le bréviaire du jour en latin et en français.', ic: 'logo' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-cf-open]'], g: 'tap', a: 'À vous : touchez « Se confesser ».', t: 'Se confesser', p: 'Cinq étapes : se préparer, l’examen de conscience (cochez ce que vous avez à dire : ça reste dans votre téléphone et s’efface après la confession), la contrition, ce que l’on dit au confessionnal, et après.' },
-      { sect: 'prieres', list: true, sel: ['.libfeat [data-nv-open]'], g: 'tap', a: 'À vous : touchez « Neuvaines ».', t: 'Les neuvaines', p: 'Neuf jours de prière avant les grandes fêtes (Immaculée Conception, Noël, saint Joseph, Pentecôte, Sacré-Cœur, Assomption…) ou pour une intention : chaque jour une intention et une prière, une case à cocher, et un rappel à l’heure choisie. La neuvaine du moment est tout en haut, en surbrillance ; cochez « Afficher sur l’accueil » pour la retrouver chaque jour sur l’accueil.' },
+      { sect: 'prieres', list: true, sel: ['.libfeat [data-nv-open]'], g: 'tap', a: 'À vous : touchez « Neuvaines ».', t: 'Les neuvaines', p: 'Neuf jours de prière avant les grandes fêtes (Immaculée Conception, Noël, saint Joseph, Pentecôte, Sacré-Cœur, Assomption…) ou pour une intention : chaque jour une intention et une prière, une case à cocher, et un rappel à l’heure choisie. La neuvaine du moment est tout en haut, en surbrillance. Choisissez « La neuvaine du moment » dans Mon guide de prière : elle entre dans votre programme du jour, et une notification vous prévient quand une neuvaine commence.' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-office-open]'], g: 'tap', a: 'À vous : touchez « Liturgie des heures ».', t: 'Liturgie des heures', p: 'Matines, Laudes, Prime, Tierce, Sexte, None, Vêpres et Complies du jour, selon le Bréviaire romain de 1962. L’heure qui correspond au moment s’ouvre d’elle-même ; choisissez latin, français ou les deux.' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-pv-open]'], g: 'tap', a: 'À vous : touchez « Petit Office de la Sainte Vierge ».', t: 'Petit Office de la Sainte Vierge', p: 'L’office marial que beaucoup de fidèles prient chaque jour : plus court que le bréviaire, toujours le même avec quelques changements selon le temps (Avent, Noël, temps pascal). En haut, passez de « Office du jour » à « Petit Office de la Vierge ».' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
@@ -5016,7 +5032,7 @@
     { id: '2026-12-05h', steps: [
       { sect: 'accueil', sel: ['main #view .hm-lc'], t: 'Écouter les lectures', p: 'Sur l’accueil, « Écouter l’épître et l’évangile » lit les deux lectures du jour à la suite, avec la voix choisie (une fois les voix des lectures téléchargées dans Réglages › Voix).' },
       { t: 'Les Rogations', p: 'Le 25 avril et les trois jours avant l’Ascension, l’accueil vous propose les litanies des saints.', ic: 'logo' },
-      { sect: 'prieres', list: true, sel: ['.libfeat [data-nv-open]'], g: 'tap', a: 'À vous : touchez « Neuvaines ».', t: 'Les neuvaines', p: 'Dans Prières : neuf jours de prière avant les grandes fêtes, avec une intention chaque jour et un rappel. La neuvaine du moment est tout en haut, en surbrillance ; cochez « Afficher sur l’accueil » pour la retrouver chaque jour sur l’accueil.' },
+      { sect: 'prieres', list: true, sel: ['.libfeat [data-nv-open]'], g: 'tap', a: 'À vous : touchez « Neuvaines ».', t: 'Les neuvaines', p: 'Dans Prières : neuf jours de prière avant les grandes fêtes, avec une intention chaque jour et un rappel. La neuvaine du moment est tout en haut, en surbrillance. Choisissez « La neuvaine du moment » dans Mon guide de prière : elle entre dans votre programme du jour, et une notification vous prévient quand une neuvaine commence.' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-pv-open]'], g: 'tap', a: 'À vous : touchez « Petit Office de la Sainte Vierge ».', t: 'Petit Office de la Sainte Vierge', p: 'L’office marial que beaucoup de fidèles prient chaque jour : plus court que le bréviaire, toujours le même avec quelques changements selon le temps (Avent, Noël, temps pascal). En haut, passez de « Office du jour » à « Petit Office de la Vierge ».' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
