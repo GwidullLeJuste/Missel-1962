@@ -1376,7 +1376,9 @@ body.ms-deck #view .kychip-top { margin-bottom: 6px; }
    sans choix : plein écran sur téléphone couché, barres sur téléphone droit. On reste hors de l'encoche et de la barre du bas de l'iPhone (env(safe-area-inset-*)). */
 #msBarBtn { display: none; }
 body:not(.ms-deck) .top .bar #msFsBtn, body:not([data-sect="messe"]) .top .bar #msFsBtn { display: none !important; }
-.top .bar #msCdBtn + #msFsBtn { margin-left: 6px; }
+.top .bar #msFsBtn { margin-left: 6px; }   /* tout en haut à droite, après les réglages (demande de Ludwig) */
+/* plein écran : la page ne bouge pas sous la carte (animations de page coupées) et la carte passe au-dessus de tout le reste */
+body.ms-full.ms-deck[data-sect="messe"] #view { z-index: 22; animation: none !important; transform: none !important; }
 body.ms-full.ms-deck[data-sect="messe"] #view .mc-deck:not(.mc-meas) { position: fixed; z-index: 21; margin: 0; height: auto !important;
   top: max(8px, env(safe-area-inset-top, 0px)); bottom: max(8px, env(safe-area-inset-bottom, 0px));
   left: max(10px, env(safe-area-inset-left, 0px)); right: max(10px, env(safe-area-inset-right, 0px)); animation: fadeIn .35s ease both; }
@@ -2171,11 +2173,11 @@ body.eco .lmap-wrap.full { animation: none; }
       <button class="ib flat tog" id="chTrBtn" aria-label="Afficher les traductions" title="Traductions" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5h9M8 3.5v2M10.5 5.5c-.8 3.6-3.4 6.6-7 8M5.8 8.6c1.3 2.2 3.3 3.9 5.6 4.9"/><path d="M12.5 20.5l4-9.5 4 9.5M14 17h5"/></svg></button>
       <button class="ib flat tog" id="chScBtn" aria-label="Afficher les partitions" title="Partitions" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 10h18M3 14h18"/><path d="M9.5 17.5V5.5l8-1.5v12"/><ellipse cx="7.6" cy="17.6" rx="2" ry="1.6"/><ellipse cx="15.6" cy="16.1" rx="2" ry="1.6"/></svg></button>
       <button class="ib flat tog" id="msCdBtn" aria-label="Messe en cartes" title="Messe en cartes" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="6" width="11" height="15" rx="2"/><path d="M9 3h8a2 2 0 0 1 2 2v12"/></svg></button>
-      <button class="ib flat tog" id="msFsBtn" aria-label="Carte en plein écran" title="Carte en plein écran" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <button class="ib flat" id="findBtn" aria-label="Trouver une messe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><path d="M12 6.2v5.6M9.6 8.4h4.8"/></svg></button>
       <button class="ib flat" id="calBtn" aria-label="Calendrier" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M12 14h2M16 14h0M8 17h2M12 17h2"/></svg></button>
       <button class="ib flat" id="catBtn" data-cq-open="1" aria-label="Catéchèse" title="Catéchèse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M12 6.5v7M9.5 9h5"/></svg></button>
       <button class="ib flat" id="gear" aria-label="Réglages" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+      <button class="ib flat tog" id="msFsBtn" aria-label="Carte en plein écran" title="Carte en plein écran" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
   </div>
   <div class="vrow">
