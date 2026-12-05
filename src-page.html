@@ -1329,11 +1329,40 @@ body.classic .vc .vc-nav .btn { border-radius: 10px; }
 .of-hours button, .of-lang button { flex: none; border: 1px solid var(--line); background: var(--sheet); color: var(--ink-soft); border-radius: 999px; padding: 7px 12px; font-family: var(--caps); font-size: 14px; letter-spacing: .02em; cursor: pointer; }
 .of-hours button[aria-pressed="true"], .of-lang button[aria-pressed="true"] { background: var(--acc); border-color: var(--acc); color: #fff; }
 .of-lang { display: flex; gap: 6px; justify-content: center; }
+.of-lang > span { align-self: center; font-size: 13px; color: var(--ink-soft); margin-right: 2px; }
+.of-card { margin: 0 0 16px; } .of-card .pc-face { padding: 20px 18px 14px; } .of-card .of-col { display: block; }
+.of-card .of-col p { margin: 0 0 .55em; line-height: 1.55; } .of-card .of-col h4 { margin: .6em 0 .3em; font-family: var(--caps); color: var(--acc); font-size: 15px; }
+
 .of-lang button { font-size: 13px; padding: 5px 11px; }
 .of-kind { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 999px; padding: 3px; background: var(--sheet); }
 .of-kind button { min-height: 38px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-soft); font: inherit; font-size: 14px; cursor: pointer; padding: 0 6px; }
 .of-kind button[aria-pressed="true"] { background: var(--acc); color: #fff; }
-.of-in { padding: 4px 16px 10px; }
+.of-in { padding: 10px 14px 0; }
+/* bandeau replié : une petite ligne « Vêpres · samedi 5 décembre — Changer » ; il se déplie en glissant */
+.of-sum { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 6px 14px; border: 0; border-bottom: 1px solid var(--line); background: var(--sheet); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.of-sum span { flex: 1; display: grid; } .of-sum b { font-family: var(--caps); color: var(--acc); font-size: 18px; letter-spacing: .03em; } .of-sum small { color: var(--ink-soft); font-size: 13px; }
+.of-sum em { font-style: normal; font-family: var(--caps); font-size: 13px; color: var(--acc); } .of-sum svg { width: 18px; height: 18px; fill: none; stroke: var(--acc); stroke-width: 2; transition: transform .4s cubic-bezier(.3,.7,.2,1); }
+.of-open .of-sum svg { transform: rotate(180deg); }
+.of-fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .42s cubic-bezier(.3,.7,.2,1); } .of-open .of-fold { grid-template-rows: 1fr; } .of-fold-in { overflow: hidden; min-height: 0; }
+.of-fold .of-bar { opacity: 0; transform: translateY(-8px); transition: opacity .3s, transform .4s cubic-bezier(.3,.7,.2,1); } .of-open .of-fold .of-bar { opacity: 1; transform: none; }
+.of-bar .of-src { margin: 2px 0 0; font-size: 12px; text-align: center; color: var(--ink-soft); }
+/* jeu de cartes : une carte par écran, les suivantes empilées derrière (on voit leur bord) */
+#office .spage-body { overflow: hidden; padding-bottom: 0; }
+.deck { display: flex; flex-direction: column; } .dk-stack { position: relative; height: var(--dh, 70vh); margin: 4px 0 0; }
+.dk-stack > .dk-card { position: absolute; inset: 0; margin: 0; transition: transform .55s cubic-bezier(.3,.7,.2,1), opacity .45s; will-change: transform; }
+.dk-stack > .dk-card:not(.dk-cur) { pointer-events: none; }
+.dk-stack > .dk-card .pc-in { height: 100%; } .dk-stack > .dk-card .pc-face { height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; box-shadow: 0 10px 28px rgba(60,40,20,.16); }
+.dk-stack > .dk-card .pc-face .of-col { flex: 1; } .dk-stack > .dk-card .pc-hint { margin-top: 12px; }
+.dk-foot { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 14px 0 max(10px, env(safe-area-inset-bottom, 0px)); }
+.dk-n { min-width: 64px; text-align: center; font-family: var(--caps); font-size: 15px; color: var(--ink-soft); }
+.dk-arr { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--sheet); color: var(--acc); font-size: 24px; line-height: 1; cursor: pointer; } .dk-arr:disabled { opacity: .35; }
+body.eco .dk-stack > .dk-card { transition: none; }
+.dk-stack > .dk-card .pc-face { background: linear-gradient(color-mix(in srgb, var(--sheet) 93%, transparent), color-mix(in srgb, var(--sheet) 93%, transparent)), url("icons/vitrail.svg") center 30% / cover no-repeat, var(--paper); }
+/* prières : la carte prend tout l'écran libre ; deux cartes du paquet dépassent derrière, en bas */
+#view .pcard { position: relative; z-index: 0; }
+#view .pcard .pc-face { min-height: var(--pc-h, 70vh); display: flex; flex-direction: column; } #view .pcard .pc-face .prv, #view .pcard .pc-face .prl { flex: 1; }
+#view .pcard::before, #view .pcard::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -7px; height: 40px; border-radius: 0 0 20px 20px; border: 1px solid color-mix(in srgb, #b08a3e 35%, var(--line)); background: var(--sheet); z-index: -1; }
+#view .pcard::after { left: 20px; right: 20px; bottom: -13px; opacity: .7; z-index: -2; }
 .of-k { font-family: var(--caps); color: var(--acc); font-size: 22px; letter-spacing: .03em; margin: 14px 0 10px; display: grid; }
 .of-k small { font-family: var(--serif, inherit); font-size: 15px; color: var(--ink-soft); letter-spacing: 0; text-transform: none; }
 .of-part { display: grid; grid-template-columns: 1fr; gap: 6px; padding: 10px 0 12px; border-bottom: 1px solid var(--line); }

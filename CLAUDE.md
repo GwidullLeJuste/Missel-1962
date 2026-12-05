@@ -31,6 +31,10 @@
 - **Toute nouveauté ou tout changement visible a son animation** : ouvrir/fermer, agrandir/réduire, apparaître/disparaître, changer de page — jamais de saut brusque. Par défaut : glissement doux de la hauteur (Web Animations, `cubic-bezier(.3,.7,.2,1)`, 300-450 ms) et fondu + léger glissement des éléments qui arrivent, l’un après l’autre. Rien d’animé en mode éco ou « réduire les animations » (le changement se fait alors d’un coup).
 - Exemple : « Tout le programme » / « Réduire » du programme du jour (hauteur qui glisse, lignes qui apparaissent une à une).
 
+## Cartes de prière = plein écran + jeu de cartes (demande de Ludwig, 5 déc. 2026, pour TOUTES les prières)
+- Une carte de prière prend toujours tout l’écran libre (`pcDeal()` calcule `--pc-h`) et arrive comme une carte tirée d’un jeu (glisse du bas en tournant) ; le bord du paquet dépasse derrière (`#view .pcard::before/::after`).
+- Plusieurs cartes à la suite (Office, Petit Office, et tout futur déroulé de prières) = **jeu de cartes** `deckBuild(box, html)` : cartes empilées (on voit le bord des suivantes), « suivante » (glisser vers le haut quand le texte de la carte est au bout, flèche ›, touche ↓) jette la carte sur le côté et tire la suivante, « précédente » la reprend ; compteur « 3 / 10 » ; distribution animée à l’ouverture. Glisser de côté = retourner la carte (français / latin). Office : chaque partie (`ofCard()`) est une carte, recto dans la langue choisie (`missel-office-lang` fr/la) ; bandeau des heures replié en « Vêpres · date — Changer » (`.of-sum`, dépli animé).
+
 ## But de l'application
 
 Missel de la messe traditionnelle selon le **missel romain de 1962** (rubriques de 1960) :

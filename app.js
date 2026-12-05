@@ -2819,6 +2819,18 @@
       face('pc-fr', t, fr, lit ? 'fr' : vlAttr(), la ? '<span class="pc-flip">↻</span> Touchez ou glissez pour le latin' : '') +
       (la ? face('pc-la', it.lt || t, la, 'la', '<span class="pc-flip">↻</span> Touchez ou glissez pour le français') : '') + '</div></section>';
   }
+  // carte de prière en plein écran, tirée du paquet comme une carte d'un jeu (demande de Ludwig, 5 déc. 2026) :
+  // elle prend toute la hauteur libre (au-dessus de la barre d'onglets) ; on voit derrière le bord du paquet
+  function pcDeal(anim = true) {
+    const cards = [...document.querySelectorAll('#view .pcard')]; if (!cards.length) return;
+    const tabs = document.querySelector('.tabs'), tr = tabs && getComputedStyle(tabs).display !== 'none' ? tabs.getBoundingClientRect() : null;
+    const bottom = tr && tr.top > innerHeight / 2 ? tr.top - 14 : innerHeight - 14, top0 = cards[0].getBoundingClientRect().top;
+    cards.forEach((c, j) => c.style.setProperty('--pc-h', Math.max(300, bottom - (j ? 80 : top0) - 22) + 'px'));
+    if (!anim || document.body.classList.contains('eco') || !cards[0].animate) return;
+    cards.slice(0, 3).forEach((c, j) => c.animate([{ transform: 'translate(40px, 60vh) rotate(' + (10 + j * 4) + 'deg)', opacity: 0 }, { opacity: 1, offset: .35 }, { transform: 'none', opacity: 1 }],
+      { duration: 650, delay: j * 90, easing: 'cubic-bezier(.25,.8,.25,1)', fill: 'backwards' }));
+  }
+  addEventListener('resize', () => { clearTimeout(pcDeal.t); pcDeal.t = setTimeout(() => pcDeal(false), 150); });
   // retourner la carte (sauf en touchant un bouton, un lien, ou en sélectionnant du texte)
   document.addEventListener('click', e => { const c = e.target.closest('.pcard.pc-two'); if (!c || e.target.closest('button, a, input, select, label, audio')) return;
     const sel = window.getSelection && String(window.getSelection()); if (sel && sel.length > 2) return;
@@ -5220,7 +5232,7 @@
   // par tools/office_build.py (data/office/). Les jours consultés sont gardés par le service worker (hors ligne ensuite).
   const OF_HOURS = [['matines', 'Matines'], ['laudes', 'Laudes'], ['prime', 'Prime'], ['tierce', 'Tierce'], ['sexte', 'Sexte'], ['none', 'None'], ['vepres', 'Vêpres'], ['complies', 'Complies']];
   const OF = { d: null, h: null, idx: null, months: {}, packs: {} };
-  const ofLang = () => store('missel-office-lang') || 'both';
+  const ofLang = () => store('missel-office-lang') === 'la' ? 'la' : 'fr';
   function ofHourNow(d = new Date()) {
     const h = d.getHours();
     return h < 5 ? 'matines' : h < 8 ? 'laudes' : h < 9 ? 'prime' : h < 12 ? 'tierce' : h < 14 ? 'sexte' : h < 17 ? 'none' : h < 20 ? 'vepres' : 'complies';
@@ -5253,7 +5265,22 @@
     if (lang === 'fr') return '<section class="of-part one">' + col(p.fr.length ? p.fr : p.la, 'fr') + '</section>';
     return '<section class="of-part">' + col(p.la, 'la') + col(p.fr, 'fr') + '</section>';
   }
-  async function ofShow() {
+  // chaque partie de l'heure est une carte de prière (demande de Ludwig, 5 déc. 2026) : recto dans la langue choisie,
+  // verso dans l'autre ; on la retourne en la touchant ou en la faisant glisser (mêmes gestes que les prières)
+  function ofCard(p, lang) {
+    const strip = l => l.replace(/<[^>]+>/g, '').trim();
+    const title = a => { const ps = a.findIndex(l => /^<r>(Psalmus|Psaume|Canticum|Cantique)[^<]*<\/r>$/.test(l)), tt = a.findIndex(l => /^<t>/.test(l));
+      // « Psaumes » + premier psaume : la carte prend le nom du psaume
+      if (ps >= 0 && (tt < 0 || /^(Psalmi|Psaumes)$/.test(strip(a[tt])))) return { t: strip(a[ps]), a: a.filter((_, j) => j !== ps && j !== tt) };
+      return tt < 0 ? { t: '', a } : { t: strip(a[tt]), a: a.filter((_, j) => j !== tt) }; };
+    const fr = title(p.fr && p.fr.length ? p.fr : p.la), la = title(p.la);
+    const body = a => a.map(l => /^<t>/.test(l) ? '<h4>' + ofLine(l) + '</h4>' : '<p>' + ofLine(l) + '</p>').join('');
+    const face = (cls, t, a, lg, hint) => '<div class="pc-face ' + cls + '"><div class="ph"><h3>' + esc(t || (lg === 'la' ? 'Oratio' : 'Prière')) + '</h3></div><span class="pc-rule" aria-hidden="true"></span>' +
+      '<div class="of-col ' + lg + '" lang="' + lg + '">' + body(a) + '</div><p class="pc-hint"><span class="pc-flip">↻</span> ' + hint + '</p></div>';
+    const F = ['fr', fr.t, fr.a, 'Touchez ou glissez pour le latin'], L = ['la', la.t, la.a, 'Touchez ou glissez pour le français'], [A, B] = lang === 'la' ? [L, F] : [F, L];
+    return '<section class="pcard pc-two of-card"><div class="pc-in">' + face('pc-fr', A[1], A[2], A[0], A[3]) + face('pc-la', B[1], B[2], B[0], B[3]) + '</div></section>';
+  }
+  async function ofShow(dir) {
     const el = $('#office'); if (!el) return;
     const d = OF.d, isoD = iso(d), lang = ofLang();
     el.querySelectorAll('.of-hours button').forEach(b => b.setAttribute('aria-pressed', b.dataset.ofH === OF.h));
@@ -5268,29 +5295,76 @@
     if (want !== iso(OF.d) + OF.h + ofLang() + OF.pv) return; // l'utilisateur a changé d'heure entre-temps
     if (!r) { box.innerHTML = '<p class="of-none">' + (err ? 'L’office n’a pas pu être chargé. Vérifiez la connexion : une fois ouvert, chaque jour reste disponible hors ligne.' : 'L’office de ce jour n’est pas encore dans l’application.') + '</p>'; return; }
     const hn = OF_HOURS.find(x => x[0] === OF.h)[1];
-    box.innerHTML = '<p class="of-k">' + esc(hn) + '<small>' + esc(r.t) + '</small></p>' + r.parts.map(p => ofPart(p, lang)).join('') +
-      '<p class="of-src">Textes : Divinum Officium (' + (OF.pv ? 'Petit Office de la Sainte Vierge' : 'Bréviaire romain') + ', rubriques de 1960), licence MIT.</p>';
+    // cartes en plein écran (demande de Ludwig) : une carte par écran, on passe à la suivante en glissant vers le haut
+    deckBuild(box, r.parts.map(p => ofCard(p, lang)).join(''));
+    el.querySelector('.of-src').textContent = 'Textes : Divinum Officium (' + (OF.pv ? 'Petit Office de la Sainte Vierge' : 'Bréviaire romain') + ', rubriques de 1960), licence MIT. ' + r.t;
+    el.querySelector('.of-sum b').textContent = hn; el.querySelector('.of-sum small').textContent = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + (OF.pv ? ' · Petit Office' : '');
+    ofDeck(el);
     el.querySelector('.spage-body').scrollTop = 0;
+    ofDeck(el);
   }
+  // ------------------------------------------------------------------ jeu de cartes (demande de Ludwig, 5 déc. 2026)
+  // Les cartes sont empilées comme un jeu : on voit le bord des suivantes ; « suivante » (glisser vers le haut, flèche ›)
+  // jette la carte du dessus sur le côté et tire la suivante du paquet ; « précédente » la reprend de la défausse.
+  // Glisser de côté retourne toujours la carte (français / latin). À l'ouverture, les cartes sont distribuées.
+  function deckBuild(box, html) {
+    box.classList.add('deck'); box.innerHTML = '<div class="dk-stack">' + html + '</div><div class="dk-foot"><button class="dk-arr" data-dk="prev" aria-label="Carte précédente">‹</button><span class="dk-n"></span><button class="dk-arr" data-dk="next" aria-label="Carte suivante">›</button></div>';
+    box._dk = { i: 0 }; const cards = [...box.querySelectorAll('.dk-stack > .pcard')], calm = document.body.classList.contains('eco');
+    cards.forEach((c, j) => { c.classList.add('dk-card'); if (!calm) { c.style.transition = 'none'; c.style.transform = 'translate(30px, 70vh) rotate(' + (8 + j * 3) + 'deg)'; c.style.opacity = '0'; } });
+    if (calm) return deckLay(box);
+    void box.offsetWidth; requestAnimationFrame(() => { cards.forEach((c, j) => { c.style.transition = ''; c.style.transitionDelay = Math.min(j, 4) * 70 + 'ms'; }); deckLay(box);
+      setTimeout(() => cards.forEach(c => { c.style.transitionDelay = ''; }), 900); });
+  }
+  function deckLay(box) {
+    const st = box._dk, cards = [...box.querySelectorAll('.dk-stack > .dk-card')], n = cards.length; st.i = Math.max(0, Math.min(n - 1, st.i));
+    cards.forEach((c, j) => { const r = j - st.i; c.style.opacity = ''; c.style.zIndex = n - Math.abs(r);
+      c.classList.toggle('dk-cur', r === 0); c.setAttribute('aria-hidden', String(r !== 0));
+      c.style.transform = r < 0 ? 'translate(-118%, -24px) rotate(-13deg)' : r === 0 ? '' : 'translateY(' + Math.min(r, 3) * 9 + 'px) scale(' + (1 - Math.min(r, 3) * .035) + ')';
+      if (r < 0 || r > 3) c.style.opacity = '0'; });
+    box.querySelector('.dk-n').textContent = n ? (st.i + 1) + ' / ' + n : '';
+    box.querySelector('[data-dk="prev"]').disabled = st.i === 0; box.querySelector('[data-dk="next"]').disabled = st.i >= n - 1;
+    const cur = cards[st.i]; if (cur) cur.querySelectorAll('.pc-face').forEach(f => { f.scrollTop = 0; });
+  }
+  const deckGo = (box, d) => { if (!box || !box._dk) return; const n = box.querySelectorAll('.dk-stack > .dk-card').length, i = box._dk.i + d; if (i < 0 || i >= n) return deckLay(box); box._dk.i = i; deckLay(box); };
+  document.addEventListener('click', e => { const b = e.target.closest('[data-dk]'); if (b) deckGo(b.closest('.deck'), b.dataset.dk === 'next' ? 1 : -1); });
+  (() => { let g = null;
+    document.addEventListener('touchstart', e => { const c = e.touches.length === 1 && e.target.closest('.deck .dk-card.dk-cur'); if (!c) { g = null; return; }
+      const f = c.classList.contains('flip') ? c.querySelector('.pc-la') : c.querySelector('.pc-fr'), t = e.touches[0];
+      g = { c, f, box: c.closest('.deck'), x: t.clientX, y: t.clientY, top: f.scrollTop <= 1, bot: f.scrollTop + f.clientHeight >= f.scrollHeight - 2, mode: null, dy: 0, t: performance.now() }; }, { passive: true });
+    document.addEventListener('touchmove', e => { if (!g) return; const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
+      if (!g.mode) { if (Math.abs(dy) < 10 || Math.abs(dy) < Math.abs(dx) * 1.2) { if (Math.abs(dx) > 10) g = null; return; }
+        const n = g.box.querySelectorAll('.dk-card').length; if ((dy < 0 && g.bot && g.box._dk.i < n - 1) || (dy > 0 && g.top && g.box._dk.i > 0)) { g.mode = 'v'; g.y = t.clientY; g.c.style.transition = 'none'; } else { g = null; return; } }
+      if (e.cancelable) e.preventDefault(); g.dy = t.clientY - g.y;
+      g.c.style.transform = g.dy < 0 ? 'translate(' + (g.dy * .5) + 'px, ' + g.dy * .6 + 'px) rotate(' + (g.dy * .04) + 'deg)' : 'translateY(' + g.dy * .5 + 'px) scale(' + (1 - Math.min(g.dy, 200) / 2000) + ')'; }, { passive: false });
+    const end = () => { if (!g) return; const k = g; g = null; if (k.mode !== 'v') return; k.c.style.transition = '';
+      const v = Math.abs(k.dy) / Math.max(1, performance.now() - k.t), go = Math.abs(k.dy) > 70 || (v > .4 && Math.abs(k.dy) > 25); deckGo(k.box, go ? (k.dy < 0 ? 1 : -1) : 0); };
+    document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);
+    document.addEventListener('keydown', e => { const box = document.querySelector('.spage.open .deck'); if (!box) return; if (e.key === 'ArrowDown' || e.key === 'PageDown') deckGo(box, 1); else if (e.key === 'ArrowUp' || e.key === 'PageUp') deckGo(box, -1); });
+  })();
+  function ofDeck(el) { const body = el.querySelector('.spage-body'); el.style.setProperty('--dh', Math.max(240, body.clientHeight - 74) + 'px'); }
   function ofOpen(hour, pv) {
     let el = $('#office');
     if (!el) {
       el = document.createElement('section'); el.id = 'office'; el.className = 'spage of'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Liturgie des heures'); el.hidden = true;
       el.innerHTML = '<div class="spage-head"><button class="spage-back" data-of="close" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2>Liturgie des heures</h2></div>' +
-        '<div class="of-bar"><div class="of-day"><button data-of="prev" aria-label="Jour précédent">‹</button><div class="of-date"></div><button data-of="next" aria-label="Jour suivant">›</button></div>' +
+        '<button class="of-sum" data-of="bar" aria-expanded="false"><span><b></b><small></small></span><em>Changer</em><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></button>' +
+        '<div class="of-fold"><div class="of-fold-in"><div class="of-bar"><div class="of-day"><button data-of="prev" aria-label="Jour précédent">‹</button><div class="of-date"></div><button data-of="next" aria-label="Jour suivant">›</button></div>' +
         '<div class="of-kind" role="group" aria-label="Office"><button data-of-k="0">Office du jour</button><button data-of-k="1">Petit Office de la Vierge</button></div>' +
         '<div class="of-hours" role="tablist">' + OF_HOURS.map(([k, t]) => '<button data-of-h="' + k + '">' + t + '</button>').join('') + '</div>' +
-        '<div class="of-lang" role="group" aria-label="Langue"><button data-of-l="la">Latin</button><button data-of-l="both">Les deux</button><button data-of-l="fr">Français</button></div></div>' +
+        '<div class="of-lang" role="group" aria-label="Recto des cartes"><span>Recto</span><button data-of-l="fr">Français</button><button data-of-l="la">Latin</button></div><p class="of-src"></p></div></div></div>' +
         '<div class="spage-body"><div class="sheet-in of-in"></div></div>';
       document.body.appendChild(el);
+      if (window.ResizeObserver) new ResizeObserver(() => { if (!el.hidden) ofDeck(el); }).observe(el.querySelector('.spage-body'));
       el.addEventListener('click', e => {
         const b = e.target.closest('[data-of], [data-of-h], [data-of-l], [data-of-k]'); if (!b) return;
-        if (b.dataset.ofK) { OF.pv = b.dataset.ofK === '1'; store('missel-office-pv', OF.pv ? '1' : '0'); ofShow(); return; }
-        if (b.dataset.ofH) { OF.h = b.dataset.ofH; ofShow(); return; }
+        if (b.dataset.ofK) { OF.pv = b.dataset.ofK === '1'; store('missel-office-pv', OF.pv ? '1' : '0'); ofShow(OF.pv ? 1 : -1); return; }
+        if (b.dataset.ofH) { setTimeout(() => { el.classList.remove('of-open'); el.querySelector('.of-sum').setAttribute('aria-expanded', 'false'); }, 350); const i0 = OF_HOURS.findIndex(x => x[0] === OF.h); OF.h = b.dataset.ofH; ofShow(OF_HOURS.findIndex(x => x[0] === OF.h) > i0 ? 1 : -1);
+          try { b.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); } catch (e) {} return; }
         if (b.dataset.ofL) { store('missel-office-lang', b.dataset.ofL); ofShow(); return; }
         const a = b.dataset.of;
+        if (a === 'bar') { const on = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', on); el.classList.toggle('of-open', on); return; }
         if (a === 'close') ofClose();
-        else if (a === 'prev' || a === 'next') { const d = new Date(OF.d); d.setDate(d.getDate() + (a === 'next' ? 1 : -1)); OF.d = d; ofShow(); }
+        else if (a === 'prev' || a === 'next') { const d = new Date(OF.d); d.setDate(d.getDate() + (a === 'next' ? 1 : -1)); OF.d = d; ofShow(a === 'next' ? 1 : -1); }
       });
       document.addEventListener('keydown', e => { if (!el.hidden && e.key === 'Escape') ofClose(); });
     }
@@ -5629,6 +5703,7 @@
       $('#view').innerHTML = h;
       afterView();
       setHeadH();
+      pcDeal();
       return;
     }
     // sans recherche : les catégories (quelques boutons) ; dans une catégorie : ses titres ; avec recherche : les résultats
@@ -6141,6 +6216,11 @@
     ] },
     { id: '2026-12-05x', steps: [
       { sect: 'prieres', list: true, sel: ['.libfeat [data-lx-open]'], t: 'Le Combat spirituel', p: 'Nouveau livre dans les Lectures de l’année : Le Combat spirituel de Laurent Scupoli, suivi de « La paix de l’âme ». 81 chapitres, un par jour, dans la traduction ancienne du Père Brignon.' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-05y', steps: [
+      { sect: 'prieres', list: true, sel: ['.tabs [data-sect="prieres"]'], t: 'Cartes en plein écran', p: 'Chaque prière est maintenant une grande carte qui prend tout l’écran. Elle arrive comme une carte qu’on tire d’un jeu. Touchez-la ou glissez de côté pour la retourner en latin.' },
+      { t: 'L’Office en jeu de cartes', p: 'La Liturgie des heures et le Petit Office de la Vierge sont maintenant un jeu de cartes : une carte par partie (psaume, capitule, Magnificat, oraison…). Glissez vers le haut ou touchez › pour tirer la carte suivante. « Changer » en haut permet de choisir l’heure et le jour.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
