@@ -4146,8 +4146,12 @@
   }
   function cnRes() {
     const el = $('#carnet .cn-res'); if (!el || !CN.allL) return;
-    const q = normQ(CN.q.trim()), P = cnGet('missel-patrons');
-    const R = q.length < 2 ? [] : CN.allL.filter(x => normQ(x.t).includes(q) && !P.includes(x.k)).slice(0, 30);
+    // « saint Joseph », « st joseph », « Joseph » trouvent tous « St Joseph » : on ignore les mots saint/sainte/St/S./SS. des deux côtés (demande de Ludwig)
+    const SW = /^(saint|sainte|saints|saintes|st|ste|sts|stes|ss|s|bienheureux|bienheureuse|bx)$/;
+    const words = t => normQ(t).replace(/[.,;:’'()-]/g, ' ').split(/\s+/).filter(w => w && !SW.test(w));
+    const qw = words(CN.q.trim()), q = qw.join(' '), P = cnGet('missel-patrons');
+    const R = q.length < 2 ? [] : CN.allL.filter(x => { if (P.includes(x.k)) return false; const t = ' ' + words(x.t).join(' ') + ' '; return qw.every(w => t.includes(w)); })
+      .sort((a, b) => (words(a.t)[0] === qw[0] ? 0 : 1) - (words(b.t)[0] === qw[0] ? 0 : 1)).slice(0, 30);
     el.innerHTML = R.map(x => '<li><div><b>' + esc(x.t) + '</b><small>Fête le ' + esc(mdFmt(x.md)) + '</small></div><button class="btn primary" data-cn-pat="' + x.k + '">Choisir</button></li>').join('') +
       (q.length >= 2 && !R.length ? '<li class="cn-none">Aucun saint trouvé avec ce nom.</li>' : '');
   }
