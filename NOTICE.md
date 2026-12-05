@@ -48,3 +48,6 @@ Avant une publication sur les stores, il est prudent de prévenir les responsabl
 ## Angélus chanté (5 décembre 2026)
 - Versets, répons et oraison « Gratiam tuam » : texte latin du Rituel / Bréviaire romain (domaine public), partitions recto tono écrites pour l'application (`tools/angelus_chant.py`, ids 90001 à 90004).
 - Ave Maria (Liber Usualis 1961, p. 1861) et Regina cæli ton simple : transcriptions jgabc (Unlicense), déjà présentes dans l'application.
+
+## Rubriques de la Semaine sainte en français
+`data/t_rub_fr.json` : traduction française des rubriques latines (Ordo de la Semaine sainte, 1955-1962, texte latin dans le domaine public), faite pour Missale Fidelium. Aucune traduction protégée n'a été copiée.
