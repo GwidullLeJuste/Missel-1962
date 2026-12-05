@@ -1342,6 +1342,11 @@ body.classic .vc .vc-nav .btn { border-radius: 10px; }
 .bi-chs button { min-height: 48px; border: 1px solid var(--line); border-radius: 10px; background: var(--sheet); color: var(--ink); font: inherit; cursor: pointer; }
 .bi-books button:focus-visible, .bi-chs button:focus-visible { outline: 2px solid var(--acc); }
 .rg-p { margin: 0 0 10px; line-height: 1.5; }
+.img-sh { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: var(--sheet); color: var(--acc); cursor: pointer; margin-left: 6px; }
+.img-sh svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.bi-v { cursor: pointer; border-radius: 4px; } .bi-v.sel { background: color-mix(in srgb, var(--acc) 18%, transparent); text-decoration: underline; text-decoration-color: var(--acc); }
+.bi-bar { position: absolute; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); display: flex; gap: 8px; justify-content: center; padding: 10px; border-radius: 16px; background: var(--sheet); border: 1px solid var(--line); box-shadow: 0 6px 24px rgba(0,0,0,.18); z-index: 5; }
+.bi-bar .btn { min-height: 44px; }
 .rt-e { margin: 0 0 6px; } .rt-e .rub { margin: 0 0 6px; }
 .rt .of-part { border-bottom: 0; padding-top: 4px; }
 .hm-st .hm-st-x { color: var(--ink-soft); }
@@ -2320,9 +2325,9 @@ body.eco .lmap-wrap.full { animation: none; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=a612831538"></script>
-<script src="./calendar.js?v=a612831538"></script>
-<script src="./app.js?v=a612831538"></script>
+<script src="./exsurge.min.js?v=9de022a9ea"></script>
+<script src="./calendar.js?v=9de022a9ea"></script>
+<script src="./app.js?v=9de022a9ea"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

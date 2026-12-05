@@ -2801,17 +2801,18 @@
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-ang-chant]'); if (!b) return;
     store('missel-ang-chant', angChant() ? '0' : '1'); const y = window.scrollY; Promise.resolve(showLib(S.sect)).then(() => window.scrollTo(0, y)); });
+  var IMG_BTN = '<button class="img-sh" data-img-share="prayer" aria-label="Partager en image" title="Partager en image"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg></button>';
   function prayerHTML(it) {
     if (it.vc) return '<button class="btn primary ro-go" data-vc-open="1">Prier le chemin de croix (stations à l’écran)</button>' + vcHTML(it);
     if (it.k === 'chapelet' || /^myst-/.test(it.k)) { const set = { 'myst-joyeux': 'joyeux', 'myst-douloureux': 'douloureux', 'myst-glorieux': 'glorieux' }[it.k] || '1';
       return '<button class="btn primary ro-go" data-ro-open="' + set + '">Prier le chapelet pas à pas</button>' + prayerHTML(Object.assign({}, it, { k: '_' + it.k })); }
     if (it.lit && it.lit.fr && it.lit.fr.length && S.vl === 'fr') {
-      return '<section class="part prayer lit" data-toc="' + esc(pick(it.t)) + '"><div class="ph"><h3>' + esc(pick(it.t)) + '</h3></div>' +
+      return '<section class="part prayer lit" data-toc="' + esc(pick(it.t)) + '"><div class="ph"><h3>' + esc(pick(it.t)) + '</h3>' + IMG_BTN + '</div>' +
         '<div class="prv" lang="fr">' + litHTML(it.lit.fr) + '</div>' +
         (it.lit.la && it.lit.la.length ? '<div class="prl">' + (it.lt ? '<div class="prl-t">' + esc(it.lt) + '</div>' : '') + litHTML(it.lit.la) + '</div>' : '') + '</section>';
     }
     const vid = { pater: 'p_pater', ave: 'p_ave', credo: 'p_credo', gloria: 'p_gloria', signe: 'p_signe', angelus: 'ang', reginacaeli: 'reg' }[it.k];
-    return (it.k === 'angelus' ? angSungHTML() : '') + '<section class="part prayer" data-toc="' + esc(pick(it.t)) + '"><div class="ph"><h3>' + esc(pick(it.t)) + '</h3>' + (vid ? voixBtn(vid) : '') + '</div>' +
+    return (it.k === 'angelus' ? angSungHTML() : '') + '<section class="part prayer" data-toc="' + esc(pick(it.t)) + '"><div class="ph"><h3>' + esc(pick(it.t)) + '</h3>' + (vid ? voixBtn(vid) : '') + IMG_BTN + '</div>' +
       '<div class="prv" lang="' + vlAttr() + '">' + fmt(pick(it.tr), { lang: 'fr' }) + '</div>' +
       (it.la ? '<div class="prl">' + (it.lt ? '<div class="prl-t">' + esc(it.lt) + '</div>' : '') + fmt(it.la, { lang: 'la' }) + '</div>' : '') + '</section>';
   }
@@ -4298,6 +4299,71 @@
   window.imOpen = imOpen;
   document.addEventListener('click', e => { const b = e.target.closest('[data-im-open]'); if (!b) return; e.preventDefault(); imOpen(); });
 
+  // ------------------------------------------------------------------ partager une prière ou un verset en image (demande de Ludwig, 5 déc. 2026)
+  // Image 1080 × 1350 dessinée dans un canvas : vitrail de l'app en fond, carte claire, titre, texte, référence, « Missale Fidelium ».
+  let IMG_V = null;
+  const imgLoad = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+  function imgWrap(ctx, text, maxW) { const out = [];
+    for (const para of text.split('\n')) { const w = para.split(/\s+/).filter(Boolean); let line = '';
+      if (!w.length) { out.push(''); continue; }
+      for (const x of w) { const t = line ? line + ' ' + x : x; if (ctx.measureText(t).width > maxW && line) { out.push(line); line = x; } else line = t; }
+      out.push(line); }
+    return out; }
+  async function imgMake(title, text, ref) {
+    const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
+    try { await document.fonts.ready; await Promise.all(['400 40px "EB Garamond"', 'italic 400 40px "EB Garamond"', '700 40px "Alegreya Sans SC"'].map(f => document.fonts.load(f))); } catch (e) {}
+    const cs = getComputedStyle(document.body), acc = cs.getPropertyValue('--acc').trim() || '#6a3d9a';
+    // fond : dégradé + vitrail
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2b1d3f'); g.addColorStop(1, '#120c1c'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    if (!IMG_V) IMG_V = await imgLoad('icons/vitrail.svg');
+    if (IMG_V) { const r = Math.max(W / IMG_V.width, H / IMG_V.height); ctx.globalAlpha = .85; ctx.drawImage(IMG_V, (W - IMG_V.width * r) / 2, 0, IMG_V.width * r, IMG_V.height * r); ctx.globalAlpha = 1; }
+    // carte
+    const X = 90, Y = 150, CW = W - 180, CH = H - 300;
+    ctx.fillStyle = 'rgba(253,250,244,.94)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(X, Y, CW, CH, 36) : ctx.rect(X, Y, CW, CH); ctx.fill();
+    const PX = X + 70, PW = CW - 140; let y = Y + 110;
+    ctx.textAlign = 'center'; ctx.fillStyle = acc; ctx.font = '700 46px "Alegreya Sans SC", sans-serif';
+    for (const l of imgWrap(ctx, title, PW).slice(0, 2)) { ctx.fillText(l, W / 2, y); y += 56; }
+    ctx.fillStyle = '#b08a3e'; ctx.fillRect(W / 2 - 60, y - 14, 120, 3); y += 50;
+    // texte : la plus grande taille qui tient
+    const room = Y + CH - 150 - y; let fs = 52, L;
+    for (; fs >= 26; fs -= 2) { ctx.font = '400 ' + fs + 'px "EB Garamond", serif'; L = imgWrap(ctx, text, PW); if (L.length * fs * 1.38 <= room) break; }
+    const lh = fs * 1.38, maxL = Math.floor(room / lh); if (L.length > maxL) { L = L.slice(0, maxL); L[maxL - 1] = L[maxL - 1].replace(/\s*\S*$/, '') + ' …'; }
+    ctx.fillStyle = '#2a2230'; y += (room - L.length * lh) / 2 + fs * .8;
+    for (const l of L) { ctx.fillText(l, W / 2, y); y += lh; }
+    if (ref) { ctx.font = 'italic 400 38px "EB Garamond", serif'; ctx.fillStyle = '#6b5f73'; ctx.fillText(ref, W / 2, Y + CH - 80); }
+    ctx.font = '700 34px "Alegreya Sans SC", sans-serif'; ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = 14; ctx.fillStyle = '#fff'; ctx.fillText('Missale Fidelium', W / 2, H - 70); ctx.shadowBlur = 0;
+    return new Promise(ok => cv.toBlob(ok, 'image/png'));
+  }
+  async function imgShare(title, text, ref) {
+    toast('Image en préparation…');
+    const blob = await imgMake(title, text, ref); if (!blob) { toast('L’image n’a pas pu être créée.'); return; }
+    const fname = 'Missale-Fidelium-' + Date.now() + '.png';
+    const C = window.Capacitor && window.Capacitor.Plugins, Fs = C && C.Filesystem, Sh = C && C.Share;
+    if (Fs && Sh) { try { const b64 = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.readAsDataURL(blob); });
+      const w = await Fs.writeFile({ path: fname, data: b64, directory: 'CACHE' }); await Sh.share({ title, url: w.uri, dialogTitle: 'Partager l’image' }); return; } catch (e) { if (/cancel/i.test(String(e && e.message))) return; } }
+    const file = typeof File === 'function' ? new File([blob], fname, { type: 'image/png' }) : null;
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = fname; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 120000);
+    toast('Image enregistrée dans vos Téléchargements.');
+  }
+  window.imgMake = imgMake;
+  // prière : le texte affiché (français, ou latin selon la langue choisie)
+  document.addEventListener('click', e => { const b = e.target.closest('[data-img-share="prayer"]'); if (!b) return; e.preventDefault();
+    const sec = b.closest('section'), t = sec.querySelector('h3').textContent.trim(), body = sec.querySelector('.prv') || sec.querySelector('.prl');
+    const txt = body.innerText.replace(/\n{3,}/g, '\n\n').trim(); imgShare(t, txt, ''); });
+  // Bible : toucher des versets les sélectionne, puis « Partager en image »
+  document.addEventListener('click', e => { const v = e.target.closest('#bible .bi-v'); if (!v) return;
+    v.classList.toggle('sel'); const el = $('#bible'), sel = [...el.querySelectorAll('.bi-v.sel')];
+    let bar = el.querySelector('.bi-bar'); if (!sel.length) { if (bar) bar.remove(); return; }
+    if (!bar) { bar = document.createElement('div'); bar.className = 'bi-bar'; el.appendChild(bar); }
+    bar.innerHTML = '<button class="btn" data-bi-unsel="1">Annuler</button><button class="btn primary" data-bi-img="1">Partager en image (' + sel.length + ' verset' + (sel.length > 1 ? 's' : '') + ')</button>'; });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-bi-img], [data-bi-unsel]'); if (!b) return; const el = $('#bible'), sel = [...el.querySelectorAll('.bi-v.sel')];
+    if (b.dataset.biImg && sel.length) { const ch = sel[0].closest('.bi-ch'), vs = sel.filter(x => x.closest('.bi-ch') === ch), n = vs.map(x => +x.dataset.v);
+      const txt = vs.map(x => { const c = x.cloneNode(true); c.querySelector('sup').remove(); return c.textContent.trim(); }).join(' ');
+      const nm = ch.dataset.bkT.replace(/^Évangile selon /, ''), ref = nm + ' ' + ch.dataset.bkC + ', ' + (n.length > 1 && n[n.length - 1] - n[0] === n.length - 1 ? n[0] + '-' + n[n.length - 1] : n.join('.'));
+      imgShare('La Sainte Bible', txt, ref); }
+    sel.forEach(x => x.classList.remove('sel')); const bar = el.querySelector('.bi-bar'); if (bar) bar.remove(); });
+
   // ------------------------------------------------------------------ sauvegarde / restauration (demande de Ludwig, 5 déc. 2026)
   // Toutes les clés « missel-… » du téléphone dans un fichier JSON que la personne garde où elle veut (aucun serveur).
   // Sont laissées de côté : les voix téléchargées (propres à l'appareil) et les très grosses valeurs (caches).
@@ -4455,7 +4521,7 @@
   // « Genèse 1-3 · Matthieu 2 » : chapitres groupés par livre
   function biRef(P, day) { const g = []; for (const [b, c] of P.jours[day]) { const l = g[g.length - 1]; if (l && l[0] === b && l[2] === c - 1) l[2] = c; else g.push([b, c, c]); }
     return g.map(([b, a, z]) => { const L = P.livres[b]; return L[2] === 1 ? L[4] : L[4] + ' ' + (a === z ? a : a + '-' + z); }).join(' · '); }
-  const biCh = (bk, c) => '<div class="bi-ch">' + bk.c[c - 1].map((v, k) => '<span class="bi-v"><sup>' + (k + 1) + '</sup>' + v + '</span> ').join('') + '</div>';
+  const biCh = (bk, c) => '<div class="bi-ch" data-bk-t="' + esc(bk.t) + '" data-bk-c="' + c + '">' + bk.c[c - 1].map((v, k) => '<span class="bi-v" data-v="' + (k + 1) + '"><sup>' + (k + 1) + '</sup>' + v + '</span> ').join('') + '</div>';
   async function biShow() {
     const el = $('#bible'), box = el.querySelector('.cf-in'); let P;
     const fail = () => { box.innerHTML = '<p class="cf-lead">Le texte n’a pas pu être chargé. Vérifiez la connexion, puis réessayez.</p>'; };
@@ -5510,6 +5576,7 @@
       { sect: 'prieres', list: true, sel: ['.libfeat [data-im-open]'], g: 'tap', a: 'À vous : touchez « L’Imitation de Jésus-Christ ».', t: 'L’Imitation de Jésus-Christ', p: 'Le grand livre de la vie intérieure, un chapitre chaque jour avec la réflexion qui le suit. « J’ai lu ce chapitre » vous garde la page : demain, le suivant. « Tous les chapitres » montre ce que vous avez lu.' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-bi-open]'], g: 'tap', a: 'À vous : touchez « La Bible en un an ».', t: 'La Bible en un an', p: 'Toute la Bible en 365 jours (traduction Crampon) : chaque jour quelques chapitres de l’Ancien Testament et un passage du Nouveau Testament ou des Psaumes. « J’ai lu ce jour » vous garde la page. « Tous les livres » pour lire n’importe quel chapitre.' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-rt-open]'], g: 'tap', a: 'À vous : touchez « Sacrements et bénédictions ».', t: 'Sacrements et bénédictions', p: 'Le déroulement du baptême (et comment baptiser en cas d’urgence), de la confirmation, du mariage, des sacrements des malades, des funérailles et de la bénédiction d’une maison, avec les paroles du prêtre en latin et en français, et ce qu’il faut préparer.' },
+      { t: 'Partager en image', p: 'Une prière ou un verset à offrir : dans une prière, touchez la petite icône d’image à côté du titre ; dans « La Bible en un an », touchez un ou plusieurs versets, puis « Partager en image ». Une jolie carte avec le vitrail part par message, WhatsApp ou mail.', ic: 'logo' },
       { sect: 'accueil', sel: ['main #view .hm-mois'], t: 'Le mois du moment', p: 'Chaque mois a sa dévotion : saint Joseph en mars, Marie en mai, le Sacré-Cœur en juin, le Rosaire en octobre, les défunts en novembre… L’accueil vous la rappelle, avec la prière qui va avec ; une notification l’annonce le 1er du mois.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
@@ -5581,6 +5648,10 @@
     ] },
     { id: '2026-12-05p', steps: [
       { sel: '#gear', g: 'tap', a: 'À vous : touchez les réglages.', after: 'settings', t: 'Sauvegarder mes données', p: 'Votre carnet, votre journal, vos intentions et votre avancée restent dans votre téléphone. Dans les réglages, rubrique de l’application : « Sauvegarder mes données » crée un fichier à garder (iCloud, Google Drive, mail…), et « Restaurer une sauvegarde » le recharge sur un nouveau téléphone.' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-05q', steps: [
+      { t: 'Partager en image', p: 'Une prière ou un verset à offrir : dans une prière, touchez la petite icône d’image à côté du titre ; dans « La Bible en un an », touchez un ou plusieurs versets, puis « Partager en image ». Une jolie carte avec le vitrail part par message, WhatsApp ou mail.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
