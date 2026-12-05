@@ -2009,7 +2009,7 @@
     Player.stop();
     $('#view').innerHTML = body;
     const deck = S.sect === 'messe' && v !== 'avenir' && msCards() && cardsOK();
-    document.body.classList.toggle('ms-deck', deck);
+    document.body.classList.toggle('ms-deck', deck); document.documentElement.classList.toggle('ms-lock', deck && S.sect === 'messe');
     if (deck) msDeck();
     afterView();
     if (($('#q').value || '').trim().length >= 2) runSearch(false);
@@ -2741,7 +2741,7 @@
     if (!same && S.sect) { S.pos[S.sect] = window.scrollY; S.ui[S.sect] = uiState(); S.anchor[S.sect] = scrollAnchor(); }
     const back = same ? 0 : (S.pos[s] || 0), topH0 = same ? 0 : document.querySelector('.top').offsetHeight;
     S.sect = s;
-    document.body.dataset.sect = s;
+    document.body.dataset.sect = s; if (s !== 'messe') document.documentElement.classList.remove('ms-lock');
     $('#calBtn').setAttribute('aria-pressed', String(s === 'messe' && S.view === 'avenir'));
     document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.sect === s)));
     window.scrollTo({ top: 0, behavior: same ? 'smooth' : 'auto' });

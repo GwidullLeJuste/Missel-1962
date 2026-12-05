@@ -1353,6 +1353,9 @@ body.classic .vc .vc-nav .btn { border-radius: 10px; }
 body.nocards #office .spage-body { overflow-y: auto !important; display: block; padding-bottom: 24px; } body.nocards #office .of-in { padding-bottom: 20px; }
 body.nocards #view .pcard .pc-face { min-height: 0; } body.nocards #view .pcard::before, body.nocards #view .pcard::after { display: none; }
 /* messe en cartes (dans la page Messe) : cartes de taille fixe, sans défilement ; ce qui ne tient pas passe sur la carte suivante */
+/* en cartes, la page ne bouge pas : ni défilement ni rebond, la carte et le fond restent fixes (demande de Ludwig, 6 déc. 2026) */
+html.ms-lock, html.ms-lock body { overflow: hidden; overscroll-behavior: none; }
+body.ms-deck[data-sect="messe"] main, body.ms-deck[data-sect="messe"] .mc-deck { touch-action: none; }
 .mc-deck.mc-meas { position: absolute; left: 0; right: 0; top: 0; visibility: hidden; pointer-events: none; z-index: -1; }
 .mc-deck { margin: 4px 0 0; } .mc-deck .dk-stack { margin-top: 0; } .mc-deck .dk-foot { display: none; }
 .mc-deck .dk-stack > .dk-card .pc-face { overflow: hidden; padding: 16px 16px 10px; min-height: 0 !important; height: 100%; }
