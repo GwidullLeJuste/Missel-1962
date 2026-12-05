@@ -1297,9 +1297,12 @@
     return sundayAfterPentecost(day) || (m && m.titleFr) || S.titles[day.winner] || (S.vl === 'fr' && TITLE_FR[day.winner]) || '';
   }
   function dayTitle(r) { return vTitle(r).replace(/\s+/g, ' ') || r.title; }
+  // calendrier affiché : 1962 (par défaut) ou moderne (Réglages ; la messe reste celle de 1962)
+  function calModern() { return store('missel-cal') === 'moderne' && !!window.CalendarModern; }
   function upcomingHTML() {
     if (!S.calSel) S.calSel = new Date(S.date);
     if (!S.calMonth) S.calMonth = new Date(S.calSel.getFullYear(), S.calSel.getMonth(), 1);
+    const CM = calModern(), cd = dt => CM ? CalendarModern.computeDay(dt) : Calendar1962.computeDay(dt), tT = r => r.modern ? r.title : dayTitle(r), tC = r => r.modern ? r.rank : classLbl(r.classe), tI = r => r.modern ? [] : indulgence(r);
     const m0 = S.calMonth, y = m0.getFullYear(), mo = m0.getMonth();
     const todayIso = iso(new Date()), selIso = iso(S.calSel);
     const first = new Date(y, mo, 1), lead = (first.getDay() + 6) % 7, days = new Date(y, mo + 1, 0).getDate();
@@ -1307,20 +1310,20 @@
     for (let i = 0; i < lead; i++) grid += '<span class="cal-x"></span>';
     const feasts = [], mine = lieux(), mineOf = dt => mine.filter(x => x.d === dt.getDay());
     for (let d = 1; d <= days; d++) {
-      const dt = new Date(y, mo, d), r = Calendar1962.computeDay(dt), id = iso(dt);
-      const big = r.classe === 'I' || r.classe === 'II';
-      if (r.sunday || r.classe === 'I') feasts.push([dt, r]);
-      grid += '<button class="cal-d' + (r.sunday ? ' sun' : '') + (big ? ' cbig' : '') + (id === todayIso ? ' today' : '') + (id === selIso ? ' sel' : '') + (indulgence(r).length ? ' ind' : '') + (mineOf(dt).length ? ' mine' : '') + '" data-cal="' + id + '" style="--c: var(--lit-' + r.color + ')" aria-label="' + esc(cap(FR_DATE.format(dt)) + ' : ' + dayTitle(r)) + '"><b>' + d + '</b><i></i></button>';
+      const dt = new Date(y, mo, d), r = cd(dt), id = iso(dt);
+      const big = r.modern ? r.big || r.rank === 'Fête' : r.classe === 'I' || r.classe === 'II';
+      if (r.sunday || (r.modern ? r.rank === 'Solennité' : r.classe === 'I')) feasts.push([dt, r]);
+      grid += '<button class="cal-d' + (r.sunday ? ' sun' : '') + (big ? ' cbig' : '') + (id === todayIso ? ' today' : '') + (id === selIso ? ' sel' : '') + (tI(r).length ? ' ind' : '') + (mineOf(dt).length ? ' mine' : '') + '" data-cal="' + id + '" style="--c: var(--lit-' + r.color + ')" aria-label="' + esc(cap(FR_DATE.format(dt)) + ' : ' + dayTitle(r)) + '"><b>' + d + '</b><i></i></button>';
     }
-    const rs = Calendar1962.computeDay(S.calSel);
-    const list = feasts.map(([dt, r]) => '<li><button data-cal="' + iso(dt) + '" style="--c: var(--lit-' + r.color + ')"><span class="d">' + cap(FR_SHORT.format(dt).replace('.', '')) + '<b>' + dt.getDate() + '</b></span><span class="t">' + esc(dayTitle(r)) + '<small>' + classLbl(r.classe) + ' · ' + COLOR_NAME[r.color].toLowerCase() + '</small></span></button></li>').join('');
+    const rs = cd(S.calSel);
+    const list = feasts.map(([dt, r]) => '<li><button data-cal="' + iso(dt) + '" style="--c: var(--lit-' + r.color + ')"><span class="d">' + cap(FR_SHORT.format(dt).replace('.', '')) + '<b>' + dt.getDate() + '</b></span><span class="t">' + esc(tT(r)) + '<small>' + tC(r) + ' · ' + COLOR_NAME[r.color].toLowerCase() + '</small></span></button></li>').join('');
     // en haut : tout le détail du jour choisi (aujourd'hui au départ), date en grand
     const isToday = selIso === todayIso;
     const topCard = '<section class="part today-card" style="--c: var(--lit-' + rs.color + ')">' +
       '<div class="tdc-l">' + (isToday ? 'Aujourd’hui' : 'Jour choisi') + '</div>' +
       '<div class="tdc-d">' + esc(cap(FR_DATE.format(S.calSel))) + '</div>' +
-      '<div class="tdc-t">' + esc(dayTitle(rs)) + '</div>' + (dayTitle(rs) !== rs.title ? '<div class="tdc-la">' + esc(rs.title) + '</div>' : '') +
-      '<div class="cal-sel-m"><span class="chip"><i class="dot"></i>' + COLOR_NAME[rs.color] + '</span><span class="chip">' + classLbl(rs.classe) + '</span>' + (indulgence(rs).length ? '<span class="chip ind">Indulgence plénière</span>' : '') + '</div>' +
+      '<div class="tdc-t">' + esc(tT(rs)) + '</div>' + (rs.modern ? (rs.sub ? '<div class="tdc-la">' + esc(rs.sub) + '</div>' : '') + '<div class="tdc-la">Messe de 1962 : ' + esc(dayTitle(Calendar1962.computeDay(S.calSel))) + '</div>' : dayTitle(rs) !== rs.title ? '<div class="tdc-la">' + esc(rs.title) + '</div>' : '') +
+      '<div class="cal-sel-m"><span class="chip"><i class="dot"></i>' + COLOR_NAME[rs.color] + '</span><span class="chip">' + tC(rs) + '</span>' + (rs.modern ? '<span class="chip">Année ' + rs.cycle + ' · ' + rs.wcycle + '</span>' : '') + (tI(rs).length ? '<span class="chip ind">Indulgence plénière</span>' : '') + '</div>' +
       (mineOf(S.calSel).length ? '<ul class="tdc-mine">' + mineOf(S.calSel).map(x => '<li><b>' + (x.kind === 'dim' ? 'Ma grand-messe' : 'Ma messe basse') + ' · ' + hFmt(x.t) + '</b><span>' + esc(x.n) + '</span></li>').join('') + '</ul>' : '') +
       '<div class="tdc-btns"><button class="btn cal-open" data-date="' + selIso + '">' + (isToday ? 'Voir la messe du jour' : 'Voir la messe') + '</button>' +
       '<button class="hm-pdf" data-pdf-day="' + selIso + '" aria-label="PDF de la messe du ' + esc(FR_DATE.format(S.calSel)) + ' (télécharger, partager, imprimer)" title="PDF de la messe"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h7l3 3v11H3zM9 2v3h3M5 8h6M5 10.5h6M5 13h4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>' +
@@ -2050,6 +2053,7 @@
       '<div class="chips"><span class="chip"><i class="dot"></i>' + COLOR_NAME[day.color] + '</span><span class="chip">' + classLbl(day.classe) + '</span>' +
       (ctx.gloria ? '<span class="chip">Gloria</span>' : '') + (ctx.credo ? '<span class="chip">Credo</span>' : '') +
       '<span class="chip">Préface ' + esc(prefName(ctx.pref)) + '</span></div>';
+    if (calModern()) { const n = CalendarModern.computeDay(S.date); h += '<p class="comm"><b>Calendrier moderne :</b> ' + esc(n.title) + ' (' + esc(n.rank.toLowerCase()) + ', année ' + n.cycle + '). La messe ci-dessous est celle du missel de 1962.</p>'; }
     if (ctx.comms.length) h += '<p class="comm"><b>' + T('comm') + '</b> ' + ctx.comms.map(c => esc(c.titleFr || c.title)).join(' · ') + '</p>';
     if (ctx.variants.length) {
       const names = /12-25/.test(day.winner) ? ['Messe de minuit', 'Messe de l’aurore', 'Messe du jour'] : /Quad6-4/.test(day.winner) ? ['Messe chrismale', 'Messe du soir'] : ['1re messe', '2e messe', '3e messe'];
@@ -2995,9 +2999,12 @@
     const FR_DAY = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
     let h = '<div class="home">' +
       ((profil() || {}).nom ? '<p class="hm-hello">' + (td.getHours() < 18 ? 'Bonjour' : 'Bonsoir') + ', ' + esc(profil().nom) + '</p>' : '') +
+      (calModern() ? (() => { const n = CalendarModern.computeDay(td); return '<section class="part today-card" style="--c: var(--lit-' + n.color + ')"><p class="hm-k">' + esc(cap(FR_DATE.format(td))) + '</p><p class="hm-t">' + esc(n.title) + '</p>' +
+        (n.sub ? '<p class="hm-s">' + esc(n.sub) + '</p>' : '') + '<p class="hm-s"><i>Messe de 1962 : ' + esc(dayTitle(r)) + '</i></p>' +
+        '<div class="cal-sel-m"><span class="chip"><i class="dot"></i>' + COLOR_NAME[n.color] + '</span><span class="chip">' + n.rank + '</span><span class="chip">Année ' + n.cycle + ' · ' + n.wcycle + '</span></div>'; })() :
       '<section class="part today-card" style="--c: var(--lit-' + r.color + ')"><p class="hm-k">' + esc(cap(FR_DATE.format(td))) + '</p><p class="hm-t">' + esc(dayTitle(r)) + '</p>' +
       (dayTitle(r) !== r.title ? '<p class="hm-s"><i>' + esc(r.title) + '</i></p>' : '') +
-      '<div class="cal-sel-m"><span class="chip"><i class="dot"></i>' + COLOR_NAME[r.color] + '</span><span class="chip">' + classLbl(r.classe) + '</span></div>' +
+      '<div class="cal-sel-m"><span class="chip"><i class="dot"></i>' + COLOR_NAME[r.color] + '</span><span class="chip">' + classLbl(r.classe) + '</span></div>') +
       '<div class="hm-gorow"><button class="btn primary hm-go" data-home="messe">Voir la messe du jour</button>' +
       '<button class="hm-pdf" id="hmPdf" aria-label="PDF de la messe du jour (télécharger, partager, imprimer)" title="PDF de la messe du jour"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h7l3 3v11H3zM9 2v3h3M5 8h6M5 10.5h6M5 13h4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>' + goNextBtn(td) + '</div>' + moisHTML(td) + '</section>';
     h += '<div class="hm-cn-slot"></div><div class="hm-st-slot"></div>';
@@ -6564,6 +6571,7 @@
       { sect: 'prieres', t: 'Vos favoris', p: 'Touchez l’étoile en haut d’une prière ou d’un chant : il apparaît dans « Mes favoris », en haut de la liste.', ic: 'logo' },
       { t: 'Rappels et hors ligne', p: 'Dans les réglages : un rappel de confession le samedi, et « Tout télécharger » pour que tout marche sans réseau. Un appui long sur l’icône de l’appli ouvre la messe du jour, le bréviaire ou le chapelet.', ic: 'logo' },
       { sect: 'prieres', t: 'Les indulgences', p: 'En bas des prières qui en ont une (Angélus, Souvenez-vous, litanies, chapelet, chemin de croix…), touchez « Indulgence » pour voir ce qu’elle demande, d’après le Manuel des indulgences.', ic: 'logo' },
+      { t: 'Le calendrier moderne', p: 'Dans les réglages, rubrique « Affichage », choisissez le calendrier 1962 ou le calendrier moderne : l’accueil et le calendrier montrent alors les fêtes du calendrier actuel, avec l’année A, B ou C. La messe reste celle du missel de 1962.', ic: 'logo' },
       { sect: 'accueil', t: 'Un seul style', p: 'L’appli garde désormais un seul style, plus simple et plus lisible : l’effet de verre a été retiré.', ic: 'logo' },
       { sect: 'messe', t: 'Trouver une messe et l’agenda', p: 'Dans la Messe, les boutons pour trouver une messe près de vous et pour ouvrir l’agenda sont maintenant tout à gauche, en haut.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
@@ -6840,7 +6848,11 @@
     show(); await Promise.all([next(), next(), next(), next()]);
     b.disabled = false; b.textContent = bad ? 'Réessayer' : 'Téléchargé'; if (sub) sub.textContent = bad ? bad + ' fichier(s) n’ont pas pu être téléchargés : réessayez avec une meilleure connexion.' : 'Tout est dans le téléphone : l’appli marche sans réseau.';
     if (!bad) toast('Tout est téléchargé.'); });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-calset]'); if (!b) return; store('missel-cal', b.dataset.calset); calSetSync();
+    if (S.sect === 'accueil') showAccueil(); else if (S.sect === 'messe') { if (S.day) render(); } });
+  function calSetSync() { const v = calModern() ? 'moderne' : '1962'; document.querySelectorAll('[data-calset]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.calset === v))); }
   function openSettings() {
+    calSetSync();
     // à chaque ouverture des réglages, toutes les rubriques sont refermées (Ludwig, 7 déc. 2026)
     if ($('#settings').hidden) { document.querySelectorAll('#settings details[open]').forEach(d => { d.open = false; }); const sb = document.querySelector('#settings .spage-body'); if (sb) sb.scrollTop = 0; }
     { const box = $('#notifBox'); if (box) box.innerHTML = notifHTML(); }
