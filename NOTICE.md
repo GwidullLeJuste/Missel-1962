@@ -2,6 +2,7 @@
 
 - **Textes du missel, calendrier, traductions** : projet [Divinum Officium](https://github.com/DivinumOfficium/divinum-officium), licence MIT.
   - Petit Office de la Sainte Vierge (`data/parvum.json`, `tools/parvum_build.py`) : latin et français produits par le programme de Divinum Officium (option « votive » C12), même licence MIT (vérifiée le 5 déc. 2026).
+  - Vie du saint du jour (`data/saints/`, `tools/saints.py`) : leçons historiques du Bréviaire romain (latin et français) des fichiers `Sancti/` de Divinum Officium, même licence MIT.
   - Neuvaines : intentions du jour rédigées pour l'application ; prières reprises des prières de l'app.
   - Traductions françaises complétées le 5 déc. 2026 : quand un texte latin était déjà traduit dans une autre messe, sa traduction y est reprise (823 parties) ; Christ-Roi (`Sancti/10-DUr`) et saints Philippe et Jacques (`Sancti/05-11r`) repris des fichiers français `Sancti/10-DU` et `Sancti/05-01` de Divinum Officium (même licence MIT, vérifiée le 5 déc. 2026), avec quelques coquilles corrigées.
   - Puis 40 parties reprises d'autres fichiers français de Divinum Officium (même texte latin : oraisons de saint Pierre, commémoraisons de l'Épiphanie, Introït pascal des martyrs, etc.) ; les 21 dernières (oraison « Gregem tuum » des papes, Graduel pascal « Confitebuntur », Trait « Speciosus forma », secrète de saint Laurent, oraison de saint Bernard, oraison et secrète pour la propagation de la foi), absentes de Divinum Officium, ont été traduites du latin (domaine public) pour l'application.

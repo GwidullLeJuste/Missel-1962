@@ -2838,6 +2838,7 @@
       '<div class="cal-sel-m"><span class="chip"><i class="dot"></i>' + COLOR_NAME[r.color] + '</span><span class="chip">' + classLbl(r.classe) + '</span></div>' +
       '<div class="hm-gorow"><button class="btn primary hm-go" data-home="messe">Voir la messe du jour</button>' +
       '<button class="hm-pdf" id="hmPdf" aria-label="PDF de la messe du jour (télécharger, partager, imprimer)" title="PDF de la messe du jour"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h7l3 3v11H3zM9 2v3h3M5 8h6M5 10.5h6M5 13h4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>' + goNextBtn(td) + '</div></section>';
+    h += '<div class="hm-st-slot"></div>';
     { const ob = obligations(r); if (ob.length) h += '<section class="part hm-ob"><p class="hm-k">Aujourd’hui, l’Église demande</p><ul class="hm-obl">' +
         ob.map(([k, s]) => '<li><b>' + esc(k) + '</b><span>' + esc(s) + '</span></li>').join('') + '</ul></section>'; }
     { const P = profil(); if (P) { const it = qzPlan(P); if (it.length) h += '<section class="part hm-plan"><p class="hm-k">Mon programme du jour</p>' + dnBarHTML() + qzPlanHTML(P) + '<div class="hm-row"><button data-qz-open="1">Modifier</button><button data-dn-open="1">Mes hauts faits</button></div></section>'; }
@@ -2878,6 +2879,9 @@
     $('#view').innerHTML = h; afterView(); setHeadH();
     lcRefs(td).then(R => { const a = document.querySelector('.hm-lc-ep'), b = document.querySelector('.hm-lc-ev');
       if (a) a.textContent = R.ep || 'Voir la messe du jour'; if (b) b.textContent = R.ev || 'Voir la messe du jour'; }).catch(() => {});
+    stGet(td).then(x => { const sl = document.querySelector('.hm-st-slot'); if (!sl || !x) return;
+      sl.outerHTML = '<section class="part hm-st" style="--c: var(--lit-' + r.color + ')"><p class="hm-k">' + (x.saint ? 'La vie du saint' : 'L’histoire de la fête') + '</p><p class="hm-t">' + esc(x.t) + '</p>' +
+        '<p class="hm-s hm-st-x">' + esc(x.fr[0].length > 230 ? x.fr[0].slice(0, 230).replace(/\s+\S*$/, '') + '…' : x.fr[0]) + '</p><div class="hm-row"><button data-st-open="' + iso(td) + '">Lire la suite</button></div></section>'; }).catch(() => {});
     // écouter l'épître puis l'évangile à la suite (si les voix de ces lectures sont téléchargées)
     lcLoad(td).then(L => { const x = document.querySelector('.hm-lc-vx'); if (!x) return;
       x.innerHTML = voixBtn([L.ep && voixKey(L.ep.la), L.ev && voixKey(L.ev.la)], { t: 'Écouter l’épître et l’évangile' }); }).catch(() => {});
@@ -4035,6 +4039,49 @@
     setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); }
   window.cfOpen = cfOpen;
   document.addEventListener('click', e => { const b = e.target.closest('[data-cf-open]'); if (!b) return; e.preventDefault(); cfOpen(); });
+  // ------------------------------------------------------------------ vie du saint du jour (demande de Ludwig, 5 déc. 2026)
+  // Leçons historiques du Bréviaire romain (latin + français), tirées de Divinum Officium (MIT) par tools/saints.py → data/saints/MM.json
+  const ST = { m: {} };
+  async function stGet(d) {
+    let r; try { r = Calendar1962.computeDay(d); } catch (e) { return null; }
+    for (const k of [r.winner].concat(r.commemorations || []).filter(k => /^Sancti\/\d\d-/.test(k))) {
+      const mo = k.slice(7, 9);
+      const M = await (ST.m[mo] || (ST.m[mo] = getJSON('data/saints/' + mo + '.json').catch(e => { delete ST.m[mo]; return {}; })));
+      const x = M[k] || M[k.replace(/[a-z]+$/, '')];
+      if (x) { const t = x.t || (k === r.winner ? dayTitle(r) : '');
+        return Object.assign({ k, saint: /^(S|SS|Ss|Ste|Stes|Sts|Les Ss|B|Bse|Bx)\.?\s/.test(t), t: t || dayTitle(r) }, x); }
+    }
+    return null;
+  }
+  const stLang = () => store('missel-st-lang') || 'fr';
+  async function stShow() {
+    const el = $('#saint'); if (!el) return; const x = await stGet(ST.d), L = stLang();
+    el.querySelectorAll('.of-lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.stL === L)));
+    const box = el.querySelector('.cf-in'); if (!x) { box.innerHTML = '<p class="cf-lead">Pas de récit pour ce jour.</p>'; return; }
+    const col = (a, cls, lg) => '<div class="of-col ' + cls + '" lang="' + lg + '">' + a.map(p => '<p>' + esc(p) + '</p>').join('') + '</div>';
+    box.innerHTML = '<h3 class="cf-h">' + esc(x.t) + '</h3>' +
+      (L === 'both' ? '<section class="of-part st-part">' + col(x.fr, 'fr', 'fr') + col(x.la, 'la', 'la') + '</section>' : '<section class="of-part one st-part">' + (L === 'la' ? col(x.la, 'la', 'la') : col(x.fr, 'fr', 'fr')) + '</section>') +
+      '<p class="of-src">Leçon historique du Bréviaire romain, d’après Divinum Officium (licence MIT).</p>';
+    el.querySelector('.spage-body').scrollTop = 0;
+  }
+  function stOpen(d) {
+    let el = $('#saint');
+    if (!el) {
+      el = document.createElement('section'); el.id = 'saint'; el.className = 'spage cf of st'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Vie du saint'); el.hidden = true;
+      el.innerHTML = '<div class="spage-head"><button class="spage-back" data-st="close" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2>Vie du saint</h2></div>' +
+        '<div class="of-bar"><div class="of-lang" role="group" aria-label="Langue"><button data-st-l="fr">Français</button><button data-st-l="both">Les deux</button><button data-st-l="la">Latin</button></div></div>' +
+        '<div class="spage-body"><div class="sheet-in cf-in"></div></div>';
+      document.body.appendChild(el);
+      el.addEventListener('click', e => { const b = e.target.closest('[data-st], [data-st-l]'); if (!b) return;
+        if (b.dataset.stL) { store('missel-st-lang', b.dataset.stL); stShow(); } else stClose(); });
+      document.addEventListener('keydown', e => { if (!el.hidden && e.key === 'Escape') stClose(); });
+    }
+    ST.d = d || new Date(); stShow();
+    el.hidden = false; void el.offsetWidth; el.classList.add('open'); document.documentElement.classList.add('noscroll');
+  }
+  function stClose() { const el = $('#saint'); if (!el || el.hidden) return; el.classList.remove('open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll');
+    setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-st-open]'); if (!b) return; e.preventDefault(); stOpen(fromIso(b.dataset.stOpen)); });
   // ------------------------------------------------------------------ neuvaines (demande de Ludwig, 5 déc. 2026)
   // Neuf jours de prière avant une grande fête (ou pour une intention, à tout moment). Intentions du jour rédigées pour l'app ;
   // prières reprises de data/prieres.json. Suivi et rappels SEULEMENT dans le téléphone (missel-neuv ; LocalNotifications dans l'app des stores).
@@ -4877,6 +4924,7 @@
     { sect: 'chants', sel: 'main #view > :first-child', a: 'À vous : touchez « En ce moment » ou une catégorie.', t: 'Chants', p: 'Chants grégoriens et cantiques, avec partition et mélodie. Les bulles en haut affichent ou masquent les traductions et les partitions (en couleur : affichées ; transparentes : masquées). Vous pouvez aussi ajouter vos propres cantiques.' },
     { sel: '#gear', g: 'tap', a: 'À vous : touchez les réglages.', after: 'settings', t: 'Réglages', p: 'Latin, traduction ou les deux, thème clair ou sombre, style Verre ou Classique, votre fond d’écran, l’icône de l’application, l’économie d’énergie pour les téléphones anciens… Le guide de la messe et ce tutoriel s’y trouvent aussi, avec « Partager l’application » pour la faire connaître à vos amis et « Donner mon avis » sur l’App Store ou le Play Store.' },
     { sect: 'accueil', sel: ['main #view .hm-lc [data-lc-open="ev"]', 'main #view .hm-lc'], g: 'tap', a: 'À vous : touchez « Évangile ».', t: 'Lectures du jour', p: 'Touchez « Épître » ou « Évangile » pour les lire, en français ; « Français et latin » ajoute le texte latin. Les flèches passent au jour d’avant ou d’après. Si les voix des lectures sont téléchargées, « Écouter l’épître et l’évangile » les lit à la suite.' },
+    { sect: 'accueil', sel: ['main #view .hm-st'], t: 'La vie du saint', p: 'Les jours de fête d’un saint, l’accueil raconte sa vie, telle que le bréviaire la lit à Matines. « Lire la suite » l’ouvre en entier, en français, en latin ou les deux.' },
     { t: 'Les Rogations', p: 'Le 25 avril et les trois jours avant l’Ascension, l’accueil vous propose les litanies des saints, que l’Église chante ces jours-là pour les récoltes et le travail des hommes.', ic: 'logo' },
     { sect: 'accueil', sel: ['main #view .dn-ck', 'main #view .hm-lc'], t: 'Prières faites et hauts faits', p: 'Touchez la case ronde à côté d’une prière ou d’une lecture quand c’est fait : la barre dorée avance, et des hauts faits s’obtiennent (« Mes hauts faits »).' },
     { t: 'Écouter avec les voix', p: 'Dans Réglages › Voix : choisissez une voix d’homme (voix de basse ou voix chaude), le français, le latin ou les deux, puis ce que vous voulez écouter (prières, chapelet, chemin de croix, épîtres et évangiles par temps de l’année). Une fois téléchargé, un bouton « Écouter » apparaît à côté des textes ; dans le chapelet, la lecture enchaîne les grains toute seule. Ce sont des voix de synthèse.', ic: 'logo' },
@@ -5029,11 +5077,12 @@
       { t: 'Le français partout', p: 'Toutes les messes de l’année ont maintenant leur traduction française complète, comme le Christ-Roi ou les saints papes.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
-    { id: '2026-12-05h', steps: [
+    { id: '2026-12-05i', steps: [
       { sect: 'accueil', sel: ['main #view .hm-lc'], t: 'Écouter les lectures', p: 'Sur l’accueil, « Écouter l’épître et l’évangile » lit les deux lectures du jour à la suite, avec la voix choisie (une fois les voix des lectures téléchargées dans Réglages › Voix).' },
       { t: 'Les Rogations', p: 'Le 25 avril et les trois jours avant l’Ascension, l’accueil vous propose les litanies des saints.', ic: 'logo' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-nv-open]'], g: 'tap', a: 'À vous : touchez « Neuvaines ».', t: 'Les neuvaines', p: 'Dans Prières : neuf jours de prière avant les grandes fêtes, avec une intention chaque jour et un rappel. La neuvaine du moment est tout en haut, en surbrillance. Choisissez « La neuvaine du moment » dans Mon guide de prière : elle entre dans votre programme du jour, et une notification vous prévient quand une neuvaine commence.' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-pv-open]'], g: 'tap', a: 'À vous : touchez « Petit Office de la Sainte Vierge ».', t: 'Petit Office de la Sainte Vierge', p: 'L’office marial que beaucoup de fidèles prient chaque jour : plus court que le bréviaire, toujours le même avec quelques changements selon le temps (Avent, Noël, temps pascal). En haut, passez de « Office du jour » à « Petit Office de la Vierge ».' },
+      { sect: 'accueil', sel: ['main #view .hm-st'], t: 'La vie du saint', p: 'Les jours de fête d’un saint, l’accueil raconte sa vie, telle que le bréviaire la lit à Matines ; « Lire la suite » l’ouvre en entier.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
