@@ -3636,19 +3636,19 @@
     ['ev1', '✠', 'À l’écoute de la Parole', 'Lire l’évangile du jour', s => s.ev, 1],
     ['ev7', '✠', 'Disciple', 'Lire 7 évangiles du jour', s => s.ev, 7],
     ['ev30', '✠', 'Nourri de la Parole', 'Lire 30 évangiles du jour', s => s.ev, 30],
-    ['ep7', '✉', 'Avec les Apôtres', 'Lire 7 épîtres du jour', s => s.ep, 7],
-    ['plan1', '☀', 'Journée offerte', 'Faire tout son programme du jour', s => s.full, 1],
-    ['plan7', '☀', 'Semaine offerte', 'Faire tout son programme 7 jours', s => s.full, 7],
-    ['st3', '♨', 'Persévérance', 'Prier 3 jours de suite', s => s.best, 3],
-    ['st7', '♨', 'Une semaine avec Dieu', 'Prier 7 jours de suite', s => s.best, 7],
-    ['st30', '♨', 'Un mois de fidélité', 'Prier 30 jours de suite', s => s.best, 30],
-    ['st100', '♨', 'Cent jours', 'Prier 100 jours de suite', s => s.best, 100],
+    ['ep7', '✎', 'Avec les Apôtres', 'Lire 7 épîtres du jour', s => s.ep, 7],
+    ['plan1', '✺', 'Journée offerte', 'Faire tout son programme du jour', s => s.full, 1],
+    ['plan7', '✺', 'Semaine offerte', 'Faire tout son programme 7 jours', s => s.full, 7],
+    ['st3', '✧', 'Persévérance', 'Prier 3 jours de suite', s => s.best, 3],
+    ['st7', '✧', 'Une semaine avec Dieu', 'Prier 7 jours de suite', s => s.best, 7],
+    ['st30', '✧', 'Un mois de fidélité', 'Prier 30 jours de suite', s => s.best, 30],
+    ['st100', '✧', 'Cent jours', 'Prier 100 jours de suite', s => s.best, 100],
     ['ang21', '❀', 'Ami de l’Angélus', 'Dire 21 Angélus', s => s.ang, 21],
     ['ro10', '✿', 'Couronne de roses', 'Prier 10 chapelets', s => s.ro, 10],
     ['of20', '♫', 'Louange des heures', 'Prier 20 heures de l’office', s => s.of, 20],
-    ['vc1', '✝', 'Sur le chemin du Calvaire', 'Faire un chemin de croix', s => s.vc, 1],
+    ['vc1', '✠', 'Sur le chemin du Calvaire', 'Faire un chemin de croix', s => s.vc, 1],
     ['ex7', '☾', 'Cœur éclairé', 'Faire 7 examens de conscience', s => s.ex, 7],
-    ['m4', '⛪', 'Au pied de l’autel', 'Préparer 4 messes avec le Propre', s => s.messe, 4],
+    ['m4', '✠', 'Au pied de l’autel', 'Préparer 4 messes avec le Propre', s => s.messe, 4],
     ['t100', '★', 'Cent prières', 'Cocher 100 prières', s => s.total, 100],
     ['t365', '★', 'Une année de prière', 'Cocher 365 prières', s => s.total, 365]];
   const DN_LV = [[0, 'Catéchumène'], [5, 'Novice'], [15, 'Fidèle'], [30, 'Fervent'], [60, 'Pieux'], [100, 'Dévot'], [180, 'Zélé'], [300, 'Contemplatif'], [500, 'Pilier de prière'], [800, 'Âme d’oraison']];
@@ -3851,7 +3851,7 @@
   function deoGratias(sub, k) {
     document.querySelectorAll('.dg').forEach(x => x.remove());
     const el = document.createElement('div'); el.className = 'dg'; el.setAttribute('role', 'status');
-    el.innerHTML = '<div class="dg-glow" aria-hidden="true"></div><div class="dg-cross" aria-hidden="true">✝</div>' + (k ? '<p class="dg-k">' + esc(k) + '</p>' : '') +
+    el.innerHTML = '<div class="dg-glow" aria-hidden="true"></div><div class="dg-cross" aria-hidden="true"><svg viewBox="0 0 40 60"><path d="M20 3v54M7 19h26"/></svg></div>' + (k ? '<p class="dg-k">' + esc(k) + '</p>' : '') +
       '<p class="dg-t" lang="la">Deo grátias</p>' + (sub ? '<p class="dg-s">' + esc(sub) + '</p>' : '') + '<p class="dg-go">Touchez pour continuer</p>';
     document.body.appendChild(el);
     try { if (navigator.vibrate) navigator.vibrate([30, 40, 30]); } catch (e) {}
@@ -4121,7 +4121,7 @@
       cfPr('Prière avant l’examen', 'Veni, Sancte Spíritus, reple tuórum corda fidélium, et tui amóris in eis ignem accénde.', 'Venez, Esprit-Saint, remplissez les cœurs de vos fidèles, et allumez en eux le feu de votre amour.<br><br>Esprit-Saint, lumière des cœurs, éclairez-moi : faites-moi connaître mes péchés comme vous les voyez, donnez-moi le regret de vous avoir offensé et la force de m’en corriger. Vierge Marie, refuge des pécheurs, priez pour moi. Ainsi soit-il.');
     if (i === 1) {
       let h = '<h3 class="cf-h">Examen de conscience</h3><p class="cf-lead">Lisez les questions lentement, devant Dieu. Cochez ce que vous avez à confesser ; vous pouvez noter le nombre de fois.</p>' +
-        '<p class="cf-priv">🔒 Ce que vous cochez reste uniquement dans ce téléphone : rien n’est envoyé, personne d’autre n’y a accès. Tout est effacé quand vous touchez « Ma confession est faite », ou de lui-même au bout de 30 jours.</p>';
+        '<p class="cf-priv">Ce que vous cochez reste uniquement dans ce téléphone : rien n’est envoyé, personne d’autre n’y a accès. Tout est effacé quand vous touchez « Ma confession est faite », ou de lui-même au bout de 30 jours.</p>';
       CF_EXAM.forEach(([g, gs]) => { h += '<h4 class="cf-g">' + g + '</h4>';
         gs.forEach(([t, qs]) => { const n = qs.filter(q => d.c[q[0]]).length;
           h += '<details class="cf-cmd"' + (n ? ' open' : '') + '><summary>' + t + (n ? ' <b class="cf-n">' + n + '</b>' : '') + '</summary>' +
@@ -4895,7 +4895,9 @@
     // comme une liseuse : page actuelle sur le nombre de pages, et ce qu'il reste dans le chapitre (demande de Ludwig)
     const rest = LVR.n - LVR.p - 1;
     el.querySelector('.lv-pn').textContent = LVR.list ? '' : 'Page ' + (LVR.p + 1) + ' sur ' + LVR.n + ' · ' + (rest ? rest + ' page' + (rest > 1 ? 's' : '') + ' restante' + (rest > 1 ? 's' : '') + ' dans le chapitre' : 'fin du chapitre');
-    el.querySelector('.lv-bar i').style.width = Math.round(100 * (o.fini ? B[3] : done) / B[3]) + '%';
+    // barre = avancée dans le chapitre (demande de Ludwig) : elle s'allonge et brille de plus en plus jusqu'à la dernière page
+    { const f = LVR.list ? 0 : (LVR.p + 1) / Math.max(1, LVR.n), bar = el.querySelector('.lv-bar i'); void done; void o;
+      bar.style.width = Math.round(100 * f) + '%'; bar.style.setProperty('--glow', f.toFixed(3)); }
     el.querySelector('.lv-prog').textContent = LVR.list ? '' : lvLabel(LVR.id, LVR.k);
     el.querySelector('[data-lv="prev"]').disabled = LVR.list || LVR.p === 0;
     el.querySelector('[data-lv="next"]').disabled = LVR.list || LVR.p >= LVR.n - 1;
@@ -6287,6 +6289,11 @@
       { sect: 'prieres', list: true, sel: ['.tabs [data-sect="prieres"]'], t: 'D’une prière à l’autre', p: 'Dans une rubrique (pendant la messe, après la messe…), glissez vers le haut ou vers le bas pour passer à la prière suivante ou précédente, comme on tire une carte du jeu. Les flèches en dessous font la même chose.' },
       { t: 'Le chapelet en carte', p: 'Dans le chapelet pas à pas, quand vous faites glisser le texte vers le haut, la prière s’affiche en grande carte de prière.', ic: 'logo' },
       { t: 'Deux pages sur grand écran', p: 'Sur un téléphone pliable ouvert ou une tablette en largeur, les livres s’ouvrent sur deux pages, comme un vrai livre.', ic: 'logo' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-06a', steps: [
+      { t: 'La barre du chapitre', p: 'Dans les livres, la petite barre en bas suit votre lecture du chapitre : elle se remplit et s’illumine à mesure que vous avancez.', ic: 'logo' },
+      { t: 'Une croix pour finir', p: 'Quand vous avez lu un chapitre, « Deo grátias » s’affiche maintenant avec une croix dorée.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
