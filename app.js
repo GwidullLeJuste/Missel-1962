@@ -5430,6 +5430,8 @@
       if (t || !G.length) G.push({ t: t || 'La messe', a: alt ? alt.textContent.trim() : '', toc: p.dataset.toc || t, n: [p] }); else G[G.length - 1].n.push(p); });
     G.forEach(g => { g.sc = g.n.flatMap(p => [...p.querySelectorAll('.chant')]); g.sc.forEach(c => c.remove());
       g.n.forEach(p => { p.classList.add('mc-sec'); p.removeAttribute('data-toc'); p.removeAttribute('id'); p.querySelectorAll('details').forEach(d => { d.open = true; }); p.remove(); }); });
+    // première carte = la bulle du jour (nom de la messe, date, couleur, classe…), comme en haut de la page (demande de Ludwig, 7 déc. 2026)
+    { const di = $('#day .day-in'); if (di && di.querySelector('.day-title')) G.unshift({ t: '', a: '', toc: 'Le jour', day: true, n: [di.cloneNode(true)], sc: [] }); }
     const head = (t, a) => '<div class="ph"><h3>' + esc(t) + '</h3>' + (a ? '<span class="alt">' + esc(a) + '</span>' : '') + '</div><span class="pc-rule" aria-hidden="true"></span>';
     const hint = t => '<p class="pc-hint"><span class="pc-flip">↻</span> ' + t + '</p>';
     const box = document.createElement('div'); box.className = 'mc-deck'; v.appendChild(box);
@@ -5441,7 +5443,7 @@
     const fit = g => { face.querySelector('.ph h3').textContent = g.t; g.n.forEach(p => body.appendChild(p)); let z = 1;
       g.scroll = over();   // taille du texte normale ; trop long : il défile dans la carte (demande de Ludwig)
       g.z = z; const f = document.createDocumentFragment(); g.n.forEach(p => f.appendChild(p)); g.f = f; body.style.zoom = 1; };
-    const cardHTML = (g, gi) => '<section class="pcard mc-card' + (g.sc.length ? ' pc-two' : '') + (g.scroll ? ' mc-scroll' : '') + '" id="r' + gi + '" data-toc="' + esc(g.toc) + '"><div class="pc-in"><div class="pc-face pc-fr">' + head(g.t, g.a) + '<div class="mc-body"' + (g.z < 1 ? ' style="zoom:' + g.z.toFixed(3) + '"' : '') + '></div>' +
+    const cardHTML = (g, gi) => g.day ? '<section class="pcard mc-card mc-day' + (g.scroll ? ' mc-scroll' : '') + '" id="r' + gi + '" data-toc="Le jour"><div class="pc-in"><div class="pc-face pc-fr"><div class="day-band" aria-hidden="true"></div><div class="mc-body"></div><p class="pc-hint">Glissez la carte vers la gauche pour commencer</p></div></div></section>' : '<section class="pcard mc-card' + (g.sc.length ? ' pc-two' : '') + (g.scroll ? ' mc-scroll' : '') + '" id="r' + gi + '" data-toc="' + esc(g.toc) + '"><div class="pc-in"><div class="pc-face pc-fr">' + head(g.t, g.a) + '<div class="mc-body"' + (g.z < 1 ? ' style="zoom:' + g.z.toFixed(3) + '"' : '') + '></div>' +
       (g.sc.length ? hint('Touchez pour la partition') + '</div><div class="pc-face pc-la" aria-hidden="true">' + head(g.t, g.a) + '<div class="mc-body mc-sc"></div>' + hint('Touchez pour le texte') : '') + '</div></div></section>';
     const fill = (card, g) => { card.querySelector('.pc-fr .mc-body').appendChild(g.f); if (g.sc.length) { const b = card.querySelector('.pc-la .mc-body'); g.sc.forEach(c => b.appendChild(c)); } };
     let built = false, waiting = [];
@@ -6384,7 +6386,7 @@
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-07a', steps: [
-      { t: 'Les cartes en largeur', p: 'Tournez le téléphone : les cartes restent. Pour la messe, la carte prend tout l’écran, sans passer sous l’encoche. Le petit bouton rond en haut à droite fait revenir le menu.', ic: 'logo' },
+      { t: 'Les cartes en largeur', p: 'Tournez le téléphone : les cartes restent. Pour la messe, la carte prend tout l’écran, sans passer sous l’encoche. Le petit bouton rond en haut à droite fait revenir le menu. La première carte de la messe montre le jour : nom de la messe, couleur, classe.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];

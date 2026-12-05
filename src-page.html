@@ -1375,6 +1375,10 @@ body.ms-deck #view .kychip-top { margin-bottom: 6px; }
    du bas de l'iPhone (env(safe-area-inset-*), le côté de l'encoche change tout seul quand on tourne le téléphone).
    La barre et les onglets sont cachés ; le petit bouton rond en haut à droite les fait revenir par-dessus la carte. */
 #msBarBtn { display: none; }
+/* première carte de la messe : la bulle du jour */
+.mc-day .day-band { flex: none; height: 10px; margin: -16px -16px 0; background: var(--lit); box-shadow: inset 0 -1px 0 var(--line); }
+.mc-day .mc-body { display: flex; flex-direction: column; justify-content: center; } .mc-day .day-in { padding: 18px 4px; gap: 8px; }
+.mc-day .day-title { font-size: clamp(28px, 7.4vw, 38px); }
 @media (orientation: landscape) and (max-height: 500px) and (min-width: 560px) {
   body.ms-deck[data-sect="messe"] #view .mc-deck:not(.mc-meas) { position: fixed; z-index: 21; margin: 0; height: auto !important;
     top: max(8px, env(safe-area-inset-top, 0px)); bottom: max(8px, env(safe-area-inset-bottom, 0px));
