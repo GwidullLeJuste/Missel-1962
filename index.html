@@ -856,15 +856,15 @@ body:not(.classic) .hm-pdf { background: var(--glass); border-color: color-mix(i
 @media (min-width: 1000px) { body:not([data-sect="messe"]) main.gut { display: block; max-width: 920px; } }
 /* ---------- téléphones pliants ---------- */
 /* mode livre : une colonne par écran, la charnière entre les deux */
-.fold-book main.gut { max-width: none; padding-left: 0; padding-right: 0; }
-.fold-book .pair { grid-template-columns: calc(var(--seg-a-w) - 32px) calc(var(--seg-b-w) - 32px) !important; column-gap: calc(var(--hinge) + 32px); }
-.fold-book .pair.ilv { display: block !important; }
-.fold-book .il { grid-template-columns: calc(var(--seg-a-w) - 32px) calc(var(--seg-b-w) - 32px) !important; column-gap: calc(var(--hinge) + 32px); }
-.fold-book .pair.ilv .fr { font-size: 1em !important; }
-.fold-book body.lang-both .pair .fr, .fold-book .pair .fr { border-left: 0 !important; padding-left: 0 !important; margin: 0 !important; color: var(--ink) !important; }
-.fold-book .pair .la .rub-v { display: none !important; }
-.fold-book .pair .fr .rub-m { display: block !important; }
-.fold-book .part, .fold-book .day, .fold-book .tabs, .fold-book .modebar, .fold-book footer { margin-left: 16px; margin-right: 16px; }
+.fold-book body[data-sect="messe"]:not(:has(#view .mc-deck)) main.gut { max-width: none; padding-left: 0; padding-right: 0; }
+.fold-book body[data-sect="messe"]:not(:has(#view .mc-deck)) .pair { grid-template-columns: calc(var(--seg-a-w) - 32px) calc(var(--seg-b-w) - 32px) !important; column-gap: calc(var(--hinge) + 32px); }
+.fold-book body[data-sect="messe"]:not(:has(#view .mc-deck)) .pair.ilv { display: block !important; }
+.fold-book body[data-sect="messe"]:not(:has(#view .mc-deck)) .il { grid-template-columns: calc(var(--seg-a-w) - 32px) calc(var(--seg-b-w) - 32px) !important; column-gap: calc(var(--hinge) + 32px); }
+.fold-book body[data-sect="messe"]:not(:has(#view .mc-deck)) .pair.ilv .fr { font-size: 1em !important; }
+.fold-book body[data-sect="messe"]:not(:has(#view .mc-deck)).lang-both .pair .fr, .fold-book body[data-sect="messe"]:not(:has(#view .mc-deck)) .pair .fr { border-left: 0 !important; padding-left: 0 !important; margin: 0 !important; color: var(--ink) !important; }
+.fold-book body[data-sect="messe"]:not(:has(#view .mc-deck)) .pair .la .rub-v { display: none !important; }
+.fold-book body[data-sect="messe"]:not(:has(#view .mc-deck)) .pair .fr .rub-m { display: block !important; }
+.fold-book body[data-sect="messe"]:not(:has(#view .mc-deck)) .part, .fold-book body[data-sect="messe"]:not(:has(#view .mc-deck)) .day, .fold-book body[data-sect="messe"]:not(:has(#view .mc-deck)) .modebar, .fold-book body[data-sect="messe"]:not(:has(#view .mc-deck)) footer { margin-left: 16px; margin-right: 16px; }
 /* mode chevalet : le texte dans la moitié haute, le lecteur dans la moitié basse */
 .fold-tabletop main.gut { padding-bottom: calc(var(--seg-bot-h) + 120px); }
 /* posé à moitié plié : la barre des onglets (ou la bulle du bas) reste dans la moitié haute, au-dessus de la charnière, jamais derrière le lecteur */
@@ -2265,6 +2265,43 @@ html body :is(.upd-card, .mcdlg) { border: 2px solid color-mix(in srgb, #b08a3e 
 html body .upd-card:not(.tour-card) { padding-top: 40px !important; padding-bottom: 36px !important; }
 html body .tour-card.upd-card { padding-top: 34px !important; padding-bottom: 30px !important; }
 html body .mcdlg { padding-top: 30px; padding-bottom: 26px; }
+
+/* ==================== téléphones pliants (test de Ludwig, 5 déc. 2026) : rien dans le pli ====================
+   mode livre : l'appli tient sur l'écran de gauche ; la messe en page garde latin à gauche / français à droite ;
+   une carte de messe avec partition s'ouvre comme un missel : texte à gauche, partition à droite */
+.fold-book main.gut { width: var(--seg-a-w); max-width: none; margin: 0; padding-left: 16px; padding-right: 16px; box-sizing: border-box; }
+.fold-book .top { width: calc(var(--seg-a-w) - 24px) !important; margin-left: 12px !important; margin-right: 0 !important; left: 0 !important; right: auto !important; }
+.fold-book .tabs { left: calc(var(--seg-a-w) / 2) !important; width: min(calc(var(--seg-a-w) - 24px), 460px) !important; }
+.fold-book .top .bar .tabs { left: 50% !important; width: auto !important; }
+.fold-book :is(.spage, .spage-scrim, .upd-scrim, .webview, .rosary, .qz, .sugg-scrim, .dg, .sys-sheet, .lmap-wrap.full, .player) { right: calc(100vw - var(--seg-a-w)) !important; width: auto !important; }
+.fold-book .app-toast { left: calc(var(--seg-a-w) / 2); max-width: calc(var(--seg-a-w) - 32px); }
+.fold-book body[data-sect="messe"]:not(:has(#view .mc-deck)) main.gut { width: auto; }
+.fold-book main.gut:has(#view .mc-deck) { width: auto; }
+.fold-book #view .mc-deck .dk-stack > .dk-card:not(.pc-two) { right: calc(var(--seg-b-w) + var(--hinge)); }
+.fold-book #view .mc-deck .dk-card.pc-two .pc-in { grid-template-columns: calc(var(--seg-a-w) - 32px) calc(var(--seg-b-w) - 32px) !important; column-gap: calc(var(--hinge) + 32px); transform: none !important; }
+.fold-book #view .mc-deck .dk-card.pc-two .pc-face { visibility: visible !important; transform: none !important; }
+.fold-book #view .mc-deck .dk-card.pc-two .pc-fr { grid-area: 1 / 1; } .fold-book #view .mc-deck .dk-card.pc-two .pc-la { grid-area: 1 / 2; }
+.fold-book #view .mc-deck .dk-card.pc-two .pc-hint { display: none; }
+.fold-book #view .mc-deck .dk-card.pc-two .pc-in::after { position: absolute; inset: 0 0 0 auto; width: calc(var(--seg-b-w) - 32px); }
+.fold-book #view .mc-deck .dk-card.pc-two .pc-in::before { content: ''; position: absolute; inset: 0 auto 0 0; width: calc(var(--seg-a-w) - 32px); z-index: 3; pointer-events: none; box-sizing: border-box; border: 2px solid color-mix(in srgb, #b08a3e 75%, var(--line)); border-radius: 18px;
+  box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--sheet) 85%, transparent), inset 0 0 0 5px color-mix(in srgb, #b08a3e 60%, transparent); background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%2030%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23b08a3e%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M60%204c-10%2010-26%2012-40%206c-10-4-20%202-18%2010c2%207%2012%206%2012%200%22/%3E%3Cpath%20d%3D%22M60%204c10%2010%2026%2012%2040%206c10-4%2020%202%2018%2010c-2%207-12%206-12%200%22/%3E%3Cpath%20d%3D%22M60%204v14M54%2011h12%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2224%22%20r%3D%223%22%20fill%3D%22%23b08a3e%22/%3E%3C/svg%3E") top 3px center / 116px 29px no-repeat, url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%2030%22%3E%3Cg%20transform%3D%22translate%280%2030%29%20scale%281%20-1%29%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23b08a3e%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M60%204c-10%2010-26%2012-40%206c-10-4-20%202-18%2010c2%207%2012%206%2012%200%22/%3E%3Cpath%20d%3D%22M60%204c10%2010%2026%2012%2040%206c10-4%2020%202%2018%2010c-2%207-12%206-12%200%22/%3E%3Cpath%20d%3D%22M60%204v14M54%2011h12%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2224%22%20r%3D%223%22%20fill%3D%22%23b08a3e%22/%3E%3C/g%3E%3C/svg%3E") bottom 3px center / 116px 29px no-repeat; }
+/* chevalet (pli horizontal) : le texte reste dans la moitié haute ; une bande unie couvre le pli */
+html.fold-tabletop::after { content: ''; position: fixed; left: 0; right: 0; top: calc(var(--seg-top-h) - 14px); height: calc(var(--seg-bot-top) - var(--seg-top-h) + 28px); background: var(--paper); z-index: 19; pointer-events: none; }
+.fold-tabletop :is(.spage, .spage-scrim, .webview, .rosary, .lmap-wrap.full) { bottom: calc(100vh - var(--seg-top-h)) !important; height: auto !important; }
+.fold-tabletop :is(.upd-scrim, .sugg-scrim, .qz) { bottom: calc(100vh - var(--seg-top-h)) !important; }
+@media (orientation: landscape) and (min-width: 560px), (min-width: 700px) {
+  /* mode livre sur un grand pliant : la bulle n'a que la largeur de l'écran de gauche, donc deux lignes comme sur les petits écrans */
+  .fold-book .top { display: flex; flex-direction: column; }
+  .fold-book .top > .gut { width: 100%; max-width: none; margin-left: 0; margin-right: 0; box-sizing: border-box; }
+  .fold-book .top .bar { flex-wrap: wrap; row-gap: 6px; }
+  .fold-book .top .bar .tabs { position: static !important; transform: none !important; margin: 0 !important; order: 10; flex: 1 1 calc(100% - 60px); width: auto !important; padding: 2px; gap: 3px; }
+  .fold-book .top .bar .tabs button, .fold-book .top .bar .tabs #sect-accueil { flex: 1 1 0; width: auto; min-width: 40px; }
+  .fold-book .top .bar #findBtn { margin-left: 0; }
+  .fold-book .top .bar #msFsBtn { order: 11; margin-left: 6px; }
+  .fold-book .top .tools.gut { display: flex; order: 2; padding-bottom: 4px; }
+  .fold-book .top .dd, .fold-book .top .search, .fold-book .top .vrow { order: 0; margin: 0 4px 6px; }
+  .fold-book .top .vrow { order: 3; margin: 0 10px 6px; flex: none; }
+}
 </style>
 </head>
 <body>
@@ -2664,9 +2701,9 @@ html body .mcdlg { padding-top: 30px; padding-bottom: 26px; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=c367253b06"></script>
-<script src="./calendar.js?v=c367253b06"></script>
-<script src="./app.js?v=c367253b06"></script>
+<script src="./exsurge.min.js?v=1d558d63d7"></script>
+<script src="./calendar.js?v=1d558d63d7"></script>
+<script src="./app.js?v=1d558d63d7"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

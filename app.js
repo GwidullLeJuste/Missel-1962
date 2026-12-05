@@ -5581,7 +5581,9 @@
     // ce qui est en bas de l'écran : la barre des onglets (téléphone droit) ou toute la bulle du haut (téléphone couché)
     const low = Math.max(0, ...['.tabs', '.top'].map(s => { const e = document.querySelector(s); if (!e || getComputedStyle(e).display === 'none') return 0; const r = e.getBoundingClientRect(); return r.height && r.top > innerHeight / 2 ? innerHeight - r.top : 0; }));
     msFit.h = innerHeight; if (document.body.classList.contains('ms-full')) { box.style.height = ''; return; }   // plein écran : taille donnée par le CSS
-    box.style.height = Math.max(160, innerHeight - (box.getBoundingClientRect().top + window.scrollY) - low - 10) + 'px'; }
+    // pliant posé en chevalet : la carte s'arrête au-dessus de la barre posée sur le pli, jamais dans le pli
+    let lim = innerHeight - low; if (Fold.mode === 'tabletop') { const top = box.getBoundingClientRect().top + window.scrollY; lim = Math.min(lim, parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--seg-top-h')) || lim, ...['.tabs', '.top'].map(sel => { const e = document.querySelector(sel); if (!e || getComputedStyle(e).display === 'none') return Infinity; const r = e.getBoundingClientRect(); return r.height && r.top > top + 80 ? r.top : Infinity; })) - 14; }
+    box.style.height = Math.max(160, lim - (box.getBoundingClientRect().top + window.scrollY) - 10) + 'px'; }
   // plein écran (demande de Ludwig, 7 déc. 2026) : choix gardé ; sans choix, plein écran seulement sur téléphone couché
   // aussi pour la messe en page (demande de Ludwig, 7 déc. 2026) : les barres ne se cachent plus en défilant, seulement avec ce bouton
   function msFull(deck) { const v = store('missel-msplein'); return v ? v === '1' : !!deck && msLand(); }
@@ -6575,6 +6577,7 @@
       { sect: 'prieres', t: 'Les indulgences', p: 'En bas des prières qui en ont une (Angélus, Souvenez-vous, litanies, chapelet, chemin de croix…), touchez « Indulgence » pour voir ce qu’elle demande, d’après le Manuel des indulgences.', ic: 'logo' },
       { t: 'Le calendrier moderne', p: 'Dans les réglages, rubrique « Affichage », choisissez le calendrier 1962 ou le calendrier moderne : l’accueil et le calendrier montrent alors les fêtes du calendrier actuel, avec l’année A, B ou C. La messe reste celle du missel de 1962.', ic: 'logo' },
       { sect: 'accueil', t: 'Un seul style', p: 'L’appli garde désormais un seul style, plus simple et plus lisible : l’effet de verre a été retiré.', ic: 'logo' },
+      { sect: 'messe', t: 'Téléphones pliants', p: 'Ouvert à moitié comme un livre, la carte de la messe s’étale sur les deux écrans : le texte à gauche, la partition à droite. Posé en chevalet, le texte reste en haut. Rien ne tombe dans le pli.', ic: 'ok' },
       { sect: 'messe', t: 'Trouver une messe et l’agenda', p: 'Dans la Messe, les boutons pour trouver une messe près de vous et pour ouvrir l’agenda sont maintenant tout à gauche, en haut.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
@@ -7021,6 +7024,7 @@
         if (mode === 'tabletop' && S.ctx && !Player.box) $('#player').hidden = false;
         if (mode !== 'tabletop' && !Player.box) $('#player').hidden = true;
         setTimeout(() => document.querySelectorAll('.chant').forEach(b => { if (b._score && Player.box !== b) layoutScore(b, true); }), 60);
+        setTimeout(() => { const bx = document.querySelector('#view .mc-deck'); if (bx) { msFit(); if (bx._dk) deckLay(bx); } }, 80);
       }
     },
   };
