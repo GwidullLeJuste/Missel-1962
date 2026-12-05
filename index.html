@@ -1385,7 +1385,7 @@ body.ms-deck #view .kychip-top { margin-bottom: 6px; }
    barre du haut et barre du bas cachées ; le bouton rond à 3 traits (#msBarBtn, en haut à droite) les fait revenir. Choix gardé (missel-msplein) ;
    sans choix : plein écran sur téléphone couché, barres sur téléphone droit. On reste hors de l'encoche et de la barre du bas de l'iPhone (env(safe-area-inset-*)). */
 #msBarBtn { display: none; }
-body:not(.ms-deck) .top .bar #msFsBtn, body:not([data-sect="messe"]) .top .bar #msFsBtn { display: none !important; }
+body:not([data-sect="messe"]) .top .bar #msFsBtn, body[data-sect="messe"][data-view="avenir"] .top .bar #msFsBtn { display: none !important; }
 .top .bar #msFsBtn { margin-left: 6px; }   /* tout en haut à droite, après les réglages (demande de Ludwig) */
 /* plein écran : la page ne bouge pas sous la carte (animations de page coupées) et la carte passe au-dessus de tout le reste */
 body.ms-full.ms-deck[data-sect="messe"] #view { animation: none !important; transform: none !important; }
@@ -1397,9 +1397,10 @@ body.ms-full.ms-deck[data-sect="messe"] #view .mc-deck:not(.mc-meas) { margin: 0
   height: calc(100dvh - max(8px, env(safe-area-inset-top, 0px)) - max(8px, env(safe-area-inset-bottom, 0px))) !important; }
 body.ms-full.ms-deck[data-sect="messe"] #view .mc-deck .dk-stack { height: 100%; min-height: 0; }
 body.ms-full.ms-deck[data-sect="messe"] #view .mc-deck .pc-fr > .ph, body.ms-full.ms-deck[data-sect="messe"] #view .mc-deck .pc-la > .ph { padding: 0 44px; }
-body.ms-full.ms-deck[data-sect="messe"] .top, body.ms-full.ms-deck[data-sect="messe"] .tabs { display: none !important; }
+body.ms-full[data-sect="messe"] .top, body.ms-full[data-sect="messe"] .tabs { display: none !important; }
+body.ms-full[data-sect="messe"]:not(.ms-deck) main { padding-top: max(14px, env(safe-area-inset-top, 0px)) !important; padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px) + var(--pl-h, 0px)) !important; }
 body.ms-deck[data-sect="messe"] .top, body.ms-deck[data-sect="messe"] .tabs { transition: opacity .3s, visibility .3s, transform .35s var(--spring), bottom .35s var(--spring); }
-body.ms-full.ms-deck[data-sect="messe"] #msBarBtn { display: grid; place-items: center; position: fixed; z-index: 27; width: 44px; height: 44px; padding: 0; border-radius: 50%;
+body.ms-full[data-sect="messe"] #msBarBtn { display: grid; place-items: center; position: fixed; z-index: 27; width: 44px; height: 44px; padding: 0; border-radius: 50%;
   top: calc(max(8px, env(safe-area-inset-top, 0px)) + 8px); right: calc(max(10px, env(safe-area-inset-right, 0px)) + 8px);
   background: color-mix(in srgb, var(--sheet) 86%, transparent); border: 1px solid var(--line); color: var(--ink); box-shadow: 0 4px 14px rgba(0,0,0,.14);
   -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); animation: bubbleGrow .4s var(--spring) both; }
@@ -2567,9 +2568,9 @@ body.eco .lmap-wrap.full { animation: none; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=2fe79ece71"></script>
-<script src="./calendar.js?v=2fe79ece71"></script>
-<script src="./app.js?v=2fe79ece71"></script>
+<script src="./exsurge.min.js?v=878e060ee9"></script>
+<script src="./calendar.js?v=878e060ee9"></script>
+<script src="./app.js?v=878e060ee9"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

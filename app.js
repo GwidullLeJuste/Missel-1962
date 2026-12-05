@@ -2009,7 +2009,7 @@
     Player.stop();
     $('#view').innerHTML = body;
     const deck = S.sect === 'messe' && v !== 'avenir' && msCards() && cardsOK();
-    document.body.classList.toggle('ms-deck', deck); msFullSync(deck); if (deck && !$('#msBarBtn')) { const b = document.createElement('button'); b.id = 'msBarBtn'; b.className = 'ib'; b.setAttribute('aria-label', 'Afficher les barres'); b.title = 'Afficher les barres'; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+    document.body.classList.toggle('ms-deck', deck); msFullSync(deck, v); if (S.sect === 'messe' && !$('#msBarBtn')) { const b = document.createElement('button'); b.id = 'msBarBtn'; b.className = 'ib'; b.setAttribute('aria-label', 'Afficher les barres'); b.title = 'Afficher les barres'; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
       b.addEventListener('click', () => msFullSet(false)); document.body.appendChild(b); } { const sb = $('#chScBtn'); if (sb) { sb.disabled = deck; sb.title = deck ? 'Partitions : au dos de chaque carte' : 'Partitions'; } } document.documentElement.classList.toggle('ms-lock', deck && S.sect === 'messe');
     if (deck) msDeck();
     afterView();
@@ -5469,10 +5469,12 @@
     msFit.h = innerHeight; if (document.body.classList.contains('ms-full')) { box.style.height = ''; return; }   // plein écran : taille donnée par le CSS
     box.style.height = Math.max(300, innerHeight - (box.getBoundingClientRect().top + window.scrollY) - low - 10) + 'px'; }
   // plein écran (demande de Ludwig, 7 déc. 2026) : choix gardé ; sans choix, plein écran seulement sur téléphone couché
-  function msFull() { const v = store('missel-msplein'); return v ? v === '1' : msLand(); }
-  function msFullSync(deck) { const on = !!deck && msFull(); document.body.classList.toggle('ms-full', on); const b = $('#msFsBtn'); if (b) b.setAttribute('aria-pressed', String(on)); }
-  function msFullSet(on) { store('missel-msplein', on ? '1' : '0'); const bx = document.querySelector('#view .mc-deck'); msDeck.keep = bx && bx._dk ? bx._dk.i : 0;
-    if (!on) { const t = document.querySelector('.top'); if (t) t.classList.remove('hide'); } showView(); }
+  // aussi pour la messe en page (demande de Ludwig, 7 déc. 2026) : les barres ne se cachent plus en défilant, seulement avec ce bouton
+  function msFull(deck) { const v = store('missel-msplein'); return v ? v === '1' : !!deck && msLand(); }
+  function msFullSync(deck, v) { const on = S.sect === 'messe' && v !== 'avenir' && msFull(deck); document.body.classList.toggle('ms-full', on); const b = $('#msFsBtn'); if (b) b.setAttribute('aria-pressed', String(on)); }
+  function msFullSet(on) { store('missel-msplein', on ? '1' : '0'); const t = document.querySelector('.top'), n = document.querySelector('.tabs'); if (t) t.classList.remove('hide'); if (n) n.classList.remove('hide');
+    if (document.body.classList.contains('ms-deck')) { const bx = document.querySelector('#view .mc-deck'); msDeck.keep = bx && bx._dk ? bx._dk.i : 0; showView(); }
+    else { const y = scrollY; msFullSync(false, S.view); requestAnimationFrame(() => window.scrollTo(0, y)); } }
   function msSet(on) { store('missel-mscartes', on ? '1' : '0'); const b = $('#msCdBtn'); if (b) { b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Messe en page' : 'Messe en cartes'); }
     if ($('#optMsCards')) $('#optMsCards').checked = on; if (S.sect === 'messe') { showView(); window.scrollTo(0, 0); } }
   function ofDeck() {} // hauteur des cartes : mise en page en colonne (CSS), plus de calcul (il bouclait en paysage)
@@ -6394,7 +6396,7 @@
       { t: 'Les cartes en largeur', p: 'Tournez le téléphone : les cartes restent. Pour la messe, la carte prend tout l’écran, sans passer sous l’encoche. Le bouton à trois traits, en haut, met la carte en plein écran (sans la barre du haut ni celle du bas) ; en plein écran, le bouton rond à trois traits fait revenir les barres. La première carte de la messe montre le jour : nom de la messe, couleur, classe.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },    { id: '2026-12-07b', steps: [
-      { sect: 'messe', sel: '#msFsBtn', t: 'La carte en plein écran', p: 'Dans la messe en cartes, le bouton à trois traits met la carte en plein écran, sans la barre du haut ni celle du bas. Pour les faire revenir, touchez le bouton rond à trois traits, en haut à droite.' },
+      { sect: 'messe', sel: '#msFsBtn', t: 'Plein écran', p: 'Dans la messe, en cartes ou en page, le bouton à trois traits (tout en haut à droite) cache la barre du haut et celle du bas. Pour les faire revenir, touchez le bouton rond à trois traits. Les barres ne se cachent plus toutes seules quand on fait défiler la messe.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
@@ -6766,12 +6768,12 @@
     hide() { this.el.classList.add('hide'); if (this.nav) this.nav.classList.add('hide'); },
     show() { this.el.classList.remove('hide'); if (this.nav) this.nav.classList.remove('hide'); },
     lock(ms) { this.until = Date.now() + ms; },
-    canHide() { return S.sect === 'messe' || (S.sect === 'chants' && !!S.libSel.chants && !!document.querySelector('#view .score')); },
+    canHide() { return (S.sect === 'chants' && !!S.libSel.chants && !!document.querySelector('#view .score')); },
     onScroll() {
       const y = window.scrollY, dy = y - this.last;
       if (Date.now() < this.until) { this.last = y; return; }
-      // les barres ne se cachent qu'en lisant la messe, ou un chant ouvert avec sa partition ; ailleurs elles restent toujours là
-      // (demande de Ludwig, 5 déc. 2026)
+      // les barres ne se cachent qu'en lisant un chant ouvert avec sa partition ; ailleurs elles restent toujours là (demande de Ludwig, 5 déc. 2026).
+      // La messe : plus jamais en défilant ; seulement avec le bouton à 3 traits (demande de Ludwig, 7 déc. 2026)
       if (!this.canHide()) { this.show(); this.last = y; return; }
       if (y < 80 || y + window.innerHeight >= document.documentElement.scrollHeight - 40) this.show();
       else if (dy > 6) this.hide();
