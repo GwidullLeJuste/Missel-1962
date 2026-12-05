@@ -27,6 +27,10 @@
 - **Tout nouvel élément doit exister dans les 4 versions de l'app** (règle de Ludwig, à chaque ajout ou modification, quoi que ce soit) : **clair**, **sombre**, **style Verre (glass design)** et **style Classique**. Concrètement : couleurs uniquement par variables CSS (`--ink`, `--paper`, `--sheet`, `--line`, `--acc`…) redéfinies en sombre ; règles `body:not(.classic)` pour le verre (fond `--glass`, bord `--glass-edge`, reflet `--glass-hi`, flou `backdrop-filter`) et rendu plat en Classique ; les éléments venus d'ailleurs (cartes, images, iframes) adaptés aussi (ex. tuiles de carte inversées en sombre). Les captures (skill `captures-ecran`) montrent au moins clair + sombre, et verre + classique quand le style compte.
 - **Tout ce qui est utilisé doit être libre de droits pour une app vendue, sans demander de licence ni d'autorisation** (skill `.claude/skills/licences-libres/SKILL.md`). **Jamais de FSSPX** (lieux, carte, textes).
 
+## Règle des animations (demande de Ludwig, 5 déc. 2026)
+- **Toute nouveauté ou tout changement visible a son animation** : ouvrir/fermer, agrandir/réduire, apparaître/disparaître, changer de page — jamais de saut brusque. Par défaut : glissement doux de la hauteur (Web Animations, `cubic-bezier(.3,.7,.2,1)`, 300-450 ms) et fondu + léger glissement des éléments qui arrivent, l’un après l’autre. Rien d’animé en mode éco ou « réduire les animations » (le changement se fait alors d’un coup).
+- Exemple : « Tout le programme » / « Réduire » du programme du jour (hauteur qui glisse, lignes qui apparaissent une à une).
+
 ## But de l'application
 
 Missel de la messe traditionnelle selon le **missel romain de 1962** (rubriques de 1960) :

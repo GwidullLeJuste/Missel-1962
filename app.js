@@ -3529,8 +3529,20 @@
       (nMore ? '<button class="qz-all" data-plan-all="1" aria-expanded="' + all + '">' + (all ? 'Réduire' : 'Tout le programme (' + it.length + ')') + '</button>' : '');
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-plan-all]'); if (!b) return; const ul = b.previousElementSibling, on = !ul.classList.contains('all');
-    ul.classList.toggle('all', on); store('missel-plan-all', on ? '1' : '0'); b.setAttribute('aria-expanded', on);
-    b.textContent = on ? 'Réduire' : 'Tout le programme (' + ul.children.length + ')'; });
+    store('missel-plan-all', on ? '1' : '0'); b.setAttribute('aria-expanded', on);
+    b.textContent = on ? 'Réduire' : 'Tout le programme (' + ul.children.length + ')';
+    // glissement doux en ouvrant et en fermant (demande de Ludwig : jamais de changement sans animation)
+    const calm = document.body.classList.contains('eco') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (calm || !ul.animate) { ul.classList.toggle('all', on); return; }
+    if (ul._an) { ul._an.cancel(); ul._an = null; }
+    const h0 = ul.offsetHeight; ul.classList.add('all'); const hAll = ul.offsetHeight; ul.classList.remove('all'); const hMin = ul.offsetHeight; ul.classList.add('all');
+    const extra = [...ul.querySelectorAll('li.qz-more')], ease = 'cubic-bezier(.3,.7,.2,1)', T = 420;
+    ul.style.overflow = 'hidden';
+    const an = ul._an = ul.animate([{ height: h0 + 'px' }, { height: (on ? hAll : hMin) + 'px' }], { duration: T, easing: ease });
+    extra.forEach((li, i) => li.animate(on ? [{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }] : [{ opacity: 1 }, { opacity: 0, transform: 'translateY(-6px)' }],
+      { duration: on ? 300 : 220, delay: on ? 60 + i * 35 : 0, easing: ease, fill: 'both' }));
+    an.onfinish = () => { ul._an = null; ul.style.overflow = ''; ul.classList.toggle('all', on); extra.forEach(li => li.getAnimations().forEach(x => x.cancel())); };
+  });
   // ------------------------------------------------------------------ prières faites et hauts faits (demande de Ludwig, 5 déc. 2026)
   // Une case à cocher sur chaque élément du programme du jour et sur l'épître et l'évangile ; tout reste sur le téléphone
   // (localStorage « missel-done » : { 'AAAA-MM-JJ': [clés faites] }, « * » = programme complet ce jour-là).
