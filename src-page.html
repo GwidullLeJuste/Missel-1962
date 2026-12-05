@@ -1347,6 +1347,11 @@ body.classic .vc .vc-nav .btn { border-radius: 10px; }
 .of-fold .of-bar { opacity: 0; transform: translateY(-8px); transition: opacity .3s, transform .4s cubic-bezier(.3,.7,.2,1); } .of-open .of-fold .of-bar { opacity: 1; transform: none; }
 .of-bar .of-src { margin: 2px 0 0; font-size: 12px; text-align: center; color: var(--ink-soft); }
 /* jeu de cartes : une carte par écran, les suivantes empilées derrière (on voit leur bord) */
+body.nocards #office .spage-body { overflow-y: auto !important; display: block; padding-bottom: 24px; } body.nocards #office .of-in { padding-bottom: 20px; }
+body.nocards #view .pcard .pc-face { min-height: 0; } body.nocards #view .pcard::before, body.nocards #view .pcard::after { display: none; }
+#mcards .spage-body { overflow: hidden; padding-bottom: 0; display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto !important; height: auto !important; max-height: none !important; } #mcards .mc-in.deck { flex: 1; min-height: 0; width: 100%; }
+.mc-day { margin: 0; padding: 4px 16px 6px; text-align: center; font-family: var(--caps); font-size: 14px; color: var(--ink-soft); border-bottom: 1px solid var(--line); }
+.mc-card .pc-face { padding: 18px 16px 14px; } .mc-card .mc-body { flex: 1; } .mc-card .mc-body > .more { margin: 0; }
 #office .spage-body { overflow: hidden; padding-bottom: 0; display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto !important; height: auto !important; max-height: none !important; } #office .of-in.deck { flex: 1; min-height: 0; width: 100%; }
 .deck { display: flex; flex-direction: column; } .dk-stack { position: relative; flex: 1; min-height: 120px; margin: 4px 0 0; }
 .dk-stack > .dk-card { position: absolute; inset: 0; margin: 0; transition: transform .55s cubic-bezier(.3,.7,.2,1), opacity .45s; will-change: transform; }
@@ -2178,6 +2183,7 @@ body.eco .lmap-wrap.full { animation: none; }
           <button data-style-set="classic" aria-pressed="false">Classique</button>
         </div>
       </div>
+      <label class="ck"><input type="checkbox" id="optCards" checked><span>Affichage en cartes<small>Prières, Liturgie des heures et messe en cartes de prière, comme un jeu de cartes : une carte par partie, on glisse pour la suivante (l’écran reste allumé pendant la messe). Décochez pour les lire en page simple.</small></span></label>
       <div class="iconrow"><span>Icône de l’application</span>
         <div class="iconpick" role="radiogroup" aria-label="Icône de l’application">
         </div>
@@ -2227,7 +2233,7 @@ body.eco .lmap-wrap.full { animation: none; }
       <div class="row"><span>Credo chanté</span>
         <select id="optCredo"><option value="749">Credo III</option><option value="344">Credo I</option><option value="2983">Credo II</option><option value="678">Credo IV</option><option value="955">Credo V</option><option value="2934">Credo VI</option></select>
       </div>
-      <label class="ck"><input type="checkbox" id="optGestes" checked><span>Positions et gestes des fidèles<small>Debout, assis, à genoux, signes de croix… Ce sont des usages courants en France, pas des obligations : ils changent selon les pays et les communautés.</small></span></label>
+            <label class="ck"><input type="checkbox" id="optGestes" checked><span>Positions et gestes des fidèles<small>Debout, assis, à genoux, signes de croix… Ce sont des usages courants en France, pas des obligations : ils changent selon les pays et les communautés.</small></span></label>
       </div></details>
       <details class="sgrp" data-sgrp="pri"><summary><i class="sgrp-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg></i><span class="sgrp-t">Prière<small>Mon guide de prière, notifications</small></span><svg class="sgrp-chev" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2l8 8-8 8"/></svg></summary>
       <div class="sgrp-in">

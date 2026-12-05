@@ -2048,7 +2048,7 @@
       h += '<div class="variants" role="group" aria-label="Choix de la messe">' + ctx.variants.map((r, k) => '<button class="btn' + (r === ctx.rel ? ' primary' : '') + '" data-variant="' + (k + 1) + '">' + names[k] + '</button>').join('') + '</div>';
     }
     h += indulgenceHTML(day);
-    h += '<div class="actions"><button class="pdfbtn" id="pdfBtn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h7l3 3v11H3zM9 2v3h3M5 8h6M5 10.5h6M5 13h4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span>PDF<span class="lg"> de la messe</span></span></button></div>';
+    h += '<div class="actions"><button class="pdfbtn" id="pdfBtn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h7l3 3v11H3zM9 2v3h3M5 8h6M5 10.5h6M5 13h4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span>PDF<span class="lg"> de la messe</span></span></button>' + (mcOn() ? '<button class="pdfbtn" data-mc-open="1"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h8v11H4zM6 1h8v11" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span>En cartes</span></button>' : '') + '</div>';
     dIn.innerHTML = h;
     showView();
   }
@@ -2726,9 +2726,11 @@
     document.body.appendChild(el);
     el.addEventListener('click', e => { const b = e.target.closest('[data-ms]'); if (!b && e.target !== el) return;
       if (b && b.dataset.ms === 'non') try { localStorage.setItem('missel-messe-avis', 'non'); } catch (x) {}
-      el.classList.add('out'); setTimeout(() => el.remove(), 300); });
+      el.classList.add('out'); setTimeout(() => el.remove(), 300); if (mcOn()) setTimeout(mcOpen, 320); });
   }
-  document.addEventListener('click', e => { const t = e.target.closest('.tabs button[data-sect="messe"]'); if (t && S.sect !== 'messe') setTimeout(messeAvis, 350); }, true);
+  document.addEventListener('click', e => { const t = e.target.closest('.tabs button[data-sect="messe"]'); if (!t || S.sect === 'messe') return;
+    let off = false; try { off = localStorage.getItem('missel-messe-avis') === 'non'; } catch (x) {}
+    setTimeout(off ? () => { if (mcOn()) mcOpen(); } : messeAvis, 350); }, true);
   function setSect(s) {
     const same = s === S.sect, dir = S.swipeDir || (SECT_ORDER[s] || 0) - (SECT_ORDER[S.sect] || 0);
     if (!same && !S.swipeAnim && S.sect && $('#view') && $('#view').childElementCount) takeSnap(S.sect);
@@ -2844,8 +2846,8 @@
     const tabs = document.querySelector('.tabs'), tr = tabs && getComputedStyle(tabs).display !== 'none' ? tabs.getBoundingClientRect() : null;
     const ft = document.querySelector('#view .pr-foot'), bottom = (tr && tr.top > innerHeight / 2 ? tr.top - 14 : innerHeight - 14) - (ft ? ft.offsetHeight + 4 : 0), top0 = cards[0].getBoundingClientRect().top;
     cards.forEach((c, j) => c.style.setProperty('--pc-h', Math.max(150, bottom - (j ? 80 : top0) - 22) + 'px'));
-    if (!anim || document.body.classList.contains('eco') || !cards[0].animate) return;
-    if (anim === 'down') { pgDown(); return; }
+    if (anim === 'down') { if (!document.body.classList.contains('eco')) pgDown(); return; }
+    if (!anim || !mcOn() || document.body.classList.contains('eco') || !cards[0].animate) return;
     if (anim === 'dk') { cards[0].animate([{ transform: 'translateY(16px) scale(.94)', opacity: .6 }, { transform: 'none', opacity: 1 }], { duration: 480, easing: 'cubic-bezier(.3,.7,.2,1)' }); return; }
     cards.slice(0, 3).forEach((c, j) => c.animate([{ transform: 'translate(40px, 60vh) rotate(' + (10 + j * 4) + 'deg)', opacity: 0 }, { opacity: 1, offset: .35 }, { transform: 'none', opacity: 1 }],
       { duration: 650, delay: j * 90, easing: 'cubic-bezier(.25,.8,.25,1)', fill: 'backwards' }));
@@ -5365,7 +5367,8 @@
     if (!r) { box.innerHTML = '<p class="of-none">' + (err ? 'L’office n’a pas pu être chargé. Vérifiez la connexion : une fois ouvert, chaque jour reste disponible hors ligne.' : 'L’office de ce jour n’est pas encore dans l’application.') + '</p>'; return; }
     const hn = OF_HOURS.find(x => x[0] === OF.h)[1];
     // cartes en plein écran (demande de Ludwig) : une carte par écran, on passe à la suivante en glissant vers le haut
-    deckBuild(box, r.parts.map(p => ofCard(p, lang)).join(''));
+    if (mcOn()) deckBuild(box, r.parts.map(p => ofCard(p, lang)).join(''));
+    else { box.classList.remove('deck'); box._dk = null; box.innerHTML = r.parts.map(p => ofPart(p)).join(''); }
     el.querySelector('.of-src').textContent = 'Textes : Divinum Officium (' + (OF.pv ? 'Petit Office de la Sainte Vierge' : 'Bréviaire romain') + ', rubriques de 1960), licence MIT. ' + r.t;
     el.querySelector('.of-sum b').textContent = hn; el.querySelector('.of-sum small').textContent = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + (OF.pv ? ' · Petit Office' : '');
     ofDeck(el);
@@ -5410,6 +5413,44 @@
     document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);
     document.addEventListener('keydown', e => { const box = document.querySelector('.spage.open .deck'); if (!box) return; if (e.key === 'ArrowDown' || e.key === 'PageDown') deckGo(box, 1); else if (e.key === 'ArrowUp' || e.key === 'PageUp') deckGo(box, -1); });
   })();
+  // ------------------------------------------------------------------ la messe en cartes (demande de Ludwig, 6 déc. 2026)
+  // option des réglages : après le rappel « mode avion », l'ordinaire et le propre du jour défilent carte par carte, écran allumé
+  // « Affichage en cartes » (Réglages, demande de Ludwig, 6 déc. 2026) : activé par défaut ; désactivé, prières et Office en page simple, messe sans cartes
+  const mcOn = () => store('missel-cartes') !== '0';
+  const cardsSync = () => document.body.classList.toggle('nocards', !mcOn());
+  cardsSync();
+  const MC = { lock: null };
+  async function mcOpen() {
+    for (let i = 0; i < 40 && !S.ctx; i++) await new Promise(r => setTimeout(r, 100));
+    if (!S.ctx) return;
+    let el = $('#mcards');
+    if (!el) {
+      el = document.createElement('section'); el.id = 'mcards'; el.className = 'spage of'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'La messe en cartes'); el.hidden = true;
+      el.innerHTML = '<div class="spage-head"><button class="spage-back" data-mc="close" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2>La messe</h2></div>' +
+        '<p class="mc-day"></p><div class="spage-body"><div class="sheet-in of-in mc-in"></div></div>';
+      document.body.appendChild(el);
+      el.addEventListener('click', e => { if (e.target.closest('[data-mc="close"]')) mcClose(); });
+      document.addEventListener('keydown', e => { if (!el.hidden && e.key === 'Escape') mcClose(); });
+    }
+    const tmp = document.createElement('div'); tmp.innerHTML = S.ctx.special ? propreHTML(S.ctx, S.day) : ordoHTML(S.ctx, S.day);
+    // une carte par partie titrée ; les morceaux sans titre (versets, rubriques) rejoignent la partie d'avant
+    const G = [];
+    tmp.querySelectorAll('section.part').forEach(p => { const h = p.querySelector('.ph h3'), t = h ? h.textContent.trim() : '', alt = p.querySelector('.ph .alt');
+      const ph = p.querySelector('.ph'); if (ph) ph.remove();
+      if (t || !G.length) G.push({ t: t || 'La messe', a: alt ? alt.textContent.trim() : '', h: p.innerHTML }); else G[G.length - 1].h += p.innerHTML; });
+    const cards = G.map(g => '<section class="pcard mc-card"><div class="pc-in"><div class="pc-face pc-fr"><div class="ph"><h3>' + esc(g.t) + '</h3>' + (g.a ? '<span class="alt">' + esc(g.a) + '</span>' : '') + '</div><span class="pc-rule" aria-hidden="true"></span><div class="mc-body">' + g.h + '</div></div></div></section>');
+    const dt = document.querySelector('#day .day-title');
+    el.querySelector('.mc-day').textContent = (dt ? dt.textContent : S.day.title || '') + ' · ' + cards.length + ' cartes';
+    el.hidden = false; void el.offsetWidth; el.classList.add('open'); document.documentElement.classList.add('noscroll');
+    deckBuild(el.querySelector('.mc-in'), cards.join(''));
+    try { if ('wakeLock' in navigator) MC.lock = await navigator.wakeLock.request('screen'); } catch (e) {}
+  }
+  function mcClose() { const el = $('#mcards'); if (!el || el.hidden) return; el.classList.remove('open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll');
+    try { if (MC.lock) MC.lock.release(); } catch (e) {} MC.lock = null;
+    setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); }
+  document.addEventListener('visibilitychange', async () => { const el = $('#mcards'); if (document.visibilityState === 'visible' && el && !el.hidden && !MC.lock) try { MC.lock = await navigator.wakeLock.request('screen'); } catch (e) {} });
+  window.mcOpen = mcOpen;
+  document.addEventListener('click', e => { if (e.target.closest('[data-mc-open]')) mcOpen(); });
   function ofDeck() {} // hauteur des cartes : mise en page en colonne (CSS), plus de calcul (il bouclait en paysage)
   function ofOpen(hour, pv) {
     let el = $('#office');
@@ -6312,6 +6353,8 @@
     ] },
     { id: '2026-12-06b', steps: [
       { sel: '.tabs button[data-sect="messe"]', t: 'Avant la messe', p: 'En touchant l’onglet Messe, un rappel vous invite à mettre le téléphone en mode avion et à couper les notifications et le son. Vous pouvez ne plus l’afficher.' },
+      { t: 'La messe en cartes', p: 'Après ce rappel, la messe du jour s’ouvre en jeu de cartes : une carte par partie (Introït, Kyrie, Collecte, Épître…). Glissez vers le haut pour la suivante ; l’écran reste allumé. Le bouton « En cartes » la rouvre.', ic: 'logo' },
+      { t: 'Cartes ou page simple', p: 'Dans Réglages › Affichage, « Affichage en cartes » permet de choisir : prières, Liturgie des heures et messe en cartes, ou en page simple.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
@@ -6654,6 +6697,7 @@
   document.addEventListener('click', e => { const b = e.target.closest('[data-ges-tg]'); if (!b) return;
     const on = !gestesOn(); store('missel-gestes', on ? '1' : '0'); if ($('#optGestes')) $('#optGestes').checked = on;
     b.outerHTML = gesBtn(); const y = window.scrollY; showView(); window.scrollTo(0, y); });
+  $('#optCards').onchange = e => { store('missel-cartes', e.target.checked ? '1' : '0'); cardsSync(); if (S.ctx) render(); if (S.sect === 'prieres' && S.libSel.prieres) showLib('prieres'); if ($('#office') && !$('#office').hidden) ofShow(); };
   $('#optGestes').onchange = e => { store('missel-gestes', e.target.checked ? '1' : '0'); document.querySelectorAll('[data-ges-tg]').forEach(x => { x.outerHTML = gesBtn(); }); showView(); };
   $('#optRub').onchange = e => { document.body.classList.toggle('no-rub', !e.target.checked); store('missel-rub', e.target.checked ? '1' : '0'); };
   $('#optCredo').onchange = e => { store('missel-credo', e.target.value); showView(); };
@@ -6742,6 +6786,7 @@
     setMode(store('missel-mode') || 'chant');
     if (store('missel-rub') === '0') { $('#optRub').checked = false; document.body.classList.add('no-rub'); }
     if (store('missel-gestes') === '0') $('#optGestes').checked = false;
+    $('#optCards').checked = mcOn();
     S.view = store('missel-view') === 'messe' ? 'messe' : 'propre';
     const cr = store('missel-credo'); if (cr) $('#optCredo').value = cr;
     try {

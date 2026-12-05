@@ -36,6 +36,8 @@
 - Exemple : « Tout le programme » / « Réduire » du programme du jour (hauteur qui glisse, lignes qui apparaissent une à une).
 
 ## Cartes de prière = plein écran + jeu de cartes (demande de Ludwig, 5 déc. 2026, pour TOUTES les prières)
+- **Option « Affichage en cartes »** (Réglages › Affichage, `#optCards`, clé `missel-cartes`, activée par défaut ; 6 déc. 2026) : décochée, `body.nocards` → prières sans plein écran ni distribution, Office en page simple (`ofPart`), messe sans cartes. Toute nouvelle vue en cartes doit respecter cette option (`mcOn()`).
+- **Messe en cartes** (`mcOpen()`, page `#mcards`) : avec l'option, après le rappel « mode avion » de l'onglet Messe (`messeAvis()`), la messe du jour s'ouvre en jeu de cartes, une carte par partie titrée (les morceaux sans titre rejoignent la partie d'avant), écran allumé (wake lock). Bouton « En cartes » à côté du PDF.
 - Une carte de prière prend toujours tout l’écran libre (`pcDeal()` calcule `--pc-h`) et arrive comme une carte tirée d’un jeu (glisse du bas en tournant) ; le bord du paquet dépasse derrière (`#view .pcard::before/::after`).
 - Plusieurs cartes à la suite (Office, Petit Office, et tout futur déroulé de prières) = **jeu de cartes** `deckBuild(box, html)` : cartes empilées (on voit le bord des suivantes), « suivante » (glisser vers le haut quand le texte de la carte est au bout, flèche ›, touche ↓) jette la carte sur le côté et tire la suivante, « précédente » la reprend ; compteur « 3 / 10 » ; distribution animée à l’ouverture. Glisser de côté = retourner la carte (français / latin). Office : chaque partie (`ofCard()`) est une carte, recto dans la langue choisie (`missel-office-lang` fr/la) ; bandeau des heures replié en « Vêpres · date — Changer » (`.of-sum`, dépli animé).
 
