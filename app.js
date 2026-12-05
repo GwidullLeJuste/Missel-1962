@@ -3361,7 +3361,7 @@
   const QZ = [
     { k: 'nom', type: 'text', t: 'Bienvenue', p: 'Quelques questions pour composer votre guide de prière. Tout reste sur votre téléphone.', q: 'Votre prénom (facultatif)', ph: 'Pour vous saluer' },
     { k: 'niveau', type: 'one', t: 'Vous et la messe traditionnelle', o: [['decouvre', 'Je la découvre'], ['parfois', 'J’y vais de temps en temps'], ['habitue', 'J’y vais régulièrement']] },
-    { k: 'buts', type: 'many', t: 'Que souhaitez-vous ?', p: 'Plusieurs choix possibles.', o: [['messe', 'Suivre la messe'], ['comprendre', 'Mieux comprendre la liturgie'], ['quotidien', 'Prier chaque jour'], ['chapelet', 'Dire le chapelet'], ['chants', 'Apprendre les chants'], ['croix', 'Le chemin de croix en Carême'], ['neuvaine', 'La neuvaine du moment sur l’accueil'], ['imitation', 'Un chapitre de l’Imitation chaque jour']] },
+    { k: 'buts', type: 'many', t: 'Que souhaitez-vous ?', p: 'Plusieurs choix possibles.', o: [['messe', 'Suivre la messe'], ['comprendre', 'Mieux comprendre la liturgie'], ['quotidien', 'Prier chaque jour'], ['chapelet', 'Dire le chapelet'], ['chants', 'Apprendre les chants'], ['croix', 'Le chemin de croix en Carême'], ['neuvaine', 'La neuvaine du moment sur l’accueil'], ['imitation', 'Un chapitre de l’Imitation chaque jour'], ['bible', 'La Bible en un an']] },
     { k: 'moments', type: 'many', t: 'Quand priez-vous ?', p: 'Nous vous proposerons les prières du moment.', o: [['matin', 'Le matin'], ['soir', 'Le soir'], ['repas', 'Aux repas']] },
     { k: 'angelus', type: 'many', t: 'L’Angélus', p: 'On le dit traditionnellement trois fois par jour. Lesquels voulez-vous dire ? Les trois, un seul ou aucun.', o: [['matin', 'Le matin (vers 7 h)'], ['midi', 'À midi'], ['soir', 'Le soir (vers 19 h)']] },
     { k: 'heures', type: 'many', t: 'La liturgie des heures', p: 'Souhaitez-vous prier l’office divin (bréviaire) ? Choisissez les heures que vous voulez dire ; aucune si vous ne le souhaitez pas.', o: [['matines', 'Matines'], ['laudes', 'Laudes (le matin)'], ['prime', 'Prime'], ['tierce', 'Tierce'], ['sexte', 'Sexte (midi)'], ['none', 'None'], ['vepres', 'Vêpres (le soir)'], ['complies', 'Complies (avant de dormir)']] },
@@ -3443,6 +3443,7 @@
     // la neuvaine (souhait « La neuvaine du moment ») : celle commencée, sinon celle du moment (demande de Ludwig)
     if (b.includes('neuvaine')) { const act = nvActive(d), L = act.map(([n, , j]) => [n, j]).concat(nvMoment(d).filter(([n]) => !act.some(a => a[0] === n)));
       for (const [n, j] of L) it.push(['La neuvaine', n.t.replace(/^Neuvaine /, '') + ' · jour ' + j + ' sur 9', 'nv|' + n.k, [[1080, 1260]]]); }
+    if (b.includes('bible')) it.push(['La Bible en un an', 'Jour ' + (biToday() + 1) + ' sur 365', 'bi', null]);
     if (b.includes('imitation')) it.push(['L’Imitation de Jésus-Christ', imRef(imToday()), 'im', null]);
     if (b.includes('chants')) it.push(['Un chant', 'Apprendre un chant du moment, avec sa partition', 'chants', null]);
     if (b.includes('quotidien') && !m.length) it.push(['Chaque jour', 'Ma journée de prière', 'jour', null]);
@@ -3808,7 +3809,7 @@
   }
   // toucher la notification ouvre directement la prière, le chapelet…
   try { const N = LN(); if (N && N.addListener) N.addListener('localNotificationActionPerformed', a => { const o = a && a.notification && a.notification.extra && a.notification.extra.open; if (!o) return;
-    setTimeout(() => { if (o === 'ro') roOpen(); else if (o === 'ev') lcOpen('ev'); else if (o === 'vc') vxOpen(); else if (o.startsWith('of|')) ofOpen(o.slice(3)); else if (o === 'im') imOpen(); else if (o.startsWith('nv|')) nvOpen(o.slice(3)); else if (o.startsWith('pat|')) stOpen(null, o.slice(4)); else if (o.startsWith('cn|')) cnOpen(o.slice(3));
+    setTimeout(() => { if (o === 'ro') roOpen(); else if (o === 'ev') lcOpen('ev'); else if (o === 'vc') vxOpen(); else if (o.startsWith('of|')) ofOpen(o.slice(3)); else if (o === 'im') imOpen(); else if (o === 'bi') biOpen(); else if (o.startsWith('nv|')) nvOpen(o.slice(3)); else if (o.startsWith('pat|')) stOpen(null, o.slice(4)); else if (o.startsWith('cn|')) cnOpen(o.slice(3));
       else if (o === 'messe') { S.view = 'propre'; setSect('messe'); } else if (o.startsWith('prieres|')) { setSect('prieres'); setTimeout(() => openLib(o.split('|')[1]), 60); } }, 400); }); } catch (e) {}
   // à chaque ouverture de l'app installée : les rappels sont reprogrammés (messes favorites changées, heures de l'office…)
   setTimeout(() => { try { if (LN() && profil()) prayerReminders(); } catch (e) {} }, 2500);
@@ -3834,7 +3835,7 @@
     if (b.dataset.qzOpen) { if (!$('#settings').hidden) closeSettings(); qzOpen(true); return; }
     const a = b.dataset.qzGo;
     if (a === 'ro') roOpen(); else if (a === 'vc') vxOpen(); else if (a === 'guide') openGuide(false);
-    else if (a === 'ev') lcOpen('ev'); else if (a.startsWith('of|')) ofOpen(a.slice(3)); else if (a === 'im') imOpen(); else if (a.startsWith('nv|')) nvOpen(a.slice(3));
+    else if (a === 'ev') lcOpen('ev'); else if (a.startsWith('of|')) ofOpen(a.slice(3)); else if (a === 'im') imOpen(); else if (a === 'bi') biOpen(); else if (a.startsWith('nv|')) nvOpen(a.slice(3));
     else if (a === 'messe') { S.view = 'propre'; setSect('messe'); }
     else if (a === 'chants') setSect('chants'); else if (a === 'jour') { setSect('prieres'); setTimeout(() => setLibCat(JOUR), 60); }
     else if (a.startsWith('prieres|')) { setSect('prieres'); setTimeout(() => openLib(a.split('|')[1], 'accueil'), 60); }
@@ -4264,6 +4265,132 @@
     setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); if (S.sect === 'accueil') showAccueil(); }
   window.imOpen = imOpen;
   document.addEventListener('click', e => { const b = e.target.closest('[data-im-open]'); if (!b) return; e.preventDefault(); imOpen(); });
+
+  // Sacrements et bénédictions (data/rituel.json, fait par tools/rituel.py : Rituel romain 1952, traduction de l'app) : un guide pour suivre les rites.
+  const RT = { data: null, k: null };
+  const rtLoad = () => RT.data || (RT.data = getJSON('data/rituel.json').catch(e => { RT.data = null; throw e; }));
+  const rtLine = x => esc(x).replace(/^(V\.|R\.)/, '<span class="of-r">$1</span>').replace(/✠/g, '<span class="of-r">✠</span>');
+  async function rtShow() {
+    const el = $('#rituel'), box = el.querySelector('.cf-in'), bar = el.querySelector('.of-bar'); let D;
+    try { D = await rtLoad(); } catch (e) { box.innerHTML = '<p class="cf-lead">Le texte n’a pas pu être chargé. Vérifiez la connexion, puis réessayez.</p>'; return; }
+    const r = RT.k && D.rites.find(x => x.k === RT.k); bar.hidden = !r;
+    if (!r) {
+      box.innerHTML = '<p class="cf-lead">Le déroulement des sacrements et des bénédictions selon le Rituel romain, avec les paroles du prêtre en latin et en français : pour suivre, et pour savoir quoi préparer.</p><div class="libfeat rt-l">' +
+        D.rites.map(x => '<button class="wide" data-rt-k="' + x.k + '"><b>' + esc(x.t) + '</b><span>' + esc(x.s) + '</span></button>').join('') + '</div>';
+      el.querySelector('.spage-body').scrollTop = 0; return;
+    }
+    const L = store('missel-rit-lang') || 'both';
+    bar.querySelectorAll('[data-rt-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.rtL === L));
+    const col = (a, cls, lg) => '<div class="of-col ' + cls + '" lang="' + lg + '">' + a.map(p => '<p>' + rtLine(p) + '</p>').join('') + '</div>';
+    box.innerHTML = '<h3 class="cf-h">' + esc(r.t) + '</h3>' + r.i.map(p => '<p class="cf-lead">' + esc(p) + '</p>').join('') +
+      r.e.map(e => '<section class="rt-e"><h4 class="bi-h">' + esc(e.h) + '</h4><p class="rub">' + esc(e.r) + '</p>' +
+        (e.x.length ? '<div class="of-part' + (L === 'both' ? '' : ' one') + '">' + (L !== 'fr' ? col(e.x.map(x => x[0]), 'la', 'la') : '') + (L !== 'la' ? col(e.x.map(x => x[1]), 'fr', 'fr') : '') + '</div>' : '') + '</section>').join('') +
+      '<p class="of-src">' + esc(D.src) + ' Un guide pour suivre : seul le livre liturgique du prêtre fait foi.</p>';
+    el.querySelector('.spage-body').scrollTop = 0;
+  }
+  function rtOpen(k) {
+    let el = $('#rituel');
+    if (!el) {
+      el = document.createElement('section'); el.id = 'rituel'; el.className = 'spage cf of rt'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Sacrements et bénédictions'); el.hidden = true;
+      el.innerHTML = '<div class="spage-head"><button class="spage-back" data-rt="close" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2>Sacrements</h2></div>' +
+        '<div class="of-bar" hidden><div class="of-lang" role="group" aria-label="Langue"><button data-rt-l="fr">Français</button><button data-rt-l="both">Les deux</button><button data-rt-l="la">Latin</button></div></div>' +
+        '<div class="spage-body"><div class="sheet-in cf-in"></div></div>';
+      document.body.appendChild(el);
+      el.addEventListener('click', e => { const b = e.target.closest('[data-rt], [data-rt-l], [data-rt-k]'); if (!b) return;
+        if (b.dataset.rtL) { store('missel-rit-lang', b.dataset.rtL); rtShow(); }
+        else if (b.dataset.rtK) { RT.k = b.dataset.rtK; rtShow(); }
+        else if (RT.k) { RT.k = null; rtShow(); }
+        else rtClose(); });
+      document.addEventListener('keydown', e => { if (!el.hidden && e.key === 'Escape') rtClose(); });
+    }
+    RT.k = k || null; rtShow();
+    el.hidden = false; void el.offsetWidth; el.classList.add('open'); document.documentElement.classList.add('noscroll');
+  }
+  function rtClose() { const el = $('#rituel'); if (!el || el.hidden) return; el.classList.remove('open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll');
+    setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); }
+  window.rtOpen = rtOpen;
+  document.addEventListener('click', e => { const b = e.target.closest('[data-rt-open]'); if (!b) return; e.preventDefault(); rtOpen(); });
+
+  // La Bible en un an (Crampon 1923, domaine public ; data/bible/NN.json + plan.json faits par tools/bible.py).
+  // missel-bible = {i: prochain jour (0-364), d: date du dernier « J'ai lu », t: jour lu ce jour-là, lu: [jours lus]}. Rien ne quitte le téléphone.
+  const BI = { plan: null, books: {}, view: null, nav: null };
+  function biGet() { try { return Object.assign({ i: 0, lu: [] }, JSON.parse(store('missel-bible') || '{}')); } catch (e) { return { i: 0, lu: [] }; } }
+  function biToday() { const o = biGet(); return o.d === iso(new Date()) && o.t != null ? o.t : o.i % 365; }
+  const biPlan = () => BI.plan || (BI.plan = getJSON('data/bible/plan.json').catch(e => { BI.plan = null; throw e; }));
+  const biBook = i => BI.books[i] || (BI.books[i] = getJSON('data/bible/' + String(i).padStart(2, '0') + '.json').catch(e => { delete BI.books[i]; throw e; }));
+  // « Genèse 1-3 · Matthieu 2 » : chapitres groupés par livre
+  function biRef(P, day) { const g = []; for (const [b, c] of P.jours[day]) { const l = g[g.length - 1]; if (l && l[0] === b && l[2] === c - 1) l[2] = c; else g.push([b, c, c]); }
+    return g.map(([b, a, z]) => { const L = P.livres[b]; return L[2] === 1 ? L[4] : L[4] + ' ' + (a === z ? a : a + '-' + z); }).join(' · '); }
+  const biCh = (bk, c) => '<div class="bi-ch">' + bk.c[c - 1].map((v, k) => '<span class="bi-v"><sup>' + (k + 1) + '</sup>' + v + '</span> ').join('') + '</div>';
+  async function biShow() {
+    const el = $('#bible'), box = el.querySelector('.cf-in'); let P;
+    const fail = () => { box.innerHTML = '<p class="cf-lead">Le texte n’a pas pu être chargé. Vérifiez la connexion, puis réessayez.</p>'; };
+    try { P = await biPlan(); } catch (e) { fail(); return; }
+    const o = biGet(), lu = new Set(o.lu), body = el.querySelector('.spage-body');
+    if (BI.nav === 'livres') {   // tous les livres
+      let h = '<p class="cf-lead">' + lu.size + ' jour' + (lu.size > 1 ? 's' : '') + ' lu' + (lu.size > 1 ? 's' : '') + ' sur 365. Touchez un livre pour lire un chapitre.</p>';
+      [['AT', 'Ancien Testament'], ['NT', 'Nouveau Testament']].forEach(([k, t]) => { h += '<h3 class="cf-h">' + t + '</h3><ul class="bi-books">';
+        P.livres.forEach((L, i) => { if (L[3] === k) h += '<li><button data-bi-book="' + i + '">' + esc(L[1]) + '</button></li>'; }); h += '</ul>'; });
+      box.innerHTML = h; body.scrollTop = 0; return;
+    }
+    if (BI.nav != null && BI.nav.startsWith('b')) {   // un livre : ses chapitres
+      const i = +BI.nav.slice(1), L = P.livres[i];
+      box.innerHTML = '<h3 class="cf-h">' + esc(L[1]) + '</h3><div class="bi-chs">' + Array.from({ length: L[2] }, (_, c) => '<button data-bi-ch="' + i + '|' + (c + 1) + '">' + (c + 1) + '</button>').join('') + '</div>';
+      body.scrollTop = 0; return;
+    }
+    if (BI.view) {   // un chapitre choisi
+      const [i, c] = BI.view; let bk; try { bk = await biBook(i); } catch (e) { fail(); return; }
+      box.innerHTML = '<h3 class="cf-h">' + esc(bk.t) + (P.livres[i][2] > 1 ? ', chapitre ' + c : '') + '</h3>' + biCh(bk, c) +
+        '<div class="nv-act">' + (c > 1 ? '<button class="btn" data-bi-ch="' + i + '|' + (c - 1) + '">Chapitre ' + (c - 1) + '</button>' : '') + (c < P.livres[i][2] ? '<button class="btn" data-bi-ch="' + i + '|' + (c + 1) + '">Chapitre ' + (c + 1) + '</button>' : '') + '</div>' +
+        '<p class="of-src">La Sainte Bible, traduction Crampon, édition de 1923 (domaine public), d’après Wikisource.</p>';
+      body.scrollTop = 0; return;
+    }
+    // la lecture du jour
+    const day = BI.day != null ? BI.day : biToday(), R = P.jours[day], readToday = o.d === iso(new Date()) && o.t === day;
+    let parts; try { parts = await Promise.all(R.map(([b]) => biBook(b))); } catch (e) { fail(); return; }
+    let h = '<p class="im-ref">' + (BI.day == null ? 'Lecture du jour · ' : '') + 'Jour ' + (day + 1) + ' sur 365</p><h3 class="cf-h im-t">' + esc(biRef(P, day)) + '</h3>', last = -1;
+    R.forEach(([b, c], k) => { const L = P.livres[b]; h += '<h4 class="bi-h">' + esc(b !== last ? L[1] : '') + (L[2] > 1 ? (b !== last ? ', chapitre ' : 'Chapitre ') + c : '') + '</h4>' + biCh(parts[k], c); last = b; });
+    h += '<div class="nv-act">' + (readToday ? '<p class="im-ok">Lu aujourd’hui. Demain : jour ' + ((day + 1) % 365 + 1) + ', ' + esc(biRef(P, (day + 1) % 365)) + '.</p>' :
+      lu.has(day) ? '<p class="im-ok">Jour déjà lu.</p>' : '<button class="btn primary" data-bi-lu="' + day + '">J’ai lu ce jour</button>') +
+      '<button class="btn" data-bi-nav="jours">Les 365 jours</button><button class="btn" data-bi-nav="livres">Tous les livres</button></div>' +
+      '<p class="of-src">La Sainte Bible, traduction Crampon, édition de 1923 (domaine public), d’après Wikisource. Chaque jour, quelques chapitres de l’Ancien Testament et un passage du Nouveau Testament ou des Psaumes.</p>';
+    box.innerHTML = h; body.scrollTop = 0;
+  }
+  async function biDays() {
+    const el = $('#bible'), box = el.querySelector('.cf-in'), P = await biPlan(), o = biGet(), lu = new Set(o.lu);
+    box.innerHTML = '<p class="cf-lead">' + lu.size + ' jour' + (lu.size > 1 ? 's' : '') + ' lu' + (lu.size > 1 ? 's' : '') + ' sur 365. Touchez un jour pour le lire.</p><ul class="im-l">' +
+      P.jours.map((_, k) => '<li><button data-bi-day="' + k + '"' + (lu.has(k) ? ' class="lu"' : '') + '><span>' + (k + 1) + '</span>' + esc(biRef(P, k)) + '</button></li>').join('') + '</ul>';
+    const cur = box.querySelector('[data-bi-day="' + (o.i % 365) + '"]'); el.querySelector('.spage-body').scrollTop = cur ? Math.max(0, cur.offsetTop - 120) : 0;
+  }
+  // pile de navigation : Retour remonte d'un cran
+  const biRender = () => BI.nav === 'jours' ? biDays() : biShow();
+  function biOpen() {
+    let el = $('#bible');
+    if (!el) {
+      el = document.createElement('section'); el.id = 'bible'; el.className = 'spage cf of im bi'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'La Bible en un an'); el.hidden = true;
+      el.innerHTML = '<div class="spage-head"><button class="spage-back" data-bi="close" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2>La Bible en un an</h2></div>' +
+        '<div class="spage-body"><div class="sheet-in cf-in"></div></div>';
+      document.body.appendChild(el);
+      el.addEventListener('click', e => { const b = e.target.closest('[data-bi], [data-bi-nav], [data-bi-book], [data-bi-ch], [data-bi-day], [data-bi-lu]'); if (!b) return;
+        if (b.dataset.biNav) { BI.stack.push([BI.nav, BI.view, BI.day]); BI.nav = b.dataset.biNav; BI.view = null; }
+        else if (b.dataset.biBook) { BI.stack.push([BI.nav, BI.view, BI.day]); BI.nav = 'b' + b.dataset.biBook; }
+        else if (b.dataset.biCh) { if (!BI.view) BI.stack.push([BI.nav, BI.view, BI.day]); BI.view = b.dataset.biCh.split('|').map(Number); BI.nav = null; }
+        else if (b.dataset.biDay) { BI.stack.push([BI.nav, BI.view, BI.day]); BI.day = +b.dataset.biDay; BI.nav = null; BI.view = null; }
+        else if (b.dataset.biLu) { const k = +b.dataset.biLu, o = biGet(); if (!o.lu.includes(k)) o.lu.push(k);
+          if (BI.day == null || k === o.i % 365) { o.i = (k + 1) % 365; o.d = iso(new Date()); o.t = k; }
+          store('missel-bible', JSON.stringify(o)); toast('Deo gratias !'); }
+        else if (BI.stack.length) [BI.nav, BI.view, BI.day] = BI.stack.pop();
+        else { biClose(); return; }
+        biRender(); });
+      document.addEventListener('keydown', e => { if (!el.hidden && e.key === 'Escape') biClose(); });
+    }
+    BI.nav = null; BI.view = null; BI.day = null; BI.stack = []; biShow();
+    el.hidden = false; void el.offsetWidth; el.classList.add('open'); document.documentElement.classList.add('noscroll');
+  }
+  function biClose() { const el = $('#bible'); if (!el || el.hidden) return; el.classList.remove('open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll');
+    setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); if (S.sect === 'accueil') showAccueil(); }
+  window.biOpen = biOpen;
+  document.addEventListener('click', e => { const b = e.target.closest('[data-bi-open]'); if (!b) return; e.preventDefault(); biOpen(); });
   // cartes de l'accueil : fête d'un de mes patrons, anniversaire d'un défunt, mois de novembre
   async function cnHome(d = new Date()) {
     const md = String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -4880,9 +5007,11 @@
           '<button data-cf-open="1"' + (vcNow ? '' : ' class="wide"') + '><b>Se confesser</b><span>Examen de conscience et déroulement de la confession</span></button>' +
           '<button data-cn-open="1" class="wide"><b>Mon carnet de prière</b><span>Mes intentions, mes défunts, mes saints patrons</span></button>' +
           '<button data-nv-open="1" class="wide"><b>Neuvaines</b><span>Neuf jours de prière avant les grandes fêtes, avec un rappel chaque jour</span></button>' +
-          '<button data-office-open="1" class="wide"><b>Liturgie des heures</b><span>Le bréviaire du jour, en latin et en français : Laudes, Vêpres, Complies…</span></button>' +
-          '<button data-pv-open="1" class="wide"><b>Petit Office de la Sainte Vierge</b><span>L’office marial des fidèles, plus court que le bréviaire</span></button>' +
-          '<button data-im-open="1" class="wide"><b>L’Imitation de Jésus-Christ</b><span>Un chapitre chaque jour, avec sa réflexion</span></button></div>';
+          // un seul bouton « Bréviaire » (demande de Ludwig) : l'office du jour et le Petit Office de la Vierge, au choix en haut de la page
+          '<button data-office-open="1" class="wide"><b>Bréviaire</b><span>La liturgie des heures du jour et le Petit Office de la Sainte Vierge, en latin et en français</span></button>' +
+          '<button data-im-open="1" class="wide"><b>L’Imitation de Jésus-Christ</b><span>Un chapitre chaque jour, avec sa réflexion</span></button>' +
+          '<button data-bi-open="1" class="wide"><b>La Bible en un an</b><span>Toute la Bible en 365 jours, traduction Crampon</span></button>' +
+          '<button data-rt-open="1" class="wide"><b>Sacrements et bénédictions</b><span>Baptême, mariage, malades, funérailles, bénir sa maison</span></button></div>';
         // trois grands moments : pendant la messe, après la messe, chez soi (choix de Ludwig)
         const MOM = [['messe', 'Pendant la messe', 'Préparation, avant et après la communion, chapelet'], ['apres', 'Après la messe', 'Action de grâces'], ['maison', 'Chez soi et hors de la messe', 'Matin, soir, Vierge Marie, litanies…']];
         let ci = 0;
@@ -5238,9 +5367,10 @@
       { sect: 'prieres', list: true, sel: ['.libfeat [data-cf-open]'], g: 'tap', a: 'À vous : touchez « Se confesser ».', t: 'Se confesser', p: 'Cinq étapes : se préparer, l’examen de conscience (cochez ce que vous avez à dire : ça reste dans votre téléphone et s’efface après la confession), la contrition, ce que l’on dit au confessionnal, et après.' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-cn-open]'], g: 'tap', a: 'À vous : touchez « Mon carnet de prière ».', t: 'Mon carnet de prière', p: 'Vos intentions (depuis combien de jours vous priez pour elles ; « Rendre grâce » les range dans vos anciennes intentions), vos défunts (rappel le jour anniversaire et en novembre) et vos saints patrons, autant que vous voulez (rappel le jour de leur fête). Tout reste dans votre téléphone.' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-nv-open]'], g: 'tap', a: 'À vous : touchez « Neuvaines ».', t: 'Les neuvaines', p: 'Neuf jours de prière avant les grandes fêtes (Immaculée Conception, Noël, saint Joseph, Pentecôte, Sacré-Cœur, Assomption…) ou pour une intention : chaque jour une intention et une prière, une case à cocher, et un rappel à l’heure choisie. La neuvaine du moment est tout en haut, en surbrillance. Choisissez « La neuvaine du moment » dans Mon guide de prière : elle entre dans votre programme du jour, et une notification vous prévient quand une neuvaine commence.' },
-      { sect: 'prieres', list: true, sel: ['.libfeat [data-office-open]'], g: 'tap', a: 'À vous : touchez « Liturgie des heures ».', t: 'Liturgie des heures', p: 'Matines, Laudes, Prime, Tierce, Sexte, None, Vêpres et Complies du jour, selon le Bréviaire romain de 1962. L’heure qui correspond au moment s’ouvre d’elle-même ; choisissez latin, français ou les deux.' },
-      { sect: 'prieres', list: true, sel: ['.libfeat [data-pv-open]'], g: 'tap', a: 'À vous : touchez « Petit Office de la Sainte Vierge ».', t: 'Petit Office de la Sainte Vierge', p: 'L’office marial que beaucoup de fidèles prient chaque jour : plus court que le bréviaire, toujours le même avec quelques changements selon le temps (Avent, Noël, temps pascal). En haut, passez de « Office du jour » à « Petit Office de la Vierge ».' },
+      { sect: 'prieres', list: true, sel: ['.libfeat [data-office-open]'], g: 'tap', a: 'À vous : touchez « Bréviaire ».', t: 'Le bréviaire', p: 'Matines, Laudes, Prime, Tierce, Sexte, None, Vêpres et Complies du jour, selon le Bréviaire romain de 1962 ; l’heure du moment s’ouvre d’elle-même. En haut, passez de « Office du jour » à « Petit Office de la Vierge », l’office marial plus court que prient beaucoup de fidèles.' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-im-open]'], g: 'tap', a: 'À vous : touchez « L’Imitation de Jésus-Christ ».', t: 'L’Imitation de Jésus-Christ', p: 'Le grand livre de la vie intérieure, un chapitre chaque jour avec la réflexion qui le suit. « J’ai lu ce chapitre » vous garde la page : demain, le suivant. « Tous les chapitres » montre ce que vous avez lu.' },
+      { sect: 'prieres', list: true, sel: ['.libfeat [data-bi-open]'], g: 'tap', a: 'À vous : touchez « La Bible en un an ».', t: 'La Bible en un an', p: 'Toute la Bible en 365 jours (traduction Crampon) : chaque jour quelques chapitres de l’Ancien Testament et un passage du Nouveau Testament ou des Psaumes. « J’ai lu ce jour » vous garde la page. « Tous les livres » pour lire n’importe quel chapitre.' },
+      { sect: 'prieres', list: true, sel: ['.libfeat [data-rt-open]'], g: 'tap', a: 'À vous : touchez « Sacrements et bénédictions ».', t: 'Sacrements et bénédictions', p: 'Le déroulement du baptême (et comment baptiser en cas d’urgence), de la confirmation, du mariage, des sacrements des malades, des funérailles et de la bénédiction d’une maison, avec les paroles du prêtre en latin et en français, et ce qu’il faut préparer.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-05a', steps: [
@@ -5279,7 +5409,7 @@
       { sect: 'accueil', sel: ['main #view .hm-lc'], t: 'Écouter les lectures', p: 'Sur l’accueil, « Écouter l’épître et l’évangile » lit les deux lectures du jour à la suite, avec la voix choisie (une fois les voix des lectures téléchargées dans Réglages › Voix).' },
       { t: 'Les Rogations', p: 'Le 25 avril et les trois jours avant l’Ascension, l’accueil vous propose les litanies des saints.', ic: 'logo' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-nv-open]'], g: 'tap', a: 'À vous : touchez « Neuvaines ».', t: 'Les neuvaines', p: 'Dans Prières : neuf jours de prière avant les grandes fêtes, avec une intention chaque jour et un rappel. La neuvaine du moment est tout en haut, en surbrillance. Choisissez « La neuvaine du moment » dans Mon guide de prière : elle entre dans votre programme du jour, et une notification vous prévient quand une neuvaine commence.' },
-      { sect: 'prieres', list: true, sel: ['.libfeat [data-pv-open]'], g: 'tap', a: 'À vous : touchez « Petit Office de la Sainte Vierge ».', t: 'Petit Office de la Sainte Vierge', p: 'L’office marial que beaucoup de fidèles prient chaque jour : plus court que le bréviaire, toujours le même avec quelques changements selon le temps (Avent, Noël, temps pascal). En haut, passez de « Office du jour » à « Petit Office de la Vierge ».' },
+      { sect: 'prieres', list: true, sel: ['.libfeat [data-office-open]'], g: 'tap', a: 'À vous : touchez « Bréviaire ».', t: 'Petit Office de la Sainte Vierge', p: 'L’office marial que beaucoup de fidèles prient chaque jour : plus court que le bréviaire, toujours le même avec quelques changements selon le temps (Avent, Noël, temps pascal). Dans « Bréviaire », en haut, passez de « Office du jour » à « Petit Office de la Vierge ».' },
       { sect: 'accueil', sel: ['main #view .hm-st'], t: 'La vie du saint', p: 'Les jours de fête d’un saint, l’accueil raconte sa vie, telle que le bréviaire la lit à Matines ; « Lire la suite » l’ouvre en entier.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
@@ -5290,6 +5420,15 @@
     { id: '2026-12-05k', steps: [
       { sect: 'prieres', list: true, sel: ['.libfeat [data-im-open]'], g: 'tap', a: 'À vous : touchez « L’Imitation de Jésus-Christ ».', t: 'L’Imitation de Jésus-Christ', p: 'Le grand livre de la vie intérieure, un chapitre chaque jour avec la réflexion qui le suit. « J’ai lu ce chapitre » vous garde la page : demain, le suivant. « Tous les chapitres » montre ce que vous avez lu.' },
       { t: 'C’est tout !', p: 'Bonne lecture avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-05l', steps: [
+      { sect: 'prieres', list: true, sel: ['.libfeat [data-bi-open]'], g: 'tap', a: 'À vous : touchez « La Bible en un an ».', t: 'La Bible en un an', p: 'Toute la Bible en 365 jours (traduction Crampon) : chaque jour quelques chapitres de l’Ancien Testament et un passage du Nouveau Testament ou des Psaumes. « J’ai lu ce jour » vous garde la page. « Tous les livres » pour lire n’importe quel chapitre.' },
+      { t: 'C’est tout !', p: 'Bonne lecture avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-05m', steps: [
+      { sect: 'prieres', list: true, sel: ['.libfeat [data-office-open]'], g: 'tap', a: 'À vous : touchez « Bréviaire ».', t: 'Le bréviaire', p: 'Matines, Laudes, Prime, Tierce, Sexte, None, Vêpres et Complies du jour, selon le Bréviaire romain de 1962 ; l’heure du moment s’ouvre d’elle-même. En haut, passez de « Office du jour » à « Petit Office de la Vierge », l’office marial plus court que prient beaucoup de fidèles.' },
+      { sect: 'prieres', list: true, sel: ['.libfeat [data-rt-open]'], g: 'tap', a: 'À vous : touchez « Sacrements et bénédictions ».', t: 'Sacrements et bénédictions', p: 'Le déroulement du baptême (et comment baptiser en cas d’urgence), de la confirmation, du mariage, des sacrements des malades, des funérailles et de la bénédiction d’une maison, avec les paroles du prêtre en latin et en français, et ce qu’il faut préparer.' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
   const NEWS_ID = NEWS.length ? NEWS[NEWS.length - 1].id : '';

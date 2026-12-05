@@ -1328,6 +1328,15 @@ body.classic .vc .vc-nav .btn { border-radius: 10px; }
 .im-l button span { min-width: 36px; white-space: nowrap; color: var(--muted); font-variant-numeric: tabular-nums; }
 .im-l button.lu span::after { content: ' ✓'; color: var(--acc); }
 .im-l button:focus-visible { outline: 2px solid var(--acc); }
+.bi-h { font-family: var(--caps); color: var(--acc); font-size: 17px; margin: 20px 0 6px; }
+.bi-ch { line-height: 1.6; margin: 0 0 12px; } .bi-v sup { color: var(--acc); font-size: .7em; font-weight: 600; margin-right: 2px; }
+.bi-books { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px; }
+.bi-books button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; width: 100%; min-height: 44px; padding: 6px 10px; border-radius: 10px; line-height: 1.3; }
+.bi-chs { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 6px; margin: 8px 0 16px; }
+.bi-chs button { min-height: 48px; border: 1px solid var(--line); border-radius: 10px; background: var(--sheet); color: var(--ink); font: inherit; cursor: pointer; }
+.bi-books button:focus-visible, .bi-chs button:focus-visible { outline: 2px solid var(--acc); }
+.rt-e { margin: 0 0 6px; } .rt-e .rub { margin: 0 0 6px; }
+.rt .of-part { border-bottom: 0; padding-top: 4px; }
 .hm-st .hm-st-x { color: var(--ink-soft); }
 @media (min-width: 720px) { .spage.of .of-in { max-width: 1000px; } .of-part:not(.one) { grid-template-columns: 1fr 1fr; gap: 20px; } .of-part:not(.one) .of-col.fr { border-left: 0; padding-left: 0; } .of-hours { justify-content: center; } }
 /* écrans bas (paysage, petit écran du Flip) : la barre (date, heures, langue) défile avec le texte */
@@ -2302,9 +2311,9 @@ body.eco .lmap-wrap.full { animation: none; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=7418bea3aa"></script>
-<script src="./calendar.js?v=7418bea3aa"></script>
-<script src="./app.js?v=7418bea3aa"></script>
+<script src="./exsurge.min.js?v=4de15b9037"></script>
+<script src="./calendar.js?v=4de15b9037"></script>
+<script src="./app.js?v=4de15b9037"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
