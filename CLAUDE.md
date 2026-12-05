@@ -334,3 +334,9 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
     - Le code de l'onglet Voix doit passer par une seule fonction de téléchargement, pour changer de source sans toucher au reste.
     - Dans les deux cas, pas de serveur et aucune donnée utilisateur envoyée. Ajouter une ligne dans `confidentialite.html` : d'où viennent les voix ; seule l'adresse IP est vue.
   - **RÈGLE — fabrication des voix seulement sur le Mac de Ludwig (5 déc. 2026).** Une fois les voix choisies, **ne pas lancer la fabrication des paquets** (lectures de l'année, prières…) sur le serveur cloud. On attend que Ludwig ait connecté son MacBook Air M1 (Remote Control) et on fabrique là-bas. Les démos courtes pour l'artefact sont permises ici.
+  - **Voix choisies par Ludwig (5 déc. 2026)** : Chatterbox (MIT) avec deux voix de référence CML-TTS fr (CC BY 4.0) :
+    - « voix de basse » `ref/4193_3103_000004-0001_enhanced.wav` (F0 ≈ 85 Hz), en français **et en latin** (texte transformé pour la prononciation romaine, `language_id='it'`) ;
+    - « voix chaude » `ref/1406_1028_000009-0003_enhanced.wav` (F0 ≈ 100 Hz), en français.
+    - Réglages : `exaggeration=0.4, cfg_weight=0.5, temperature=0.7`. Ajouter un silence de 0,5 s après le titre et de 0,25 s entre les phrases.
+    - Nécessaire : le correctif `perth.PerthImplicitWatermarker = DummyWatermarker`.
+    - Écartés : Kyutai et les autres voix Chatterbox.
