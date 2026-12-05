@@ -333,3 +333,4 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
     - **Une fois l'app sur les stores** : on passe aux **paquets des boutiques**, « On-Demand Resources » d'Apple pour iOS et « Play Asset Delivery » de Google pour Android. Il faudra une petite extension Capacitor pour chacun.
     - Le code de l'onglet Voix doit passer par une seule fonction de téléchargement, pour changer de source sans toucher au reste.
     - Dans les deux cas, pas de serveur et aucune donnée utilisateur envoyée. Ajouter une ligne dans `confidentialite.html` : d'où viennent les voix ; seule l'adresse IP est vue.
+  - **RÈGLE — fabrication des voix seulement sur le Mac de Ludwig (5 déc. 2026).** Une fois les voix choisies, **ne pas lancer la fabrication des paquets** (lectures de l'année, prières…) sur le serveur cloud. On attend que Ludwig ait connecté son MacBook Air M1 (Remote Control) et on fabrique là-bas. Les démos courtes pour l'artefact sont permises ici.
