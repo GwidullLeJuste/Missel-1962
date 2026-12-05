@@ -1406,7 +1406,7 @@ body.ms-full.ms-deck[data-sect="messe"] #msBarBtn { display: grid; place-items: 
 #msBarBtn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 body.eco.ms-deck .mc-deck, body.eco #msBarBtn { animation: none !important; }
 /* première carte de la messe : la bulle du jour */
-.mc-day .day-band { flex: none; height: 10px; margin: -16px -16px 0; width: calc(100% + 32px); background: var(--lit); box-shadow: inset 0 -1px 0 var(--line); }
+.mc-day .pc-fr { padding-top: 22px !important; } .mc-day .day-band { position: absolute; top: 0; left: 0; right: 0; height: 10px; margin: 0; z-index: 1; background: var(--lit); box-shadow: inset 0 -1px 0 var(--line); }
 .mc-day .day-in { text-align: center; justify-items: center; } .mc-day .mc-body { display: flex; flex-direction: column; justify-content: center; } .mc-day .day-in { padding: 18px 4px; gap: 8px; }
 .mc-day .day-title { font-size: clamp(28px, 7.4vw, 38px); }
 #office .spage-body { overflow: hidden; padding-bottom: 0; display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto !important; height: auto !important; max-height: none !important; } #office .of-in.deck { flex: 1; min-height: 0; width: 100%; }
@@ -1414,7 +1414,7 @@ body.eco.ms-deck .mc-deck, body.eco #msBarBtn { animation: none !important; }
 .dk-stack > .dk-card { position: absolute; inset: 0; margin: 0; transition: transform .55s cubic-bezier(.3,.7,.2,1), opacity .45s; }
 .dk-stack > .dk-card.dk-cur { will-change: transform; }
 .dk-stack > .dk-card:not(.dk-cur) { pointer-events: none; }
-.dk-stack > .dk-card .pc-in { height: 100%; } .dk-stack > .dk-card .pc-face { height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; box-shadow: 0 10px 28px rgba(60,40,20,.16); }
+.dk-stack > .dk-card .pc-in { height: 100%; grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }   /* la face prend toute la hauteur de la carte, pas seulement celle de son texte */ .dk-stack > .dk-card .pc-face { height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; box-shadow: 0 10px 28px rgba(60,40,20,.16); }
 .dk-stack > .dk-card .pc-face .of-col { flex: 1; } .dk-stack > .dk-card .pc-hint { margin-top: 12px; }
 .dk-foot { flex: none; display: flex; align-items: center; justify-content: center; gap: 18px; padding: 14px 0 max(10px, env(safe-area-inset-bottom, 0px)); }
 @media (max-height: 520px) { .dk-foot { padding: 6px 0 max(4px, env(safe-area-inset-bottom, 0px)); } .dk-arr { width: 40px; height: 40px; } .of-sum { min-height: 42px; padding: 3px 14px; } .of-sum b { font-size: 16px; } #office .of-card .pc-face { padding: 14px 16px 10px; } #office .spage-head { padding-top: max(4px, env(safe-area-inset-top, 0px)); padding-bottom: 4px; } #office .of-card .pc-rule { margin-bottom: 8px; } }
@@ -2567,9 +2567,9 @@ body.eco .lmap-wrap.full { animation: none; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=c778ca3415"></script>
-<script src="./calendar.js?v=c778ca3415"></script>
-<script src="./app.js?v=c778ca3415"></script>
+<script src="./exsurge.min.js?v=2fe79ece71"></script>
+<script src="./calendar.js?v=2fe79ece71"></script>
+<script src="./app.js?v=2fe79ece71"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
