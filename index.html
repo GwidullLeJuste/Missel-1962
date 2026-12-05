@@ -67,9 +67,9 @@ button, select, input { font: inherit; color: inherit; }
 .top .bar #findBtn { margin-left: auto; }
 body[data-sect="accueil"] .top .bar #catBtn { margin-left: auto; }
 .top .bar .ib.flat + .ib.flat { margin-left: 6px; }
-body[data-sect="messe"]:not([data-view="avenir"]) .top .bar #msCdBtn { margin-left: auto; } body[data-sect="messe"]:not([data-view="avenir"]) .top .bar #msCdBtn + #chScBtn { margin-left: 6px; }
+.top .bar #chScBtn + #msCdBtn, .top .bar #msCdBtn + #findBtn { margin-left: 6px; } .top .bar #chScBtn:disabled { opacity: .35; }
 body:not([data-sect="messe"]) .top .bar #msCdBtn, body[data-sect="messe"][data-view="avenir"] .top .bar #msCdBtn, body:not([data-sect="accueil"]) .top .bar #gear { display: none !important; }
-@media (orientation: landscape), (min-width: 761px) { .top .bar #msCdBtn { display: none !important; } body[data-sect="messe"]:not([data-view="avenir"]) .top .bar #chScBtn { margin-left: auto; } }
+@media (orientation: landscape), (min-width: 761px), (max-height: 559px) { .top .bar #msCdBtn { display: none !important; } }
 body[data-sect="messe"]:not([data-view="avenir"]) .top .bar #chScBtn { margin-left: auto; }
 body[data-sect="messe"]:not([data-view="avenir"]) .top .bar #chScBtn + #findBtn { margin-left: 6px; }
 /* barre du haut (demande de Ludwig) : carte et calendrier seulement dans Messe ; chapelet et chemin de croix dans Prières ; traductions dans Chants ; réglages partout */
@@ -1365,9 +1365,10 @@ body.nocards #view .pcard .pc-face { min-height: 0; } body.nocards #view .pcard:
 /* messe en cartes (dans la page Messe) : cartes de taille fixe, sans défilement ; ce qui ne tient pas passe sur la carte suivante */
 /* en cartes, la page ne bouge pas : ni défilement ni rebond, la carte et le fond restent fixes (demande de Ludwig, 6 déc. 2026) */
 html.ms-lock, html.ms-lock body { overflow: hidden; overscroll-behavior: none; }
-body.ms-deck[data-sect="messe"] main, body.ms-deck[data-sect="messe"] .mc-deck { touch-action: none; }
+body.ms-deck[data-sect="messe"] .mc-deck .dk-card:not(.mc-scroll) { touch-action: none; }
 .mc-deck.mc-meas { position: absolute; left: 0; right: 0; top: 0; visibility: hidden; pointer-events: none; z-index: -1; }
 .mc-deck { margin: 4px 0 0; } .mc-deck .dk-stack { margin-top: 0; } .mc-deck .dk-foot { display: none; }
+.mc-deck .dk-stack > .dk-card.mc-scroll .pc-fr { overflow-y: auto !important; touch-action: pan-y; }
 .mc-deck .dk-stack > .dk-card .pc-face { overflow: hidden; padding: 16px 16px 10px; min-height: 0 !important; height: 100%; }
 #view .mc-deck .pcard::before, #view .mc-deck .pcard::after { display: none; } #view .mc-deck .dk-stack > .dk-card { position: absolute; inset: 0; margin: 0; }
 .mc-day { margin: 0 0 6px; text-align: center; font-family: var(--caps); font-size: 14px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -2156,8 +2157,8 @@ body.eco .lmap-wrap.full { animation: none; }
       <button class="ib flat" id="roBtn" data-ro-open="1" aria-label="Prier le chapelet" title="Chapelet"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="3.6" r="1.3"/><circle cx="16.6" cy="5.2" r="1.3"/><circle cx="19" cy="9.4" r="1.3"/><circle cx="17.4" cy="13.8" r="1.3"/><circle cx="7.4" cy="5.2" r="1.3"/><circle cx="5" cy="9.4" r="1.3"/><circle cx="6.6" cy="13.8" r="1.3"/><path d="M12 15.4v6.6M9.6 18h4.8"/></svg></button>
       <button class="ib flat" id="vcBtn" data-vc-open="1" aria-label="Prier le chemin de croix" title="Chemin de croix"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v19M6.5 8h11"/><path d="M8 21.5h8"/></svg></button>
       <button class="ib flat tog" id="chTrBtn" aria-label="Afficher les traductions" title="Traductions" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5h9M8 3.5v2M10.5 5.5c-.8 3.6-3.4 6.6-7 8M5.8 8.6c1.3 2.2 3.3 3.9 5.6 4.9"/><path d="M12.5 20.5l4-9.5 4 9.5M14 17h5"/></svg></button>
-      <button class="ib flat tog" id="msCdBtn" aria-label="Messe en cartes" title="Messe en cartes" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="6" width="11" height="15" rx="2"/><path d="M9 3h8a2 2 0 0 1 2 2v12"/></svg></button>
       <button class="ib flat tog" id="chScBtn" aria-label="Afficher les partitions" title="Partitions" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 10h18M3 14h18"/><path d="M9.5 17.5V5.5l8-1.5v12"/><ellipse cx="7.6" cy="17.6" rx="2" ry="1.6"/><ellipse cx="15.6" cy="16.1" rx="2" ry="1.6"/></svg></button>
+      <button class="ib flat tog" id="msCdBtn" aria-label="Messe en cartes" title="Messe en cartes" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="6" width="11" height="15" rx="2"/><path d="M9 3h8a2 2 0 0 1 2 2v12"/></svg></button>
       <button class="ib flat" id="findBtn" aria-label="Trouver une messe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><path d="M12 6.2v5.6M9.6 8.4h4.8"/></svg></button>
       <button class="ib flat" id="calBtn" aria-label="Calendrier" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M12 14h2M16 14h0M8 17h2M12 17h2"/></svg></button>
       <button class="ib flat" id="catBtn" data-cq-open="1" aria-label="Catéchèse" title="Catéchèse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M12 6.5v7M9.5 9h5"/></svg></button>
@@ -2535,9 +2536,9 @@ body.eco .lmap-wrap.full { animation: none; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=ed678fa742"></script>
-<script src="./calendar.js?v=ed678fa742"></script>
-<script src="./app.js?v=ed678fa742"></script>
+<script src="./exsurge.min.js?v=f62701e815"></script>
+<script src="./calendar.js?v=f62701e815"></script>
+<script src="./app.js?v=f62701e815"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

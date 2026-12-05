@@ -367,7 +367,7 @@
   const PLAY_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>';
   // auto = partition affichée directement (propres) ; sinon bouton « Afficher la partition » (ordinaire)
   function chantBlock(ids, label, auto, force) {
-    if (S.mode === 'texte' && !force) return '';  // force : partitions demandées exprès (Angélus, Salve Regina chantés)
+    if (S.mode === 'texte' && !force && !(S.sect === 'messe' && msCards() && cardsOK())) return '';   // messe en cartes : la partition est au dos  // force : partitions demandées exprès (Angélus, Salve Regina chantés)
     auto = true;
     ids = (Array.isArray(ids) ? ids : [ids]).filter(Boolean);
     return ids.map(id => {
@@ -2009,7 +2009,7 @@
     Player.stop();
     $('#view').innerHTML = body;
     const deck = S.sect === 'messe' && v !== 'avenir' && msCards() && cardsOK();
-    document.body.classList.toggle('ms-deck', deck); document.documentElement.classList.toggle('ms-lock', deck && S.sect === 'messe');
+    document.body.classList.toggle('ms-deck', deck); { const sb = $('#chScBtn'); if (sb) { sb.disabled = deck; sb.title = deck ? 'Partitions : au dos de chaque carte' : 'Partitions'; } } document.documentElement.classList.toggle('ms-lock', deck && S.sect === 'messe');
     if (deck) msDeck();
     afterView();
     if (($('#q').value || '').trim().length >= 2) runSearch(false);
@@ -5389,9 +5389,9 @@
   // option des réglages : après le rappel « mode avion », l'ordinaire et le propre du jour défilent carte par carte, écran allumé
   // « Affichage en cartes » (Réglages, demande de Ludwig, 6 déc. 2026) : activé par défaut ; désactivé, prières et Office en page simple, messe sans cartes
   // les cartes ne servent qu'au téléphone tenu en portrait (demande de Ludwig, 6 déc. 2026) : en paysage ou sur tablette, page simple
-  const cardsOK = () => innerHeight > innerWidth && innerWidth <= 760 && innerHeight >= 560;   // pas l'écran extérieur du Flip (trop petit)
-  const mcPref = () => store('missel-cartes') !== '0';
-  const mcOn = () => mcPref() && cardsOK();
+  function cardsOK() { return innerHeight > innerWidth && innerWidth <= 760 && innerHeight >= 560; }   // pas l'écran extérieur du Flip (trop petit)
+  function mcPref() { return store('missel-cartes') !== '0'; }
+  function mcOn() { return mcPref() && cardsOK(); }
   const cardsSync = () => document.body.classList.toggle('nocards', !mcOn());
   cardsSync();
   addEventListener('resize', () => { clearTimeout(cardsSync.t); cardsSync.t = setTimeout(() => { const was = !document.body.classList.contains('nocards'), now = mcOn(); cardsSync();
@@ -5401,9 +5401,10 @@
   // ------------------------------------------------------------------ la messe en cartes (demande de Ludwig, 6 déc. 2026)
   // option à part (bouton en haut de la page Messe, et Réglages › Messe) : chaque bulle de la messe devient une carte ;
   // recto = latin + traduction, verso = la partition (s'il y en a une). On glisse vers la gauche pour la partie suivante, vers la droite pour revenir ; toucher retourne la carte.
-  const msCards = () => store('missel-mscartes') === '1';
-  // découpage en cartes, groupe par groupe, sans figer l'écran (la messe entière fait plus de 200 cartes) :
-  // les premières cartes s'affichent tout de suite, la suite est préparée pendant qu'on lit
+  function msCards() { return store('missel-mscartes') === '1'; }
+  // une carte par partie de la messe (demande de Ludwig, 6 déc. 2026) : recto = texte (latin + traduction), verso = partition.
+  // Le texte trop long est réduit pour tenir sur la carte ; au-delà d'une taille lisible, il défile dans la carte (la carte reste fixe).
+  // Préparé groupe par groupe sans figer l'écran (la messe entière a beaucoup de parties).
   async function msDeck() {
     const id = msDeck.id = (msDeck.id || 0) + 1;
     const v = $('#view'), secs = [...v.querySelectorAll(':scope > section.part')]; if (!secs.length) return;
@@ -5416,58 +5417,27 @@
     const hint = t => '<p class="pc-hint"><span class="pc-flip">↻</span> ' + t + '</p>';
     const box = document.createElement('div'); box.className = 'mc-deck'; v.appendChild(box);
     window.scrollTo(0, 0); msFit();
-    // carte de mesure, cachée, de la même taille que les vraies
+    // carte de mesure, cachée, de la même taille que les vraies : on y cherche la taille de texte qui tient
     const meas = document.createElement('div'); meas.className = 'mc-deck mc-meas'; meas.style.height = box.style.height; v.appendChild(meas);
     deckBuild(meas, '<section class="pcard mc-card"><div class="pc-in"><div class="pc-face pc-fr">' + head('Mesure', 'x') + '<div class="mc-body"></div>' + hint('x') + '</div></div></section>');
     const face = meas.querySelector('.pc-fr'), body = face.querySelector('.mc-body'), over = () => face.scrollHeight > face.clientHeight + 1;
-    const cardHTML = p => { const sc = p.k === 0 && p.g.sc.length, t = p.g.t + (p.n > 1 ? ' (' + (p.k + 1) + '/' + p.n + ')' : '');
-      return '<section class="pcard mc-card' + (sc ? ' pc-two' : '') + '"' + (p.k === 0 ? ' id="r' + p.gi + '" data-toc="' + esc(p.g.toc) + '"' : '') + ' data-g="' + p.gi + '"><div class="pc-in"><div class="pc-face pc-fr">' + head(t, p.k === 0 ? p.g.a : '') + '<div class="mc-body"></div>' +
-        (sc ? hint('Touchez pour la partition') + '</div><div class="pc-face pc-la" aria-hidden="true">' + head(p.g.t, p.g.a) + '<div class="mc-body mc-sc"></div>' + hint('Touchez pour le texte') : '') + '</div></div></section>'; };
-    const fill = (card, p) => { card.querySelector('.pc-fr .mc-body').appendChild(p.f); if (p.k === 0 && p.g.sc.length) { const b = card.querySelector('.pc-la .mc-body'); p.g.sc.forEach(c => b.appendChild(c)); } };
+    const fit = g => { face.querySelector('.ph h3').textContent = g.t; g.n.forEach(p => body.appendChild(p)); let z = 1;
+      body.style.zoom = 1; if (over()) { let lo = .62, hi = 1; for (let k = 0; k < 7; k++) { const m = (lo + hi) / 2; body.style.zoom = m; if (over()) hi = m; else lo = m; } z = lo; body.style.zoom = z; g.scroll = over(); }
+      g.z = z; const f = document.createDocumentFragment(); g.n.forEach(p => f.appendChild(p)); g.f = f; body.style.zoom = 1; };
+    const cardHTML = (g, gi) => '<section class="pcard mc-card' + (g.sc.length ? ' pc-two' : '') + (g.scroll ? ' mc-scroll' : '') + '" id="r' + gi + '" data-toc="' + esc(g.toc) + '"><div class="pc-in"><div class="pc-face pc-fr">' + head(g.t, g.a) + '<div class="mc-body"' + (g.z < 1 ? ' style="zoom:' + g.z.toFixed(3) + '"' : '') + '></div>' +
+      (g.sc.length ? hint('Touchez pour la partition') + '</div><div class="pc-face pc-la" aria-hidden="true">' + head(g.t, g.a) + '<div class="mc-body mc-sc"></div>' + hint('Touchez pour le texte') : '') + '</div></div></section>';
+    const fill = (card, g) => { card.querySelector('.pc-fr .mc-body').appendChild(g.f); if (g.sc.length) { const b = card.querySelector('.pc-la .mc-body'); g.sc.forEach(c => b.appendChild(c)); } };
     let built = false, waiting = [];
     const flush = () => {
       if (!waiting.length) return;
-      if (!built) { deckBuild(box, waiting.map(cardHTML).join('')); box.querySelectorAll('.dk-card').forEach((c, i) => fill(c, waiting[i])); built = true; }
-      else { const st = box.querySelector('.dk-stack'), tmp = document.createElement('div'); tmp.innerHTML = waiting.map(cardHTML).join('');
-        [...tmp.children].forEach((c, i) => { c.classList.add('dk-card'); c.style.opacity = '0'; st.appendChild(c); fill(c, waiting[i]); }); deckLay(box); }
+      if (!built) { deckBuild(box, waiting.map(([g, gi]) => cardHTML(g, gi)).join('')); box.querySelectorAll('.dk-card').forEach((c, i) => fill(c, waiting[i][0])); built = true; }
+      else { const st = box.querySelector('.dk-stack'), tmp = document.createElement('div'); tmp.innerHTML = waiting.map(([g, gi]) => cardHTML(g, gi)).join('');
+        [...tmp.children].forEach((c, i) => { c.classList.add('dk-card'); c.style.opacity = '0'; st.appendChild(c); fill(c, waiting[i][0]); }); deckLay(box); }
       waiting = [];
     };
     for (let gi = 0; gi < G.length; gi++) {
-      const g = G[gi];
-      face.querySelector('.ph h3').textContent = g.t;
-      let pages = [], placed = 0, path = []; const held = [];
-      const top = () => path.length ? path[path.length - 1].el : body;
-      const newPage = () => {
-        // une référence (« Ps 24:4 ») ou un titre seul en bas de carte passe sur la carte suivante, avec son texte
-        let orphan = null; { let e = body.lastElementChild; while (e && e.lastElementChild && !e.matches('.ref, h4, summary')) e = e.lastElementChild; if (e && e.matches('.ref, h4, summary') && e.parentNode) { orphan = e; e.remove(); } }
-        // les coquilles vides laissées en bas (bloc coupé dont rien n'a tenu) prennent de la place : on les retire
-        { let e = body.lastElementChild; while (e) { const d = e.lastElementChild; if (!e.textContent.trim() && !e.querySelector('img, svg')) { const p = e.parentNode; e.remove(); e = p === body ? body.lastElementChild : p.lastElementChild; } else e = d; } }
-        const f = document.createDocumentFragment(); while (body.firstChild) f.appendChild(body.firstChild); pages.push(f); placed = 0;
-        if (orphan) held.push(orphan);
-        let par = body; path.forEach(x => { x.el = x.orig.cloneNode(false); par.appendChild(x.el); par = x.el; });
-        while (held.length) { top().appendChild(held.shift()); placed++; } };
-      const place = n => {
-        if (n.nodeType === 3 && !n.textContent.trim()) { top().appendChild(n); return; }
-        top().appendChild(n); if (!over()) { placed++; return; }
-        n.remove();
-        if (n.nodeType === 3) {   // texte trop long : on coupe entre deux mots
-          const w = n.textContent.split(/(\s+)/), t = document.createTextNode(''); top().appendChild(t); let lo = 0, hi = w.length;
-          while (lo < hi) { const m = (lo + hi + 1) >> 1; t.textContent = w.slice(0, m).join(''); if (over()) hi = m - 1; else lo = m; }
-          if (!lo) { t.remove(); if (placed) { newPage(); place(n); } else { top().appendChild(n); placed++; } return; }
-          t.textContent = w.slice(0, lo).join(''); placed++; newPage(); place(document.createTextNode(w.slice(lo).join('').replace(/^\s+/, ''))); return;
-        }
-        const leaf = !n.childNodes.length || n.matches('svg, img, .ges, h4, button, .vr, .rb');
-        if (leaf) { if (placed) { newPage(); top().appendChild(n); placed++; return; } top().appendChild(n); placed++; return; }
-        // trop long : on le coupe (ce qui tient reste sur cette carte, la suite passe sur la suivante)
-        const sh = { orig: n, el: n.cloneNode(false) }; top().appendChild(sh.el); if (over() && placed) { sh.el.remove(); newPage(); sh.el = n.cloneNode(false); top().appendChild(sh.el); } path.push(sh);
-        [...n.childNodes].forEach(place); path.pop();
-      };
-      g.n.forEach(place);
-      newPage();
-      pages = pages.filter(f => f.textContent.trim() || f.querySelector('img, svg'));
-      if (!pages.length) pages = [document.createDocumentFragment()];
-      pages.forEach((f, k) => waiting.push({ g, gi, f, k, n: pages.length }));
-      if (!built ? gi >= 1 || gi === G.length - 1 : waiting.length >= 6) flush();
+      fit(G[gi]); waiting.push([G[gi], gi]);
+      if (!built ? gi >= 3 || gi === G.length - 1 : waiting.length >= 6) flush();
       if (built) { await new Promise(r => setTimeout(r, 0)); if (id !== msDeck.id || !box.isConnected) { meas.remove(); return; } }
     }
     flush(); meas.remove();
@@ -6381,7 +6351,7 @@
     ] },
     { id: '2026-12-06b', steps: [
       { sel: '.tabs button[data-sect="messe"]', t: 'Avant la messe', p: 'En touchant l’onglet Messe, un rappel vous invite à mettre le téléphone en mode avion et à couper les notifications et le son. Vous pouvez ne plus l’afficher.' },
-      { sect: 'messe', sel: '#msCdBtn', t: 'La messe en cartes', p: 'Le nouveau bouton en haut de la page Messe (ou Réglages › Messe) affiche la messe en cartes : une carte par partie, le latin et sa traduction au recto ; retournez la carte pour voir la partition. Glissez vers le haut pour la partie suivante. Touchez-le encore pour revenir à la page habituelle.' },
+      { sect: 'messe', sel: '#msCdBtn', t: 'La messe en cartes', p: 'Le bouton à droite de celui des partitions (ou Réglages › Messe) affiche la messe en cartes, sur le téléphone tenu droit : une carte par partie, le latin et sa traduction au recto, la partition au verso (touchez la carte pour la retourner). Glissez vers la gauche pour la partie suivante, vers la droite pour revenir. Touchez-le encore pour revenir à la page habituelle.' },
       { t: 'Cartes ou page simple', p: 'Dans Réglages › Affichage, « Affichage en cartes » permet de choisir : prières et Liturgie des heures en cartes, ou en page simple. Les cartes ne s’affichent que sur le téléphone tenu droit ; en largeur, c’est la page simple.', ic: 'logo' },
       { sect: 'accueil', sel: '#gear', t: 'Les réglages', p: 'Le bouton des réglages est maintenant seulement en haut de la page Aujourd’hui.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
