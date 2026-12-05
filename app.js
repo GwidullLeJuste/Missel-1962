@@ -6745,6 +6745,8 @@
   $('#dateBtn').onclick = e => { const i = $('#datePick'); if (e.target !== i && i.showPicker) { try { i.showPicker(); } catch (x) {} } };
   // réglages : une page à part qui glisse depuis la droite ; le geste « retour » du téléphone la ferme
   function openSettings() {
+    // à chaque ouverture des réglages, toutes les rubriques sont refermées (Ludwig, 7 déc. 2026)
+    if ($('#settings').hidden) { document.querySelectorAll('#settings details[open]').forEach(d => { d.open = false; }); const sb = document.querySelector('#settings .spage-body'); if (sb) sb.scrollTop = 0; }
     { const box = $('#notifBox'); if (box) box.innerHTML = notifHTML(); }
     if (document.querySelector('#settings .sgrp[data-sgrp="voix"][open]')) voixOuvrir();
     const pg = $('#settings'), sc = $('#setScrim');
@@ -6821,7 +6823,7 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#settings').hidden && !document.querySelector('dialog[open]')) closeSettings(); });
   // réglages : les rubriques ouvertes restent ouvertes d'une fois sur l'autre (sur ce téléphone seulement)
   { let op = []; try { op = JSON.parse(store('missel-set-open') || '[]'); } catch (e) {}
-    document.querySelectorAll('#settings .sgrp').forEach(d => { if (op.includes(d.dataset.sgrp)) d.open = true;
+    document.querySelectorAll('#settings .sgrp').forEach(d => { /* rubriques toujours refermées à l'ouverture (Ludwig, 7 déc. 2026) */
       d.addEventListener('toggle', () => { if (d.open && d.dataset.sgrp === 'voix') voixOuvrir(); store('missel-set-open', JSON.stringify([...document.querySelectorAll('#settings .sgrp[open]')].map(x => x.dataset.sgrp))); }); }); }
   // à côté de « PDF de la messe » : afficher ou masquer les usages des fidèles (même réglage que dans les réglages)
   const EYE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8s2.6-4.5 7-4.5S15 8 15 8s-2.6 4.5-7 4.5S1 8 1 8z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8" r="2"/></svg>';
