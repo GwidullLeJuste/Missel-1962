@@ -2629,6 +2629,7 @@
     const c = document.querySelector('#view .pcard'), go = () => { S.prDir = d; S.libSel[kd] = L[j]; window.scrollTo(0, 0); showLib(kd); };
     if (!c || document.body.classList.contains('eco') || !c.animate) return go();
     const cur = getComputedStyle(c).transform, to = d > 0 ? 'translate(-118%, -30px) rotate(-13deg)' : 'translate(118%, -30px) rotate(13deg)';
+    { const pk = document.querySelector('#view .pc-peek') || pcPeek(c, d); if (pk && pk.animate) pk.animate([{ transform: pk.style.transform || 'translateY(9px) scale(.965)' }, { transform: 'none' }], { duration: 360, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards' }); }   // la carte d'à côté, dessous, monte à sa place
     c.animate([{ transform: cur === 'none' ? 'none' : cur }, { transform: to, opacity: 1 }], { duration: 360, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' }).onfinish = go;
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-pr-go]'); if (b) prGo(+b.dataset.prGo); });
@@ -2659,10 +2660,26 @@
   }
   // gestes des cartes (demande de Ludwig, 6 déc. 2026), pour TOUTES les cartes (messe, Office, prières) :
   // glisser vers la gauche = carte suivante, vers la droite = carte précédente, toucher = retourner ; rien vers le haut ou le bas
+  // prières et chants : pendant le glisser, la carte du dessous montre déjà la prière (le chant) d'à côté (Ludwig, 6 déc. 2026)
+  function pcFront(it) { const tmp = document.createElement('div'); tmp.innerHTML = it.html(); const fr = tmp.querySelector('.pcard .pc-fr'); if (fr) return fr.innerHTML;
+    const sec = tmp.querySelector('section.part'); if (!sec) return ''; const ph = sec.querySelector(':scope > .ph'); if (ph) ph.remove();
+    sec.querySelectorAll('.chant, .poly, .chant-wrap, button').forEach(x => x.remove());
+    return (ph ? ph.outerHTML : '') + '<span class="pc-rule" aria-hidden="true"></span><div class="ch-body">' + sec.innerHTML + '</div>'; }
+  function pcPeek(c, d) {
+    const old = document.querySelector('#view .pc-peek'); if (old) old.remove(); if (!d) return null;
+    const kd = S.sect === 'chants' ? 'chants' : 'prieres', L = (kd === 'chants' ? S.chSib : S.prSib) || [], i = L.indexOf(S.libSel[kd]), key = L[i + d];
+    const it = key && S.libItems && (S.libItems[kd] || []).find(x => x.key === key); if (!it) return null;
+    const pk = c.cloneNode(true); pk.classList.remove('flip'); pk.classList.add('pc-peek'); pk.setAttribute('aria-hidden', 'true'); pk.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
+    pk.querySelectorAll(':scope > .pc-foot, :scope > .cfs, :scope > .cpl').forEach(x => x.remove());
+    const fr = pk.querySelector('.pc-fr'); if (fr) { fr.innerHTML = pcFront(it); fr.scrollTop = 0; fr.removeAttribute('aria-hidden'); }
+    const la = pk.querySelector('.pc-la'); if (la) la.remove();
+    Object.assign(pk.style, { position: 'absolute', margin: '0', top: c.offsetTop + 'px', left: c.offsetLeft + 'px', width: c.offsetWidth + 'px', height: c.offsetHeight + 'px', zIndex: '0', pointerEvents: 'none', transition: 'none', transform: 'translateY(9px) scale(.965)' });
+    c.style.position = c.style.position || ''; c.parentNode.insertBefore(pk, c); return pk; }
   (() => {
     let g = null;
     const target = el => { const d = el.closest('.deck .dk-card.dk-cur'); if (d) return { c: d, box: d.closest('.deck') };
-      const p = null;   /* prières et chants : pas de glisser d'une carte à l'autre (demande de Ludwig, 7 déc. 2026) ; la carte reste fixe, le texte défile, toucher = retourner */ return p ? { c: p, box: null } : null; };
+      // prières et chants : glisser à gauche ou à droite passe à la carte d'à côté (Ludwig, 6 déc. 2026, revient sur le 7 déc.) ; pas sur une partition, qui défile de côté
+      const p = document.body.classList.contains('pc-fix') && (S.sect === 'prieres' || S.sect === 'chants') && !el.closest('.score, .poly, .chant') ? el.closest('#view .pcard') : null; return p ? { c: p, box: null } : null; };
     document.addEventListener('touchstart', e => {
       if (e.touches.length > 1 && g) { g.c.style.transition = ''; g.c.style.transform = ''; if (g.box) deckLay(g.box); g = null; return; }   // deuxième doigt : pincement, pas de glisser
       const T = e.touches.length === 1 && target(e.target);
@@ -2672,9 +2689,11 @@
     document.addEventListener('touchmove', e => {
       if (!g || e.touches.length !== 1) return;
       const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
-      if (!g.mode) { if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) { g.mode = 'h'; g.x = t.clientX; g.c.style.transition = 'none'; } else if (Math.abs(dy) > 10) { g = null; return; } else return; }
+      if (!g.mode) { if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) { g.mode = 'h'; g.x = t.clientX; g.c.style.transition = 'none'; if (!g.box && g.c.getAnimations) g.c.getAnimations().forEach(a => { if (a.playState === 'finished' || (a.effect && a.effect.getTiming && /forwards|both/.test(a.effect.getTiming().fill))) a.cancel(); }); } else if (Math.abs(dy) > 10) { g = null; return; } else return; }
       if (e.cancelable) e.preventDefault();
       g.dx = t.clientX - g.x; g.c.style.transform = 'translateX(' + g.dx + 'px) rotate(' + g.dx * .035 + 'deg)';
+      if (!g.box) { const d = g.dx < 0 ? 1 : -1; if (d !== g.pd) { g.pd = d; g.pk = pcPeek(g.c, d); }
+        if (g.pk) { const p = Math.min(1, Math.abs(g.dx) / g.c.offsetWidth); g.pk.style.transform = 'translateY(' + (9 * (1 - p)) + 'px) scale(' + (.965 + .035 * p) + ')'; } }
     }, { passive: false });
     const end = () => {
       if (!g) return; const k = g; g = null; if (k.mode !== 'h') return;
@@ -2683,7 +2702,7 @@
       if (k.box) { if (go) deckGo(k.box, d); else deckLay(k.box); return; }
       const kd = S.sect === 'chants' ? 'chants' : 'prieres', L = (kd === 'chants' ? S.chSib : S.prSib) || [], i = L.indexOf(S.libSel[kd]);
       if (go && i >= 0 && i + d >= 0 && i + d < L.length) prGo(d);
-      else { k.c.style.transition = 'transform .35s cubic-bezier(.3,.7,.2,1)'; k.c.style.transform = ''; setTimeout(() => { k.c.style.transition = ''; }, 380); }
+      else { k.c.style.transition = 'transform .35s cubic-bezier(.3,.7,.2,1)'; k.c.style.transform = ''; if (k.pk) { k.pk.style.transition = 'transform .35s'; k.pk.style.transform = 'translateY(9px) scale(.965)'; setTimeout(() => k.pk.remove(), 360); } setTimeout(() => { k.c.style.transition = ''; }, 380); }
     };
     document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);
   })();
@@ -7782,6 +7801,10 @@
     ] },
     { id: '2026-12-08z2', steps: [
       { sect:'prieres', t:'Deo gratias', p:'Quand vous allumez la bougie « J’ai prié » (prières, neuvaines, bréviaire), le grand « Deo gratias » apparaît, comme après un chapitre lu ; vos couronnes s’affichent ensuite.', ic:'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-08z3', steps: [
+      { sect:'prieres', t:'Glisser d’une prière à l’autre', p:'Sur une carte de prière ou de chant, glissez à gauche ou à droite : la carte part, et vous voyez déjà dessous la prière ou le chant suivant. Le chapelet et le chemin de croix font de même.', ic:'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];
