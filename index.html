@@ -1420,7 +1420,18 @@ body.pc-fix #view .pcard .pc-face { height: var(--pc-h, 70vh); min-height: 0 !im
 /* toutes les cartes de la messe : le texte défile dans la carte (la carte et le fond restent fixes) ; glisser de côté = carte suivante */
 body.ms-deck[data-sect="messe"] .mc-deck .dk-card .pc-face { touch-action: pan-y; }
 .mc-deck.mc-meas { position: absolute; left: 0; right: 0; top: 0; visibility: hidden; pointer-events: none; z-index: -1; }
-.mc-deck { margin: 4px 0 0; } .mc-deck .dk-stack { margin-top: 0; } .mc-deck .dk-foot { display: none; }
+.mc-deck { margin: 4px 0 0; position: relative; } .mc-deck .dk-stack { margin-top: 0; }
+/* flèches de la messe en cartes, dans les coins du bas de la carte (Ludwig, 8 déc. 2026) : on comprend qu'il faut glisser */
+.mc-deck .dk-foot { position: absolute; left: 0; right: 0; bottom: 14px; z-index: 40; padding: 0 16px; justify-content: space-between; pointer-events: none; }
+.mc-deck .dk-foot .dk-n { display: none; }
+.mc-deck .dk-arr { pointer-events: auto; width: 42px; height: 42px; display: grid; place-items: center; font-size: 26px; padding: 0 0 3px; color: #b08a3e; border: 1.5px solid color-mix(in srgb, #b08a3e 70%, transparent);
+  background: color-mix(in srgb, var(--sheet) 88%, transparent); box-shadow: 0 2px 8px rgba(0,0,0,.18); transition: opacity .3s, transform .2s; }
+.mc-deck .dk-arr:active { transform: scale(.9); }
+.mc-deck .dk-arr:disabled { opacity: 0; pointer-events: none; }
+.mc-deck.dk-start .dk-arr[data-dk="next"] { animation: dkNudge 1.6s ease-in-out .8s 4; }
+@keyframes dkNudge { 0%, 60%, 100% { transform: translateX(0); } 20% { transform: translateX(7px); } 40% { transform: translateX(-2px); } }
+.mc-deck.mc-meas .dk-foot { display: none; }
+html body #view .mc-deck:not(.mc-meas) .dk-stack > .dk-card:not(.pc-anim) .pc-face { padding-bottom: 62px !important; -webkit-mask-image: linear-gradient(transparent 0, transparent 36px, #000 50px, #000 calc(100% - 62px), transparent calc(100% - 50px)) !important; mask-image: linear-gradient(transparent 0, transparent 36px, #000 50px, #000 calc(100% - 62px), transparent calc(100% - 50px)) !important; }
 .mc-deck .dk-stack > .dk-card.mc-scroll .pc-fr { overflow-y: auto !important; touch-action: pan-y; }
 .mc-deck .dk-stack > .dk-card .pc-face { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 16px 16px 10px; min-height: 0 !important; height: 100%; }
 #view .mc-deck .pcard::before, #view .mc-deck .pcard::after { display: none; } #view .mc-deck .dk-stack > .dk-card { position: absolute; inset: 0; margin: 0; }
@@ -2939,9 +2950,9 @@ html.gros .mc-day :is(.mc-body, .day-in, .day-date) { white-space: normal; } htm
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=07c778e148"></script>
-<script src="./calendar.js?v=07c778e148"></script>
-<script src="./app.js?v=07c778e148"></script>
+<script src="./exsurge.min.js?v=9f3b721fc9"></script>
+<script src="./calendar.js?v=9f3b721fc9"></script>
+<script src="./app.js?v=9f3b721fc9"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

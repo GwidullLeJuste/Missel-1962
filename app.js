@@ -6587,6 +6587,7 @@
     if (box._ofk) store('missel-ofpos', JSON.stringify({ k: box._ofk, i: st.i, t: Date.now() }));
     box.querySelector('[data-dk="prev"]').disabled = st.i === 0; box.querySelector('[data-dk="next"]').disabled = st.i >= n - 1;
     const cur = cards[st.i]; if (cur) cur.querySelectorAll('.pc-face').forEach(f => { f.scrollTop = 0; });
+    box.classList.toggle('dk-start', st.i < 2);   // la flèche › bouge un peu sur les premières cartes
     if (box.classList.contains('mc-deck') && n && st.i >= n - 1) S.msEnd = true;   // bout de la messe atteint
     if (cur && box.classList.contains('mc-deck')) { const a = document.querySelector('#toc [data-r="' + cur.id + '"]'); document.querySelectorAll('#toc .cur, #tocSide .cur').forEach(x => x.classList.remove('cur')); if (a) { a.classList.add('cur'); $('#ddLbl').textContent = a.textContent; const sa = document.querySelector('#tocSide [data-r="' + cur.id + '"]'); if (sa) sa.classList.add('cur'); } }
   }
@@ -7807,6 +7808,10 @@
     { id: '2026-12-08a', steps: [
       { sect: 'prieres', t: 'Partager une carte de prière', p: 'Le bouton « Partager en image » d’une prière donne maintenant la carte elle-même : cadre doré, motifs en haut et en bas, indications en rouge. Une longue prière n’est plus coupée : elle est partagée en plusieurs images (1/3, 2/3…).', ic: 'ok' },
       { t: 'Indications corrigées', p: 'Dans le Te Deum et d’autres prières, les indications comme « On s’incline » s’affichent en rouge, sans signes bizarres autour.', ic: 'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-08b', steps: [
+      { sect: 'messe', sel: ['main #view .mc-deck [data-dk="next"]'], t: 'Des flèches sur les cartes de la messe', p: 'En bas de chaque carte de la messe, une flèche › passe à la carte suivante et une flèche ‹ revient à la précédente. On peut toujours glisser la carte vers la gauche ou vers la droite. Sur les premières cartes, la flèche › bouge un peu pour montrer le chemin.', ic: 'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];
