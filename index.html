@@ -1683,6 +1683,18 @@ body.eco .ro-rot { transition: none; }
   box-shadow: 0 10px 30px rgba(40,20,60,.16), inset 0 0 0 6px color-mix(in srgb, var(--sheet) 70%, transparent), inset 0 0 0 7px color-mix(in srgb, #b08a3e 35%, transparent); }
 .rosary.ro-full .ro-k, .rosary.ro-full .ro-t { text-align: center; } .rosary.ro-full .ro-t { color: var(--acc); }
 .rosary.ro-full .ro-t::after { content: ''; display: block; width: 90px; height: 2px; margin: 10px auto 14px; background: #b08a3e; border-radius: 2px; }
+/* chapelet et chemin de croix agrandis : même cadre « cartouche » que les autres cartes (motifs dorés en haut et en bas),
+   le texte défile à l'intérieur et s'efface avant les motifs (Ludwig, 7 déc. 2026) */
+.ro-card { display: contents; }
+.rosary.ro-full .ro-card { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; position: relative; margin: 6px 12px max(12px, env(safe-area-inset-bottom, 0px));
+  border-radius: 18px; border: 2px solid color-mix(in srgb, #b08a3e 75%, var(--line));
+  background: linear-gradient(color-mix(in srgb, var(--sheet) 93%, transparent), color-mix(in srgb, var(--sheet) 93%, transparent)), url("icons/vitrail.svg") center 30% / cover no-repeat, var(--paper);
+  box-shadow: 0 10px 30px rgba(40,20,60,.16), inset 0 0 0 4px color-mix(in srgb, var(--sheet) 85%, transparent), inset 0 0 0 5px color-mix(in srgb, #b08a3e 60%, transparent); }
+.rosary.ro-full .ro-card::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 3; border-radius: 16px; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%2030%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23b08a3e%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M60%204c-10%2010-26%2012-40%206c-10-4-20%202-18%2010c2%207%2012%206%2012%200%22/%3E%3Cpath%20d%3D%22M60%204c10%2010%2026%2012%2040%206c10-4%2020%202%2018%2010c-2%207-12%206-12%200%22/%3E%3Cpath%20d%3D%22M60%204v14M54%2011h12%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2224%22%20r%3D%223%22%20fill%3D%22%23b08a3e%22/%3E%3C/svg%3E") top 3px center / 116px 29px no-repeat, url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%2030%22%3E%3Cg%20transform%3D%22translate%280%2030%29%20scale%281%20-1%29%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23b08a3e%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M60%204c-10%2010-26%2012-40%206c-10-4-20%202-18%2010c2%207%2012%206%2012%200%22/%3E%3Cpath%20d%3D%22M60%204c10%2010%2026%2012%2040%206c10-4%2020%202%2018%2010c-2%207-12%206-12%200%22/%3E%3Cpath%20d%3D%22M60%204v14M54%2011h12%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2224%22%20r%3D%223%22%20fill%3D%22%23b08a3e%22/%3E%3C/g%3E%3C/svg%3E") bottom 3px center / 116px 29px no-repeat; }
+.rosary.ro-full .ro-card .ro-text { margin: 0 !important; flex: 1 1 auto !important; min-height: 0; border: 0; border-radius: 16px; box-shadow: none; background: none !important;
+  -webkit-backdrop-filter: none; backdrop-filter: none; padding: 50px 20px 46px !important;
+  -webkit-mask-image: linear-gradient(transparent 0, transparent 36px, #000 50px, #000 calc(100% - 50px), transparent calc(100% - 36px)); mask-image: linear-gradient(transparent 0, transparent 36px, #000 50px, #000 calc(100% - 50px), transparent calc(100% - 36px)); }
+.rosary.ro-night.ro-full .ro-card { background: color-mix(in srgb, #050403 92%, transparent); }
 @media (orientation: landscape) and (min-width: 560px) { .rosary.ro-full .ro-stage { display: none; } .rosary.ro-full .ro-side { flex: 1 1 100%; } }
 @media not ((orientation: portrait) and (max-width: 699px)) { .rosary.ro-full .ro-main { flex-direction: column; } .rosary.ro-full .ro-stage { display: none; } }
 .ro-text .chant .score { overflow: hidden; }
@@ -2859,9 +2871,9 @@ html.gros .mc-day :is(.mc-body, .day-in, .day-date) { white-space: normal; } htm
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=42e5b80edc"></script>
-<script src="./calendar.js?v=42e5b80edc"></script>
-<script src="./app.js?v=42e5b80edc"></script>
+<script src="./exsurge.min.js?v=7a16b154c2"></script>
+<script src="./calendar.js?v=7a16b154c2"></script>
+<script src="./app.js?v=7a16b154c2"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
