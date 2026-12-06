@@ -213,6 +213,40 @@ def th_build(d):
             'src': 'Sainte Thérèse de l’Enfant-Jésus et de la Sainte Face, Histoire d’une âme écrite par elle-même, Carmel de Lisieux, édition de 1912 — domaine public (transcription fr.wikisource.org ; notes de l’éditeur retirées)', 'ch': ch}
 
 
+# ---------------------------------------------------------------- Confessions de saint Augustin
+AG = 'Les_Confessions_(Augustin)/Livre_'
+AG_L = ['premier', 'deuxième', 'troisième', 'quatrième', 'cinquième', 'sixième', 'septième', 'huitième', 'neuvième', 'dixième', 'onzième', 'douzième', 'treizième']
+AG_ROM = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX',
+          'XXI', 'XXII', 'XXIII', 'XXIV', 'XXV', 'XXVI', 'XXVII', 'XXVIII', 'XXIX', 'XXX', 'XXXI', 'XXXII', 'XXXIII', 'XXXIV', 'XXXV', 'XXXVI', 'XXXVII', 'XXXVIII', 'XXXIX', 'XL', 'XLI', 'XLII', 'XLIII']
+
+
+def ag_build(d):
+    """d : dossier des pages Wikisource (API REST, une page par livre : <nom du livre>.html)."""
+    ch = []
+    for i, b in enumerate(AG_L):
+        s = open(os.path.join(d, b + '.html')).read()
+        s = s[s.find('<body'):]
+        heads = [m for m in re.finditer(r'<h[2-5][^>]*\bid="([^"]*)"', s) if m.group(1).lower().startswith('chapitre') and len(m.group(1)) > 9]
+        for n, m in enumerate(heads):
+            end = heads[n + 1].start() if n + 1 < len(heads) else len(s)
+            seg = s[s.find('>', s.find('</h', m.start())) + 1:end]
+            t = html.unescape(m.group(1)).replace('_', ' ')
+            t = re.sub(r'^chapitre\s+[\wÀ-ÿ]+\s*[.,]?\s*', '', t, flags=re.I).strip().rstrip('.')
+            t = cap(t) if t else 'Chapitre ' + AG_ROM[n]
+            t = re.sub(r'\s*\.\s*$', '', t)
+            P = [x for h, x in th_paras(seg) if h == 'p']
+            P = [re.sub(r'^\d+\.\s*', '', x) for x in P]
+            P = [re.sub(r'\s*\(\s*\d{3}\s*\)\s*', ' ', re.sub(r'<\s*!\s*--.*?-->', '', x)).replace('( ', '(').replace('so1licite', 'sollicite').replace('— nous', '-nous') for x in P]
+            P = [x for x in P if plain(x).strip()]
+            if not P: continue
+            cuts = th_cut(P, 6500)
+            for j, c in enumerate(cuts):
+                ch.append({'p': 'Livre ' + b, 't': t + (' (' + str(j + 1) + '/' + str(len(cuts)) + ')' if len(cuts) > 1 else ''), 'x': c,
+                           'r': 'Livre ' + AG_ROM[i] + ' · chapitre ' + AG_ROM[n] + (' · ' + str(j + 1) + '/' + str(len(cuts)) if len(cuts) > 1 else '')})
+    return {'t': 'Les Confessions', 'a': 'Saint Augustin',
+            'src': 'Saint Augustin, Les Confessions, traduction des Œuvres complètes de saint Augustin publiées sous la direction de M. Poujoulat et de l’abbé Raulx, Bar-le-Duc, 1864 — domaine public (transcription fr.wikisource.org ; notes de l’éditeur retirées)', 'ch': ch}
+
+
 BOOKS = {'vd': (vd_pages, vd_build), 'cs': (cs_pages, cs_build)}
 
 
@@ -233,5 +267,8 @@ def build(bid, cache):
 if __name__ == '__main__':
     if sys.argv[1] == 'th':  # python3 tools/livres.py th DOSSIER_CACHE
         o = th_build(sys.argv[2]); json.dump(o, open(os.path.join(ROOT, 'data', 'livres', 'th.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+        print(o['t'], len(o['ch']), 'lectures', sum(len(' '.join(c['x'])) for c in o['ch']) // 1000, 'k caractères'); sys.exit()
+    if sys.argv[1] == 'ag':  # python3 tools/livres.py ag DOSSIER_CACHE
+        o = ag_build(sys.argv[2]); json.dump(o, open(os.path.join(ROOT, 'data', 'livres', 'ag.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
         print(o['t'], len(o['ch']), 'lectures', sum(len(' '.join(c['x'])) for c in o['ch']) // 1000, 'k caractères'); sys.exit()
     {'fetch': fetch, 'build': build}[sys.argv[1]](sys.argv[2], sys.argv[3])
