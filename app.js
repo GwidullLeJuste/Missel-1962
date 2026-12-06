@@ -2894,7 +2894,7 @@
     // page déjà prête : on la remet au début AVANT l'animation d'ouverture (sinon l'ancienne page se voyait en s'ouvrant)
     if (RO.d) { roSets(); roShow(true); }
     el.hidden = false; document.documentElement.classList.add('noscroll'); document.body.classList.add('ro-open');
-    el.classList.toggle('ro-night', !!o.night); openFrom(el);
+    el.classList.toggle('ro-night', !!o.night); slideIn(el);
     roWake(true);
     if (!RO.d) getJSON('data/chapelet.json').then(d => { RO.d = d; roSets(); roShow(true); });
   }
@@ -2906,7 +2906,7 @@
     // à chaque ouverture, la carte revient à sa taille de base, jamais en plein écran (Ludwig, 7 déc. 2026)
     el.classList.remove('ro-full'); if (typeof RO !== 'undefined') RO.fullBefore = null; const g = el.querySelector('.ro-grip'); if (g) g.setAttribute('aria-label', 'Agrandir le texte en plein écran');
   }
-  function roClose() { const el = $('#rosary'); if (!el) return; voixStop(); RO.i = 0; roReset(el); el.hidden = true; document.body.classList.remove('ro-open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll'); roWake(false); }
+  function roClose() { const el = $('#rosary'); if (!el) return; voixStop(); RO.i = 0; roReset(el); slideOut(el); document.body.classList.remove('ro-open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll'); roWake(false); }
   async function roWake(on) {
     try { if (on && 'wakeLock' in navigator) { RO.lock = await navigator.wakeLock.request('screen'); } else if (!on && RO.lock) { await RO.lock.release(); RO.lock = null; } } catch (e) {}
   }
@@ -3160,11 +3160,11 @@
     roReset(el);
     if (VX.it) vxShow(true); // remis à la première page avant l'animation d'ouverture
     el.hidden = false; document.documentElement.classList.add('noscroll'); document.body.classList.add('ro-open');
-    el.classList.toggle('ro-night', !!vxOpt().night); openFrom(el);
+    el.classList.toggle('ro-night', !!vxOpt().night); slideIn(el);
     roWake(true);
     if (!VX.it) (S.prieres || (S.prieres = getJSON('data/prieres.json'))).then(d => { VX.it = d.flatMap(g => g.items).find(x => x.k === 'cheminacroix'); vxShow(true); });
   }
-  function vxClose() { const el = $('#viacrucis'); if (!el) return; voixStop(); VX.i = 0; roReset(el); el.hidden = true; document.body.classList.remove('ro-open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll'); roWake(false); }
+  function vxClose() { const el = $('#viacrucis'); if (!el) return; voixStop(); VX.i = 0; roReset(el); slideOut(el); document.body.classList.remove('ro-open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll'); roWake(false); }
   function vxShow(first) {
     const el = $('#viacrucis'), o = vxOpt(); roLangBtn(el, o.la);
     if (VP.btn && VP.chain === 'vx') voixStop(); const v = VX.it.vc, n = v.st.length, k = Math.max(0, Math.min(n + 1, VX.i));
@@ -6775,6 +6775,13 @@
   }, true);
   // ouverture « à la manière d'iOS » : la nouvelle page s'ouvre depuis la bulle touchée — la fenêtre part du cadre de la bulle
   // (coins arrondis) et s'agrandit jusqu'à l'écran avec un léger ressort ; le contenu grossit un peu en même temps ; le fond reste visible
+  // chapelet et chemin de croix : la page descend du haut de l'écran et y remonte en se fermant (demande de Ludwig, 6 déc. 2026)
+  const slideCalm = () => document.body.classList.contains('eco') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function slideIn(el) { OPEN_AT = null; if (el._sl) { el._sl.cancel(); el._sl = null; } if (slideCalm() || !el.animate) return;
+    el.animate([{ transform: 'translateY(-105%)' }, { transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.32,.72,0,1)' }); }
+  function slideOut(el) { if (slideCalm() || !el.animate) { el.hidden = true; return; }
+    const a = el._sl = el.animate([{ transform: 'none' }, { transform: 'translateY(-105%)' }], { duration: 300, easing: 'ease-in', fill: 'forwards' });
+    a.onfinish = () => { if (el._sl !== a) return; el._sl = null; el.hidden = true; a.cancel(); }; }
   function openFrom(el) {
     if (!el || !OPEN_AT || Date.now() - OPEN_AT.t > 1500 || document.body.classList.contains('eco') || matchMedia('(prefers-reduced-motion: reduce)').matches) { OPEN_AT = null; return; }
     const r = OPEN_AT.r, back = OPEN_AT.back, OPEN_AT_BG = OPEN_AT.bg; OPEN_AT = null;
@@ -7501,6 +7508,10 @@
     ] },
     { id: '2026-12-08l', steps: [
       { sect:'accueil', sel:['#gear'], t:'Les pages descendent d’en haut', p:'Le bréviaire, les réglages, les lectures, les livres et les pages pour créer un cantique ou proposer une messe s’ouvrent maintenant en descendant du haut de l’écran. Sur les petits téléphones, les boutons du haut sont aussi un peu plus grands.', ic:'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-08m', steps: [
+      { sect:'prieres', sel:['#roBtn'], t:'Le chapelet descend d’en haut', p:'Le chapelet et le chemin de croix s’ouvrent eux aussi en descendant du haut de l’écran, et remontent quand on touche « Retour ».', ic:'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];
