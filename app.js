@@ -2770,14 +2770,14 @@
   window.pcFull = pcFull;
   // plein écran : un seul bouton rond, en haut à droite de la carte, qui agrandit puis rétrécit (Ludwig, 8 déc. 2026) ; plus dans la barre du haut
   const CFS_IN = '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', CFS_OUT = '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>';
-  const cfsOn = a => a === 'ms' ? document.body.classList.contains('ms-full') : a === 'pc' ? document.body.classList.contains('pc-full') : !!($('#office') && $('#office').classList.contains('of-full'));
+  const cfsOn = a => a === 'ms' ? document.body.classList.contains('ms-full') : a === 'nv' ? !!($('#neuv') && $('#neuv').classList.contains('nv-full')) : a === 'pc' ? document.body.classList.contains('pc-full') : !!($('#office') && $('#office').classList.contains('of-full'));
   function cfsHTML(a) { return '<button type="button" class="cfs" data-cfs="' + a + '"><svg viewBox="0 0 24 24" aria-hidden="true"></svg></button>'; }
   function cfsSync() { document.querySelectorAll('.cfs').forEach(b => { const on = cfsOn(b.dataset.cfs), l = on ? 'Rétrécir (quitter le plein écran)' : 'Agrandir en plein écran';
     if (b.dataset.st === String(on)) return; b.dataset.st = String(on); b.querySelector('svg').innerHTML = on ? CFS_OUT : CFS_IN; b.setAttribute('aria-label', l); b.title = l; b.setAttribute('aria-pressed', String(on));
     if (b.animate && !document.body.classList.contains('eco') && b.dataset.seen) b.animate([{ transform: 'scale(.7) rotate(-90deg)' }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.3,.7,.2,1)' }); b.dataset.seen = '1'; }); }
   function cfsAdd(host, a) { if (!host || host.querySelector(':scope > .cfs')) return; host.insertAdjacentHTML('beforeend', cfsHTML(a)); cfsSync(); }
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-cfs]'); if (!b) return; e.preventDefault(); e.stopPropagation(); const a = b.dataset.cfs, on = !cfsOn(a);
-    if (a === 'ms') msFullSet(on); else if (a === 'pc') pcFull(on); else ofFull(on, true); cfsSync(); }, true);
+    if (a === 'ms') msFullSet(on); else if (a === 'pc') pcFull(on); else if (a === 'nv') nvFull(on); else ofFull(on, true); cfsSync(); }, true);
   // bouton plein écran posé sur chaque carte du paquet (messe, bréviaire) : il part avec la carte quand on glisse (Ludwig, 8 déc. 2026)
   function cfsScan() { document.querySelectorAll('.mc-deck:not(.mc-meas) .dk-stack > .pcard:not([data-cfs-ok]), #office .of-in.deck .dk-stack > .pcard:not([data-cfs-ok])').forEach(c => { c.dataset.cfsOk = '1'; cfsAdd(c, c.closest('#office') ? 'of' : 'ms'); }); }
   // raccourci en haut à gauche de la carte (Ludwig, 8 déc. 2026) : retourne la carte et joue la partition ; seulement si le dos a une partition à jouer
@@ -6050,7 +6050,7 @@
     return h;
   }
   async function nvOneHTML(n) {
-    const o = nvGet(), x = o[n.k], j = x ? nvDay(x) : 0, on = x && j >= 1 && j <= 9, s = nvNext(n);
+    const o = nvGet(), x = o[n.k], j = x ? nvDay(x) : 0, on = x && j >= 1 && j <= 9, s = nvNext(n), vd = NV.vd || (on ? j : 1);
     let h = '<h3 class="cf-h">' + esc(n.t) + '</h3>' + (n.f ? '<p class="cf-lead">Pour préparer la fête : ' + esc(n.f) + '.</p>' : '');
     if (!on) {
       const inP = s && (new Date() - s) / 864e5 >= 0;
@@ -6059,8 +6059,8 @@
         (s && inP ? '<button class="btn primary" data-nv-start="' + iso(s) + '">Suivre la neuvaine (jour ' + (nvDay({ d0: iso(s) })) + ')</button>' : '') +
         '<button class="btn' + (s && inP ? '' : ' primary') + '" data-nv-start="' + iso(new Date()) + '">Commencer aujourd’hui</button></div>';
     } else {
-      h += '<div class="nv-dots" aria-label="Jour ' + j + ' sur 9">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => '<i class="' + ((x.done || []).includes(d) ? 'ok' : d === j ? 'cur' : d < j ? 'miss' : '') + '">' + d + '</i>').join('') + '</div>';
-      h += '<p class="nv-int"><b>Jour ' + j + ' · intention du jour</b>' + esc(n.i[j - 1]) + (n.la ? '<i lang="la">' + esc(n.la[j - 1]) + '</i>' : '') + '</p>';
+      h += '<div class="nv-dots" aria-label="Jour ' + j + ' sur 9">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => '<i class="' + ((x.done || []).includes(d) ? 'ok' : d === j ? 'cur' : d < j ? 'miss' : '') + (d === vd && vd !== j ? ' vd' : '') + '">' + d + '</i>').join('') + '</div>';
+      h += '<p class="nv-int"><b>Jour ' + vd + ' · ' + (vd === j ? 'intention du jour' : 'intention') + '</b>' + esc(n.i[vd - 1]) + (n.la ? '<i lang="la">' + esc(n.la[vd - 1]) + '</i>' : '') + '</p>';
     }
     const data = await (S.prieres || (S.prieres = getJSON('data/prieres.json'))), all = data.flatMap(g => g.items);
     h += n.pr.map(k => all.find(y => y.k === k)).filter(Boolean).map(prayerHTML).join('') + '<p class="cf-lead nv-fin">' + NV_FIN + '<br><span lang="la">' + NV_FIN_LA + '</span></p>';
@@ -6100,6 +6100,10 @@
     const el = $('#neuv'); if (!el) return; const n = NV_LIST.find(y => y.k === NV.k);
     el.querySelector('.spage-head h2').textContent = n ? 'Neuvaine' : 'Neuvaines'; el.querySelector('.nv-fsbtn').hidden = !n; if (!n) nvFull(false);
     el.querySelector('.cf-in').innerHTML = n ? await nvOneHTML(n) : nvListHTML();
+    el.querySelector('.nv-fsbtn').hidden = true;   // le bouton plein écran est sur la carte (Ludwig, 6 déc. 2026)
+    // carte de la neuvaine : plein écran en haut à droite, flèches ‹ › pour passer d'un jour à l'autre, comme toutes les cartes
+    if (n) { const c = el.querySelector('.cf-in .pcard'); if (c) { cfsAdd(c, 'nv'); const vd = NV.vd || ((nvGet()[n.k] && nvDay(nvGet()[n.k])) || 1), d = Math.min(9, Math.max(1, vd)); c.classList.add('has-pcfoot');
+      c.insertAdjacentHTML('beforeend', '<div class="dk-foot pc-foot"><button class="dk-arr" data-nv-day="-1" aria-label="Jour précédent"' + (d <= 1 ? ' disabled' : '') + '>‹</button><span class="dk-n">Jour ' + d + ' / 9</span><button class="dk-arr" data-nv-day="1" aria-label="Jour suivant"' + (d >= 9 ? ' disabled' : '') + '>›</button></div>'); } }
     el.querySelector('.spage-body').scrollTop = 0;
   }
   function nvOpen(k) {
@@ -6111,9 +6115,12 @@
         '<div class="spage-body"><div class="sheet-in cf-in"></div></div>';
       document.body.appendChild(el);
       el.addEventListener('click', e => {
-        const fs = e.target.closest('[data-nv-fs]'); if (fs) { nvFull(fs.dataset.nvFs === '1'); return; }
+        const fs = e.target.closest('[data-nv-fs]'); if (fs) { nvFull(fs.dataset.nvFs === '1'); cfsSync(); return; }
+        const dy = e.target.closest('[data-nv-day]'); if (dy) { const n = NV_LIST.find(y => y.k === NV.k), x = n && nvGet()[n.k], cur = NV.vd || (x ? nvDay(x) : 1); NV.vd = Math.min(9, Math.max(1, cur + +dy.dataset.nvDay));
+          const c0 = el.querySelector('.cf-in .pcard'), st = el.querySelector('.spage-body').scrollTop; nvShow().then(() => { el.querySelector('.spage-body').scrollTop = st; const c = el.querySelector('.cf-in .pcard'), ni = el.querySelector('.nv-int');
+            if (!document.body.classList.contains('eco')) [ni, c].forEach(z => z && z.animate && z.animate([{ opacity: .3, transform: 'translateX(' + (+dy.dataset.nvDay * 30) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.3,.7,.2,1)' })); }); return; }
         const b = e.target.closest('[data-nv], [data-nv-back], [data-nv-start], [data-nv-done], [data-nv-stop]'); if (!b) return;
-        if (b.dataset.nv) { NV.k = b.dataset.nv; nvShow(); return; }
+        if (b.dataset.nv) { NV.k = b.dataset.nv; NV.vd = 0; nvShow(); return; }
         if (b.dataset.nvBack) { if (NV.k && !NV.only) { NV.k = null; nvShow(); } else nvClose(); return; }
         const o = nvGet();
         if (b.dataset.nvStart) { o[NV.k] = { d0: b.dataset.nvStart, done: [], h: (o[NV.k] || {}).h || '20:00' }; nvSave(o); nvNotif(NV.k); toast('Neuvaine commencée : bonne prière !'); nvShow(); }
@@ -6126,7 +6133,7 @@
         if (!t.hasAttribute('data-nv-h') || !t.value) return; const o = nvGet(); if (!o[NV.k]) return; o[NV.k].h = t.value; nvSave(o); nvNotif(NV.k); toast('Rappel à ' + t.value.replace(':', ' h ')); });
       document.addEventListener('keydown', e => { if (!el.hidden && e.key === 'Escape') nvClose(); });
     }
-    NV.k = k || null; NV.only = !!k; nvFull(false); nvShow();
+    NV.k = k || null; NV.only = !!k; NV.vd = 0; nvFull(false); nvShow();
     el.hidden = false; void el.offsetWidth; el.classList.add('open'); document.documentElement.classList.add('noscroll');
   }
   // plein écran de la neuvaine (demande de Ludwig, 7 déc. 2026), comme le bréviaire : la tête de page se cache, le bouton rond la fait revenir ;
@@ -7642,6 +7649,10 @@
     ] },
     { id: '2026-12-08t', steps: [
       { sect:'prieres', sel:['#roBtn'], t:'Chapelet : bouton plein écran', p:'Dans le chapelet et le chemin de croix, le bouton en haut à droite affiche la prière en grande carte, et la réduit. Glisser le doigt sur le texte, à gauche ou à droite, passe simplement à la prière suivante ou précédente.', ic:'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-08u', steps: [
+      { sect:'prieres', t:'Neuvaines : jours et plein écran', p:'Sur la carte d’une neuvaine, les flèches en bas passent d’un jour à l’autre, avec l’intention de chaque jour. Le bouton en haut à droite met la carte en plein écran.', ic:'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];

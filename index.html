@@ -1400,11 +1400,11 @@ body.ms-deck[data-sect="messe"] main.gut { padding-top: 4px !important; } body.m
 #office .of-in.deck.dk-cf .dk-card .pc-face { padding-bottom: 66px !important; } #office .of-in.deck.dk-cf { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important; box-sizing: border-box; } .mc-deck .dk-card > .dk-cfoot { display: flex; align-items: center; }
 .mc-deck .dk-card:not(.dk-cur) > .dk-cfoot { pointer-events: none; } .mc-deck .dk-card:not(.dk-cur) > .dk-cfoot .dk-arr { pointer-events: none; }
 /* prières et chants en carte : mêmes flèches, attachées à la carte */
-#view .pcard > .pc-foot { position: absolute; left: 0; right: 0; bottom: 24px; z-index: 7; padding: 0 26px; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
-#view .pcard > .pc-foot .dk-arr { pointer-events: auto; width: 42px; height: 42px; display: grid; place-items: center; font-size: 26px; padding: 0 0 3px; border-radius: 50%; cursor: pointer; color: var(--acc); border: 1.5px solid color-mix(in srgb, var(--acc) 70%, transparent); background: color-mix(in srgb, var(--sheet) 88%, transparent); box-shadow: 0 2px 8px rgba(0,0,0,.18); transition: opacity .3s, transform .2s; animation: bubbleGrow .4s var(--spring) backwards; }
-#view .pcard > .pc-foot .dk-arr:active { transform: scale(.9); } #view .pcard > .pc-foot .dk-arr:disabled { opacity: 0; pointer-events: none; }
-#view .pcard > .pc-foot .dk-n { flex: 1; min-width: 0; padding: 0 10px; text-align: center; font-family: var(--caps); font-size: 12.5px; letter-spacing: .03em; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#view .pcard.has-pcfoot .pc-face { padding-bottom: 70px !important; } #view .pcard.flip > .pc-foot { z-index: 7; } body.eco #view .pcard > .pc-foot .dk-arr { animation: none; }
+#view .pcard > .pc-foot, #neuv .pcard > .pc-foot { position: absolute; left: 0; right: 0; bottom: 24px; z-index: 7; padding: 0 26px; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+#view .pcard > .pc-foot .dk-arr, #neuv .pcard > .pc-foot .dk-arr { pointer-events: auto; width: 42px; height: 42px; display: grid; place-items: center; font-size: 26px; padding: 0 0 3px; border-radius: 50%; cursor: pointer; color: var(--acc); border: 1.5px solid color-mix(in srgb, var(--acc) 70%, transparent); background: color-mix(in srgb, var(--sheet) 88%, transparent); box-shadow: 0 2px 8px rgba(0,0,0,.18); transition: opacity .3s, transform .2s; animation: bubbleGrow .4s var(--spring) backwards; }
+#view .pcard > .pc-foot .dk-arr:active, #neuv .pcard > .pc-foot .dk-arr:active { transform: scale(.9); } #view .pcard > .pc-foot .dk-arr:disabled, #neuv .pcard > .pc-foot .dk-arr:disabled { opacity: 0; pointer-events: none; }
+#view .pcard > .pc-foot .dk-n, #neuv .pcard > .pc-foot .dk-n { flex: 1; min-width: 0; padding: 0 10px; text-align: center; font-family: var(--caps); font-size: 12.5px; letter-spacing: .03em; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#view .pcard.has-pcfoot .pc-face, #neuv .pcard.has-pcfoot .pc-face { padding-bottom: 70px !important; } #neuv .pcard { position: relative; } #neuv .pcard > .cfs { top: 14px; right: 14px; } .nv-dots i.vd { outline: 2px dashed var(--acc); outline-offset: 2px; } #view .pcard.flip > .pc-foot { z-index: 7; } body.eco #view .pcard > .pc-foot .dk-arr, #neuv .pcard > .pc-foot .dk-arr { animation: none; }
 html body #view .mc-deck:not(.mc-meas) .dk-stack > .dk-card:not(.pc-anim) .pc-face { padding-bottom: 62px !important; -webkit-mask-image: linear-gradient(transparent 0, transparent 36px, #000 50px, #000 calc(100% - 62px), transparent calc(100% - 50px)) !important; mask-image: linear-gradient(transparent 0, transparent 36px, #000 50px, #000 calc(100% - 62px), transparent calc(100% - 50px)) !important; }
 .mc-deck .dk-stack > .dk-card.mc-scroll .pc-fr { overflow-y: auto !important; touch-action: pan-y; }
 .mc-deck .dk-stack > .dk-card .pc-face { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 16px 16px 10px; min-height: 0 !important; height: 100%; }
@@ -2870,9 +2870,9 @@ html.gros .mc-day :is(.mc-body, .day-in, .day-date) { white-space: normal; } htm
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=89a3253682"></script>
-<script src="./calendar.js?v=89a3253682"></script>
-<script src="./app.js?v=89a3253682"></script>
+<script src="./exsurge.min.js?v=5e6aa13547"></script>
+<script src="./calendar.js?v=5e6aa13547"></script>
+<script src="./app.js?v=5e6aa13547"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
