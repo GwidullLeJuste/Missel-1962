@@ -450,7 +450,7 @@
     el.hidden = false;
     el.innerHTML = '<div class="score-msg">Gravure de la partition…</div>';
     const id = +box.dataset.id;
-    const raw = await gabc(id);
+    const raw = box.dataset.gabc || await gabc(id);   // leçons de grégorien : petite partition écrite dans la page
     if (!raw) { el.innerHTML = '<div class="score-msg">Partition indisponible.</div>'; return null; }
     const { body, hd } = cleanGabc(raw);
     try {
@@ -4526,6 +4526,43 @@
   setTimeout(() => { if (LN() && (cnGet('missel-patrons').length || cnGet('missel-defunts').length)) cnNotif(); }, 3500);
   document.addEventListener('click', e => { const b = e.target.closest('[data-cn-open]'); if (!b) return; e.preventDefault(); cnOpen(b.dataset.cnOpen === '1' ? null : b.dataset.cnOpen); });
 
+  // Apprendre à lire le grégorien (demande de Ludwig, 6 déc. 2026) : six leçons courtes, chacune avec une petite partition à écouter.
+  // Les exemples sont écrits ici en gabc (pas de données à télécharger). missel-greg = [leçons comprises].
+  const GR = [
+    ['La portée', 'Le chant grégorien s’écrit sur une portée de <b>quatre lignes</b> (et non cinq). Les notes sont <b>carrées</b>. On lit de gauche à droite, comme un texte, et chaque note se chante sous la syllabe placée dessous. Ici, la gamme, de do à do, en montant.', '(c4) Do(c) ré(d) mi(e) fa(f) sol(g) la(h) si(i) do(j) (::)'],
+    ['Les clés', 'Au début de chaque ligne, une <b>clé</b> dit où se trouve une note. La <b>clé d’ut</b> (deux petits carrés l’un sur l’autre) montre le <b>do</b> ; la <b>clé de fa</b> (avec une petite queue) montre le <b>fa</b>. La clé peut être sur n’importe quelle ligne : on lit toujours à partir d’elle. Les trois notes ci-dessous sont trois do, avec trois clés différentes.', '(c4) do(j) (::) (c3) do(h) (::) (f3) fa(h) do(l) (::)'],
+    ['Les notes simples', 'Le <b>punctum</b> est le carré de base. La <b>virga</b> a une petite queue à droite : elle se chante comme le punctum, en un peu plus haut placé dans la phrase. Les <b>losanges</b>, en descendant, se chantent légèrement et vite, sans traîner.', '(c4) Punc(h)tum(h) vir(hv)ga(hv) lo(hGFE)san(e)ges.(e) (::)'],
+    ['Les neumes', 'Quand plusieurs notes sont sur une même syllabe, elles forment un <b>neume</b>. Deux notes qui montent, l’une sur l’autre : le <b>podatus</b> (on chante celle du bas d’abord). Deux notes qui descendent : la <b>clivis</b>. Trois notes bas-haut-bas : le <b>torculus</b>. Haut-bas-haut, avec un trait oblique : le <b>porrectus</b>. Trois notes qui montent : le <b>scandicus</b> ; qui descendent : le <b>climacus</b>.', '(c4) po(gh)da(e)tus(e) (,) cli(hg)vis(f) (,) tor(ghg)cu(f)lus(f) (,) por(hgh)rec(g)tus(g) (;) scan(ghi)di(h)cus(h) (,) cli(iHG)ma(f)cus.(f) (::)'],
+    ['Les signes', 'Le <b>point</b> après une note double sa durée. Le petit trait horizontal (<b>épisème</b>) l’allonge un peu. La note dentelée (<b>quilisma</b>) se chante légère, en appuyant sur la note d’avant. Le <b>bémol</b> baisse le si. Les <b>barres</b> sont des respirations : quart de barre (petite pause), demi-barre, grande barre (on respire), double barre (fin).', '(c4) point(h.) é(h_)pi(g)sème(g) (,) qui(gwh)lis(g)ma(g) (;) bé(ixi)mol(h) (:) fin.(h) (::)'],
+    ['À vous de chanter', 'Toutes les notes ont à peu près <b>la même durée</b> : c’est le texte qui donne le mouvement, comme quand on lit à voix haute, sans battre la mesure. Écoutez d’abord, puis chantez en suivant les notes qui s’allument. Ensuite, ouvrez la messe du dimanche : le Kyrie et le Sanctus de l’ordinaire sont un bon début.', '(c4) Ky(f)ri(gh)e(h) e(h)lé(ixhi)i(hg)son.(g.) (::)'],
+  ];
+  function grOpen() {
+    let el = $('#gregorien');
+    if (!el) {
+      el = document.createElement('section'); el.id = 'gregorien'; el.className = 'spage cf gr'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Apprendre à lire le grégorien'); el.hidden = true;
+      el.innerHTML = '<div class="spage-head"><button class="spage-back" data-gr="close" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2>Le grégorien</h2></div><div class="spage-body"><div class="sheet-in cf-in gr-in"></div></div>';
+      document.body.appendChild(el);
+      el.addEventListener('click', e => { const b = e.target.closest('[data-gr]'); if (!b) return;
+        if (b.dataset.gr === 'close') { grClose(); return; }
+        const i = +b.dataset.gr, L = (() => { try { return JSON.parse(store('missel-greg') || '[]'); } catch (x) { return []; } })();
+        if (!L.includes(i)) L.push(i); store('missel-greg', JSON.stringify(L)); b.closest('.gr-l').classList.add('gr-done'); b.textContent = 'Compris';
+        if (L.length === GR.length) deoGratias('Vous savez lire une partition grégorienne. Chantez maintenant à la messe !', 'Les six leçons');
+        const nx = el.querySelectorAll('.gr-l')[i + 1]; if (nx) setTimeout(() => nx.scrollIntoView({ behavior: 'smooth', block: 'start' }), 250); });
+      document.addEventListener('keydown', e => { if (!el.hidden && e.key === 'Escape') grClose(); });
+    }
+    const done = (() => { try { return JSON.parse(store('missel-greg') || '[]'); } catch (x) { return []; } })();
+    el.querySelector('.gr-in').innerHTML = '<p class="cf-lead">Six leçons de quelques minutes pour lire les partitions de la messe. Touchez « Écouter » pour entendre chaque exemple : la note chantée s’allume.</p>' +
+      GR.map(([t, p, g], i) => '<section class="gr-l' + (done.includes(i) ? ' gr-done' : '') + '" style="--i:' + i + '"><p class="gr-n">Leçon ' + (i + 1) + '</p><h3 class="cf-h">' + t + '</h3><p>' + p + '</p>' +
+        '<div class="chant" data-gabc="' + esc('name:' + t + ';\noffice-part:kyriale;\nmode:;\n%%\n' + g) + '" data-label="' + esc(t) + '" data-auto="1"><div class="chant-bar"><button class="play" data-act="play">' + PLAY_SVG + '<span>Écouter</span></button></div><div class="score"></div></div>' +
+        '<div class="nv-act"><button class="btn' + (done.includes(i) ? '' : ' primary') + '" data-gr="' + i + '">' + (done.includes(i) ? 'Compris' : 'J’ai compris') + '</button></div></section>').join('');
+    el.hidden = false; void el.offsetWidth; el.classList.add('open'); document.documentElement.classList.add('noscroll');
+    setTimeout(() => el.querySelectorAll('.gr-in .chant').forEach(b => renderScore(b)), 80);
+  }
+  function grClose() { const el = $('#gregorien'); if (!el || el.hidden) return; if (Player.box && el.contains(Player.box)) Player.stop(); el.classList.remove('open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll');
+    setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); }
+  window.grOpen = grOpen;
+  document.addEventListener('click', e => { if (e.target.closest('[data-gr-open]')) { e.preventDefault(); grOpen(); } });
+
   // L'Imitation de Jésus-Christ (trad. Lamennais, domaine public ; data/imitation.json fait par tools/imitation.py) : un chapitre par jour.
   // missel-imit = {i: prochain chapitre (0-113), d: date du dernier « J'ai lu », t: chapitre lu ce jour-là, lu: [chapitres lus]}. Rien ne quitte le téléphone.
   const IM = { data: null, view: null, list: false };
@@ -6059,6 +6096,7 @@
       for (const x of items) if (!cats.includes(x.grp)) cats.push(x.grp);
       if (isCh && !cats.includes('Mes cantiques')) cats.unshift('Mes cantiques');
       const catBtn = (c, ci) => '<button class="libcat" style="--i:' + (ci + 2) + '" data-lib-cat="' + esc(c) + '"><span>' + esc(c) + ' <b>' + items.filter(x => x.grp === c).length + '</b></span></button>';
+      if (isCh) h += '<div class="libfeat"><button data-gr-open="1" class="wide"><b>Apprendre à lire le grégorien</b><span>Six leçons courtes : la portée, les clés, les notes, les neumes, les signes, à vous de chanter</span></button></div>';
       if (isCh) h += '<h2 class="libgrp">Catégories</h2><div class="libcats">' + cats.map(catBtn).join('') + '</div>';
       else {
         // en tête : la journée de prière ; le chapelet et le chemin de croix sont en haut de l'écran (bulles) — demande de Ludwig.
@@ -6624,6 +6662,7 @@
       { sect: 'prieres', sel: '#lxBtn', t: 'Les lectures de l’année', p: 'Les lectures de l’année (la Bible en un an, l’Imitation, les livres) s’ouvrent maintenant par le petit livre en haut de la page Prières, à côté du chapelet. Se confesser est dans la Catéchèse.', ic: 'ok' },
       { t: 'Le bréviaire en plein écran', p: 'Dans le bréviaire, le bouton aux quatre petits coins (en haut à droite) cache la tête de page et la barre de l’heure : les cartes prennent tout l’écran. Le bouton rond, en bas à droite, les fait revenir. Votre choix est gardé.', ic: 'ok' },
       { sect: 'prieres', sel: ['.libfeat [data-cn-open]'], t: 'L’examen particulier', p: 'Dans « Mon carnet de prière », onglet Examen : la méthode de saint Ignace. Choisissez un seul défaut à combattre (ou une vertu), comptez vos chutes à midi et le soir, et voyez sur 14 jours si vous progressez. Tout reste dans votre téléphone.', ic: 'ok' },
+      { sect: 'chants', sel: ['.libfeat [data-gr-open]'], t: 'Apprendre à lire le grégorien', p: 'En haut de la page Chants : six leçons courtes (la portée, les clés, les notes, les neumes, les signes) avec un petit exemple à écouter. Ensuite, vous suivrez sans peine les partitions de la messe.', ic: 'ok' },
       { sect: 'messe', t: 'Trouver une messe et l’agenda', p: 'Dans la Messe, les boutons pour trouver une messe près de vous et pour ouvrir l’agenda sont maintenant tout à gauche, en haut.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },

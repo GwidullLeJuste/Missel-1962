@@ -2327,6 +2327,13 @@ body.eco #office .of-fsback { animation: none; }
 .ex-bar i { display: block; width: 100%; max-width: 18px; border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--acc) 55%, transparent); transition: height .45s var(--spring); }
 .ex-bar.now i { background: var(--acc); } .ex-bar small { position: absolute; bottom: -18px; font-size: 11px; color: var(--ink-soft); }
 body.eco .ex-bar i { transition: none; }
+
+/* leçons de grégorien */
+.gr-l { border: 1px solid color-mix(in srgb, #b08a3e 45%, var(--line)); border-radius: 18px; padding: 14px 16px 12px; margin: 0 0 16px; background: var(--sheet); animation: riseIn .45s var(--spring) both; animation-delay: calc(var(--i, 0) * 50ms); }
+.gr-l .cf-h { margin-top: 0; } .gr-n { margin: 0; font-family: var(--caps); font-size: 13px; letter-spacing: .05em; color: var(--ink-soft); }
+.gr-l.gr-done .gr-n::after { content: ' · comprise'; color: var(--acc); }
+.gr-l .chant { margin: 10px 0 6px; } .gr-l .score { overflow-x: auto; }
+body.eco .gr-l { animation: none; }
 </style>
 </head>
 <body>
@@ -2727,9 +2734,9 @@ body.eco .ex-bar i { transition: none; }
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=6a85430838"></script>
-<script src="./calendar.js?v=6a85430838"></script>
-<script src="./app.js?v=6a85430838"></script>
+<script src="./exsurge.min.js?v=da4cd01bbd"></script>
+<script src="./calendar.js?v=da4cd01bbd"></script>
+<script src="./app.js?v=da4cd01bbd"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
