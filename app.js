@@ -1661,8 +1661,27 @@
     return '<section class="part ms-xt ms-serm" data-toc="Sermon"><div class="ph"><h3>Sermon</h3><span class="alt">Mes notes</span></div>' +
       '<p class="ms-xt-help">Après l’évangile, le prêtre prêche souvent. Notez ici ce que vous voulez retenir : c’est enregistré tout seul, sur votre téléphone.</p>' +
       '<textarea class="serm-ta" rows="6" placeholder="Une idée, une phrase, une résolution…" aria-label="Mes notes du sermon">' + esc(cur) + '</textarea><p class="serm-ok" aria-live="polite"></p>' +
-      (old.length ? '<details class="more serm-old"><summary>Mes notes des messes précédentes</summary>' + old.map(d => '<div class="serm-o"><b>' + esc(dateFr(d)) + (A[d].n ? ' · ' + esc(A[d].n) : '') + '</b><p>' + esc(A[d].t).replace(/\n/g, '<br>') + '</p></div>').join('') + '</details>' : '') + '</section>';
+      (old.length ? '<button type="button" class="btn serm-all" data-sn-open="1">Mes notes de sermons (' + Object.keys(A).filter(d => A[d] && A[d].t).length + ')</button>' : '') + '</section>';
   }
+  // Mes notes de sermons (Ludwig, 8 déc. 2026) : une bulle par messe, la plus récente en haut ; dans Prières, à côté du carnet. Seulement sur le téléphone.
+  function snShow() { const el = $('#sermons'); if (!el) return; const A = sermAll(), L = Object.keys(A).filter(d => A[d] && A[d].t).sort().reverse();
+    el.querySelector('.cf-in').innerHTML = L.length ? L.map(d => '<section class="part sn-o" data-sn-d="' + esc(d) + '"><div class="sn-h"><b>' + esc(dateFr(d)) + '</b>' + (A[d].n ? '<span>' + esc(A[d].n) + '</span>' : '') + '</div><p>' + esc(A[d].t).replace(/\n/g, '<br>') + '</p>' +
+      '<button type="button" class="btn sn-del" data-sn-del="' + esc(d) + '">Effacer cette note</button></section>').join('')
+      : '<p class="sn-empty">Aucune note pour l’instant. Pendant la messe, après l’évangile, la carte « Sermon » permet de noter ce que vous voulez retenir.</p>'; }
+  function snOpen() { let el = $('#sermons');
+    if (!el) { el = document.createElement('section'); el.id = 'sermons'; el.className = 'spage cf of sn'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Mes notes de sermons'); el.hidden = true;
+      el.innerHTML = '<div class="spage-head"><button class="spage-back" data-sn="close" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2>Mes notes de sermons</h2></div><div class="spage-body"><div class="sheet-in cf-in"></div></div>';
+      document.body.appendChild(el);
+      el.addEventListener('click', e => { const b = e.target.closest('[data-sn], [data-sn-del]'); if (!b) return;
+        if (b.dataset.snDel) { if (b.dataset.ok !== '1') { b.dataset.ok = '1'; b.textContent = 'Toucher encore pour effacer'; setTimeout(() => { if (b.isConnected) { b.dataset.ok = ''; b.textContent = 'Effacer cette note'; } }, 3000); return; }
+          const A = sermAll(); delete A[b.dataset.snDel]; store('missel-sermons', JSON.stringify(A)); const x = b.closest('.sn-o');
+          if (x && x.animate && !document.body.classList.contains('eco')) x.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-30px)' }], { duration: 280, easing: 'ease-in' }).onfinish = snShow; else snShow(); return; }
+        snClose(); });
+      document.addEventListener('keydown', e => { if (!el.hidden && e.key === 'Escape') snClose(); }); }
+    snShow(); el.querySelector('.spage-body').scrollTop = 0; el.hidden = false; void el.offsetWidth; el.classList.add('open'); document.documentElement.classList.add('noscroll'); }
+  function snClose() { const el = $('#sermons'); if (!el || el.hidden) return; el.classList.remove('open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll');
+    setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-sn-open]'); if (!b) return; e.preventDefault(); e.stopPropagation(); snOpen(); }, true);
   document.addEventListener('input', e => { const ta = e.target.closest && e.target.closest('.serm-ta'); if (!ta) return; clearTimeout(sermHTML.t);
     sermHTML.t = setTimeout(() => { const A = sermAll(), k = kyIso(), v = ta.value.trim(), dt = document.querySelector('#day .day-title');
       if (v) A[k] = { t: ta.value, n: dt ? dt.textContent.trim() : '' }; else delete A[k];
@@ -7005,6 +7024,7 @@
         h += '<div class="libfeat"><button class="libfeat-jour" data-lib-cat="' + JOUR + '"><b>Ma journée de prière</b><span>Matin, journée, repas, soir et examen de conscience</span></button>' +
           (vcNow ? '<button data-vc-open="1" class="wide"><b>Chemin de croix<span class="nowtag">' + vcNow + '</span></b><span>Les 14 stations à l’écran</span></button>' : '') +
           '<button data-cn-open="1" class="wide"><b>Mon carnet de prière</b><span>Mes intentions, mes défunts, mes saints patrons</span></button>' +
+          '<button data-sn-open="1" class="wide"><b>Mes notes de sermons</b><span>Ce que vous avez noté pendant les sermons, messe après messe</span></button>' +
           '<button data-nv-open="1" class="wide"><b>Neuvaines</b><span>Neuf jours de prière avant les grandes fêtes, avec un rappel chaque jour</span></button>' +
           // un seul bouton « Bréviaire » (demande de Ludwig) : l'office du jour et le Petit Office de la Vierge, au choix en haut de la page
           '<button data-office-open="1" class="wide"><b>Bréviaire</b><span>La liturgie des heures du jour et le Petit Office de la Sainte Vierge, en latin et en français</span></button>' +
@@ -7870,6 +7890,10 @@
     ] },
     { id: '2026-12-08z11', steps: [
       { sect:'prieres', t:'FR ou LA', p:'Sur les cartes des prières, du bréviaire, du chapelet et du chemin de croix, le bouton rond en haut à gauche montre la langue affichée : FR en français, LA en latin. Touchez-le pour passer de l’une à l’autre.', ic:'tap' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-08z12', steps: [
+      { sect:'prieres', list: true, sel:['.libfeat [data-sn-open]'], t:'Mes notes de sermons', p:'À chaque messe, la carte « Sermon » repart vide. Vos notes sont rangées dans Prières › Mes notes de sermons, avec la date et la messe. Elles restent sur votre téléphone.', ic:'tap' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];

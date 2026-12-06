@@ -2548,6 +2548,9 @@ body:not(.classic):not(.no-skin) :is(.part:not(.pcard):not(.mc-sec), .day) { bac
 html body:not(.classic) :is(.upd-card, .mcdlg) { background-color: var(--glass-strong) !important;
   -webkit-backdrop-filter: blur(26px) saturate(1.8); backdrop-filter: blur(26px) saturate(1.8); }
 body.eco:not(.classic) :is(.part:not(.pcard), .day, .upd-card, .mcdlg) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background-color: var(--sheet) !important; }
+.serm-all { margin-top: 10px; min-height: 40px; }
+.sn-o { margin: 0 0 14px; } .sn-h { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; } .sn-h b { display: block; font-family: var(--caps); font-size: 15px; color: var(--acc); } .sn-h b::first-letter { text-transform: uppercase; } .sn-h span { font-style: italic; color: var(--ink-soft); font-size: 15px; }
+.sn-o p { margin: 0 0 10px; line-height: 1.5; white-space: normal; } .sn-del { min-height: 40px; font-size: 14px; } .sn-empty { color: var(--ink-soft); text-align: center; padding: 30px 10px; line-height: 1.5; }
 </style>
 </head>
 <body>
@@ -2963,9 +2966,9 @@ body.eco:not(.classic) :is(.part:not(.pcard), .day, .upd-card, .mcdlg) { -webkit
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=e96eb27033"></script>
-<script src="./calendar.js?v=e96eb27033"></script>
-<script src="./app.js?v=e96eb27033"></script>
+<script src="./exsurge.min.js?v=8da18920b1"></script>
+<script src="./calendar.js?v=8da18920b1"></script>
+<script src="./app.js?v=8da18920b1"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
