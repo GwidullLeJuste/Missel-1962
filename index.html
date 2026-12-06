@@ -2076,6 +2076,7 @@ body.eco .lx-fg { transition: none; } body.eco .lx-ed .lx-row, body.eco .lx-tg i
 .wpbtn.locked { opacity: .55; pointer-events: none; }
 /* débloqués avec les couronnes : coins enluminés, vitrail du jour, signet de la messe, grains */
 .tc-vit { display: none; }
+.gx-wk { margin-top: 16px; padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--gold) 45%, var(--line)); opacity: 0; transform: translateY(8px); transition: opacity .45s, transform .45s cubic-bezier(.3,.7,.2,1); } .gx-wk.in { opacity: 1; transform: none; } .gx-wk:empty { display: none; }
 .hm-mois-l { margin: 8px 0 6px; } .hm-mois-pr, .hm-mois-fe { font-size: .92em; margin-top: 6px; } .hm-mois-pr b, .hm-mois-fe b { font-weight: 600; color: var(--gold); }
 :root.acc-custom { --acc: var(--accl) !important; --acc-soft: color-mix(in srgb, var(--accl) 14%, transparent) !important; }
 @media (prefers-color-scheme: dark) { :root.acc-custom:not([data-theme="light"]) { --acc: var(--accd) !important; --acc-soft: color-mix(in srgb, var(--accd) 14%, transparent) !important; } }
@@ -2929,9 +2930,9 @@ html.gros .mc-day :is(.mc-body, .day-in, .day-date) { white-space: normal; } htm
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=9227cf40b2"></script>
-<script src="./calendar.js?v=9227cf40b2"></script>
-<script src="./app.js?v=9227cf40b2"></script>
+<script src="./exsurge.min.js?v=8591bce969"></script>
+<script src="./calendar.js?v=8591bce969"></script>
+<script src="./app.js?v=8591bce969"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

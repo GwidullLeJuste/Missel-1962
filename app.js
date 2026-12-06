@@ -3924,7 +3924,7 @@
       '<div class="dn-head"><div class="dn-big">' + c + '<small> couronne' + (c > 1 ? 's' : '') + '</small></div><div><p class="dn-k">Niveau ' + (lv.i + 1) + '</p><p class="dn-lvn">' + esc(lv.name) + '</p></div></div>' +
       '<div class="dn-lv"><span class="dn-prog"><i style="width:' + lv.pct + '%"></i></span><small>' + (lv.next ? c + ' / ' + lv.to + ' couronnes vers « ' + esc(lv.next) + ' »' : c + ' couronnes · niveau le plus haut') + '</small></div>' +
       '<div class="dn-nums"><div><b>' + (t ? t.n + '/' + t.t : '–') + '</b><span>aujourd’hui</span></div><div><b>' + s.streak + '</b><span>jours de suite</span></div><div><b>' + s.best + '</b><span>meilleure série</span></div><div><b>' + s.total + '</b><span>prières</span></div></div>' +
-      '<p class="dn-k dn-sec">D’où viennent vos couronnes</p><ul class="dn-src">' + [['Prières cochées', C.pr], ['Bonnes réponses aux quiz', C.qz], ['Chapitres et leçons lus', C.lu], ['Régularité', C.reg], ['Hauts faits (' + DN_ACH.filter(a => got.has(a[0])).length + ' sur ' + DN_ACH.length + ')', C.ach]].map(([k, v]) => '<li><span>' + k + '</span><b>' + v + '</b></li>').join('') + '</ul>' +
+      '<p class="dn-k dn-sec">D’où viennent vos couronnes</p><ul class="dn-src">' + [['Prières cochées', C.pr], ['Quiz et exercices de chant', C.qz], ['Chapitres et leçons lus', C.lu], ['Régularité', C.reg], ['Hauts faits (' + DN_ACH.filter(a => got.has(a[0])).length + ' sur ' + DN_ACH.length + ')', C.ach]].map(([k, v]) => '<li><span>' + k + '</span><b>' + v + '</b></li>').join('') + '</ul>' +
       '<p class="dn-k dn-sec">Ce que vos couronnes débloquent</p><ul class="dn-deco">' + DECO.map(u => { if (u[0] === 'titre') u = u.slice(0, 4).concat([titreOpts()]); const ok = c >= u[1], v = D[u[0]] || '';
         const cur = decoCur(u[0]), lock = '<svg class="dn-lock" viewBox="0 0 16 18" aria-hidden="true"><rect x="2" y="8" width="12" height="9" rx="2"/><path d="M5 8V5a3 3 0 016 0v3"/></svg>';
         return '<li class="' + (ok ? 'ok' : '') + '"><b>' + esc(u[2]) + '</b><span>' + esc(u[3]) + '</span>' + (ok ? (u[0] === 'photo' ? '<div class="dn-ch"><button data-deco="photo|1">' + (store(WP_KEY) ? 'Changer la photo' : 'Choisir une photo') + '</button></div>' : '<div class="dn-ch' + (u[0] === 'icone' ? ' dn-ic-ch' : '') + '">' + u[4].map(o => { const [x, l] = o, t = decoOpt(u, o), op = c >= t;
@@ -4738,7 +4738,13 @@
     h.innerHTML = '<p class="cf-lead">' + GR.length + ' leçons pour apprendre à lire et à chanter le grégorien, même sans avoir jamais lu une note, avec des exercices pour l’œil, pour l’oreille et pour la voix. Touchez « Écouter » pour entendre chaque exemple : la note chantée s’allume.</p>' +
       '<div class="cq-tot"><span><b>Leçons comprises</b><em>' + done + ' / ' + GR.length + '</em></span>' + cqBar(Math.round(100 * done / GR.length)) + '</div>' +
       '<button class="gx-day' + (today ? ' ok' : '') + '" data-gx="' + k + '"><span class="gx-day-k">L’exercice du jour' + (today ? ' · fait' : '') + '</span><b>' + esc(E.t) + '</b><span>' + esc(E.s) + '</span></button>' +
-      '<details class="gx-all"><summary>Tous les exercices</summary><div class="gx-list">' + Object.keys(GX).map(x => gxBtn(x, best)).join('') + '</div></details>';
+      '<details class="gx-all"><summary>Tous les exercices</summary><div class="gx-list">' + Object.keys(GX).filter(x => !GX[x].hide).map(x => gxBtn(x, best)).join('') + '</div></details>' +
+      '<div class="gx-wk" aria-live="polite"></div>';
+    wkLoad().then(W => { const b = h.querySelector('.gx-wk'); if (!b || !W.it) return; const it = W.it;
+      b.innerHTML = '<p class="gx-day-k">Le chant de la semaine</p><h3 class="cf-h">' + esc(it.lt) + '</h3><p class="cf-lead">' + esc(it.t) + ' · ' + esc(it.when || '') + '</p>' +
+        '<div class="chant" data-id="' + it.ids[0] + '" data-label="' + esc(it.lt) + '" data-auto="1"><div class="chant-bar"><button class="play" data-act="play">' + PLAY_SVG + '<span>Écouter</span></button></div><div class="score"></div></div>' +
+        (W.ph.length ? '<div class="nv-act"><button class="btn primary" data-gx="voix-semaine">Le chanter avec le micro (' + W.ph.length + ' phrase' + (W.ph.length > 1 ? 's' : '') + ')</button></div>' : '');
+      b.classList.add('in'); renderScore(b.querySelector('.chant')); }).catch(() => {});
   }
   function grClose() { const el = $('#gregorien'); if (!el || el.hidden) return; { const c = $('#catechese'); if (c && !c.hidden) cqShow(); } if (Player.box && el.contains(Player.box)) Player.stop(); el.classList.remove('open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll');
     setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); }
@@ -4758,7 +4764,7 @@
   const gxBest = () => { try { return JSON.parse(store('missel-grex') || '{}') || {}; } catch (e) { return {}; } };
   const gxDoneToday = () => store('missel-grex-jour') === iso(new Date());
   // l'exercice du jour change chaque jour et fait tourner tous les exercices
-  const gxToday = () => { const K = Object.keys(GX), d = new Date(), n = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); return K[n % K.length]; };
+  const gxToday = () => { const K = Object.keys(GX).filter(k => !GX[k].hide), d = new Date(), n = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); return K[n % K.length]; };
   const gxBtn = (k, best) => '<button class="gx-b" data-gx="' + k + '"><span class="gx-ic" aria-hidden="true">' + (GX[k].v ? '♪' : GX[k].ear ? '◉' : '✎') + '</span><span><b>' + esc(GX[k].t) + '</b><small>' + (best[k] != null ? 'Meilleur score : ' + best[k] + ' %' : esc(GX[k].s)) + '</small></span></button>';
   const gxG = g => 'name:;\noffice-part:kyriale;\nmode:;\n%%\n' + g;
   // les exercices : t titre, s sous-titre, n nombre de questions, q() une question { g: partition, ear: notes jouées sans partition, o: choix, ok, ex: explication, play: notes jouées après la réponse }
@@ -4786,10 +4792,42 @@
       return { g: '(c4) (' + l + ')', notes: [[gxMidi('c4', l), GX_NOMS[d]]] }; } },
     'voix-gamme': { t: 'Chantez la gamme', s: 'Do, ré, mi, fa, sol, puis redescendre', v: 1, n: 1, seq() { const L = 'cdefgfedc'.split('');
       return { g: '(c4) ' + L.map(l => '(' + l + ')').join(' ') + ' (::)', notes: L.map(l => [gxMidi('c4', l), GX_NOMS[gxDeg('c4', l)]]) }; } },
+    'voix-semaine': { t: 'Le chant de la semaine', s: 'Chanter, phrase par phrase, le chant de la semaine', v: 1, n: 1, hide: 1, seq() { const S = GXS, P = (WK.ph || [])[S.i] || (WK.ph || [])[0]; return P ? { g: P.g, notes: P.notes } : GX['voix-gamme'].seq(); } },
     'voix-phrase': { t: 'Lire et chanter une phrase', s: 'Déchiffrer seul : on ne vous donne que la première note', v: 1, n: 2, seq() { let i = 0; const L = [0]; for (let k = 0; k < 4; k++) { i = Math.max(0, Math.min(5, i + gxR([-1, 1, 1, 2, -2, 1]))); L.push(i); } L.push(gxR([0, 1, 2]));
       const ls = L.map(d => GX_L[GX_L.indexOf('c') + d]);
       return { g: '(c4) ' + ls.map(l => '(' + l + ')').join(' ') + ' (::)', notes: ls.map(l => [gxMidi('c4', l), GX_NOMS[gxDeg('c4', l)]]), first: 1 }; } },
   };
+  // ---- le chant de la semaine (demande de Ludwig) : un vrai chant de la bibliothèque, choisi selon le temps liturgique,
+  // découpé en phrases (aux barres) que l'on chante note à note avec le micro. Pas de quiz pour le grégorien : seulement chanter.
+  const WK_LIST = { Adventus: ['rorate', 'creatoralme', 'veniemmanuel', 'alma'], Nativitatis: ['puernatus', 'jesuredemptor', 'alma'], Epiphaniae: ['puernatus', 'jesuredemptor', 'alma'],
+    'post Epiphaniam': ['jesudulcis', 'alma', 'subtuum', 'adoro', 'avemaria-greg'], Septuagesimae: ['avereg', 'ubicaritas', 'salvemater'], Quadragesimae: ['attende', 'parce', 'audibenigne', 'avereg'],
+    Passionis: ['vexilla', 'stabat', 'pangelingua', 'avereg'], 'Octava Paschae': ['victimae', 'reginacaeli'], Paschale: ['reginacaeli', 'ofilii', 'victimae'], Ascensionis: ['reginacaeli', 'ofilii'],
+    'Octava Pentecostes': ['venisancte', 'venicreator'], 'post Pentecosten': ['salve', 'adoro', 'tantum', 'osalutaris', 'aveverum', 'ubicaritas', 'avemaris', 'subtuum', 'jesudulcis', 'inviolata', 'salvemater', 'animachristi', 'tedeum'] };
+  const WK = { k: null, it: null, ph: null };
+  function wkPick() { const d = new Date(); let se = 'post Pentecosten'; try { se = Calendar1962.computeDay(d).season || se; } catch (e) {}
+    const L = WK_LIST[se] || WK_LIST['post Pentecosten'], w = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 + 4) / 7); return L[w % L.length]; }
+  const WK_CLEF = { c1: ['d', 0], c2: ['f', 0], c3: ['h', 0], c4: ['j', 0], f2: ['f', 3], f3: ['h', 3], f4: ['j', 3] };
+  function wkPhrases(gabc) {   // [{ g: partition de la phrase, notes: [[midi, « sol · Ave »]] }]
+    const body = gabc.split('%%').pop(), cm = /\(([cf][1-4])\)/.exec(body), clef = cm ? cm[1] : 'c4', C = WK_CLEF[clef] || WK_CLEF.c4, out = [];
+    let cur = { g: '', notes: [] }, flat = new Set(), re = /([^()]*)\(([^)]*)\)/g, m;
+    const push = () => { if (cur.notes.length >= 3) out.push({ g: '(' + clef + ') ' + cur.g + ' (::)', notes: cur.notes }); cur = { g: '', notes: [] }; flat = new Set(); };
+    while ((m = re.exec(body)) && out.length < 4) { const tx = m[1], nt = m[2]; if (/^[cf][1-4]$/.test(nt)) continue;
+      if (/[:;]/.test(nt) && !/[a-m]/i.test(nt.replace(/[:;'`,]/g, ''))) { push(); continue; }
+      const syl = tx.replace(/<[^>]*>|\{|\}|[*†]/g, '').trim(), ns = [];
+      for (let i = 0; i < nt.length; i++) { const ch = nt[i], l = ch.toLowerCase(); if (!/[a-m]/.test(l) || (i && nt[i - 1] === '[')) continue;
+        if (nt[i + 1] === 'x') { flat.add(l); i++; continue; } if (nt[i + 1] === 'y') { flat.delete(l); i++; continue; }
+        if (nt[i + 1] === '+') continue;   // guidon de fin de ligne
+        const st = GX_L.indexOf(l) - GX_L.indexOf(C[0]) + C[1], dg = ((st % 7) + 7) % 7; ns.push([GX_DO + 12 * Math.floor(st / 7) + GX_SC[dg] - (flat.has(l) ? 1 : 0), GX_NOMS[dg] + (syl ? ' · ' + syl : '')]); }
+      if (!ns.length) { if (tx.trim()) cur.g += tx + '()'; continue; }
+      if (!syl && !cur.notes.length && !out.length) continue;   // notes sans paroles avant le début du chant
+      cur.g += tx + '(' + nt + ')'; cur.notes = cur.notes.concat(ns);
+      const endWord = /\s/.test(body[re.lastIndex] || ' ');
+      if ((cur.notes.length >= 12 && endWord) || cur.notes.length >= 20) push(); }
+    push(); return out;
+  }
+  async function wkLoad() { const k = wkPick(); if (WK.k === k && WK.ph) return WK;
+    const lib = await (S.chantLib || (S.chantLib = getJSON('data/chants_lib.json'))), it = lib.flatMap(x => x.items).find(x => x.k === k);
+    const g = it && it.ids && it.ids[0] ? await gabc(it.ids[0]) : null; WK.k = k; WK.it = it; WK.ph = g ? wkPhrases(g) : []; GX['voix-semaine'].n = Math.max(1, WK.ph.length); return WK; }
   let GXS = null;   // l'exercice en cours
   // ---- son : une petite synthèse (comme les partitions), jouée par un élément <audio>
   let GXA = null;
@@ -4839,6 +4877,8 @@
     el.classList.remove('open'); setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450);
     grHead(); const ex = document.querySelectorAll('#gregorien .gx-b'), best = gxBest(); ex.forEach(b => b.outerHTML = gxBtn(b.dataset.gx, best)); }
   window.gxOpen = gxOpen;
+  // les boutons d'exercice (leçons, exercice du jour, tous les exercices, chant de la semaine) : il manquait ce lien, ils n'ouvraient rien
+  document.addEventListener('click', e => { const b = e.target.closest('[data-gx]'); if (b && GX[b.dataset.gx]) { e.preventDefault(); gxOpen(b.dataset.gx); } });
   const gxBox = () => $('#grex .gx-in');
   const gxScore = g => '<div class="chant gx-sc" data-gabc="' + esc(gxG(g)) + '"><div class="score"></div></div>';
   const gxDots = () => { const S = GXS, n = GX[S.k].n; return n > 1 ? '<div class="gx-dots" aria-label="Question ' + (S.i + 1) + ' sur ' + n + '">' + Array.from({ length: n }, (_, j) => '<i class="' + (j < S.i ? 'p' : j === S.i ? 'c' : '') + '"></i>').join('') + '</div>' : ''; };
@@ -4852,9 +4892,11 @@
   }
   function gxEnd(score, n) {
     const S = GXS, pct = Math.round(100 * score / n), B = gxBest(); if (B[S.k] == null || pct > B[S.k]) B[S.k] = pct; store('missel-grex', JSON.stringify(B));
+    { const before = dnStats(), c0 = dnCrowns(before).n; dnLogQuiz('gx-' + S.k, score); S.gain = dnAfter(before, 600, c0); }   // chaque note juste, chaque bonne réponse : une couronne (une fois par jour et par exercice)
     if (S.k === gxToday()) store('missel-grex-jour', iso(new Date()));
     gxMicOff(); S.done = true;
     gxBox().innerHTML = '<div class="gx-card gx-end"><p class="gx-big">' + score + ' / ' + n + '</p><p>' + (pct >= 90 ? 'Excellent ! Votre œil et votre oreille progressent.' : pct >= 60 ? 'Bien ! Encore un peu d’entraînement et ce sera parfait.' : 'Continuez : relisez la leçon, puis recommencez. Chaque jour un peu, et cela viendra.') + '</p>' +
+      (S.gain > 0 ? '<p class="cz-pts">+ ' + S.gain + ' couronne' + (S.gain > 1 ? 's' : '') + '</p>' : '') +
       '<div class="nv-act"><button class="btn primary" data-gxa="again">Recommencer</button><button class="btn" data-gxa="close">Retour aux leçons</button></div></div>';
     if (pct >= 60 && navigator.vibrate) try { navigator.vibrate(20); } catch (e) {}
   }
@@ -4882,10 +4924,10 @@
   async function gxVoiceStart() {
     const S = GXS; if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { gxBox().querySelector('.gx-ex').textContent = 'Ce téléphone ne permet pas d’utiliser le micro ici.'; return; }
     const ok = await gxMicOn(); if (!ok) { gxBox().querySelector('.gx-ex').textContent = 'Le micro n’est pas autorisé. Vous pouvez l’autoriser dans les réglages du téléphone, puis réessayer.'; return; }
-    S.ok = 0; S.i = 0; gxVoiceSeq();
+    S.ok = 0; S.i = 0; S.tot = 0; if (S.k === 'voix-semaine') await wkLoad(); gxVoiceSeq();
   }
   function gxVoiceSeq() {
-    const S = GXS, E = GX[S.k]; S.seq = E.seq(); S.j = 0;
+    const S = GXS, E = GX[S.k]; S.seq = E.seq(); S.j = 0; S.tot = (S.tot || 0) + S.seq.notes.length;
     gxBox().innerHTML = gxDots() + '<div class="gx-card"><p class="gx-qt"></p>' + gxScore(S.seq.g) + '<div class="gx-meter" aria-hidden="true"><span class="gx-lo">trop bas</span><span class="gx-mid"></span><span class="gx-hi">trop haut</span><i class="gx-needle"></i><b class="gx-hold"></b></div><p class="gx-state" aria-live="polite">Chantez…</p>' +
       '<div class="nv-act gx-vb"><button class="btn" data-gxa="tone">' + (S.seq.first ? 'Donner la première note' : 'Écouter la note') + '</button>' + (S.seq.notes.length > 1 ? '<button class="btn" data-gxa="phrase">Écouter tout</button>' : '') + '<button class="btn" data-gxa="skip">Passer</button></div></div>';
     renderScore(gxBox().querySelector('.gx-sc')); gxVoiceShow();
@@ -4900,7 +4942,7 @@
     S.j++; S.hold = 0;
     if (S.j < S.seq.notes.length) { gxVoiceShow(); if (!S.seq.first) gxPlay([S.seq.notes[S.j][0]]); return; }
     S.i++; const E = GX[S.k];
-    if (S.i >= E.n) { const tot = E.n * S.seq.notes.length; gxEnd(Math.min(S.ok, tot), tot); return; }
+    if (S.i >= E.n) { const tot = S.tot || E.n * S.seq.notes.length; gxEnd(Math.min(S.ok, tot), tot); return; }
     gxVoiceSeq();
   }
   function gxLoop(now) {
@@ -7614,6 +7656,11 @@
     ] },
     { id: '2026-12-07t', steps: [
       { sect: 'accueil', sel: ['main #view .hm-mois'], t: 'Le mois du moment, plus complet', p: 'La carte du mois propose maintenant plusieurs prières à cocher (elles comptent pour vos couronnes), la pratique traditionnelle du mois et les grandes fêtes à venir.', ic: 'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-07u', steps: [
+      { sect: 'chants', sel: ['.libfeat [data-gr-open]'], t: 'Le chant de la semaine', p: 'Dans « Apprendre à lire le grégorien » : chaque semaine, un chant choisi selon le temps liturgique (cette semaine de l’Avent, l’Alma Redemptoris Mater). Écoutez-le, puis chantez-le phrase par phrase avec le micro : une aiguille vous dit si vous êtes juste. Rien n’est enregistré.', ic: 'ok' },
+      { sect: 'chants', t: 'Les exercices rapportent des couronnes', p: 'Chaque note juste et chaque bonne réponse aux exercices de grégorien donne une couronne, une fois par jour pour chaque exercice. Les boutons des exercices s’ouvrent de nouveau correctement.', ic: 'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];
