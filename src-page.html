@@ -2262,6 +2262,7 @@ html.fold-tabletop::after { content: ''; position: fixed; left: 0; right: 0; top
 body.mc-rib .mc-deck .dk-stack > .pcard > .cfs { right: 58px; }   /* le signet (ruban) est dans le coin */
 .pc-fr { position: relative; }
 .pcard > .cpl { transition: opacity .3s, transform .3s; }
+.pcard.has-cpl .pc-hint { display: none !important; }   /* plus d'étiquette « Touchez la carte : partition au dos » : le bouton partition la remplace (Ludwig, 8 déc. 2026) */
 #day:has(> .cfs) .day-date { padding-right: 48px; } .pcard.flip > .cpl { opacity: 0; transform: scale(.6); pointer-events: none; }
 .cpl { position: absolute; z-index: 7; top: 14px; left: 14px; width: 42px; height: 42px; padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
   background: var(--acc); border: 1px solid color-mix(in srgb, var(--gold) 55%, var(--acc)); color: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.18);

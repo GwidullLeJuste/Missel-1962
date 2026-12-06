@@ -2750,7 +2750,7 @@
   // raccourci en haut à gauche de la carte (Ludwig, 8 déc. 2026) : retourne la carte et joue la partition ; seulement si le dos a une partition à jouer
   function cplScan() { document.querySelectorAll('.pcard.pc-two:not([data-cpl-ok])').forEach(c => { c.dataset.cplOk = '1';
     const fr = c.querySelector(':scope > .pc-in > .pc-fr'), la = c.querySelector(':scope > .pc-in > .pc-la'); if (!fr || !la || !la.querySelector('.play') || c.closest('.mc-meas')) return;
-    c.insertAdjacentHTML('beforeend', '<button type="button" class="cpl" data-cpl="1" aria-label="Voir la partition" title="Voir la partition"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 10h18M3 14h18"/><path d="M9.5 17.5V5.5l8-1.5v12"/><ellipse cx="7.6" cy="17.6" rx="2" ry="1.6"/><ellipse cx="15.6" cy="16.1" rx="2" ry="1.6"/></svg></button>'); }); }
+    c.classList.add('has-cpl'); c.insertAdjacentHTML('beforeend', '<button type="button" class="cpl" data-cpl="1" aria-label="Voir la partition" title="Voir la partition"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 10h18M3 14h18"/><path d="M9.5 17.5V5.5l8-1.5v12"/><ellipse cx="7.6" cy="17.6" rx="2" ry="1.6"/><ellipse cx="15.6" cy="16.1" rx="2" ry="1.6"/></svg></button>'); }); }
   new MutationObserver(() => { cplScan(); cfsScan(); }).observe(document.body, { childList: true, subtree: true });
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button[data-cpl]'); if (!b) return; e.preventDefault(); e.stopPropagation();
     const c = b.closest('.pcard'); if (c && !c.classList.contains('flip')) pcFlip(c); }, true);   // retourne seulement la carte côté partition (Ludwig, 8 déc. 2026)
