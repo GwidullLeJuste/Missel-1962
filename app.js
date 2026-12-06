@@ -6063,7 +6063,7 @@
   }
   async function nvShow() {
     const el = $('#neuv'); if (!el) return; const n = NV_LIST.find(y => y.k === NV.k);
-    el.querySelector('.spage-head h2').textContent = n ? 'Neuvaine' : 'Neuvaines';
+    el.querySelector('.spage-head h2').textContent = n ? 'Neuvaine' : 'Neuvaines'; el.querySelector('.nv-fsbtn').hidden = !n; if (!n) nvFull(false);
     el.querySelector('.cf-in').innerHTML = n ? await nvOneHTML(n) : nvListHTML();
     el.querySelector('.spage-body').scrollTop = 0;
   }
@@ -6071,10 +6071,12 @@
     let el = $('#neuv');
     if (!el) {
       el = document.createElement('section'); el.id = 'neuv'; el.className = 'spage cf nv'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Neuvaines'); el.hidden = true;
-      el.innerHTML = '<div class="spage-head"><button class="spage-back" data-nv-back="1" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2>Neuvaines</h2></div>' +
+      el.innerHTML = '<div class="spage-head"><button class="spage-back" data-nv-back="1" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2>Neuvaines</h2><button class="ib flat tog nv-fsbtn" data-nv-fs="1" aria-label="Plein écran" title="Plein écran" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>' +
+        '<button class="ib nv-fsback" data-nv-fs="0" aria-label="Quitter le plein écran" title="Quitter le plein écran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>' +
         '<div class="spage-body"><div class="sheet-in cf-in"></div></div>';
       document.body.appendChild(el);
       el.addEventListener('click', e => {
+        const fs = e.target.closest('[data-nv-fs]'); if (fs) { nvFull(fs.dataset.nvFs === '1'); return; }
         const b = e.target.closest('[data-nv], [data-nv-back], [data-nv-start], [data-nv-done], [data-nv-stop]'); if (!b) return;
         if (b.dataset.nv) { NV.k = b.dataset.nv; nvShow(); return; }
         if (b.dataset.nvBack) { if (NV.k && !NV.only) { NV.k = null; nvShow(); } else nvClose(); return; }
@@ -6089,9 +6091,15 @@
         if (!t.hasAttribute('data-nv-h') || !t.value) return; const o = nvGet(); if (!o[NV.k]) return; o[NV.k].h = t.value; nvSave(o); nvNotif(NV.k); toast('Rappel à ' + t.value.replace(':', ' h ')); });
       document.addEventListener('keydown', e => { if (!el.hidden && e.key === 'Escape') nvClose(); });
     }
-    NV.k = k || null; NV.only = !!k; nvShow();
+    NV.k = k || null; NV.only = !!k; nvFull(false); nvShow();
     el.hidden = false; void el.offsetWidth; el.classList.add('open'); document.documentElement.classList.add('noscroll');
   }
+  // plein écran de la neuvaine (demande de Ludwig, 7 déc. 2026), comme le bréviaire : la tête de page se cache, le bouton rond la fait revenir ;
+  // toujours à la taille de base en ouvrant
+  function nvFull(on) { const el = $('#neuv'); if (!el) return; const was = el.classList.contains('nv-full'); el.classList.toggle('nv-full', on);
+    const b = el.querySelector('.nv-fsbtn'); if (b) b.setAttribute('aria-pressed', String(on));
+    const bx = el.querySelector('.cf-in'); if (was !== on && bx && bx.animate && !document.body.classList.contains('eco'))
+      bx.animate(on ? [{ transform: 'scale(.94)', opacity: .6 }, { transform: 'none', opacity: 1 }] : [{ transform: 'scale(1.03)', opacity: .6 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.3,.7,.2,1)' }); }
   function nvClose() { const el = $('#neuv'); if (!el || el.hidden) return; el.classList.remove('open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll');
     setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); if (S.sect === 'accueil') showAccueil(); }
   window.nvOpen = nvOpen;
@@ -7329,6 +7337,10 @@
     { id: '2026-12-07f', steps: [
       { sect: 'prieres', t: 'Le chemin de croix en cartes', p: 'Comme pour le chapelet : touchez le texte de la station, ou le bouton FR / LA en haut, et la carte se retourne pour passer du français au latin. Cela marche aussi quand la carte est agrandie.', ic: 'ok' },
       { t: 'Toujours la taille de base', p: 'En passant d’une page à l’autre, les cartes de la messe, du bréviaire, du chapelet et du chemin de croix reviennent à leur taille de base, jamais en plein écran. Tout est en cartes : l’option « Affichage en cartes » a donc été retirée des réglages.', ic: 'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-07g', steps: [
+      { sect: 'prieres', t: 'La neuvaine en plein écran', p: 'Dans une neuvaine, le bouton aux quatre petits coins, en haut à droite, met la neuvaine en plein écran ; le bouton rond en bas à droite la remet à sa taille de base.', ic: 'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];

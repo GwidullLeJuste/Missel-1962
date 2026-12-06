@@ -485,3 +485,4 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
 - Option « Affichage en cartes » (et « Messe en cartes ») retirée des réglages : `mcPref()` renvoie toujours vrai. Le bouton de la page Messe reste.
 - En quittant la Messe, `missel-msplein` = '0' ; le bréviaire s'ouvre sans plein écran ; `roReset` retire `ro-full` (chapelet, chemin de croix). Ne jamais rouvrir une carte en plein écran.
 - Chemin de croix : toucher la carte (petite ou agrandie) ou le bouton FR/LA la retourne et change la langue (`roTapText(el, next, true)`, `roFlip` trouve `[data-vx="lang"]`).
+- Neuvaine : bouton plein écran (`nvFull`, classe `nv-full`, comme le bréviaire), seulement quand une neuvaine est ouverte ; toujours à la taille de base en ouvrant.

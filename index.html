@@ -2319,6 +2319,16 @@ html.fold-tabletop::after { content: ''; position: fixed; left: 0; right: 0; top
   .fold-book .top .vrow { order: 3; margin: 0 10px 6px; flex: none; }
 }
 
+/* neuvaine en plein écran (Ludwig, 7 déc. 2026), comme le bréviaire */
+#neuv .nv-fsbtn { justify-self: end; grid-column: 3; grid-row: 1; width: 44px; height: 44px; min-width: 44px; padding: 0; display: grid; place-items: center; } #neuv .nv-fsbtn[hidden] { display: none; }
+#neuv :is(.nv-fsbtn, .nv-fsback) svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#neuv .nv-fsback { display: none; }
+#neuv.nv-full .spage-head { display: none; }
+#neuv.nv-full .spage-body { padding-top: max(10px, env(safe-area-inset-top, 0px)); }
+#neuv.nv-full .nv-fsback { display: grid; place-items: center; position: absolute; z-index: 50; width: 44px; height: 44px; padding: 0; border-radius: 50%;
+  bottom: calc(max(6px, env(safe-area-inset-bottom, 0px)) + 4px); right: calc(max(10px, env(safe-area-inset-right, 0px)) + 8px);
+  background: color-mix(in srgb, var(--sheet) 86%, transparent); border: 1px solid var(--line); color: var(--ink); box-shadow: 0 4px 14px rgba(0,0,0,.14); animation: bubbleGrow .4s var(--spring) both; }
+body.eco #neuv .nv-fsback { animation: none; }
 /* bréviaire en plein écran (demande de Ludwig, 6 déc. 2026) : même bouton que la messe, en haut à droite de la page */
 #office .of-fsbtn { justify-self: end; grid-column: 3; grid-row: 1; width: 44px; height: 44px; min-width: 44px; padding: 0; display: grid; place-items: center; }
 #office .of-fsbtn svg, #office .of-fsback svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -2837,9 +2847,9 @@ html.gros .mc-day :is(.mc-body, .day-in, .day-date) { white-space: normal; } htm
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=7ee6a38491"></script>
-<script src="./calendar.js?v=7ee6a38491"></script>
-<script src="./app.js?v=7ee6a38491"></script>
+<script src="./exsurge.min.js?v=184450c290"></script>
+<script src="./calendar.js?v=184450c290"></script>
+<script src="./app.js?v=184450c290"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
