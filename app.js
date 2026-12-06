@@ -229,12 +229,14 @@
   function swapRubrics(la, fr) {
     const L = (Array.isArray(la) ? la : String(la || '').split('\n'));
     const F = (Array.isArray(fr) ? fr : String(fr || '').split('\n'));
-    const vr = F.filter(l => isRubLine(l));
+    // une indication de la traduction peut tenir sur plusieurs lignes reliées par « ~ » : c'est une seule indication (Ludwig, 8 déc. 2026)
+    const vr = [], gi = [];
+    F.forEach((l, i) => { if (!isRubLine(l)) return; const g = vr.length && gi[i - 1] !== undefined && /~\s*$/.test(F[i - 1]) ? gi[i - 1] : vr.push([]) - 1; vr[g].push(l); gi[i] = g; });
+    const one = g => g.map((l, i) => (i ? l.trim().replace(/^!\s*/, '') : l.trim()).replace(/\s*~\s*$/, '')).join(' ');
     let k = 0;
-    const laOut = L.map(l => isRubLine(l) ? '§RV§' + (vr[k++] || '') : l);
+    const laOut = L.map(l => isRubLine(l) ? '§RV§' + (vr[k] ? one(vr[k++]) : '') : l);
     // côté traduction, on marque les indications recopiées au-dessus du latin
-    let j = 0;
-    const frOut = F.map(l => (isRubLine(l) && j++ < k) ? '§RM§' + l : l);
+    const frOut = F.map((l, i) => (gi[i] !== undefined && gi[i] < k) ? '§RM§' + l : l);
     return [laOut, frOut];
   }
   function pair(la, fr, ctx) {
@@ -246,8 +248,9 @@
     // indications en rouge sur toute la largeur, puis le latin et sa traduction en face, morceau par morceau (Ludwig, 8 déc. 2026)
     if (hasV) {
       const LA = la.slice(), FR = fr.slice(), nR = LA.filter(l => /^§RV§/.test(l)).length;
-      if (S.lang === 'both' && nR && nR === FR.filter(l => /^§RM§/.test(l)).length) {
-        const cut = (ls, re) => { const out = [{ r: null, t: [] }]; ls.forEach(l => { if (re.test(l)) out.push({ r: l, t: [] }); else out[out.length - 1].t.push(l); }); return out; };
+      const contRM = (ls, i) => i > 0 && /^§RM§/.test(ls[i]) && /^§RM§/.test(ls[i - 1]) && /~\s*$/.test(ls[i - 1]);   // suite d'une indication sur plusieurs lignes
+      if (S.lang === 'both' && nR && nR === FR.filter((l, i) => /^§RM§/.test(l) && !contRM(FR, i)).length) {
+        const cut = (ls, re) => { const out = [{ r: null, t: [] }]; ls.forEach((l, i) => { if (contRM(ls, i)) return; if (re.test(l)) out.push({ r: l, t: [] }); else out[out.length - 1].t.push(l); }); return out; };
         const CA = cut(LA, /^§RV§/), CF = cut(FR, /^§RM§/);
         let h = '';
         CA.forEach((ch, k) => {
