@@ -64,7 +64,7 @@ button, select, input { font: inherit; color: inherit; }
 .ib.flat:hover { filter: brightness(.96); }
 .ib.flat[aria-expanded="true"] { background: var(--acc); color: var(--acc-ink); }
 .ib.flat[aria-pressed="true"] { background: var(--acc); color: var(--acc-ink); }
-body[data-sect="accueil"] .top .bar #catBtn { margin-left: auto; }
+body[data-sect="accueil"] .top .bar #lxBtn { margin-left: auto; }   /* lectures de l’année : dans Aujourd’hui (Ludwig, 8 déc. 2026) */
 .top .bar .ib.flat + .ib.flat { margin-left: 6px; }
 .top .bar #chScBtn + #msCdBtn { margin-left: 6px; } .top .bar #chScBtn:disabled { opacity: .35; }
 body:not([data-sect="messe"]) .top .bar #msCdBtn, body[data-sect="messe"][data-view="avenir"] .top .bar #msCdBtn { display: none !important; }   /* réglages : sur toutes les pages, tout à droite (Ludwig, 8 déc. 2026) */
@@ -76,7 +76,7 @@ body[data-sect="messe"] .top .bar .secttl { order: -2; margin-right: auto; paddi
 body[data-sect="messe"] .top .bar #calBtn { margin-left: 6px !important; }
 .top .bar #gear { margin-left: 6px; }
 /* barre du haut (demande de Ludwig) : carte et calendrier seulement dans Messe ; chapelet et chemin de croix dans Prières ; traductions dans Chants ; réglages partout */
-body:not([data-sect="messe"]) .top .bar #calBtn, body:not([data-sect="accueil"]) .top .bar #catBtn, body:not([data-sect="prieres"]) .top .bar :is(#roBtn, #lxBtn, #vcBtn), body:not([data-sect="chants"]) .top .bar #chTrBtn, body:not(:is([data-sect="chants"], [data-sect="messe"])) .top .bar #chScBtn, body[data-sect="messe"][data-view="avenir"] .top .bar #chScBtn { display: none !important; }
+body:not([data-sect="messe"]) .top .bar #calBtn, body:not([data-sect="accueil"]) .top .bar #catBtn, body:not([data-sect="prieres"]) .top .bar :is(#roBtn, #vcBtn), body:not([data-sect="accueil"]) .top .bar #lxBtn, body:not([data-sect="chants"]) .top .bar #chTrBtn, body:not(:is([data-sect="chants"], [data-sect="messe"])) .top .bar #chScBtn, body[data-sect="messe"][data-view="avenir"] .top .bar #chScBtn { display: none !important; }
 /* interrupteurs (traductions, partitions) : transparents = non, couleur liturgique du jour = oui */
 .top .bar .ib.flat.tog { background: transparent; color: var(--ink-soft); box-shadow: inset 0 0 0 1.5px var(--line); }
 .top .bar .ib.flat.tog[aria-pressed="true"] { background: var(--acc); color: var(--acc-ink); box-shadow: none; }
@@ -259,6 +259,16 @@ body:not(.classic) .home .hm-row :is(a, button) { background: var(--glass); bord
 .libmom[data-mom="maison"] .libmom-h { border-left-color: var(--gold, #b8912e); }
 .mcdlg { border: 0; padding: 0; border-radius: 22px; width: min(calc(100% - 24px), 560px); max-height: calc(100dvh - 24px); overflow-y: auto; background: var(--paper); color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.35); }
 .mcdlg::backdrop { background: rgba(0,0,0,.55); }
+/* fenêtres de saisie (cantique, proposer une messe, signaler) : page entière comme le bréviaire, « ‹ Retour » en haut à gauche (Ludwig, 8 déc. 2026) */
+html body dialog.mcdlg.dlg-page { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; border-radius: 0; padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); box-shadow: none; overflow-y: auto; overscroll-behavior: contain; }
+dialog.dlg-page[open] { animation: dlgIn .45s var(--spring) both; }
+dialog.dlg-page.out { animation: dlgOut .3s ease-in both; }
+@keyframes dlgIn { from { transform: translateX(100%); } } @keyframes dlgOut { to { transform: translateX(100%); } }
+body.eco dialog.dlg-page[open], body.eco dialog.dlg-page.out { animation: none; }
+.dlg-page .dlg-head { position: sticky; top: 0; z-index: 3; background: var(--paper); }
+.dlg-page .dlg-head h2 { text-align: center; }
+.dlg-page .mcform { max-width: 640px; margin: 0 auto; padding-top: 14px; }
+.dlg-page .mcbtns.one { grid-template-columns: 1fr; }
 .mcph-f { display: grid; gap: 8px; font-family: var(--caps); font-size: 15px; letter-spacing: .03em; color: var(--ink-soft); }
 .mcph-f small { font-size: 13px; letter-spacing: 0; }
 .mcph-l { display: flex; flex-wrap: wrap; gap: 8px; } .mcph-l:empty { display: none; }
@@ -2204,6 +2214,8 @@ html body :is(.upd-card, .mcdlg) { border: 2px solid color-mix(in srgb, #b08a3e 
 html body .upd-card:not(.tour-card) { padding-top: 40px !important; padding-bottom: 36px !important; }
 html body .tour-card.upd-card { padding-top: 34px !important; padding-bottom: 30px !important; }
 html body .mcdlg { padding-top: 30px; padding-bottom: 26px; }
+html body dialog.mcdlg.dlg-page { border: 0 !important; border-radius: 0 !important; background: var(--paper) !important; box-shadow: none !important; padding-top: 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+.dlg-page .dlg-head h2:focus { outline: none; }
 
 /* ==================== téléphones pliants (test de Ludwig, 5 déc. 2026) : rien dans le pli ====================
    mode livre : l'appli tient sur l'écran de gauche ; la messe en page garde latin à gauche / français à droite ;
@@ -2594,9 +2606,9 @@ html.gros .mc-day :is(.mc-body, .day-in, .day-date) { white-space: normal; } htm
   </div>
 </div>
 
-<dialog class="mcdlg" id="mcDlg" aria-labelledby="mcTtl">
+<dialog class="mcdlg dlg-page" id="mcDlg" aria-labelledby="mcTtl">
+  <div class="spage-head dlg-head"><button type="button" class="spage-back" data-dlg-back="1" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2 id="mcTtl" tabindex="-1" autofocus>Nouveau cantique</h2></div>
   <form id="mcForm" class="mcform">
-    <h2 id="mcTtl">Nouveau cantique</h2>
     <label>Titre<input id="mcT" required maxlength="120" autocomplete="off"></label>
     <label>Quand le chanter <small>facultatif</small><input id="mcW" maxlength="80" placeholder="Ex. : À la Vierge, Noël…" autocomplete="off"></label>
     <label>Refrain <small>facultatif</small><textarea id="mcR" rows="4"></textarea></label>
@@ -2607,12 +2619,12 @@ html.gros .mc-day :is(.mc-body, .day-in, .day-date) { white-space: normal; } htm
       <span class="mcph-st" id="mcPhSt" aria-live="polite"></span>
       <small class="mcph-help">La photo s’affiche au dos de la carte du cantique. Prenez la page bien à plat, avec une bonne lumière.</small></div>
     <p class="mcnote">Ce cantique reste seulement sur ce téléphone : il n’est envoyé nulle part.</p>
-    <div class="mcbtns"><button type="button" class="mccancel" id="mcCancel">Annuler</button><button type="submit" class="g-go">Enregistrer</button></div>
+    <div class="mcbtns one"><button type="submit" class="g-go">Enregistrer</button></div>
   </form>
 </dialog>
-<dialog class="mcdlg" id="propDlg" aria-labelledby="propTtl">
+<dialog class="mcdlg dlg-page" id="propDlg" aria-labelledby="propTtl">
+  <div class="spage-head dlg-head"><button type="button" class="spage-back" data-dlg-back="1" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2 id="propTtl" tabindex="-1" autofocus>Proposer une messe</h2></div>
   <form id="propForm" class="mcform">
-    <h2 id="propTtl">Proposer une messe</h2>
     <p class="mcnote">Missale Fidelium fonctionne grâce à vous : les messes sont ajoutées et mises à jour par les fidèles. Une messe selon le missel de 1962 que vous connaissez ? Proposez-la : elle sera vérifiée avant d’être ajoutée pour tous.</p>
     <label>Nom de l’église ou de la chapelle<input id="propN" required maxlength="120" autocomplete="off"></label>
     <label>Lieu tenu par (institut ou diocèse)<select id="propI"><option value="ICRSP">ICRSP (Institut du Christ-Roi)</option><option value="FSSP">FSSP (Fraternité Saint-Pierre)</option><option value="IBP">IBP (Institut du Bon-Pasteur)</option><option value="Diocèse">Prêtre du diocèse</option><option value="Autre">Autre</option></select></label>
@@ -2624,17 +2636,16 @@ html.gros .mc-day :is(.mc-body, .day-in, .day-date) { white-space: normal; } htm
     <label>D’où vient l’information ?<select id="propS"><option>Je vais à la messe dans ce lieu</option><option>Site internet de la paroisse ou de la chapelle</option><option>Feuille paroissiale ou affiche</option><option>Le prêtre lui-même</option><option>Autre</option></select></label>
     <label class="ck prop-ok"><input type="checkbox" id="propOk" required><span>Je connais ce lieu moi-même ou je tiens l’information de la paroisse (je n’ai pas recopié la liste d’un autre site), et j’accepte qu’elle soit publiée dans Missale Fidelium.</span></label>
     <p class="mcnote" id="propWhere"></p>
-    <div class="mcbtns"><button type="button" class="mccancel" id="propCancel">Annuler</button><button type="submit" class="g-go">Envoyer</button></div>
+    <div class="mcbtns one"><button type="submit" class="g-go">Envoyer</button></div>
   </form>
 </dialog>
-<dialog class="mcdlg" id="bugDlg" aria-labelledby="bugTtl">
+<dialog class="mcdlg dlg-page" id="bugDlg" aria-labelledby="bugTtl">
+  <div class="spage-head dlg-head"><button type="button" class="spage-back" data-dlg-back="1" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2 id="bugTtl" tabindex="-1" autofocus>Signaler un bug</h2></div>
   <form id="bugForm" class="mcform">
-    <h2 id="bugTtl">Signaler un bug</h2>
     <label><span id="bugLbl">Que s’est-il passé ?</span><textarea id="bugTxt" rows="6" required placeholder="Ex. : la partition de l’Introït ne s’affiche pas le dimanche 6 décembre…"></textarea></label>
     <p class="mcnote">Ces informations seront jointes pour nous aider : <span id="bugInfo"></span>. Aucune donnée n’est envoyée sans votre accord.</p>
     <p class="mcnote" id="bugWhere"></p>
     <div class="mcbtns"><button type="button" class="mccancel" id="bugCopy">Copier</button><button type="submit" class="g-go" id="bugSend">Envoyer</button></div>
-    <button type="button" class="mccancel" id="bugCancel">Annuler</button>
   </form>
 </dialog>
 <dialog class="guide" id="legal" aria-labelledby="legalTtl">
@@ -2806,9 +2817,9 @@ html.gros .mc-day :is(.mc-body, .day-in, .day-date) { white-space: normal; } htm
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=32f0cfc7d2"></script>
-<script src="./calendar.js?v=32f0cfc7d2"></script>
-<script src="./app.js?v=32f0cfc7d2"></script>
+<script src="./exsurge.min.js?v=ae50263473"></script>
+<script src="./calendar.js?v=ae50263473"></script>
+<script src="./app.js?v=ae50263473"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

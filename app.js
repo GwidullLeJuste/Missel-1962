@@ -6841,7 +6841,9 @@
     const d = $('#mcDlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
   }
   function closeMc() { const d = $('#mcDlg'); if (d.close) d.close(); else d.removeAttribute('open'); }
-  $('#mcCancel').onclick = closeMc;
+  // « ‹ Retour » des pages de saisie : glisse vers la droite puis ferme
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-dlg-back]'); if (!b) return; const d = b.closest('dialog'); if (!d) return;
+    if (document.body.classList.contains('eco')) { d.close(); return; } d.classList.add('out'); setTimeout(() => { d.classList.remove('out'); if (d.open) d.close(); }, 290); });
   $('#mcForm').addEventListener('submit', async e => {
     e.preventDefault();
     const t = $('#mcT').value.trim();
@@ -6936,7 +6938,7 @@
   }
   $('#bugOpen').onclick = () => openFeedback('bug');
   $('#ideaOpen').onclick = () => openFeedback('idee');
-  $('#bugCancel').onclick = () => $('#bugDlg').close();
+  // « Annuler » remplacé par « ‹ Retour » en haut (data-dlg-back)
   $('#bugCopy').onclick = async () => {
     try { await navigator.clipboard.writeText(bugReport()); $('#bugCopy').textContent = 'Copié ✓'; setTimeout(() => { $('#bugCopy').textContent = 'Copier'; }, 1600); }
     catch (e) { alert(bugReport()); }
@@ -7148,8 +7150,8 @@
       { sect: 'prieres', list: true, sel: ['.libfeat [data-cn-open]'], g: 'tap', a: 'À vous : touchez « Mon carnet de prière ».', t: 'Mon carnet de prière', p: 'Vos intentions (depuis combien de jours vous priez pour elles ; « Rendre grâce » les range dans vos anciennes intentions), vos défunts (rappel le jour anniversaire et en novembre) vos saints patrons, autant que vous voulez (rappel le jour de leur fête), et votre journal : vos résolutions (le soir, l’application demande si vous les avez tenues) et vos notes. Tout reste dans votre téléphone.' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-nv-open]'], g: 'tap', a: 'À vous : touchez « Neuvaines ».', t: 'Les neuvaines', p: 'Neuf jours de prière avant les grandes fêtes (Immaculée Conception, Noël, saint Joseph, Pentecôte, Sacré-Cœur, Assomption…) ou pour une intention : chaque jour une intention et une prière, une case à cocher, et un rappel à l’heure choisie. La neuvaine du moment est tout en haut, en surbrillance. Choisissez « La neuvaine du moment » dans Mon guide de prière : elle entre dans votre programme du jour, et une notification vous prévient quand une neuvaine commence.' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-office-open]'], g: 'tap', a: 'À vous : touchez « Bréviaire ».', t: 'Le bréviaire', p: 'Matines, Laudes, Prime, Tierce, Sexte, None, Vêpres et Complies du jour, selon le Bréviaire romain de 1962 ; l’heure du moment s’ouvre d’elle-même. En haut, passez de « Office du jour » à « Petit Office de la Vierge », l’office marial plus court que prient beaucoup de fidèles.' },
-      { sect: 'prieres', list: true, sel: '#lxBtn', t: 'L’Imitation de Jésus-Christ', p: 'Dans « Lectures de l’année » : le grand livre de la vie intérieure, un chapitre chaque jour avec la réflexion qui le suit. « J’ai lu ce chapitre » vous garde la page : demain, le suivant. « Tous les chapitres » montre ce que vous avez lu.' },
-      { sect: 'prieres', list: true, sel: '#lxBtn', t: 'La Bible en un an', p: 'Dans « Lectures de l’année » : toute la Bible en 365 jours (traduction Crampon) : chaque jour quelques chapitres de l’Ancien Testament et un passage du Nouveau Testament ou des Psaumes. « J’ai lu ce jour » vous garde la page. « Tous les livres » pour lire n’importe quel chapitre.' },
+      { sect: 'accueil', list: true, sel: '#lxBtn', t: 'L’Imitation de Jésus-Christ', p: 'Dans « Lectures de l’année » : le grand livre de la vie intérieure, un chapitre chaque jour avec la réflexion qui le suit. « J’ai lu ce chapitre » vous garde la page : demain, le suivant. « Tous les chapitres » montre ce que vous avez lu.' },
+      { sect: 'accueil', list: true, sel: '#lxBtn', t: 'La Bible en un an', p: 'Dans « Lectures de l’année » : toute la Bible en 365 jours (traduction Crampon) : chaque jour quelques chapitres de l’Ancien Testament et un passage du Nouveau Testament ou des Psaumes. « J’ai lu ce jour » vous garde la page. « Tous les livres » pour lire n’importe quel chapitre.' },
       { sect: 'accueil', sel: ['#catBtn'], t: 'Catéchèse', p: 'Le petit livre à côté des réglages, en haut de la page Aujourd’hui, ouvre la catéchèse : le guide pour découvrir la messe tridentine, les sacrements et bénédictions (baptême, et comment baptiser en cas d’urgence, confirmation, mariage, malades, funérailles, bénir sa maison, avec les paroles du prêtre en latin et en français), la confession et les règles de l’Église.' },
       { t: 'Partager en image', p: 'Une prière ou un verset à offrir : dans une prière, touchez la petite icône d’image à côté du titre ; dans « La Bible en un an », touchez un ou plusieurs versets, puis « Partager en image ». Une jolie carte avec le vitrail part par message, WhatsApp ou mail.', ic: 'logo' },
       { sect: 'accueil', sel: ['main #view .hm-mois'], t: 'Le mois du moment', p: 'Chaque mois a sa dévotion : saint Joseph en mars, Marie en mai, le Sacré-Cœur en juin, le Rosaire en octobre, les défunts en novembre… L’accueil vous la rappelle, avec la prière qui va avec ; une notification l’annonce le 1er du mois.' },
@@ -7199,11 +7201,11 @@
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-05k', steps: [
-      { sect: 'prieres', list: true, sel: '#lxBtn', t: 'L’Imitation de Jésus-Christ', p: 'Dans « Lectures de l’année » : le grand livre de la vie intérieure, un chapitre chaque jour avec la réflexion qui le suit. « J’ai lu ce chapitre » vous garde la page : demain, le suivant. « Tous les chapitres » montre ce que vous avez lu.' },
+      { sect: 'accueil', list: true, sel: '#lxBtn', t: 'L’Imitation de Jésus-Christ', p: 'Dans « Lectures de l’année » : le grand livre de la vie intérieure, un chapitre chaque jour avec la réflexion qui le suit. « J’ai lu ce chapitre » vous garde la page : demain, le suivant. « Tous les chapitres » montre ce que vous avez lu.' },
       { t: 'C’est tout !', p: 'Bonne lecture avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-05l', steps: [
-      { sect: 'prieres', list: true, sel: '#lxBtn', t: 'La Bible en un an', p: 'Dans « Lectures de l’année » : toute la Bible en 365 jours (traduction Crampon) : chaque jour quelques chapitres de l’Ancien Testament et un passage du Nouveau Testament ou des Psaumes. « J’ai lu ce jour » vous garde la page. « Tous les livres » pour lire n’importe quel chapitre.' },
+      { sect: 'accueil', list: true, sel: '#lxBtn', t: 'La Bible en un an', p: 'Dans « Lectures de l’année » : toute la Bible en 365 jours (traduction Crampon) : chaque jour quelques chapitres de l’Ancien Testament et un passage du Nouveau Testament ou des Psaumes. « J’ai lu ce jour » vous garde la page. « Tous les livres » pour lire n’importe quel chapitre.' },
       { t: 'C’est tout !', p: 'Bonne lecture avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-05m', steps: [
@@ -7238,7 +7240,7 @@
     ] },
     { id: '2026-12-05t', steps: [
       { sect: 'accueil', sel: ['main #view .today-card'], t: 'Le mois dans la carte du jour', p: 'Le mois du moment (par exemple le mois de l’Immaculée Conception) est maintenant dans la carte du haut, avec la messe du jour. La petite flèche en bas à droite le replie pour ne garder que la messe du jour.' },
-      { sect: 'prieres', list: true, sel: '#lxBtn', t: 'Lectures de l’année', p: 'La Bible en un an et l’Imitation de Jésus-Christ sont réunies sous un seul bouton, « Lectures de l’année », qui montre où vous en êtes.' },
+      { sect: 'accueil', list: true, sel: '#lxBtn', t: 'Lectures de l’année', p: 'La Bible en un an et l’Imitation de Jésus-Christ sont réunies sous un seul bouton, « Lectures de l’année », qui montre où vous en êtes.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-05u', steps: [
@@ -7246,17 +7248,17 @@
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-05v', steps: [
-      { sect: 'prieres', list: true, sel: '#lxBtn', t: 'La bibliothèque', p: '« Lectures de l’année » devient une bibliothèque : chaque livre a sa couverture et montre où vous en êtes. Nouveau : l’Introduction à la vie dévote de saint François de Sales, un chapitre par jour.' },
+      { sect: 'accueil', list: true, sel: '#lxBtn', t: 'La bibliothèque', p: '« Lectures de l’année » devient une bibliothèque : chaque livre a sa couverture et montre où vous en êtes. Nouveau : l’Introduction à la vie dévote de saint François de Sales, un chapitre par jour.' },
       { t: 'Comme un vrai livre', p: 'Chaque chapitre s’ouvre comme une page de livre ancien. Glissez le doigt sur le côté pour tourner les pages, puis touchez le sceau « J’ai lu ce chapitre ». Un rappel vous attend le soir si la lecture n’est pas faite, et quand un livre est fini, on vous propose le suivant.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-05w', steps: [
-      { sect: 'prieres', list: true, sel: '#lxBtn', t: 'Un vrai livre en plein écran', p: 'Les livres et la Bible s’ouvrent maintenant sur tout l’écran, sans texte caché. La page se tourne comme une vraie page, et en bas vous voyez « Page 3 sur 12 » et combien il en reste dans le chapitre.' },
+      { sect: 'accueil', list: true, sel: '#lxBtn', t: 'Un vrai livre en plein écran', p: 'Les livres et la Bible s’ouvrent maintenant sur tout l’écran, sans texte caché. La page se tourne comme une vraie page, et en bas vous voyez « Page 3 sur 12 » et combien il en reste dans le chapitre.' },
       { t: 'Surligner et garder', p: 'Touchez un verset ou un paragraphe : vous pouvez le surligner en couleur, l’enregistrer dans « Mes passages » (dans les Lectures de l’année) ou le partager en image. Touchez les bords de la page pour la tourner.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-05x', steps: [
-      { sect: 'prieres', list: true, sel: '#lxBtn', t: 'Le Combat spirituel', p: 'Nouveau livre dans les Lectures de l’année : Le Combat spirituel de Laurent Scupoli, suivi de « La paix de l’âme ». 81 chapitres, un par jour, dans la traduction ancienne du Père Brignon.' },
+      { sect: 'accueil', list: true, sel: '#lxBtn', t: 'Le Combat spirituel', p: 'Nouveau livre dans les Lectures de l’année : Le Combat spirituel de Laurent Scupoli, suivi de « La paix de l’âme ». 81 chapitres, un par jour, dans la traduction ancienne du Père Brignon.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-05y', steps: [
@@ -7313,7 +7315,7 @@
       { t: 'Le calendrier moderne', p: 'Dans les réglages, rubrique « Affichage », choisissez le calendrier 1962 ou le calendrier moderne : l’accueil et le calendrier montrent alors les fêtes du calendrier actuel, avec l’année A, B ou C. La messe reste celle du missel de 1962.', ic: 'logo' },
       { sect: 'accueil', t: 'Un seul style', p: 'L’appli garde désormais un seul style, plus simple et plus lisible : l’effet de verre a été retiré.', ic: 'logo' },
       { sect: 'messe', t: 'Téléphones pliants', p: 'Ouvert à moitié comme un livre, la carte de la messe s’étale sur les deux écrans : le texte à gauche, la partition à droite. Posé en chevalet, le texte reste en haut. Rien ne tombe dans le pli.', ic: 'ok' },
-      { sect: 'prieres', sel: '#lxBtn', t: 'Les lectures de l’année', p: 'Les lectures de l’année (la Bible en un an, l’Imitation, les livres) s’ouvrent maintenant par le petit livre en haut de la page Prières, à côté du chapelet. Se confesser est dans la Catéchèse.', ic: 'ok' },
+      { sect: 'accueil', sel: '#lxBtn', t: 'Les lectures de l’année', p: 'Les lectures de l’année (la Bible en un an, l’Imitation, les livres) s’ouvrent maintenant par le petit livre en haut de la page Aujourd’hui, à côté du chapelet. Se confesser est dans la Catéchèse.', ic: 'ok' },
       { t: 'Le bréviaire en plein écran', p: 'Dans le bréviaire, le bouton aux quatre petits coins (en haut à droite) cache la tête de page et la barre de l’heure : les cartes prennent tout l’écran. Le bouton rond, en bas à droite, les fait revenir. Votre choix est gardé.', ic: 'ok' },
       { sect: 'prieres', sel: ['.libfeat [data-cn-open]'], t: 'L’examen particulier', p: 'Dans « Mon carnet de prière », onglet Examen : la méthode de saint Ignace. Choisissez un seul défaut à combattre (ou une vertu), comptez vos chutes à midi et le soir, et voyez sur 14 jours si vous progressez. Tout reste dans votre téléphone.', ic: 'ok' },
       { sect: 'chants', sel: ['.libfeat [data-gr-open]'], t: 'Apprendre à lire le grégorien', p: 'En haut de la page Chants : six leçons courtes (la portée, les clés, les notes, les neumes, les signes) avec un petit exemple à écouter. Ensuite, vous suivrez sans peine les partitions de la messe.', ic: 'ok' },
@@ -7321,7 +7323,7 @@
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-07e', steps: [
-      { sect: 'prieres', list: true, sel: '#lxBtn', t: 'Sainte Thérèse : Histoire d’une âme', p: 'Un nouveau livre dans les Lectures de l’année (l’icône du livre, en haut des Prières) : l’Histoire d’une âme de sainte Thérèse de l’Enfant-Jésus, édition de 1912. Le récit de sa vie en lectures d’un quart d’heure, puis ses conseils, ses prières, ses lettres et ses poésies.', ic: 'ok' },
+      { sect: 'accueil', list: true, sel: '#lxBtn', t: 'Sainte Thérèse : Histoire d’une âme', p: 'Un nouveau livre dans les Lectures de l’année (l’icône du livre, en haut d’Aujourd’hui) : l’Histoire d’une âme de sainte Thérèse de l’Enfant-Jésus, édition de 1912. Le récit de sa vie en lectures d’un quart d’heure, puis ses conseils, ses prières, ses lettres et ses poésies.', ic: 'ok' },
       { sect: 'chants', sel: ['.libfeat [data-gr-open]'], t: 'Le grégorien en 24 leçons', p: 'Le cours de grégorien (en haut de la page Chants) compte maintenant 24 leçons, pensées pour quelqu’un qui n’a jamais lu de musique : la portée, les clés, le nom des notes, les neumes, le rythme, les modes, la psalmodie, le latin chanté. Chaque leçon montre un vrai chant et se termine par « J’ai compris ».', ic: 'ok' },
       { sect: 'chants', sel: ['.libfeat [data-gr-open]'], t: 'Les exercices et l’exercice du jour', p: 'Des exercices pour lire (nommer les notes, reconnaître les neumes), pour l’oreille (plus haut ou plus bas, les intervalles) et pour la voix : l’application écoute votre voix et vous dit si vous chantez juste. Rien n’est enregistré ni envoyé. Chaque jour, un nouvel exercice vous attend dans « Apprendre à lire le grégorien », même quand les leçons sont finies.', ic: 'ok' },
       { sect: 'accueil', sel: ['#catBtn'], t: 'Les petits quiz de la Catéchèse', p: 'Dans chaque rubrique de la Catéchèse (la messe, les sacrements, la vie chrétienne), un petit quiz pour vérifier ce que vous avez compris. Après chaque réponse, une courte explication, puis « J’ai compris ». Chaque bonne réponse trouvée pour la première fois donne un point pour vos couronnes, et trois nouvelles couronnes sont à gagner.', ic: 'ok' },
@@ -7331,7 +7333,7 @@
       { sect: 'prieres', t: 'La prière du soir en famille', p: 'Une nouvelle rubrique dans les Prières, « Le soir en famille » : sept cartes à faire glisser (se rassembler, dire merci, demander pardon, Notre Père et Je vous salue, les intentions des enfants, confier la nuit, bénir les enfants), avec ce que dit le père et ce que tous répondent. Uniquement des prières traditionnelles. Le soir, elle apparaît dans « En ce moment ».', ic: 'ok' },
       { t: 'Grand texte', p: 'Dans les réglages, rubrique Affichage : « Grand texte » agrandit le texte de la messe, des prières et des cartes, le rend plus contrasté, et élargit les boutons. Pratique pour les yeux fatigués.', ic: 'ok' },
       { sect: 'prieres', t: 'La neuvaine du moment', p: 'En haut de la page Prières, dans « En ce moment », la neuvaine en cours apparaît à côté du chapelet du jour, avec le jour où vous en êtes. Touchez-la pour prier. Le vendredi, le chemin de croix y est aussi.', ic: 'ok' },
-      { sect: 'prieres', list: true, sel: '#lxBtn', t: 'Choisir ses lectures du jour', p: 'Dans les Lectures de l’année, rubrique « Aujourd’hui » : glissez un livre vers la gauche pour faire apparaître « Retirer », comme sur iPhone, et vers la droite pour refermer. « Modifier » affiche un moins rouge pour retirer un livre et un plus vert pour en ajouter un. Votre avancée de lecture est gardée.', ic: 'ok' },
+      { sect: 'accueil', list: true, sel: '#lxBtn', t: 'Choisir ses lectures du jour', p: 'Dans les Lectures de l’année, rubrique « Aujourd’hui » : glissez un livre vers la gauche pour faire apparaître « Retirer », comme sur iPhone, et vers la droite pour refermer. « Modifier » affiche un moins rouge pour retirer un livre et un plus vert pour en ajouter un. Votre avancée de lecture est gardée.', ic: 'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-07f', steps: [
@@ -7471,6 +7473,11 @@
       { sect:'messe', sel:['#view .mc-deck'], t:'Des partitions plus grandes', p:'Au dos des cartes, les partitions sont plus grandes. Pincez la partition avec deux doigts pour l’agrandir ou la réduire, comme pour le texte : elle se redessine à la nouvelle taille, et ce réglage est gardé.', ic:'ok' },
       { sect:'messe', sel:['#view .dk-cur > .cpl', '#view .cpl'], t:'Voir la partition d’un geste', p:'Le bouton avec une note, en haut à gauche de la carte, la retourne du côté de la partition. Le bouton d’agrandissement, en haut à droite, est posé sur chaque carte et part avec elle.', ic:'ok' },
       { sect:'messe', sel:['#gear'], t:'Les réglages sur chaque page', p:'Le bouton des réglages est revenu tout en haut à droite, sur toutes les pages : Aujourd’hui, Prières, Messe et Chants. Dans la Messe, le calendrier est juste à côté.', ic:'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-08j', steps: [
+      { sect:'accueil', sel:['#lxBtn'], t:'Les lectures de l’année sur Aujourd’hui', p:'Le petit livre des lectures (la Bible en un an, l’Imitation, les livres) est maintenant en haut de la page Aujourd’hui. Dans Chants, le bouton des traductions a quitté la barre du haut : le réglage reste dans les Réglages.', ic:'ok' },
+      { sect:'chants', sel:['#ddBtn'], t:'Créer un cantique : une vraie page', p:'Créer un cantique, proposer une messe ou signaler une faute s’ouvre maintenant sur une page entière, comme le bréviaire, avec « ‹ Retour » en haut à gauche.', ic:'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];

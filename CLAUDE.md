@@ -529,5 +529,5 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
 - Boutons sur la carte : `.cfs` (plein écran, haut à droite ; `cfsAdd/cfsSync`, actions ms/pc/of ; posé sur CHAQUE carte des paquets messe/bréviaire par `cfsScan`, pour partir avec la carte) et `.cpl` (icône partition, haut à gauche, enfant de `.pcard`, seulement si `.pc-la .play` ; retourne la carte, ne joue pas). `#msFsBtn` caché. Marque de scan : `data-cpl-ok` (ne pas réutiliser `data-cpl` sur la carte).
 - Taille des partitions sur les cartes : `--scz` (1,3 de base, 0,8–2,4, `missel-scz`), pincée sur `.chant/.poly/.mcph` ; `.score` zoom = scz/pcz puis `scoreRelay()` regrave (largeur min 120 sur carte). Images : `max(100%, 100%*scz/1.3)`.
 - Barre du haut : `#gear` (réglages) sur les 4 pages, tout à droite ; Messe : titre, puis `#calBtn` à droite juste avant `#gear`.
-- NEWS : 08h et 08i publiées ; prochaine id 2026-12-08j.
+- NEWS : jusqu’à 08j publiée ; prochaine id 2026-12-08k. `#lxBtn` (lectures) dans Aujourd’hui seulement.
 - Prières/Chants : catégories seulement dans le menu déroulant (`libDD`, `[data-lib-dd]`), plus de boutons de catégories.
