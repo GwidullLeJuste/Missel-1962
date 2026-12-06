@@ -588,7 +588,7 @@ body.bar-off:not(.bar-tabs) .top { transform: translateY(calc(100% + 24px + env(
 body.bar-off.bar-tabs .tabs { transform: translate(-50%, calc(100% + 40px)); opacity: 0; pointer-events: none; }
 body.bar-off .tab-grip { bottom: max(-10px, calc(env(safe-area-inset-bottom, 0px) - 12px)); }
 body.bar-off .tab-grip svg { transform: rotate(180deg); }
-body.ms-full .tab-grip { display: none; }   /* sous les pages ouvertes (calendrier, chapelet…) la flèche reste en place, cachée par la page : la carte garde sa taille en revenant */
+body.ms-full .tab-grip, body.pc-fix .tab-grip { display: none; }   /* sous les pages ouvertes (calendrier, chapelet…) la flèche reste en place, cachée par la page : la carte garde sa taille en revenant */
 body.eco .tab-grip, body.eco .tab-grip svg { transition: none; }
 @media (prefers-reduced-motion: reduce) { .tabs { transition: none; } }
 /* tous les formats sauf le téléphone en portrait (paysage, petits écrans des clapets fermés, tablettes et pliants ouverts) : la barre des onglets entre dans la bulle du haut, entre le titre et les boutons (icônes seules ; app.js la déplace : placeTabs) */
@@ -1351,7 +1351,8 @@ html.ms-lock, html.ms-lock body, html.pc-lock, html.pc-lock body { overflow: hid
 /* prières et chants ouverts en carte (demande de Ludwig, 7 déc. 2026) : même règle que la messe, la carte reste fixe et seul son texte défile */
 body.pc-fix #view .pcard .pc-in { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
 /* même format que les cartes de la messe (demande de Ludwig) : pas de cartes empilées dessous, mêmes marges, la carte va jusqu'au-dessus de la barre du bas */
-body.pc-fix #view .pcard::before, body.pc-fix #view .pcard::after { display: none !important; }
+/* carte fixe (prières, chants) : le bord du paquet reste visible en dessous, en portrait comme en paysage (Ludwig, 6 déc. 2026) */
+body.pc-fix #view .pcard::before { left: 24px; right: 24px; bottom: 5px; } body.pc-fix #view .pcard::after { left: 36px; right: 36px; bottom: -1px; }
 /* prière ou chant ouvert : page au style du bréviaire (demande de Ludwig) : fond uni, sans la barre du haut ni les onglets, « ‹ Retour » + rubrique en haut */
 body.pc-fix .top, body.pc-fix .tabs, body.pc-fix #tocSide, body.pc-fix main > footer { display: none !important; }
 body.pc-fix #bgfix { opacity: 0; }

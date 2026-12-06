@@ -2589,7 +2589,7 @@
     // comme la messe : la carte va jusqu'au-dessus de ce qui est en bas de l'écran (onglets en portrait, toute la bulle en paysage), 10 px de marge
     const low = lowEdge();
     const sb = parseFloat(getComputedStyle(document.documentElement).paddingBottom) || 0;   // barre du bas du téléphone (marge de sécurité de :root)
-    const ft = document.querySelector('#view .pr-foot'), bottom = innerHeight - Math.max(low, sb) - 10 - (ft ? ft.offsetHeight + 4 : 0), top0 = cards[0].getBoundingClientRect().top + (document.body.classList.contains('pc-fix') ? 0 : window.scrollY);
+    const ft = document.querySelector('#view .pr-foot'), bottom = innerHeight - Math.max(low, sb) - 10 - (document.body.classList.contains('pc-fix') ? 14 : 0) - (ft ? ft.offsetHeight + 4 : 0), top0 = cards[0].getBoundingClientRect().top + (document.body.classList.contains('pc-fix') ? 0 : window.scrollY);
     cards.forEach((c, j) => c.style.setProperty('--pc-h', Math.max(150, bottom - (j ? 80 : top0)) + 'px'));
     if (anim === 'down') { if (!document.body.classList.contains('eco')) pgDown(); return; }
     if (!anim || !mcOn() || document.body.classList.contains('eco') || !cards[0].animate) return;
@@ -6239,7 +6239,9 @@
     const st = box._dk, cards = [...box.querySelectorAll('.dk-stack > .dk-card')], n = cards.length; st.i = Math.max(0, Math.min(n - 1, st.i));
     cards.forEach((c, j) => { const r = j - st.i; c.style.opacity = ''; c.style.zIndex = n - Math.abs(r);
       c.classList.toggle('dk-cur', r === 0); c.setAttribute('aria-hidden', String(r !== 0));
-      c.style.transform = r < 0 ? 'translate(-118%, -24px) rotate(-13deg)' : r === 0 ? '' : 'translateY(' + Math.min(r, 3) * 9 + 'px) scale(' + (1 - Math.min(r, 3) * .035) + ')';
+      // les cartes du dessous dépassent en bas, en portrait comme en paysage (Ludwig, 6 déc. 2026) : on compense le rétrécissement, qui les cachait derrière une carte haute
+      { const k = Math.min(Math.max(r, 0), 3), sc = 1 - k * .035, H = c.offsetHeight || box.clientHeight || 0;
+        c.style.transform = r < 0 ? 'translate(-118%, -24px) rotate(-13deg)' : r === 0 ? '' : 'translateY(' + Math.round(k * 7 + H * (1 - sc) / 2) + 'px) scale(' + sc + ')'; }
       if (r < 0 || r > 3) c.style.opacity = '0';
       // seules les cartes autour de celle qu'on lit restent affichées (200 cartes superposées faisaient planter Safari sur iPhone)
       c.style.display = r < -1 || r > 3 ? 'none' : ''; });
@@ -6374,7 +6376,7 @@
     msFit.h = innerHeight; if (document.body.classList.contains('ms-full')) { box.style.height = ''; return; }   // plein écran : taille donnée par le CSS
     // pliant posé en chevalet : la carte s'arrête au-dessus de la barre posée sur le pli, jamais dans le pli
     let lim = innerHeight - low; if (Fold.mode === 'tabletop') { const top = box.getBoundingClientRect().top + window.scrollY; lim = Math.min(lim, parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--seg-top-h')) || lim, ...['.tabs', '.top'].map(sel => { const e = document.querySelector(sel); if (!e || getComputedStyle(e).display === 'none') return Infinity; const r = e.getBoundingClientRect(); return r.height && r.top > top + 80 ? r.top : Infinity; })) - 14; }
-    box.style.height = Math.max(160, lim - (box.getBoundingClientRect().top + window.scrollY) - 4) + 'px'; }
+    box.style.height = Math.max(160, lim - (box.getBoundingClientRect().top + window.scrollY) - 4 - 18) + 'px'; }   // 18 px : place pour le bord des cartes du dessous
   // plein écran (demande de Ludwig, 7 déc. 2026) : choix gardé ; sans choix, plein écran seulement sur téléphone couché
   // aussi pour la messe en page (demande de Ludwig, 7 déc. 2026) : les barres ne se cachent plus en défilant, seulement avec ce bouton
   function msFull(deck) { const v = store('missel-msplein'); return v ? v === '1' : !!deck && msLand(); }
@@ -8198,8 +8200,8 @@
   const land = matchMedia('(orientation: landscape)'), nav = document.querySelector('.tabs');
   let off = false; try { off = localStorage.getItem('missel-bar-off') === '1'; } catch (e) {}
   // portrait : la barre des onglets ; paysage : toute la bulle, qui est alors en bas de l'écran
-  const tgt = () => { if (nav && !nav.closest('.top') && getComputedStyle(nav).position === 'fixed') return nav;
-    if (land.matches && getComputedStyle(top).position === 'fixed' && getComputedStyle(top).bottom !== 'auto' && parseFloat(getComputedStyle(top).bottom) < innerHeight / 2) return top; return null; };
+  const tgt = () => { if (nav && !nav.closest('.top') && getComputedStyle(nav).position === 'fixed' && getComputedStyle(nav).display !== 'none') return nav;
+    if (land.matches && getComputedStyle(top).display !== 'none' && getComputedStyle(top).position === 'fixed' && getComputedStyle(top).bottom !== 'auto' && parseFloat(getComputedStyle(top).bottom) < innerHeight / 2) return top; return null; };
   const ok = () => !!tgt();
   const sync = () => { const T = tgt(), on = !!T; document.body.classList.toggle('bar-off', on && off); document.body.classList.toggle('bar-tabs', T === nav); g.hidden = !on; strip.hidden = !(on && off);
     if (on && T.offsetHeight) document.documentElement.style.setProperty('--grip-b', Math.round((parseFloat(getComputedStyle(T).bottom) || 0) + T.offsetHeight - 6) + 'px');
