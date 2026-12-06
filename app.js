@@ -1155,7 +1155,7 @@
       '<div class="upd-ic"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>' +
       '<h2 id="updT">Mise à jour installée</h2><p>Missale Fidelium a été mis à jour avec succès.</p>' +
       '<button type="button" class="upd-ok">Continuer</button></div>';
-    const close = () => { d.classList.add('out'); setTimeout(() => { d.remove(); if (window.maybeTour) window.maybeTour(); }, 240); document.removeEventListener('keydown', esc); };
+    const close = () => { window.missel_upd = false; d.classList.add('out'); setTimeout(() => { d.remove(); if (window.maybeTour) window.maybeTour(); }, 240); document.removeEventListener('keydown', esc); };
     const esc = e => { if (e.key === 'Escape' || e.key === 'Enter') close(); };
     d.querySelector('.upd-ok').addEventListener('click', close);
     document.addEventListener('keydown', esc);
@@ -3718,7 +3718,8 @@
   const dnCk = (key, label, d) => { const on = dnHas(key, d || new Date());
     return '<button type="button" class="dn-ck' + (on ? ' on' : '') + '" data-done="' + esc(key) + '"' + (d ? ' data-done-d="' + iso(d) + '"' : '') + ' aria-pressed="' + on + '" aria-label="' + esc(label) + (on ? ' : fait' : ' : à faire') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>'; };
   function dnStats(A = dnAll()) {
-    const s = { total: 0, ev: 0, ep: 0, ang: 0, ro: 0, of: 0, vc: 0, ex: 0, messe: 0, full: 0, days: 0, streak: 0, best: 0 };
+    const s = { total: 0, ev: 0, ep: 0, ang: 0, ro: 0, of: 0, vc: 0, ex: 0, messe: 0, full: 0, days: 0, streak: 0, best: 0, qz: 0, qzf: 0 };
+    try { const Q = JSON.parse(store('missel-cq') || '{}') || {}; Object.keys(Q).forEach(k => { if (k.startsWith('qz-')) { s.qz += (Q[k].p || []).length; if (Q[k].f) s.qzf++; } }); } catch (e) {}
     const days = Object.keys(A).filter(k => (A[k] || []).some(x => x !== '*')).sort();
     s.days = days.length;
     days.forEach(k => A[k].forEach(x => { if (x === '*') { s.full++; return; } s.total++;
@@ -3751,7 +3752,10 @@
     ['ex7', '☾', 'Cœur éclairé', 'Faire 7 examens de conscience', s => s.ex, 7],
     ['m4', '✠', 'Au pied de l’autel', 'Préparer 4 messes avec le Propre', s => s.messe, 4],
     ['t100', '★', 'Cent prières', 'Cocher 100 prières', s => s.total, 100],
-    ['t365', '★', 'Une année de prière', 'Cocher 365 prières', s => s.total, 365]];
+    ['t365', '★', 'Une année de prière', 'Cocher 365 prières', s => s.total, 365],
+    ['qz1', '✎', 'Premier quiz', 'Terminer un quiz de la Catéchèse', s => s.qzf, 1],
+    ['qz3', '✎', 'Bon élève', 'Terminer les trois quiz de la Catéchèse', s => s.qzf, 3],
+    ['qzall', '✎', 'Bien instruit', 'Réussir toutes les questions des quiz de la Catéchèse', s => s.qz, 24]];  // 24 = nombre de questions de CZ (à changer si on en ajoute)
   const DN_LV = [[0, 'Catéchumène'], [5, 'Novice'], [15, 'Fidèle'], [30, 'Fervent'], [60, 'Pieux'], [100, 'Dévot'], [180, 'Zélé'], [300, 'Contemplatif'], [500, 'Pilier de prière'], [800, 'Âme d’oraison']];
   function dnLevel(n) { let i = 0; DN_LV.forEach(([t], j) => { if (n >= t) i = j; });
     const nx = DN_LV[i + 1]; return { i, name: DN_LV[i][1], next: nx ? nx[1] : '', from: DN_LV[i][0], to: nx ? nx[0] : DN_LV[i][0], pct: nx ? Math.round(100 * (n - DN_LV[i][0]) / (nx[0] - DN_LV[i][0])) : 100 }; }
@@ -3760,13 +3764,13 @@
   function dnToday() { const P = profil(); if (!P) return null; const it = qzPlan(P); if (!it.length) return null;
     const k = new Set(dnAll()[iso(new Date())] || []); const n = it.filter(x => k.has(dnKey(x))).length; return { n, t: it.length }; }
   function dnToggle(key, d = new Date()) {
-    const A = dnAll(), k = iso(d), before = dnStats(A), got0 = new Set(dnGot(before)), lv0 = dnLevel(before.total).i;
+    const A = dnAll(), k = iso(d), before = dnStats(A), got0 = new Set(dnGot(before)), lv0 = dnLevel(before.total + before.qz).i;
     const l = new Set(A[k] || []); const on = !l.has(key); on ? l.add(key) : l.delete(key);
     // programme complet ce jour-là ?
     if (k === iso(new Date())) { const P = profil(), it = P ? qzPlan(P) : []; l.delete('*'); if (it.length && it.every(x => l.has(dnKey(x)))) l.add('*'); }
     if (l.size) A[k] = [...l]; else delete A[k];
     store(DN_K, JSON.stringify(A));
-    const s = dnStats(A), lv = dnLevel(s.total), fresh = on ? DN_ACH.filter(a => a[4](s) >= a[5] && !got0.has(a[0])) : [];
+    const s = dnStats(A), lv = dnLevel(s.total + s.qz), fresh = on ? DN_ACH.filter(a => a[4](s) >= a[5] && !got0.has(a[0])) : [];
     document.querySelectorAll('[data-done="' + key.replace(/"/g, '\\"') + '"]').forEach(b => { if ((b.dataset.doneD || iso(new Date())) !== k) return;
       b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', b.getAttribute('aria-label').replace(/ : (fait|à faire)$/, on ? ' : fait' : ' : à faire'));
       if (on) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); } const li = b.closest('li'); if (li) li.classList.toggle('dn-on', on); });
@@ -3776,7 +3780,7 @@
     else if (on && lv.i > lv0) setTimeout(() => dnPop(null, s), 350);
     if ($('#trophees') && !$('#trophees').hidden) dnShow();
   }
-  function dnBarHTML() { const t = dnToday(), s = dnStats(), lv = dnLevel(s.total);
+  function dnBarHTML() { const t = dnToday(), s = dnStats(), lv = dnLevel(s.total + s.qz);
     return '<button type="button" class="dn-bar" data-dn-open="1" aria-label="Mes couronnes">' +
       '<span class="dn-bar-t"><b>' + (t ? t.n + '/' + t.t + ' aujourd’hui' : s.total + ' prières') + '</b><span>' + esc(lv.name) + (s.streak > 1 ? ' · ' + s.streak + ' jours de suite' : '') + ' ›</span></span>' +
       '<span class="dn-prog"><i style="width:' + (t ? Math.round(100 * t.n / t.t) : lv.pct) + '%"></i></span></button>'; }
@@ -3784,10 +3788,10 @@
   // petit écran quand un haut fait est obtenu (ou un nouveau niveau)
   function dnPop(a, s) {
     if (document.querySelector('.dn-scrim')) return;
-    const lv = dnLevel(s.total), el = document.createElement('div'); el.className = 'sugg-scrim dn-scrim'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+    const lv = dnLevel(s.total + s.qz), el = document.createElement('div'); el.className = 'sugg-scrim dn-scrim'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
     el.innerHTML = '<div class="sugg upd-card dn-card"><div class="dn-rays" aria-hidden="true"></div><div class="dn-big">' + (a ? a[1] : '✦') + '</div>' +
       '<p class="dn-k">' + (a ? 'Couronne obtenue' : 'Nouveau niveau') + '</p><p class="sugg-t">' + esc(a ? a[2] : lv.name) + '</p><p class="sugg-p">' + esc(a ? a[3] + '.' : 'Vous avez coché ' + s.total + ' prières. Continuez : « Priez sans cesse » (1 Th 5, 17).') + '</p>' +
-      '<div class="dn-lv"><span>' + esc(lv.name) + '</span><span class="dn-prog"><i style="width:' + lv.pct + '%"></i></span><small>' + (lv.next ? s.total + ' / ' + lv.to + ' vers « ' + esc(lv.next) + ' »' : 'Niveau le plus haut') + '</small></div>' +
+      '<div class="dn-lv"><span>' + esc(lv.name) + '</span><span class="dn-prog"><i style="width:' + lv.pct + '%"></i></span><small>' + (lv.next ? (s.total + s.qz) + ' / ' + lv.to + ' vers « ' + esc(lv.next) + ' »' : 'Niveau le plus haut') + '</small></div>' +
       '<div class="sugg-b"><button data-dnp="no">Continuer</button><button class="upd-ok" data-dnp="all">Mes couronnes</button></div></div>';
     document.body.appendChild(el);
     el.addEventListener('click', e => { const b = e.target.closest('[data-dnp]') || (e.target === el ? { dataset: { dnp: 'no' } } : null); if (!b) return;
@@ -3795,10 +3799,10 @@
   }
   function dnShow() {
     const el = $('#trophees'); if (!el) return;
-    const s = dnStats(), lv = dnLevel(s.total), t = dnToday(), got = new Set(dnGot(s));
+    const s = dnStats(), lv = dnLevel(s.total + s.qz), t = dnToday(), got = new Set(dnGot(s));
     el.querySelector('.dn-in').innerHTML =
       '<div class="dn-head"><div class="dn-big">' + DN_ACH.filter(a => got.has(a[0])).length + '<small>/' + DN_ACH.length + '</small></div><div><p class="dn-k">Niveau ' + (lv.i + 1) + '</p><p class="dn-lvn">' + esc(lv.name) + '</p></div></div>' +
-      '<div class="dn-lv"><span class="dn-prog"><i style="width:' + lv.pct + '%"></i></span><small>' + (lv.next ? s.total + ' / ' + lv.to + ' prières vers « ' + esc(lv.next) + ' »' : s.total + ' prières · niveau le plus haut') + '</small></div>' +
+      '<div class="dn-lv"><span class="dn-prog"><i style="width:' + lv.pct + '%"></i></span><small>' + (lv.next ? (s.total + s.qz) + ' / ' + lv.to + ' prières vers « ' + esc(lv.next) + ' »' : s.total + ' prières · niveau le plus haut') + '</small></div>' +
       '<div class="dn-nums"><div><b>' + (t ? t.n + '/' + t.t : '–') + '</b><span>aujourd’hui</span></div><div><b>' + s.streak + '</b><span>jours de suite</span></div><div><b>' + s.best + '</b><span>meilleure série</span></div><div><b>' + s.total + '</b><span>prières</span></div></div>' +
       amHTML() +
       '<p class="dn-k dn-sec">Couronnes</p><ul class="dn-grid">' + DN_ACH.map(a => { const v = Math.min(a[4](s), a[5]), ok = got.has(a[0]);
@@ -3838,7 +3842,7 @@
   const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
   function amCode() {
     const s = dnStats(), got = new Set(dnGot(s));
-    return b64e(JSON.stringify({ v: 1, i: amMyId(), n: amMyName().slice(0, 30), t: s.total, s: s.streak, b: s.best, a: DN_ACH.filter(a => got.has(a[0])).map(a => a[0]), d: iso(new Date()) }));
+    return b64e(JSON.stringify({ v: 1, i: amMyId(), n: amMyName().slice(0, 30), t: s.total + s.qz, s: s.streak, b: s.best, a: DN_ACH.filter(a => got.has(a[0])).map(a => a[0]), d: iso(new Date()) }));
   }
   function amParse(txt) {
     const m = /[?&#]ami=([A-Za-z0-9_-]+)/.exec(txt || '') || /^\s*([A-Za-z0-9_-]{20,})\s*$/.exec(txt || ''); if (!m) return null;
@@ -3856,7 +3860,7 @@
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); done(true); } });
   }
   function amShare() { amName(async () => {
-    const url = APP_URL + '?ami=' + amCode(), s = dnStats(), lv = dnLevel(s.total);
+    const url = APP_URL + '?ami=' + amCode(), s = dnStats(), lv = dnLevel(s.total + s.qz);
     const data = { title: 'Mes couronnes · Missale Fidelium', text: amMyName() + ' vous invite à prier ensemble (' + lv.name + (s.streak > 1 ? ', ' + s.streak + ' jours de suite' : '') + '). Ouvrez le lien pour m’ajouter à vos amis :', url };
     const Sh = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share;
     try { if (Sh) { await Sh.share(Object.assign({ dialogTitle: 'Envoyer mes couronnes' }, data)); return; } if (navigator.share) { await navigator.share(data); return; } } catch (e) { return; }
@@ -5127,12 +5131,15 @@
     ['messe', 'La messe', 'Le déroulement, les mots, les ornements et les gestes', '#b3473b', [
       ['guide', 'data-cq="guide"', 'Découvrir la messe tridentine', 'Le guide pour débuter : déroulement, gestes, communion…'],
       ['lex', 'data-lex-open="1"', 'Lexique de la liturgie', 'Introït, chasuble, secrète, Quatre-Temps… les mots de la messe expliqués'],
-      ['orn', 'data-orn-open="1"', 'Ornements et gestes du prêtre', 'Les vêtements, les couleurs, les vases sacrés et le sens des gestes de la messe']]],
+      ['orn', 'data-orn-open="1"', 'Ornements et gestes du prêtre', 'Les vêtements, les couleurs, les vases sacrés et le sens des gestes de la messe'],
+      ['qz-messe', 'data-cqz="messe"', 'Petit quiz', 'Quelques questions pour vérifier ce que vous avez compris, et gagner des points pour vos couronnes']]],
     ['sac', 'Les sacrements', 'Les sacrements, les bénédictions et la confession', '#3d7be0', [
       ['rt', 'data-rt-open="1"', 'Sacrements et bénédictions', 'Baptême, confirmation, mariage, malades, funérailles, bénir sa maison'],
-      ['cf', 'data-cf-open="1"', 'La confession', 'Examen de conscience et déroulement de la confession']]],
+      ['cf', 'data-cf-open="1"', 'La confession', 'Examen de conscience et déroulement de la confession'],
+      ['qz-sac', 'data-cqz="sac"', 'Petit quiz', 'Quelques questions pour vérifier ce que vous avez compris, et gagner des points pour vos couronnes']]],
     ['vie', 'La vie chrétienne', 'Ce que l’Église demande à tous les catholiques', '#2f9a72', [
-      ['rg', 'data-rg-open="1"', 'Les règles de l’Église', 'La messe du dimanche, les fêtes d’obligation, le jeûne et l’abstinence']]],
+      ['rg', 'data-rg-open="1"', 'Les règles de l’Église', 'La messe du dimanche, les fêtes d’obligation, le jeûne et l’abstinence'],
+      ['qz-vie', 'data-cqz="vie"', 'Petit quiz', 'Quelques questions pour vérifier ce que vous avez compris, et gagner des points pour vos couronnes']]],
     ['chant', 'Le chant grégorien', 'Apprendre à lire les partitions de la messe', '#7a4fb0', [
       ['gr', 'data-gr-open="1"', 'Apprendre à lire le grégorien', 'Des leçons courtes, chacune avec un exemple à écouter']]],
   ];
@@ -5166,6 +5173,99 @@
   function cqClose() { const el = $('#catechese'); if (!el || el.hidden) return; el.classList.remove('open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll');
     setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); }
   window.cqOpen = cqOpen;
+  // Petits quiz de la Catéchèse (demande de Ludwig, 6 déc. 2026) : pas pour le grégorien. Après chaque réponse, l'explication et « J'ai compris ».
+  // Chaque bonne réponse trouvée une première fois donne un point pour les couronnes (missel-cq['qz-<rubrique>'].p = questions réussies, .f = quiz terminé).
+  // CZ[rubrique] = [titre, [[question, [bonne réponse, autres…], explication]]]
+  const CZ = {
+    messe: ['La messe', [
+      ['Que veut dire « Alléluia » ?', ['Louez Dieu', 'Gloire au Père', 'Ainsi soit-il', 'Seigneur, prenez pitié'], 'C’est un mot hébreu. On ne le chante plus de la Septuagésime à Pâques : le Trait le remplace.'],
+      ['Quelle est la couleur de l’Avent et du Carême ?', ['Le violet', 'Le vert', 'Le rouge', 'Le blanc'], 'Le violet est la couleur de la pénitence et de l’attente.'],
+      ['Quelle couleur pour les martyrs et la Pentecôte ?', ['Le rouge', 'Le violet', 'Le vert', 'Le noir'], 'Le rouge rappelle le sang des martyrs et le feu de l’Esprit Saint.'],
+      ['Comment s’appelle le vêtement du dessus, à la couleur du jour, que le prêtre porte pour dire la messe ?', ['La chasuble', 'L’aube', 'La chape', 'L’amict'], 'La chasuble signifie la charité et le joug léger du Christ. L’aube est la longue tunique blanche portée dessous.'],
+      ['Sur quel linge pose-t-on l’hostie et le calice ?', ['Le corporal', 'Le purificatoire', 'La pale', 'Le manipule'], 'Le corporal est un linge carré étendu sur l’autel. Le purificatoire sert à essuyer le calice, la pale le couvre.'],
+      ['Quel vase sacré contient les hosties gardées au tabernacle ?', ['Le ciboire', 'Le calice', 'Les burettes', 'L’ostensoir'], 'Le calice reçoit le vin qui devient le Sang du Christ ; l’ostensoir sert à exposer l’hostie à l’adoration.'],
+      ['Qu’est-ce que l’introït ?', ['Le chant d’entrée de la messe', 'La prière avant la communion', 'Le sermon du prêtre', 'Le dernier évangile'], 'Ses premiers mots donnent souvent son nom au dimanche : Gaudete, Lætare…'],
+      ['Qu’est-ce que le Canon ?', ['La grande prière dite à voix basse, où a lieu la consécration', 'Le chant d’entrée de la messe', 'La lecture de l’évangile', 'La bénédiction finale'], 'Le Canon va de la fin du Sanctus jusqu’au Pater. C’est le cœur de la messe.'],
+      ['Que se passe-t-il à la consécration ?', ['Le pain et le vin deviennent le Corps et le Sang du Christ', 'Le prêtre bénit les fidèles', 'On chante le Credo', 'Le prêtre se lave les mains'], 'Le prêtre dit les paroles du Christ. On se met à genoux.']]],
+    sac: ['Les sacrements', [
+      ['Combien y a-t-il de sacrements ?', ['Sept', 'Trois', 'Cinq', 'Dix'], 'Le baptême, la confirmation, l’eucharistie, la pénitence, l’extrême-onction, l’ordre et le mariage.'],
+      ['Avec quoi baptise-t-on ?', ['De l’eau naturelle', 'De l’huile', 'Du vin', 'Du sel'], 'On verse l’eau sur la tête en disant : « Je te baptise au nom du Père, et du Fils, et du Saint-Esprit. »'],
+      ['En cas de danger de mort, qui peut baptiser ?', ['Toute personne qui veut faire ce que fait l’Église', 'Seulement un évêque', 'Seulement un prêtre', 'Personne'], 'En cas d’urgence, n’importe qui peut baptiser, en versant l’eau avec les paroles du baptême.'],
+      ['Qui se donne le sacrement de mariage ?', ['Les époux eux-mêmes', 'Le prêtre seul', 'Les témoins', 'Les parents'], 'Les époux se donnent le sacrement par leur consentement ; le prêtre le reçoit au nom de l’Église.'],
+      ['Quel sacrement donne-t-on aux malades en danger de mort ?', ['L’extrême-onction', 'La confirmation', 'L’ordre', 'Le baptême'], 'Le prêtre fait des onctions d’huile sainte : le sacrement fortifie l’âme et peut soulager le corps.'],
+      ['Que faut-il pour bien se confesser ?', ['Examiner sa conscience, regretter ses péchés, les avouer et faire sa pénitence', 'Seulement dire ses péchés', 'Seulement les regretter en silence', 'Réciter un chapelet avant'], 'Il faut un vrai regret de ses péchés (la contrition) et la ferme résolution de ne plus les commettre.'],
+      ['Quels péchés doit-on obligatoirement confesser ?', ['Tous les péchés mortels, avec leur nombre', 'Seulement le plus grave', 'Seulement les péchés véniels', 'Ceux dont on se souvient sans chercher'], 'Confesser aussi ses péchés véniels n’est pas obligatoire, mais c’est très utile.'],
+      ['Que fait-on après l’absolution ?', ['On accomplit la pénitence donnée par le prêtre', 'On recommence sa confession', 'On attend une lettre', 'Rien du tout'], 'La pénitence répare en partie le mal fait par le péché.']]],
+    vie: ['La vie chrétienne', [
+      ['Quelles sont les fêtes d’obligation en France, en plus des dimanches ?', ['Noël, l’Ascension, l’Assomption et la Toussaint', 'Toutes les fêtes de saints', 'L’Épiphanie et la Chandeleur', 'Il n’y en a aucune'], 'Dans le droit universel, il y en a dix ; en France, ces quatre-là sont gardées comme un dimanche.'],
+      ['Quel jour de la semaine fait-on abstinence de viande ?', ['Le vendredi', 'Le lundi', 'Le samedi', 'Le dimanche'], 'En souvenir de la Passion du Christ, sauf si c’est une grande fête.'],
+      ['À partir de quel âge garde-t-on l’abstinence ?', ['14 ans', '7 ans', '18 ans', '21 ans'], 'Le poisson, les œufs et le laitage sont permis.'],
+      ['Quels jours le jeûne est-il obligatoire ?', ['Le mercredi des Cendres et le Vendredi saint', 'Tous les dimanches', 'Le jour de Noël', 'Chaque premier vendredi du mois'], 'Pour les personnes de 18 à 59 ans. Beaucoup le gardent aussi pendant le Carême.'],
+      ['Que veut dire jeûner ?', ['Ne prendre qu’un seul vrai repas, avec une petite collation le matin et le soir', 'Ne rien manger pendant trois jours', 'Ne manger que du pain', 'Ne pas boire d’eau'], 'Les malades, les femmes enceintes et les personnes fragiles en sont dispensés.'],
+      ['Combien de temps faut-il jeûner avant de communier ?', ['Une heure (l’eau est permise)', 'Toute la journée', 'Dix minutes', 'Il n’y a pas de règle'], 'Selon la règle de Pie XII, beaucoup gardent trois heures pour la nourriture et une heure pour les boissons.'],
+      ['Au minimum, combien de fois doit-on se confesser ?', ['Une fois par an', 'Une fois dans sa vie', 'Chaque semaine', 'Seulement avant son mariage'], 'Et communier au moins une fois au temps de Pâques. Se confesser plus souvent est vivement conseillé.']]],
+  };
+  const CZ_N = Object.values(CZ).reduce((a, g) => a + g[1].length, 0);
+  let CZS = null;
+  function czOpen(g) {
+    let el = $('#cqquiz');
+    if (!el) {
+      el = document.createElement('section'); el.id = 'cqquiz'; el.className = 'spage cf gx cz'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Petit quiz'); el.hidden = true;
+      el.innerHTML = '<div class="spage-head"><button class="spage-back" data-cza="close" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2>Petit quiz</h2></div><div class="spage-body"><div class="sheet-in cf-in gx-in"></div></div>';
+      document.body.appendChild(el);
+      el.addEventListener('click', czClick);
+      document.addEventListener('keydown', e => { if (!el.hidden && e.key === 'Escape') czClose(); });
+    }
+    const o = cqAll()['qz-' + g] || {};
+    CZS = { g, i: 0, ok: 0, nw: 0, old: new Set(o.p || []), answered: false };
+    el.querySelector('h2').textContent = 'Quiz : ' + CZ[g][0].toLowerCase();
+    el.querySelector('.spage-body').scrollTop = 0;
+    el.hidden = false; void el.offsetWidth; el.classList.add('open'); document.documentElement.classList.add('noscroll');
+    czQ();
+  }
+  function czClose() { const el = $('#cqquiz'); if (!el || el.hidden) return; CZS = null; el.classList.remove('open');
+    if ($('#settings').hidden && !document.querySelector('.spage.open')) document.documentElement.classList.remove('noscroll');
+    setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450);
+    const c = $('#catechese'); if (c && !c.hidden) cqShow(); }
+  const czBox = () => $('#cqquiz .gx-in');
+  function czQ() {
+    const S = CZS, L = CZ[S.g][1], q = L[S.i], o = q[1].map((t, j) => [t, j]);
+    for (let j = o.length - 1; j > 0; j--) { const r = Math.floor(Math.random() * (j + 1)); [o[j], o[r]] = [o[r], o[j]]; }
+    S.answered = false;
+    czBox().innerHTML = '<div class="gx-dots" aria-label="Question ' + (S.i + 1) + ' sur ' + L.length + '">' + L.map((_, j) => '<i class="' + (j < S.i ? 'p' : j === S.i ? 'c' : '') + '"></i>').join('') + '</div>' +
+      '<div class="gx-card"><p class="cz-qt">' + esc(q[0]) + '</p><div class="gx-o cz-o">' + o.map(([t, j], k) => '<button data-czo="' + j + '" style="--i:' + k + '">' + esc(t) + '</button>').join('') + '</div>' +
+      '<p class="gx-ex" aria-live="polite"></p><div class="gx-next"></div></div>';
+    czBox().closest('.spage-body').scrollTop = 0;
+  }
+  function czEnd() {
+    const S = CZS, L = CZ[S.g][1], k = 'qz-' + S.g, before = dnStats(), got0 = new Set(dnGot(before)), lv0 = dnLevel(before.total + before.qz).i;
+    const A = cqAll(), o = A[k] || { p: [] }; o.n = L.length; o.f = 1; o.p = [...new Set([...(o.p || []), ...S.good])]; A[k] = o; store('missel-cq', JSON.stringify(A));
+    const s = dnStats(), lv = dnLevel(s.total + s.qz), fresh = DN_ACH.filter(a => a[4](s) >= a[5] && !got0.has(a[0])), pct = Math.round(100 * S.ok / L.length);
+    czBox().innerHTML = '<div class="gx-card gx-end"><p class="gx-big">' + S.ok + ' / ' + L.length + '</p><p>' + (pct >= 90 ? 'Excellent ! Vous avez bien compris.' : pct >= 60 ? 'Bien ! Relisez les points manqués, et ce sera parfait.' : 'Relisez cette partie de la Catéchèse, puis recommencez : cela viendra.') + '</p>' +
+      '<p class="cz-pts">' + (S.nw ? '+ ' + S.nw + ' point' + (S.nw > 1 ? 's' : '') + ' pour vos couronnes' : o.p.length >= L.length ? 'Toutes les questions sont réussies : bravo !' : 'Pas de nouveau point cette fois : les points viennent des questions réussies pour la première fois.') + '</p>' +
+      '<div class="nv-act"><button class="btn primary" data-cza="again">Recommencer</button><button class="btn" data-cza="close">Retour à la Catéchèse</button></div></div>';
+    dnBarUpd(); if ($('#trophees') && !$('#trophees').hidden) dnShow();
+    if (pct >= 60 && navigator.vibrate) try { navigator.vibrate(20); } catch (e) {}
+    if (fresh.length) setTimeout(() => dnPop(fresh[0], s), 500); else if (lv.i > lv0) setTimeout(() => dnPop(null, s), 500);
+  }
+  function czClick(e) {
+    const S = CZS; if (!S) return;
+    const a = e.target.closest('[data-cza]'), b = e.target.closest('[data-czo]');
+    if (a) { const x = a.dataset.cza;
+      if (x === 'close') czClose(); else if (x === 'again') czOpen(S.g);
+      else if (x === 'next') { S.i++; if (S.i >= CZ[S.g][1].length) czEnd(); else czQ(); }
+      return; }
+    if (b && !S.answered) { const j = +b.dataset.czo, good = j === 0; S.answered = true; S.good = S.good || [];
+      if (good) { S.ok++; S.good.push(S.i); if (!S.old.has(S.i)) S.nw++; }
+      const box = czBox(); box.querySelectorAll('[data-czo]').forEach(x => { const k = +x.dataset.czo; x.disabled = true; if (k === 0) x.classList.add('good'); else if (k === j) x.classList.add('bad'); });
+      box.querySelector('.gx-ex').innerHTML = '<b>' + (good ? 'Juste !' : 'Pas tout à fait.') + '</b> ' + esc(CZ[S.g][1][S.i][2]);
+      box.querySelector('.gx-next').innerHTML = '<button class="btn primary" data-cza="next">J’ai compris</button>';
+      const n = box.querySelector('.gx-next'); if (n.scrollIntoView) n.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      if (navigator.vibrate) try { navigator.vibrate(good ? 12 : [20, 40, 20]); } catch (er) {}
+    }
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-cqz]'); if (b) czOpen(b.dataset.cqz); });
+  window.czOpen = czOpen;
   // ------------------------------------------------------------------ Lexique de la liturgie (demande de Ludwig, 6 déc. 2026) : dans la Catéchèse ;
   // les titres de la messe qui sont dans le lexique sont soulignés en pointillé : les toucher affiche la définition.
   // LEX = [terme, définition, autres noms (titres de la messe, latin)]
@@ -5439,11 +5539,60 @@
     const nps = vsPS().length;
     el.querySelector('.lx-in').innerHTML = '<p class="cf-lead">Un peu chaque jour : le téléphone garde la page où vous en êtes.</p>' +
       '<button class="lx-ps" data-ps-open="1"><span>★ Mes passages</span><small>' + (nps ? nps + ' verset' + (nps > 1 ? 's' : '') + ' ou passage' + (nps > 1 ? 's' : '') + ' enregistré' + (nps > 1 ? 's' : '') : 'Versets et passages que vous enregistrez') + '</small></button>' +
-      (mine.length ? '<div class="lx-today"><p class="hm-k">Aujourd’hui</p>' + mine.map(id => { const B = lvBook(id), rd = lvReadToday(id);
-        return '<button data-lv-open="' + id + '"><span>' + esc(B[6]) + '<small>' + esc(lvLabel(id, lvToday(id))) + '</small></span><em class="' + (rd ? 'ok' : '') + '">' + (rd ? '✓ lu' : 'à lire') + '</em></button>'; }).join('') + '</div>' : '') +
+      lxTodayHTML(mine) +
       (mine.length ? '<p class="hm-k lx-k">Mes livres</p><div class="lx-shelf">' + LV.filter(B => mine.includes(B[0])).map(cover).join('') + '</div>' : '') +
       (LV.some(B => !mine.includes(B[0])) ? '<p class="hm-k lx-k">' + (mine.length ? 'À découvrir' : 'Choisissez un livre') + '</p><div class="lx-shelf">' + LV.filter(B => !mine.includes(B[0])).map(cover).join('') + '</div>' : '');
   }
+  // Aujourd'hui (demande de Ludwig, 7 déc. 2026) : glisser une ligne vers la gauche pour la retirer (comme sur iPhone), vers la droite pour refermer ;
+  // « Modifier » montre un − sur chaque livre et la liste des autres livres avec un +. L'avancée de lecture est gardée.
+  let LXE = false, LXSW = 0;
+  function lxTodayHTML(mine) {
+    const edit = LXE || !mine.length, other = LV.filter(B => !mine.includes(B[0]));
+    return '<div class="lx-today' + (edit ? ' lx-ed' : '') + '"><p class="hm-k lx-th"><span>Aujourd’hui</span><button class="lx-edit" data-lx-edit="1">' + (edit && mine.length ? 'Terminé' : 'Modifier') + '</button></p>' +
+      (mine.length ? '' : '<p class="lx-none">Aucun livre dans vos lectures du jour : touchez + pour en ajouter.</p>') +
+      mine.map((id, i) => { const B = lvBook(id), rd = lvReadToday(id);
+        return '<div class="lx-row" data-lxr="' + id + '" style="--i:' + i + '"><button class="lx-del" data-lx-del="' + id + '" tabindex="-1">Retirer</button>' +
+          '<div class="lx-fg"><button class="lx-tg minus" data-lx-del="' + id + '" aria-label="Retirer ' + esc(B[6]) + ' des lectures du jour"><i></i></button>' +
+          '<button class="lx-go" data-lv-open="' + id + '"><span>' + esc(B[6]) + '<small>' + esc(lvLabel(id, lvToday(id))) + '</small></span><em class="' + (rd ? 'ok' : '') + '">' + (rd ? '✓ lu' : 'à lire') + '</em></button></div></div>'; }).join('') +
+      (edit && other.length ? '<p class="lx-addk">Ajouter un livre</p>' + other.map((B, i) => '<div class="lx-row lx-plus" style="--i:' + (mine.length + i) + '"><div class="lx-fg"><button class="lx-tg plus" data-lx-add="' + B[0] + '" aria-label="Ajouter ' + esc(B[6]) + ' aux lectures du jour"><i></i></button>' +
+        '<button class="lx-go" data-lx-add="' + B[0] + '"><span>' + esc(B[6]) + '<small>' + esc(B[2]) + '</small></span></button></div></div>').join('') : '') + '</div>';
+  }
+  const lxCalm = () => document.body.classList.contains('eco') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function lxSet(id, on) {
+    const mine = myBooks(); if (on ? mine.includes(id) : !mine.includes(id)) return;
+    const row = document.querySelector('#lxpage .lx-row[data-lxr="' + id + '"]');
+    const done = () => { lvSetMine(on ? mine.concat(id) : mine.filter(x => x !== id)); const sb = $('#lxpage .spage-body'), y = sb ? sb.scrollTop : 0; lxShow(); if (sb) sb.scrollTop = y;
+      if (on) { const r = document.querySelector('#lxpage .lx-row[data-lxr="' + id + '"]'); if (r && !lxCalm() && r.animate) r.animate([{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.3,.7,.2,1)' }); }
+      if (S.sect === 'accueil' && window.showAccueil) try { showAccueil(); } catch (e) {} };
+    if (navigator.vibrate) try { navigator.vibrate(10); } catch (e) {}
+    if (!on && row && !lxCalm() && row.animate) { const h = row.offsetHeight; row.style.overflow = 'hidden';
+      row.animate([{ height: h + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 300, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards' }).onfinish = done; }
+    else done();
+  }
+  function lxShut(except) { document.querySelectorAll('#lxpage .lx-row.open').forEach(r => { if (r !== except) { r.classList.remove('open'); r.querySelector('.lx-fg').style.width = ''; } }); }
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#lxpage')) return;
+    if (Date.now() - LXSW < 400) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    const ed = e.target.closest('[data-lx-edit]'), del = e.target.closest('[data-lx-del]'), add = e.target.closest('[data-lx-add]');
+    if (ed) { LXE = !LXE; lxShut(); const box = $('#lxpage .lx-today'); if (box) box.outerHTML = lxTodayHTML(myBooks()); return; }
+    if (del) { e.stopPropagation(); lxSet(del.dataset.lxDel, false); return; }
+    if (add) { e.stopPropagation(); lxSet(add.dataset.lxAdd, true); return; }
+    const row = e.target.closest('.lx-row.open'); if (row) { e.preventDefault(); e.stopImmediatePropagation(); lxShut(); }
+    else if (!e.target.closest('.lx-row')) lxShut();
+  }, true);
+  // le glissement
+  (() => { let G = null; const W = 104;
+    document.addEventListener('pointerdown', e => { const fg = e.target.closest('#lxpage .lx-row:not(.lx-plus) .lx-fg'); if (!fg || e.button > 0) return;
+      const row = fg.parentNode; G = { fg, row, x: e.clientX, y: e.clientY, b: row.classList.contains('open') ? -W : 0, on: false, dx: 0 }; }, true);
+    document.addEventListener('pointermove', e => { if (!G) return; const dx = e.clientX - G.x, dy = e.clientY - G.y;
+      if (!G.on) { if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { G = null; return; } if (Math.abs(dx) < 10) return; G.on = true; lxShut(G.row); G.fg.style.transition = 'none'; }
+      G.dx = Math.max(-W - 30, Math.min(0, G.b + dx)); G.fg.style.width = 'calc(100% - ' + -G.dx + 'px)'; }, true);
+    const end = () => { if (!G) return; const g = G; G = null; if (!g.on) return; g.fg.style.transition = '';
+      const open = g.dx < -W / 2; g.row.classList.toggle('open', open); g.fg.style.width = open ? 'calc(100% - ' + (W + 8) + 'px)' : '';
+      if (open && navigator.vibrate) try { navigator.vibrate(8); } catch (e) {}
+      LXSW = Date.now(); };  // un glissement n'ouvre pas le livre (voir le clic ci-dessus)
+    document.addEventListener('pointerup', end, true); document.addEventListener('pointercancel', end, true);
+  })();
   function lxClose() { const el = $('#lxpage'); if (!el || el.hidden) return; el.classList.remove('open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll');
     setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); }
   window.lxOpen = lxOpen;
@@ -7156,16 +7305,21 @@
       { sect: 'prieres', sel: ['.libfeat [data-cn-open]'], t: 'L’examen particulier', p: 'Dans « Mon carnet de prière », onglet Examen : la méthode de saint Ignace. Choisissez un seul défaut à combattre (ou une vertu), comptez vos chutes à midi et le soir, et voyez sur 14 jours si vous progressez. Tout reste dans votre téléphone.', ic: 'ok' },
       { sect: 'chants', sel: ['.libfeat [data-gr-open]'], t: 'Apprendre à lire le grégorien', p: 'En haut de la page Chants : six leçons courtes (la portée, les clés, les notes, les neumes, les signes) avec un petit exemple à écouter. Ensuite, vous suivrez sans peine les partitions de la messe.', ic: 'ok' },
       { sect: 'prieres', t: 'Pour les prêtres et les vocations', p: 'Une nouvelle rubrique dans les Prières : pour les prêtres, pour les vocations, « Priez le maître de la moisson », Notre-Dame Reine du clergé, et l’oraison du Missel pour un prêtre défunt. Le jeudi, jour du sacerdoce, elle est signalée « En ce moment » ; un rappel le jeudi soir peut être activé dans les réglages.', ic: 'ok' },
+      { sect: 'messe', t: 'Trouver une messe et l’agenda', p: 'Dans la Messe, les boutons pour trouver une messe près de vous et pour ouvrir l’agenda sont maintenant tout à gauche, en haut.', ic: 'logo' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-07e', steps: [
+      { sect: 'prieres', list: true, sel: '#lxBtn', t: 'Sainte Thérèse : Histoire d’une âme', p: 'Un nouveau livre dans les Lectures de l’année (l’icône du livre, en haut des Prières) : l’Histoire d’une âme de sainte Thérèse de l’Enfant-Jésus, édition de 1912. Le récit de sa vie en lectures d’un quart d’heure, puis ses conseils, ses prières, ses lettres et ses poésies.', ic: 'ok' },
+      { sect: 'chants', sel: ['.libfeat [data-gr-open]'], t: 'Le grégorien en 24 leçons', p: 'Le cours de grégorien (en haut de la page Chants) compte maintenant 24 leçons, pensées pour quelqu’un qui n’a jamais lu de musique : la portée, les clés, le nom des notes, les neumes, le rythme, les modes, la psalmodie, le latin chanté. Chaque leçon montre un vrai chant et se termine par « J’ai compris ».', ic: 'ok' },
+      { sect: 'chants', sel: ['.libfeat [data-gr-open="jour"]', '.libfeat [data-gr-open]'], t: 'Les exercices et l’exercice du jour', p: 'Des exercices pour lire (nommer les notes, reconnaître les neumes), pour l’oreille (plus haut ou plus bas, les intervalles) et pour la voix : l’application écoute votre voix et vous dit si vous chantez juste. Rien n’est enregistré ni envoyé. Chaque jour, un nouvel exercice vous attend, même quand les leçons sont finies.', ic: 'ok' },
+      { sect: 'accueil', sel: ['#catBtn'], t: 'Les petits quiz de la Catéchèse', p: 'Dans chaque rubrique de la Catéchèse (la messe, les sacrements, la vie chrétienne), un petit quiz pour vérifier ce que vous avez compris. Après chaque réponse, une courte explication, puis « J’ai compris ». Chaque bonne réponse trouvée pour la première fois donne un point pour vos couronnes, et trois nouvelles couronnes sont à gagner.', ic: 'ok' },
+      { sect: 'accueil', sel: ['#catBtn'], t: 'La Catéchèse en rubriques', p: 'La Catéchèse est rangée en rubriques, comme les réglages : la messe, les sacrements, la vie chrétienne, le chant grégorien. Chaque partie montre où vous en êtes, et « Mon avancement » en haut fait le total.', ic: 'ok' },
+      { sect: 'accueil', sel: ['#catBtn'], t: 'Le lexique de la liturgie', p: 'Dans la Catéchèse : introït, secrète, chasuble, Quatre-Temps… près de cent mots de la messe expliqués simplement, avec une recherche. Dans la messe, les titres soulignés en pointillé s’expliquent d’un toucher.', ic: 'ok' },
+      { sect: 'accueil', sel: ['#catBtn'], t: 'Ornements et gestes du prêtre', p: 'Dans la Catéchèse : les vêtements du prêtre dans l’ordre où il les met, ce que disent les couleurs, les vases et linges sacrés, et le sens des gestes de la messe (mains étendues, baiser de l’autel, pouce et index joints…).', ic: 'ok' },
+      { sect: 'prieres', t: 'La prière du soir en famille', p: 'Une nouvelle rubrique dans les Prières, « Le soir en famille » : sept cartes à faire glisser (se rassembler, dire merci, demander pardon, Notre Père et Je vous salue, les intentions des enfants, confier la nuit, bénir les enfants), avec ce que dit le père et ce que tous répondent. Uniquement des prières traditionnelles. Le soir, elle apparaît dans « En ce moment ».', ic: 'ok' },
       { t: 'Grand texte', p: 'Dans les réglages, rubrique Affichage : « Grand texte » agrandit le texte de la messe, des prières et des cartes, le rend plus contrasté, et élargit les boutons. Pratique pour les yeux fatigués.', ic: 'ok' },
       { sect: 'prieres', t: 'La neuvaine du moment', p: 'En haut de la page Prières, dans « En ce moment », la neuvaine en cours apparaît à côté du chapelet du jour, avec le jour où vous en êtes. Touchez-la pour prier. Le vendredi, le chemin de croix y est aussi.', ic: 'ok' },
-      { sect: 'prieres', t: 'La prière du soir en famille', p: 'Une nouvelle rubrique dans les Prières, « Le soir en famille » : sept cartes à faire glisser (se rassembler, dire merci, demander pardon, Notre Père et Je vous salue, les intentions des enfants, confier la nuit, bénir les enfants), avec ce que dit le père et ce que tous répondent. Uniquement des prières traditionnelles. Le soir, elle apparaît dans « En ce moment ».', ic: 'ok' },
-      { sect: 'prieres', sel: ['[data-gr-open]'], t: 'Le grégorien en 24 leçons', p: 'Le cours de grégorien (Prières, puis Chants) compte maintenant 24 leçons, pensées pour quelqu’un qui n’a jamais lu de musique : la portée, les clés, le nom des notes, les neumes, le rythme, les modes, la psalmodie, le latin chanté. Chaque leçon montre un vrai chant et se termine par « J’ai compris ».', ic: 'ok' },
-      { sect: 'prieres', sel: ['[data-gr-open]'], t: 'Les exercices et l’exercice du jour', p: 'Des exercices pour lire (nommer les notes, reconnaître les neumes), pour l’oreille (plus haut ou plus bas, les intervalles) et pour la voix : l’application écoute votre voix et vous dit si vous chantez juste. Rien n’est enregistré ni envoyé. Chaque jour, un nouvel exercice vous attend, même quand les leçons sont finies.', ic: 'ok' },
-      { sect: 'prieres', sel: ['#lxBtn'], t: 'Sainte Thérèse : Histoire d’une âme', p: 'Un nouveau livre dans les Lectures de l’année (l’icône du livre, en haut des Prières) : l’Histoire d’une âme de sainte Thérèse de l’Enfant-Jésus, édition de 1912. Le récit de sa vie en lectures d’un quart d’heure, puis ses conseils, ses prières, ses lettres et ses poésies.', ic: 'ok' },
-      { sect: 'accueil', sel: ['#catBtn'], t: 'La Catéchèse en rubriques', p: 'La Catéchèse est rangée en rubriques, comme les réglages : la messe, les sacrements, la vie chrétienne, le chant grégorien. Chaque partie montre où vous en êtes, et « Mon avancement » en haut fait le total.', ic: 'ok' },
-      { sect: 'accueil', sel: ['#catBtn'], t: 'Ornements et gestes du prêtre', p: 'Dans la Catéchèse : les vêtements du prêtre dans l’ordre où il les met, ce que disent les couleurs, les vases et linges sacrés, et le sens des gestes de la messe (mains étendues, baiser de l’autel, pouce et index joints…).', ic: 'ok' },
-      { sect: 'accueil', sel: ['#catBtn'], t: 'Le lexique de la liturgie', p: 'Dans la Catéchèse : introït, secrète, chasuble, Quatre-Temps… près de cent mots de la messe expliqués simplement, avec une recherche. Dans la messe, les titres soulignés en pointillé s’expliquent d’un toucher.', ic: 'ok' },
-      { sect: 'messe', t: 'Trouver une messe et l’agenda', p: 'Dans la Messe, les boutons pour trouver une messe près de vous et pour ouvrir l’agenda sont maintenant tout à gauche, en haut.', ic: 'logo' },
+      { sect: 'prieres', list: true, sel: '#lxBtn', t: 'Choisir ses lectures du jour', p: 'Dans les Lectures de l’année, rubrique « Aujourd’hui » : glissez un livre vers la gauche pour faire apparaître « Retirer », comme sur iPhone, et vers la droite pour refermer. « Modifier » affiche un moins rouge pour retirer un livre et un plus vert pour en ajouter un. Votre avancée de lecture est gardée.', ic: 'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
@@ -7316,7 +7470,7 @@
   // fermer la visite sans la marquer comme vue (la fenêtre de mise à jour passe d'abord)
   window.tourAbort = function () { if (!Tour.el) return; Tour.el.remove(); Tour.el = null; if ($('#settings').hidden) document.documentElement.classList.remove('noscroll'); };
   window.maybeTour = function () {
-    if (Tour.el || document.querySelector('.upd-scrim') || document.querySelector('dialog[open]') || !S.cal) return;
+    if (window.missel_upd || Tour.el || document.querySelector('.upd-scrim') || document.querySelector('dialog[open]') || !S.cal) return;
     if (!profil() && !store('missel-profil-later') && !document.querySelector('.qz')) { qzOpen(false); return; }
     setTimeout(() => window.maybeSugg && window.maybeSugg(), 2500);
     // premier lancement : visite courte (bienvenue, les quatre pages, la messe du jour) ; la visite complète reste dans les réglages (Ludwig, 7 déc. 2026)

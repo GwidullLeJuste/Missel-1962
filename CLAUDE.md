@@ -469,3 +469,14 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
 - Le micro exige une origine sécurisée : tests Playwright sur https://app.local avec ignoreHTTPSErrors et faux micro (`--use-file-for-fake-audio-capture`).
 - Capacitor : ajouter NSMicrophoneUsageDescription (iOS, Info.plist) et RECORD_AUDIO (Android, manifeste) avant publication en magasin.
 - Pas de quiz pour le grégorien (demande de Ludwig) : les quiz sont pour la Catéchèse seulement.
+- **Nouveautés : une nouvelle entrée `NEWS` (nouvel `id`) à chaque poussée.** Ne jamais ajouter de bulles à une entrée déjà poussée : ceux qui l'ont déjà vue ne verraient pas les ajouts (erreur faite en déc. 2026, corrigée par l'entrée 2026-12-07e).
+- **Fenêtre « Mise à jour installée » toujours avant les nouveautés** : après le rechargement automatique, le script de `build_standalone.py` met `window.missel_upd = true` ; `maybeTour` attend tant qu'il est vrai, la fenêtre le remet à faux en se fermant puis lance les nouveautés.
+
+## Quiz de la Catéchèse (2026-12)
+- `CZ` = { messe, sac, vie } : [titre, [[question, [bonne réponse en premier, autres…], explication]]] ; réponses mélangées à l'affichage ; après chaque réponse l'explication et « J'ai compris ». Jamais de quiz pour le grégorien (Ludwig).
+- Avancement dans `missel-cq['qz-<rubrique>']` = { p: questions réussies au moins une fois, n, f: quiz terminé } ; c'est aussi une ligne « Petit quiz » de chaque rubrique (bouton `data-cqz`).
+- Couronnes : `dnStats` ajoute `qz` (points = questions réussies) et `qzf` (quiz terminés) ; le niveau compte `total + qz` ; couronnes `qz1`, `qz3`, `qzall` (24 = nombre de questions : à changer si on en ajoute).
+
+## Lectures du jour : retirer ou ajouter (2026-12)
+- Dans `lxShow`, la boîte « Aujourd'hui » vient de `lxTodayHTML` : glisser une ligne vers la gauche montre « Retirer » (la ligne rétrécit, le titre reste visible), vers la droite referme ; « Modifier » (`LXE`) montre − et la liste des autres livres avec +. `lxSet(id, on)` change `profil.livres` via `lvSetMine` ; l'avancée de lecture est gardée.
+- Écouteurs en phase de capture (la page bloque la propagation des pointeurs) ; `LXSW` empêche le clic qui suit un glissement d'ouvrir le livre.

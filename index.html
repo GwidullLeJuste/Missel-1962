@@ -1985,11 +1985,27 @@ body.eco .dg *, body.eco .dg { animation: none !important; }
 .ps-b { display: flex; gap: 8px; } .ps-b button { flex: 1; min-height: 40px; border-radius: 12px; border: 1px solid var(--line); background: none; font: inherit; color: inherit; }
 .lx-today { background: var(--sheet); border-radius: 18px; padding: 12px 14px 4px; margin: 4px 0 14px; box-shadow: 0 4px 14px rgba(0,0,0,.06); }
 .lx-today .hm-k { margin: 0 0 2px; color: var(--gold); }
-.lx-today button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 6px 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; font: inherit; font-size: 17px; color: var(--ink); text-align: left; cursor: pointer; }
-.lx-today button:last-child { border-bottom: 0; }
-.lx-today button span { display: grid; } .lx-today small { font-size: 13.5px; color: var(--ink-soft); }
+.lx-today .lx-go { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 6px 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; font: inherit; font-size: 17px; color: var(--ink); text-align: left; cursor: pointer; }
+.lx-today .lx-row:last-child .lx-go { border-bottom: 0; }
+.lx-today .lx-go span { display: grid; } .lx-today small { font-size: 13.5px; color: var(--ink-soft); }
 .lx-today em { font-style: normal; font-family: var(--caps); font-size: 13px; color: var(--ink-soft); white-space: nowrap; } .lx-today em.ok { color: var(--gold); }
 .lx-k { margin: 14px 2px 8px; }
+.lx-th { display: flex; align-items: center; justify-content: space-between; }
+.lx-edit { min-height: 40px; padding: 0 4px 0 12px; border: 0; background: none; color: var(--gold); font: inherit; font-family: var(--caps); font-size: 14px; letter-spacing: .03em; cursor: pointer; }
+.lx-row { position: relative; overflow: hidden; }
+.lx-del { position: absolute; top: 0; right: 0; bottom: 0; width: 104px; border: 0; border-radius: 12px; background: #c0392b; color: #fff; font: inherit; font-size: 16px; }
+.lx-fg { position: relative; display: flex; align-items: center; background: var(--sheet); width: 100%; transition: width .3s cubic-bezier(.3,.7,.2,1); touch-action: pan-y; }
+.lx-fg .lx-go { flex: 1; min-width: 0; }
+.lx-tg { flex: none; display: none; width: 40px; height: 40px; margin-right: 6px; padding: 0; border: 0; background: none; cursor: pointer; }
+.lx-tg i { display: block; position: relative; width: 24px; height: 24px; margin: auto; border-radius: 50%; background: #c0392b; animation: bubbleGrow .3s var(--pop) both; }
+.lx-tg.plus i { background: #2f8a4e; }
+.lx-tg i::before, .lx-tg.plus i::after { content: ''; position: absolute; left: 6px; right: 6px; top: 11px; height: 2px; border-radius: 1px; background: #fff; }
+.lx-tg.plus i::after { transform: rotate(90deg); }
+.lx-ed .lx-tg { display: block; } .lx-ed .lx-row { animation: riseIn .3s var(--spring) both; animation-delay: calc(var(--i, 0) * 35ms); }
+.lx-addk { margin: 12px 0 0; font-family: var(--caps); font-size: 13px; letter-spacing: .04em; color: var(--ink-soft); }
+.lx-none { margin: 4px 0 6px; color: var(--ink-soft); font-size: 15.5px; }
+.lx-plus .lx-go { color: var(--ink-soft); }
+body.eco .lx-fg { transition: none; } body.eco .lx-ed .lx-row, body.eco .lx-tg i { animation: none; }
 .lx-shelf { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .lx-book { position: relative; display: flex; flex-direction: column; align-items: flex-start; text-align: left; height: 150px; padding: 14px 12px 12px 18px; border: 0; border-radius: 6px 14px 14px 6px; background: var(--bk); color: #f7ecd2; font: inherit; cursor: pointer;
   box-shadow: 0 6px 14px rgba(0,0,0,.22), inset 6px 0 0 rgba(0,0,0,.18); background-image: linear-gradient(100deg, rgba(255,255,255,.08), transparent 40%, rgba(0,0,0,.12)); }
@@ -2379,6 +2395,9 @@ body.eco .ex-bar i { transition: none; }
 .gx-vb { flex-wrap: wrap; justify-content: center; }
 .libfeat .gx-dd b { color: var(--ink-soft); }
 @media (prefers-reduced-motion: reduce) { .gx-needle, .gx-hold { transition: none; } }
+.cz-qt { margin: 0 0 12px; font-size: 19px; line-height: 1.4; text-align: center; }
+.gx-o.cz-o { grid-template-columns: 1fr; } .gx-o.cz-o button { text-align: left; padding: 10px 14px; line-height: 1.35; font-size: 16.5px; }
+.cz-pts { font-family: var(--caps); letter-spacing: .03em; color: #b08a3e; animation: riseIn .4s .2s var(--spring) both; }
 /* Ornements et gestes */
 .orn-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px; margin: 4px 0 6px; }
 .orn-tabs button { min-height: 42px; padding: 0 14px; border-radius: 21px; border: 1px solid var(--line); background: var(--sheet); color: var(--ink); font: inherit; font-family: var(--caps); font-size: 14px; letter-spacing: .03em; transition: background .25s, color .25s, border-color .25s; }
@@ -2820,9 +2839,9 @@ html.gros .mc-day :is(.mc-body, .day-in, .day-date) { white-space: normal; } htm
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=b4bbc6b96f"></script>
-<script src="./calendar.js?v=b4bbc6b96f"></script>
-<script src="./app.js?v=b4bbc6b96f"></script>
+<script src="./exsurge.min.js?v=bd74e3696d"></script>
+<script src="./calendar.js?v=bd74e3696d"></script>
+<script src="./app.js?v=bd74e3696d"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
@@ -2851,9 +2870,10 @@ if ('serviceWorker' in navigator) {
   try {
     if (sessionStorage.getItem('missel-updated')) {
       sessionStorage.removeItem('missel-updated');
-      window.addEventListener('load', () => {
-        if (window.showUpdateDone) window.showUpdateDone();
-      });
+      // la fenêtre « Mise à jour installée » passe toujours avant les nouveautés (maybeTour attend tant que missel_upd est vrai)
+      window.missel_upd = true;
+      const show = () => { if (window.showUpdateDone) window.showUpdateDone(); else window.missel_upd = false; };
+      if (document.readyState === 'complete') show(); else window.addEventListener('load', show);
     }
   } catch (x) {}
 }

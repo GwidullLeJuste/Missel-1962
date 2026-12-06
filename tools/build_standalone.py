@@ -59,9 +59,10 @@ if ('serviceWorker' in navigator) {{
   try {{
     if (sessionStorage.getItem('missel-updated')) {{
       sessionStorage.removeItem('missel-updated');
-      window.addEventListener('load', () => {{
-        if (window.showUpdateDone) window.showUpdateDone();
-      }});
+      // la fenêtre « Mise à jour installée » passe toujours avant les nouveautés (maybeTour attend tant que missel_upd est vrai)
+      window.missel_upd = true;
+      const show = () => {{ if (window.showUpdateDone) window.showUpdateDone(); else window.missel_upd = false; }};
+      if (document.readyState === 'complete') show(); else window.addEventListener('load', show);
     }}
   }} catch (x) {{}}
 }}
