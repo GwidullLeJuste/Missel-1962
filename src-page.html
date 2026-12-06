@@ -807,6 +807,10 @@ body[data-sect="messe"][data-view="avenir"] .top .tools, body[data-sect="messe"]
 .pdfbtn { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--acc); color: var(--acc); background: var(--sheet); border-radius: 10px; padding: 7px 14px; cursor: pointer; font-family: var(--caps); font-size: 15px; letter-spacing: .03em; }
 .pdfbtn svg { width: 16px; height: 16px; fill: currentColor; }
 .pdfbtn[disabled] { opacity: .6; cursor: progress; }
+.credopick { padding-right: 6px; transition: border-color .25s, background .25s; }
+.credopick select { appearance: auto; background: transparent; border: 0; color: inherit; font: inherit; letter-spacing: inherit; min-height: 32px; cursor: pointer; padding: 0 2px; }
+.credopick select option { color: var(--ink); background: var(--sheet); }
+.credopick:focus-within { outline: 2px solid var(--acc); outline-offset: 2px; }
 .pdfmsg { font-size: 15px; color: var(--ink-soft); }
 .pdfchoice { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
 .pdfopt { flex: 1 1 110px; border: 0; background: var(--acc); color: var(--acc-ink); border-radius: 10px; padding: 10px 14px; cursor: pointer; font-family: var(--caps); font-size: 15px; letter-spacing: .03em; }

@@ -505,3 +505,4 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
 - **swapRubrics, 8 déc. 2026** : une indication de la traduction sur plusieurs lignes reliées par « ~ » (« !Le prêtre dit ~ / !Prions, ~ / !et lit alors… ») compte pour une seule indication : recopiée en une ligne au-dessus du latin, toutes ses lignes marquées `§RM§` (et sautées par `pair()` : `contRM`).
 
 - Messe entière : hook `Communio_Populi` = carte « Communion des fidèles » (Ecce Agnus Dei + 3 Domine non sum dignus, geste `nonsum`), coupée à « Ecce Agnus » ; le paragraphe suivant reçoit le titre « Ablutions » (`ordoHTML.ab`).
+- Menu Credo en haut de la messe (`credoPick`, à côté du PDF, seulement si `ctx.credo`) : enregistre `missel-credo`, efface un Credo choisi dans « Changer », synchronise #optCredo. La carte « Le jour » est une copie de #day : `credoSync` met l'attribut selected.

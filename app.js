@@ -2127,10 +2127,29 @@
       h += '<div class="variants" role="group" aria-label="Choix de la messe">' + ctx.variants.map((r, k) => '<button class="btn' + (r === ctx.rel ? ' primary' : '') + '" data-variant="' + (k + 1) + '">' + names[k] + '</button>').join('') + '</div>';
     }
     h += indulgenceHTML(day);
-    h += '<div class="actions"><button class="pdfbtn" id="pdfBtn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h7l3 3v11H3zM9 2v3h3M5 8h6M5 10.5h6M5 13h4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span>PDF<span class="lg"> de la messe</span></span></button>' + '</div>';
+    h += '<div class="actions"><button class="pdfbtn" id="pdfBtn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h7l3 3v11H3zM9 2v3h3M5 8h6M5 10.5h6M5 13h4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span>PDF<span class="lg"> de la messe</span></span></button>' + credoPick(ctx) + '</div>';
     dIn.innerHTML = h;
     showView();
   }
+  // choix du Credo chanté, à côté du PDF, quand la messe a un Credo (Ludwig, 8 déc. 2026)
+  function credoPick(ctx) {
+    if (!ctx.credo || ctx.requiem || !S.chants || !S.chants.credo) return '';
+    const cur = ctx.kyriale && ctx.kyriale.credo ? ctx.kyriale.credo[0] : +(store('missel-credo') || 749);
+    return '<label class="pdfbtn credopick"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 12V4l12-2v8M2 12a2 2 0 1 0 0 .1M14 10a2 2 0 1 0 0 .1" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>' +
+      '<select id="credoPick" aria-label="Choisir le Credo chanté">' + S.chants.credo.map(([id, n]) => '<option value="' + id + '"' + (+cur === id ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select></label>';
+  }
+  // la carte « Le jour » est une copie : on met aussi l'attribut selected pour qu'elle garde le choix
+  const credoSync = v => document.querySelectorAll('#credoPick option').forEach(o => { o.toggleAttribute('selected', o.value === String(v)); if (o.value === String(v)) o.parentNode.value = o.value; });
+  document.addEventListener('change', e => {
+    if (e.target.id !== 'credoPick') return;
+    const v = e.target.value; store('missel-credo', v); if ($('#optCredo')) $('#optCredo').value = v;
+    credoSync(v);
+    // le choix vaut pour toutes les messes : on enlève un Credo choisi avant dans « Changer »
+    const A = kyAll(); if (A.credo != null) { delete A.credo; store('missel-ky', JSON.stringify(A)); }
+    const D = kyGet('missel-ky-jour'), k = kyIso(); if (D[k] && D[k].credo != null) { delete D[k].credo; if (!Object.keys(D[k]).length) delete D[k]; store('missel-ky-jour', JSON.stringify(D)); }
+    if (S.ctx && S.day) S.ctx.kyriale = kyriale(S.day, S.ctx.m, S.ctx);
+    const y = window.scrollY; showView(); window.scrollTo(0, y);
+  });
   function prefName(k) {
     return ({ Communis: 'commune', Trinitate: 'de la Trinité', Adv_: 'de l’Avent', Nat: 'de Noël', Epi: 'de l’Épiphanie', Quad: 'du Carême', Quad5: 'de la Croix', Pasch: 'de Pâques', Asc: 'de l’Ascension', Spiritu: 'du Saint-Esprit', Maria: 'de la Vierge', Joseph: 'de saint Joseph', Apostolis: 'des Apôtres', Defunctorum: 'des défunts', Sacramento: 'du Saint-Sacrement', Cord: 'du Sacré-Cœur', Regis: 'du Christ-Roi', Sanctis: 'des saints', Dedicatio: 'de la Dédicace', Baptista: 'de saint Jean-Baptiste', Chrismatis: 'du saint chrême' })[k] || k;
   }
@@ -7718,6 +7737,10 @@
       { sect: 'messe', t: 'La communion des fidèles', p: 'Dans « Messe entière », une carte à part montre l’Ecce Agnus Dei et les trois « Dómine, non sum dignus », avec le geste : on se frappe la poitrine à chacun. Les ablutions suivent sur leur propre carte.', ic: 'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
+    { id: '2026-12-07z', steps: [
+      { sect: 'messe', sel: ['main #credoPick'], t: 'Choisir le Credo', p: 'En haut de la messe, à côté du bouton PDF, un menu choisit le Credo chanté (Credo I à VI) quand la messe en a un. Le choix vaut pour toutes les messes.', ic: 'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
   ];
   const NEWS_ID = NEWS.length ? NEWS[NEWS.length - 1].id : '';
   const Tour = { i: 0, el: null, steps: TOUR };
@@ -8094,7 +8117,7 @@
   if ($('#optCards')) $('#optCards').onchange = e => { store('missel-cartes', e.target.checked ? '1' : '0'); cardsSync(); if (S.ctx) render(); if (S.sect === 'prieres' && S.libSel.prieres) showLib('prieres'); if ($('#office') && !$('#office').hidden) ofShow(); };
   $('#optGestes').onchange = e => { store('missel-gestes', e.target.checked ? '1' : '0'); document.querySelectorAll('[data-ges-tg]').forEach(x => { x.outerHTML = gesBtn(); }); showView(); };
   $('#optRub').onchange = e => { document.body.classList.toggle('no-rub', !e.target.checked); store('missel-rub', e.target.checked ? '1' : '0'); };
-  $('#optCredo').onchange = e => { store('missel-credo', e.target.value); showView(); };
+  $('#optCredo').onchange = e => { store('missel-credo', e.target.value); credoSync(e.target.value); if (S.ctx && S.day) S.ctx.kyriale = kyriale(S.day, S.ctx.m, S.ctx); showView(); };
   $('#vlang').onchange = e => setVl(e.target.value);
   $('#plPause').onclick = () => Player.pause();
   $('#plStop').onclick = () => Player.stop();
