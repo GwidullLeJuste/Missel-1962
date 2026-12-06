@@ -2292,7 +2292,7 @@
     }, 7000);   // mesuré une fois l'appli chargée, et seuil à 24 images/s : un iPhone en mode économie tourne à 30 images/s et anime très bien (Ludwig, 6 déc. 2026 : plus d'animations)
   }
   // style des cartes (Ludwig, 8 déc. 2026) : parchemin (par défaut), chasuble du jour, parchemin teinté de la couleur du jour
-  function applyCS(anim) { const v = ['chas', 'teint', 'verre', 'verret'].includes(store('missel-cs')) ? store('missel-cs') : 'parch', de = document.documentElement;
+  function applyCS(anim) { const v = ['neutre', 'chas', 'teint', 'verre', 'verret'].includes(store('missel-cs')) ? store('missel-cs') : 'parch', de = document.documentElement;
     if (v === 'parch') delete de.dataset.cs; else de.dataset.cs = v;
     document.querySelectorAll('[data-cs-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.csSet === v)));
     { const se = document.getElementById('csSel'); if (se) se.value = v; }
@@ -7850,6 +7850,11 @@
     ] },
     { id: '2026-12-08z7', steps: [
       { sect:'prieres', t:'Des cartes en verre', p:'Dans les Réglages, Style des cartes : Verre donne une vitre floutée, claire en mode clair et foncée en mode sombre. Verre teinté du jour la colore de la couleur liturgique du jour.', ic:'prieres' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-08z8', steps: [
+      { sect:'accueil', t:'Bulles plus simples', p:'Les bulles et les fenêtres n’ont plus de vitrail : un fond uni en style Classique, du verre en style Verre, en clair comme en sombre.', ic:'accueil' },
+      { sect:'prieres', t:'Cartes neutres', p:'Nouveau choix dans Style des cartes : Neutre, un fond uni clair ou foncé.', ic:'prieres' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];

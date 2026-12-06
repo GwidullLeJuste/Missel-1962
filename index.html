@@ -966,6 +966,8 @@ body:not(.classic) #bgfix {
 /* économie d'énergie : pas de flou, vitre plus opaque pour rester lisible */
 :root:is([data-cs="verre"], [data-cs="verret"]) body.eco :is(.pc-face, .dk-stack > .dk-card .pc-face) { -webkit-backdrop-filter: none; backdrop-filter: none;
   background: linear-gradient(color-mix(in srgb, var(--sheet) 82%, transparent), color-mix(in srgb, var(--sheet) 82%, transparent)), var(--card-bg); }
+/* style Neutre des cartes : fond uni, clair ou foncé (Ludwig, 8 déc. 2026) */
+:root[data-cs="neutre"] { --card-bg: linear-gradient(var(--sheet), var(--sheet)); }
 :root[data-cs="teint"] { --card-bg: linear-gradient(var(--parch-v), var(--parch-v)) center / calc(100% - 26px) calc(100% - 26px) no-repeat, url("icons/chas/parchemin.svg") center / 100% 100% no-repeat, linear-gradient(color-mix(in srgb, var(--parch) 50%, var(--lit)), color-mix(in srgb, var(--parch) 50%, var(--lit))); }
 :root { --vit-a: color-mix(in srgb, var(--paper) 52%, transparent); --vit-b: color-mix(in srgb, var(--paper) 90%, transparent); }
 :root[data-theme="dark"] { --vit-a: color-mix(in srgb, var(--paper) 58%, transparent); --vit-b: color-mix(in srgb, var(--paper) 92%, transparent); }
@@ -1069,7 +1071,7 @@ body:not(.classic) .poly-img { box-shadow: 0 1px 0 var(--glass-hi); }
 /* toutes les bulles au coloris des cartes (demande de Ludwig, 7 déc. 2026) : fond de la carte avec le vitrail très estompé, bord doré, cadre intérieur doré.
    Dans tous les thèmes. Les grandes bulles ont le vitrail ; les petites (rangées, catégories, boutons) le fond et le bord doré. */
 body:not(.no-skin) :is(.part:not(.pcard):not(.mc-sec), .day) {
-  background: linear-gradient(color-mix(in srgb, var(--sheet) 93%, transparent), color-mix(in srgb, var(--sheet) 93%, transparent)), url("icons/vitrail.svg") center 30% / cover no-repeat, var(--sheet);
+  background: var(--sheet);
   border: 1px solid color-mix(in srgb, var(--frame) 45%, var(--line)); border-radius: 22px;
   box-shadow: 0 8px 24px rgba(40,20,60,.12), inset 0 0 0 5px color-mix(in srgb, var(--sheet) 70%, transparent), inset 0 0 0 6px color-mix(in srgb, var(--frame) 30%, transparent); }
 body:not(.no-skin) :is(.librow, .libcat, .soon, .prtoggle, .upc button, .cal-sel, .guidebtn, .libnow button, .libfeat button, .lx-ps, .lx-today) {
@@ -2296,7 +2298,7 @@ body.eco .offdlg[open] { animation: none; } body.eco .offdlg::backdrop { -webkit
 
 /* ==================== toutes les fenêtres au style des cartes (Ludwig, 7 déc. 2026) : fond vitrail voilé, bord doré et cadre doré intérieur ==================== */
 html body :is(.upd-card, .mcdlg) { border-radius: 22px !important; border: 1px solid color-mix(in srgb, var(--frame) 55%, var(--line)) !important;
-  background: linear-gradient(color-mix(in srgb, var(--sheet) 94%, transparent), color-mix(in srgb, var(--sheet) 94%, transparent)), url("icons/vitrail.svg") center 30% / cover no-repeat, var(--paper) !important;
+  background: var(--sheet) !important;
   box-shadow: 0 14px 40px rgba(40,20,60,.28), inset 0 0 0 6px color-mix(in srgb, var(--sheet) 70%, transparent), inset 0 0 0 7px color-mix(in srgb, var(--frame) 45%, transparent) !important;
   -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 html body .upd-card h2 { color: var(--acc); }
@@ -2315,7 +2317,7 @@ html body .sugg-b button:not(.upd-ok) { border: 1px solid var(--line); backgroun
 :is(.dk-stack > .dk-card, body.pc-fix #view .pcard):not(.pc-anim) .pc-face { -webkit-mask-image: linear-gradient(transparent 0, transparent 36px, #000 50px, #000 calc(100% - 50px), transparent calc(100% - 36px)) !important; mask-image: linear-gradient(transparent 0, transparent 36px, #000 50px, #000 calc(100% - 50px), transparent calc(100% - 36px)) !important; padding-top: 48px !important; padding-bottom: 44px !important; }
 :is(.dk-stack > .dk-card, body.pc-fix #view .pcard) .pc-in, :is(.dk-stack > .dk-card, body.pc-fix #view .pcard) .pc-face { border-radius: 18px; }
 html body :is(.upd-card, .mcdlg) { border: 2px solid color-mix(in srgb, var(--frame) 75%, var(--line)) !important; border-radius: 18px !important;
-  background: var(--orn-t) top 3px center / 116px 29px no-repeat, var(--orn-b) bottom 3px center / 116px 29px no-repeat, linear-gradient(color-mix(in srgb, var(--sheet) 94%, transparent), color-mix(in srgb, var(--sheet) 94%, transparent)), url("icons/vitrail.svg") center 30% / cover no-repeat, var(--paper) !important;
+  background: var(--orn-t) top 3px center / 116px 29px no-repeat, var(--orn-b) bottom 3px center / 116px 29px no-repeat, var(--sheet) !important;
   box-shadow: 0 14px 40px rgba(40,20,60,.28), inset 0 0 0 4px color-mix(in srgb, var(--sheet) 85%, transparent), inset 0 0 0 5px color-mix(in srgb, var(--frame) 60%, transparent) !important; }
 html body .upd-card:not(.tour-card) { padding-top: 40px !important; padding-bottom: 36px !important; }
 html body .tour-card.upd-card { padding-top: 34px !important; padding-bottom: 30px !important; }
@@ -2530,6 +2532,12 @@ html.gros body .btn { min-height: 48px; }
 /* première carte : les longs titres de fête passent à la ligne (tests du 8 déc. 2026) */
 .mc-day :is(.mc-body, .day-in, .day-date) { white-space: normal; } .mc-day .chips { flex-wrap: wrap; justify-content: center; white-space: normal; } .mc-day :is(.day-title, .day-la) { overflow-wrap: break-word; }
 html.gros .mc-day :is(.mc-body, .day-in, .day-date) { white-space: normal; } html.gros .mc-day .chips { flex-wrap: wrap; justify-content: center; white-space: normal; }
+/* bulles et fenêtres sans vitrail (Ludwig, 8 déc. 2026) : fond uni en Classique, verre dépoli en Verre */
+body:not(.classic):not(.no-skin) :is(.part:not(.pcard):not(.mc-sec), .day) { background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(20px) saturate(1.7); backdrop-filter: blur(20px) saturate(1.7); }
+html body:not(.classic) :is(.upd-card, .mcdlg) { background-color: var(--glass-strong) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(1.8); backdrop-filter: blur(26px) saturate(1.8); }
+body.eco:not(.classic) :is(.part:not(.pcard), .day, .upd-card, .mcdlg) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background-color: var(--sheet) !important; }
 </style>
 </head>
 <body>
@@ -2622,6 +2630,7 @@ html.gros .mc-day :is(.mc-body, .day-in, .day-date) { white-space: normal; } htm
       <p class="wpnote">Remplace le vitrail du fond, en style Verre comme en Classique, en clair comme en sombre. L’image reste seulement sur ce téléphone.</p>
       <div class="row"><span>Style des cartes</span>
         <select id="csSel" aria-label="Style des cartes">
+          <option value="neutre">Neutre</option>
           <option value="parch">Parchemin</option>
           <option value="teint">Parchemin teinté du jour</option>
           <option value="chas">Chasuble du jour</option>
@@ -2629,7 +2638,7 @@ html.gros .mc-day :is(.mc-body, .day-in, .day-date) { white-space: normal; } htm
           <option value="verret">Verre teinté du jour</option>
         </select>
       </div>
-      <p class="wpnote">Parchemin : crème en clair, gris en sombre. Teinté : la couleur liturgique du jour, avec un voile pour bien lire. Chasuble : le tissu de la chasuble du jour. Verre : une vitre floutée, claire en clair et foncée en sombre, ou teintée de la couleur du jour. Le chapelet et le chemin de croix gardent leurs images.</p>
+      <p class="wpnote">Neutre : un fond uni, clair ou foncé. Parchemin : crème en clair, gris en sombre. Teinté : la couleur liturgique du jour, avec un voile pour bien lire. Chasuble : le tissu de la chasuble du jour. Verre : une vitre floutée, claire en clair et foncée en sombre, ou teintée de la couleur du jour. Le chapelet et le chemin de croix gardent leurs images.</p>
       </div></details>
       <details class="sgrp" data-sgrp="txt"><summary><i class="sgrp-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13"/></svg></i><span class="sgrp-t">Textes et langues<small>Latin, traduction, rubriques</small></span><svg class="sgrp-chev" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2l8 8-8 8"/></svg></summary>
       <div class="sgrp-in">
@@ -2939,9 +2948,9 @@ html.gros .mc-day :is(.mc-body, .day-in, .day-date) { white-space: normal; } htm
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=5df7967488"></script>
-<script src="./calendar.js?v=5df7967488"></script>
-<script src="./app.js?v=5df7967488"></script>
+<script src="./exsurge.min.js?v=a5e8aa90aa"></script>
+<script src="./calendar.js?v=a5e8aa90aa"></script>
+<script src="./app.js?v=a5e8aa90aa"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
