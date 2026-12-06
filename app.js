@@ -7843,7 +7843,7 @@
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
     { id: '2026-12-08z6', steps: [
-      { sect:'prieres', t:'Le style des cartes', p:'Dans les Réglages, choisissez le fond des cartes : Parchemin (crème en clair, foncé en sombre), Chasuble (le tissu de la chasuble du jour) ou Teinté (le parchemin prend la couleur liturgique du jour, avec un voile pour bien lire).', ic:'prieres' },
+      { sect:'prieres', t:'Le style des cartes', p:'Dans les Réglages, choisissez le fond des cartes : Parchemin (crème en clair, gris en sombre), Chasuble (le tissu de la chasuble du jour) ou Teinté (le parchemin prend la couleur liturgique du jour, avec un voile pour bien lire).', ic:'prieres' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];

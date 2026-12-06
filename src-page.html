@@ -931,9 +931,9 @@ body:not(.classic) #bgfix {
 /* vitrail en ogive (dessiné pour l'app, tools/vitrail.py) : fond d'origine, remplacé par l'image choisie par l'utilisateur */
 :root { --chas: url("icons/vitrail.svg"); --parch: #f3e6c8; --parch-v: color-mix(in srgb, color-mix(in srgb, #fbf4e2 84%, var(--lit)) 78%, transparent);
   /* style des cartes au choix (Réglages, Ludwig, 8 déc. 2026). Par défaut : parchemin crème (clair) ou brun foncé (sombre) */
-  --card-bg: url("icons/chas/parchemin.svg") center / 100% 100% no-repeat, linear-gradient(var(--parch), var(--parch)); }
-:root[data-theme="dark"] { --parch: #2a2218; --parch-v: color-mix(in srgb, color-mix(in srgb, #1d1811 82%, var(--lit)) 76%, transparent); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --parch: #2a2218; --parch-v: color-mix(in srgb, color-mix(in srgb, #1d1811 82%, var(--lit)) 76%, transparent); } }
+  --card-bg: var(--parch-img, url("icons/chas/parchemin.svg")) center / 100% 100% no-repeat, linear-gradient(var(--parch0, var(--parch)), var(--parch0, var(--parch))); }
+:root[data-theme="dark"] { --parch0: #2c2c2a; --parch-img: url("icons/chas/parchemin-gris.svg"); --parch: #2a2218; --parch-v: color-mix(in srgb, color-mix(in srgb, #1d1811 82%, var(--lit)) 76%, transparent); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --parch0: #2c2c2a; --parch-img: url("icons/chas/parchemin-gris.svg"); --parch: #2a2218; --parch-v: color-mix(in srgb, color-mix(in srgb, #1d1811 82%, var(--lit)) 76%, transparent); } }
 /* chasuble du jour : tissu visible en bordure, voile moyen derrière le texte (Ludwig, 6 déc. 2026) */
 :root[data-cs="chas"] { --card-bg: linear-gradient(color-mix(in srgb, var(--sheet) 80%, transparent), color-mix(in srgb, var(--sheet) 80%, transparent)) center / calc(100% - 26px) calc(100% - 26px) no-repeat, linear-gradient(color-mix(in srgb, var(--sheet) 22%, transparent), color-mix(in srgb, var(--sheet) 22%, transparent)), var(--chas) center / cover no-repeat; }
 /* parchemin teinté de la couleur du jour, voile clair (sombre en thème sombre) derrière le texte */
@@ -2595,7 +2595,7 @@ html.gros .mc-day :is(.mc-body, .day-in, .day-date) { white-space: normal; } htm
           <button data-cs-set="teint" aria-pressed="false">Teinté</button>
         </div>
       </div>
-      <p class="wpnote">Parchemin : crème en clair, foncé en sombre. Chasuble : le tissu de la chasuble du jour. Teinté : le parchemin prend la couleur liturgique du jour, avec un voile pour bien lire. Le chapelet et le chemin de croix gardent leurs images.</p>
+      <p class="wpnote">Parchemin : crème en clair, gris en sombre. Chasuble : le tissu de la chasuble du jour. Teinté : le parchemin prend la couleur liturgique du jour, avec un voile pour bien lire. Le chapelet et le chemin de croix gardent leurs images.</p>
       </div></details>
       <details class="sgrp" data-sgrp="txt"><summary><i class="sgrp-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13"/></svg></i><span class="sgrp-t">Textes et langues<small>Latin, traduction, rubriques</small></span><svg class="sgrp-chev" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2l8 8-8 8"/></svg></summary>
       <div class="sgrp-in">
