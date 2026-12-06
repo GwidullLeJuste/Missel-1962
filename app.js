@@ -3592,6 +3592,7 @@
     ['th', 'Histoire d’une âme', 'Sainte Thérèse de l’Enfant-Jésus', 144, '#9a5b6f', 'Lecture', 'Histoire d’une âme'],
     ['ag', 'Les Confessions', 'Saint Augustin', 274, '#6a4a2a', 'Lecture', 'Les Confessions'],
     ['ab', 'L’Abandon à la Providence divine', 'Le P. de Caussade', 125, '#3a5a6a', 'Lecture', 'L’Abandon'],
+    ['td', 'Traité de l’amour de Dieu', 'Saint François de Sales', 203, '#7a3a4a', 'Lecture', 'Traité de l’amour de Dieu'],
   ];
   const QZ = [
     { k: 'nom', type: 'text', t: 'Bienvenue', p: 'Quelques questions pour composer votre guide de prière. Tout reste sur votre téléphone.', q: 'Votre prénom (facultatif)', ph: 'Pour vous saluer' },
@@ -7379,6 +7380,10 @@
     ] },
     { id: '2026-12-07m', steps: [
       { sect: 'accueil', t: 'L’Abandon à la Providence divine', p: 'Nouveau livre dans les Lectures de l’année : L’Abandon à la Providence divine du P. de Caussade, le traité puis ses lettres de direction, en 125 lectures.', ic: 'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-07n', steps: [
+      { sect: 'accueil', t: 'Le Traité de l’amour de Dieu', p: 'Nouveau livre dans les Lectures de l’année : le Traité de l’amour de Dieu de saint François de Sales, dans son texte de 1616, en 203 lectures.', ic: 'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];

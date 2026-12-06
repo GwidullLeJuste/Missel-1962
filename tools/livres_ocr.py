@@ -2,6 +2,7 @@
 """Livres tirés de scans d'archive.org (texte « djvu.txt » issu de la lecture automatique des pages) — domaine public.
 
 Usage :
+  python3 tools/livres_ocr.py td TOME4.txt TOME5.txt   # Traité de l'amour de Dieu (éd. d'Annecy, 1894)
   python3 tools/livres_ocr.py ab TEXTE.txt   # Caussade, L'Abandon à la Providence divine (éd. Ramière, Paris, Périsse, 1874)
 
 TEXTE.txt = le texte brut de l'ouvrage (https://archive.org/stream/<id>/<id>_djvu.txt, balise <pre>).
@@ -14,7 +15,7 @@ import json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from livres import th_cut, plain  # noqa: E402
+from livres import th_cut, plain, cap  # noqa: E402
 
 try:
     from spellchecker import SpellChecker
@@ -285,8 +286,233 @@ def ab_build(path):
             'src': 'R. P. J.-P. de Caussade, S. J., L’Abandon à la Providence divine, nouvelle édition par le R. P. H. Ramière, S. J., Paris, Périsse frères, 1874, tome I (traité et lettres) — domaine public ; texte tiré du scan d’archive.org (lecture automatique corrigée, à relire)', 'ch': out}
 
 
+# ---------------------------------------------------------------- Saint François de Sales, Traité de l'amour de Dieu (orthographe de 1616)
+TD_LIV = ['PREMIER', 'SECOND', 'TROISIESME', 'QUATRIESME', 'CINQUIESME', 'SIXIESME', 'SEPTIESME', 'HUITIESME', 'NEUVIESME', 'DIXIESME', 'UNZIESME', 'DOUZIESME']
+TD_P = ['premier', 'second', 'troisième', 'quatrième', 'cinquième', 'sixième', 'septième', 'huitième', 'neuvième', 'dixième', 'onzième', 'douzième']
+MARG = re.compile(r'^(\*+|•+|[A-Za-zœæ]{1,12}[.,;:]+[.,;:]?|[IVXLCivxlc\d]+[.,\-;:)]*|in|de|et|ad|§|p\.|\S*\.\S*[.,]?)$')
+
+
+def td_line(l):
+    """une ligne : notes en marge (références) et renvois de variantes retirés."""
+    l = l.rstrip()
+    if not l.strip(): return ''
+    t = l.strip()
+    if t[0] in '*•':
+        w = t.split(); k = 0
+        while k < len(w) and MARG.match(w[k]) and not (k and '*' in w[k]): k += 1
+        rest = w[k:]
+        if len(rest) < 4: return None
+        t = ' '.join(rest)
+    t = re.sub(r'\s\*+\s.*$', '', t)                       # note en marge en fin de ligne
+    t = re.sub(r'\s{2,}(?:art|c|cap|chap|q|Qu|v|n|ch)\.\s+[ivxlcn\d]+\.?$', '', t)
+    t = re.sub(r'(?<=\S)\*+', '', t)                        # renvois * dans le texte
+    t = re.sub(r"\s*[(C][a-zA-Z^'!J]{1,2}'*\)", '', t)       # renvois de variantes (a) (b) (^) (k')
+    t = re.sub(r'\s+', ' ', t).strip()
+    return t
+
+
+def td_pages(lines):
+    pages, cur = [], []
+    for l in lines:
+        t = l.strip()
+        if (re.search(r'Traitt[ée]\s+de\s+l.\s*Amour', t) and len(t) < 70) or (re.match(r'^(Livre|LIVRE|Livke|Livue)\s+\S+\s+Chapitre', t) and len(t) < 60):
+            pages.append(cur); cur = []; continue
+        cur.append(l)
+    pages.append(cur)
+    out = []
+    for pg in pages:
+        # variantes et notes au bas de la page : blocs qui commencent tous par « (x) »
+        starts = [k for k in range(len(pg)) if pg[k].strip() and (k == 0 or not pg[k - 1].strip())]
+        cut = None
+        for i, k in enumerate(starts):
+            if all(re.match(r"^\s*[(C][a-zA-Z0-9^'!\-]{1,3}'?\)", pg[j]) for j in starts[i:]) and i > 0 and k >= 2 and not pg[k - 2].strip():
+                cut = k; break
+        if cut is not None: pg = pg[:cut]
+        out.append(pg)
+    return out
+
+
+def td_build(paths):
+    import collections
+    raw = []  # (type, texte)
+    for path in paths:
+        L = open(path, encoding='utf-8').read().split('\n')
+        i0 = next(i for i, l in enumerate(L) if re.match(r'^LIVRE\s+(PREMIER|SEPTIESME)\s*$', l.strip()))
+        i1 = next(i for i, l in enumerate(L) if i > i0 and (l.strip().startswith('TABLE') or l.strip().startswith('APPENDICE')))
+        for pg in td_pages(L[i0:i1]):
+            cur = []
+            for l in pg + ['']:
+                t = l.strip()
+                hd = re.sub(r'\s+', ' ', t)
+                hd = re.sub(r'^CH[A-Z]{5,6}\b', 'CHAPITRE', hd) if re.match(r'^CH[AP][APIT]{3}[RT]?[EB]?\s', hd) else hd
+                if re.match(r'^(LIVRE|CHAPITRE|FIN DU|FIN DE)\b', hd) or (len(hd) > 3 and hd.upper() == hd and re.search(r'[A-Z]{3}', hd)):
+                    if cur: raw.append(cur); cur = []
+                    raw.append([hd]); continue
+                if not t:
+                    if cur: raw.append(cur); cur = []
+                    continue
+                if len(t) <= 4 and not re.search(r'[a-zà-ÿ]{3}', t): continue   # signatures, numéros
+                x = td_line(l)
+                if x is None or x == '': continue
+                cur.append(x)
+    # titres des chapitres : table des matières à la fin de chaque tome
+    TT = []
+    for path in paths:
+        L = open(path, encoding='utf-8').read().split('\n')
+        i0 = max(i for i, l in enumerate(L) if l.strip().startswith('TABLE'))
+        txt = ' '.join(l.strip() for l in L[i0:] if not re.search(r'Traitt[ée]\s+de\s+l.\s*Amour', l))
+        txt = re.sub(r'\s+', ' ', txt)
+        for part in re.split(r'\bLIVRE (?=[A-Z]{4,})', txt)[1:]:
+            if part.startswith('APPENDICE'): break
+            tl = []
+            for m in re.finditer(r'Chap\.\s*\S+\s*[—–-]+\s*(.*?)(?=\s*Chap\.|\s*$)', part):
+                t = m.group(1)
+                t = re.sub(r'[\s.,\-]*\d+\s*$', '', t).strip(' .,')
+                t = re.sub(r'(\w)- (\w)', r'\1\2', t)
+                tl.append(t)
+            TT.append(tl)
+    # vocabulaire du livre (pour les mots coupés et les fautes de lecture)
+    words = collections.Counter()
+    for b in raw:
+        for l in b:
+            for w in re.findall(r"[A-Za-zÀ-ÿœŒæ]+", l): words[w.lower()] += 1
+
+    def join(ls):
+        out = ''
+        for l in ls:
+            if out.endswith('-'):
+                a = re.search(r'([A-Za-zÀ-ÿœ]+)-$', out); b = re.match(r'([A-Za-zÀ-ÿœ]+)', l)
+                if a and b and words[(a.group(1) + b.group(1)).lower()] < 2 and len(a.group(1)) > 1 and words[a.group(1).lower()] > 2 and words[b.group(1).lower()] > 2 \
+                        and (a.group(1).lower() in ('tous', 'des', 'peut', 'luy', 'soy', 'elle', 'eux', 'nous', 'vous', 'celuy', 'cela', 'ceux', 'au', 'par', 'là', 'la', 'ci') or b.group(1).lower() in ('mesme', 'mesmes', 'jours', 'il', 'elle', 'on', 'ils', 'ilz', 'je', 'tu', 'nous', 'vous', 'la', 'là', 'ci', 'dessus', 'dessous', 'dedans', 'dehors')):
+                    out = out + l
+                else:
+                    out = out[:-1] + l
+            else:
+                out = (out + ' ' + l) if out else l
+        return out
+
+    B = [join(b) for b in raw]
+    # paragraphes coupés par un changement de page
+    P = []
+    for b in B:
+        if P and not P[-1].isupper() and not b.isupper() and (P[-1].endswith('-') or (P[-1][-1:] not in '.!?»:' and (b[:1].islower() or b[:1] in ',;:'))):
+            P[-1] = join([P[-1], b]) if P[-1].endswith('-') else P[-1] + ' ' + b
+        elif P and not P[-1].isupper() and len(P[-1]) > 60 and re.match(r'^[a-zà-ÿ]{2,}', b):
+            P[-1] = P[-1] + ' ' + b
+        else:
+            P.append(b)
+    words = collections.Counter(w.lower() for p in P for w in re.findall(r"[A-Za-zÀ-ÿœŒæ]+", p))
+    ALPH = 'abcdefghijklmnopqrstuvwxyzàâçéèêëîïôûùüœ'
+
+    def ocr(w):
+        lw = w.lower()
+        if words[lw] > (3 if re.search('[ïüä}]', lw) else 1) or known(lw) or len(lw) < 4: return w
+        c = set()
+        for i in range(len(lw) + 1):
+            for ch in ALPH:
+                c.add(lw[:i] + ch + lw[i:])
+                if i < len(lw): c.add(lw[:i] + ch + lw[i + 1:])
+            if i < len(lw): c.add(lw[:i] + lw[i + 1:])
+        c = sorted((words[x], x) for x in c if words[x] >= 4)
+        if not c: return w
+        if len(c) > 1 and c[-2][0] * 3 > c[-1][0]: return w
+        return keepcase(w, c[-1][1])
+
+    SHORT = set('a à y o ô et en es la le de du il ne se sa si ou on me te je tu un ma ta mon ton son ses ces nos vos au aux ny ni qu luy soy moy toy lu sy ce ça eu nous'.split())
+    def dejunk(p):
+        w = p.split(' ')
+        w = [t for t in w if not re.search(r'[■^*_\[\]|{}"\\]', t) and t not in ('’fif', '"')]
+        bad = [len(re.sub(r'[^\w]', '', t)) <= 2 and re.sub(r'[^\w’]', '', t).lower() not in SHORT and not re.fullmatch(r'[.,;:!?»«]+', t) for t in w]
+        out, i = [], 0
+        while i < len(w):
+            if bad[i]:
+                j = i
+                while j < len(w) and bad[j]: j += 1
+                if j - i >= 2: i = j; continue
+            out.append(w[i]); i += 1
+        return ' '.join(out)
+
+    def clean(p):
+        p = dejunk(p)
+        p = p.replace('fïi', 'ffi').replace('fïï', 'ffi').replace('}^', 'y').replace('lu}', 'luy').replace("'", '’').replace('’ ', '’')
+        p = re.sub(r'[A-Za-zÀ-ÿœŒæ}^]+', lambda m: ocr(m.group(0)), p)
+        p = re.sub(r'\s+([,.])', r'\1', p); p = re.sub(r'(\w)- (jours|mesme|mesmes|il|elle|on|ilz|là|la|ci)\b', r'\1-\2', p)
+        p = re.sub(r' ([:;?!»])', ' \\1', p); p = re.sub(r'«\s*', '« ', p)
+        p = re.sub(r'\s+', ' ', p).strip()
+        return p
+
+    import unicodedata
+    def bare(w): return ''.join(c for c in unicodedata.normalize('NFD', w) if unicodedata.category(c) != 'Mn')
+    ACCW = {}
+    for w, n in words.most_common():
+        b = bare(w)
+        if b not in ACCW: ACCW[b] = w
+    P = [p for p in P if not (len(p) < 40 and not p.isupper() and not re.match(r"^(CHAPITRE|LIVRE)", p) and not re.search(r'[a-zà-ÿ]{4,}\s+[a-zà-ÿ]{3,}\s+[a-zà-ÿ]{3,}', p))]
+    ch = []
+    bodyt = {}
+    liv, chap, chn, buf = 0, '', 0, []
+
+    def flush():
+        nonlocal buf
+        x = [clean(p) for p in buf if len(p) > 2 and not re.match(r'^\(\w{1,2}\)\s.{0,80}—', p)]
+        x = [p for p in x if len(p) > 2]
+        buf = []
+        if not x or not chn: return
+        cuts = th_cut(x, 6500)
+        for j, c in enumerate(cuts):
+            ch.append({'_k': (liv, chn, j, len(cuts)), 'p': 'Livre ' + TD_P[liv - 1], 't': chap + (' (' + str(j + 1) + '/' + str(len(cuts)) + ')' if len(cuts) > 1 else ''), 'x': c,
+                       'r': 'Livre ' + ROM[liv - 1] + ' · chapitre ' + ROM[chn - 1] + (' · ' + str(j + 1) + '/' + str(len(cuts)) if len(cuts) > 1 else '')})
+    k = 0
+    while k < len(P):
+        b = P[k]
+        m = re.match(r'^LIVRE (\S+)$', b)
+        if m and m.group(1) in TD_LIV + ['NEUFVIESME']:
+            flush(); liv += 1; chn = 0; k += 1
+            while k < len(P) and P[k].isupper() and not P[k].startswith('CHAPITRE'): k += 1
+            continue
+        if re.match(r'^CHAPITRE\b', b):
+            flush(); k += 1; t = []
+            num = re.sub(r'\s*[(C][^)]*\)\s*$', '', b[9:]).strip().replace(' ', '')
+            num = {'m': 'III', 'VHI': 'VIII', 'X\\T': 'XVI', 'H': 'II', 'VIL': 'VII', 'XL': 'XI'}.get(num, num)
+            num = num.replace('l', 'I').replace('T', 'I').replace('H', 'II').replace('U', 'II').replace('n', 'II')
+            if num.startswith('PREMIER'): chn = 1
+            elif num in ROM and 0 < ROM.index(num) + 1 <= chn + 3 and ROM.index(num) + 1 > chn: chn = ROM.index(num) + 1
+            else: chn += 1
+            def capsy(x):
+                L_ = [c for c in x if c.isalpha()]
+                return L_ and sum(c.isupper() for c in L_) / len(L_) > 0.7 and len(x) < 200
+            while k < len(P) and capsy(P[k]) and not P[k].startswith('CHAPITRE'): t.append(P[k]); k += 1
+            chap = ' '.join(t).replace("'", '’').upper()
+            chap = cap(chap) if t else 'Chapitre ' + ROM[chn - 1]
+            chap = re.sub(r'[A-Za-zÀ-ÿ]+', lambda z: ACCW.get(z.group(0).lower(), z.group(0)) if z.group(0).islower() else z.group(0), chap)
+            chap = re.sub(r'\b(l|d|qu|s|n) (?=[aeiouhéâ])', r'\1’', chap)
+            bodyt[(liv, chn)] = chap
+            chap = re.sub(r'\b(dieu|theotime|jesus christ|nostre seigneur|sauveur|vierge|saint esprit|eglise)\b', lambda z: z.group(1).title(), chap)
+            continue
+        if b.isupper() and len(b) < 120: k += 1; continue
+        buf.append(b); k += 1
+    flush()
+    nch = {}
+    for (l, n) in bodyt: nch[l] = max(nch.get(l, 0), n)
+    def tclean(t):
+        t = re.sub(r'\s+(?:\d+\w?|[mT]|Chap.*|Table.*|\d+ .*|\^\S*)$', '', re.sub(r'\s+', ' ', t).strip())
+        t = re.sub(r'\b(l|d|qu|s|n|Qu) (?=[aeiouhéâ])', r'\1’', t).replace('desespritz', 'des espritz').replace('avecDieu', 'avec Dieu').replace('Durafroidissement', 'Du refroidissement').replace('difîerens', 'differens').replace('playsiks', 'playsirs').replace('d ’', 'd’').replace('Qu’ily', 'Qu’il y').replace('oue les', 'que les').replace('mesie', 'mesle').replace(' ain s ', ' ains ').replace('fr. c arbitre', 'franc arbitre').replace('eu cette', 'en cette').replace(' dy l', ' de l').replace('lhors', 'lhors')
+        t = re.sub(r'[a-z]+', lambda z: ACCW.get(z.group(0), z.group(0)) if len(z.group(0)) > 3 else z.group(0), t)
+        t = re.sub(r'^[»«.\s]+', '', t).strip(' .,')
+        t = t.replace("'", '’').replace('gênerai', 'general').replace('étemel', 'éternel').replace('afiÉin', 'affin')
+        return t[:1].upper() + t[1:]
+    for c in ch:
+        l, n, j, nn = c.pop('_k')
+        t = TT[l - 1][n - 1] if l - 1 < len(TT) and len(TT[l - 1]) == nch[l] else bodyt[(l, n)]
+        c['t'] = tclean(t) + (' (' + str(j + 1) + '/' + str(nn) + ')' if nn > 1 else '')
+    import sys as _s
+    for i, tl in enumerate(TT): print('table livre', i + 1, len(tl), 'chapitres ; texte', len({c['r'].split(' · ')[1] for c in ch if c['r'].startswith('Livre ' + ROM[i] + ' ')}), file=_s.stderr)
+    return {'t': 'Traité de l’amour de Dieu', 'a': 'Saint François de Sales',
+            'src': 'Saint François de Sales, Traitté de l’Amour de Dieu (texte de 1616), Œuvres, édition complète publiée par les Religieuses de la Visitation du premier monastère d’Annecy, tomes IV et V, 1894 — domaine public ; texte tiré des scans d’archive.org (lecture automatique corrigée, variantes et notes en marge retirées, à relire)', 'ch': ch}
+
+
 if __name__ == '__main__':
-    bid, src = sys.argv[1], sys.argv[2]
-    o = {'ab': ab_build}[bid](src)
+    bid, src = sys.argv[1], sys.argv[2:]
+    o = ab_build(src[0]) if bid == 'ab' else td_build(src)
     json.dump(o, open(os.path.join(ROOT, 'data', 'livres', bid + '.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
     print(o['t'], len(o['ch']), 'lectures', sum(len(' '.join(c['x'])) for c in o['ch']) // 1000, 'k caractères')
