@@ -1552,7 +1552,7 @@
       b.addEventListener('click', () => msFullSet(false)); document.body.appendChild(b); } { const sb = $('#chScBtn'); if (sb) { sb.disabled = deck; sb.style.display = deck ? 'none' : ''; sb.title = 'Partitions'; } }   // messe en cartes : le bouton partition disparaît, les partitions sont au dos (Ludwig, 8 déc. 2026)
     document.documentElement.classList.toggle('ms-lock', deck && S.sect === 'messe');
     S.deckP = deck ? msDeck() : null; msWake();
-    if (S.sect === 'messe') { if (deck && S.deckP) S.deckP.then(() => cfsAdd(document.querySelector('#view .mc-deck:not(.mc-meas)'), 'ms')); else if (!deck) cfsAdd($('#day'), 'ms'); }
+    if (S.sect === 'messe') { if (!deck) cfsAdd($('#day'), 'ms'); }
     afterView();
     { const qj = !!S.qJump; S.qJump = false;
       if (($('#q').value || '').trim().length >= 2) { if (S.deckP) S.deckP.then(() => runSearch(qj)); else runSearch(qj); } }
@@ -2745,14 +2745,15 @@
   function cfsAdd(host, a) { if (!host || host.querySelector(':scope > .cfs')) return; host.insertAdjacentHTML('beforeend', cfsHTML(a)); cfsSync(); }
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-cfs]'); if (!b) return; e.preventDefault(); e.stopPropagation(); const a = b.dataset.cfs, on = !cfsOn(a);
     if (a === 'ms') msFullSet(on); else if (a === 'pc') pcFull(on); else ofFull(on, true); cfsSync(); }, true);
+  // bouton plein écran posé sur chaque carte du paquet (messe, bréviaire) : il part avec la carte quand on glisse (Ludwig, 8 déc. 2026)
+  function cfsScan() { document.querySelectorAll('.mc-deck:not(.mc-meas) .dk-stack > .pcard:not([data-cfs-ok]), #office .of-in.deck .dk-stack > .pcard:not([data-cfs-ok])').forEach(c => { c.dataset.cfsOk = '1'; cfsAdd(c, c.closest('#office') ? 'of' : 'ms'); }); }
   // raccourci en haut à gauche de la carte (Ludwig, 8 déc. 2026) : retourne la carte et joue la partition ; seulement si le dos a une partition à jouer
   function cplScan() { document.querySelectorAll('.pcard.pc-two:not([data-cpl-ok])').forEach(c => { c.dataset.cplOk = '1';
     const fr = c.querySelector(':scope > .pc-in > .pc-fr'), la = c.querySelector(':scope > .pc-in > .pc-la'); if (!fr || !la || !la.querySelector('.play') || c.closest('.mc-meas')) return;
-    c.insertAdjacentHTML('beforeend', '<button type="button" class="cpl" data-cpl="1" aria-label="Lire la partition" title="Lire la partition"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></button>'); }); }
-  new MutationObserver(() => cplScan()).observe(document.body, { childList: true, subtree: true });
+    c.insertAdjacentHTML('beforeend', '<button type="button" class="cpl" data-cpl="1" aria-label="Voir la partition" title="Voir la partition"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 10h18M3 14h18"/><path d="M9.5 17.5V5.5l8-1.5v12"/><ellipse cx="7.6" cy="17.6" rx="2" ry="1.6"/><ellipse cx="15.6" cy="16.1" rx="2" ry="1.6"/></svg></button>'); }); }
+  new MutationObserver(() => { cplScan(); cfsScan(); }).observe(document.body, { childList: true, subtree: true });
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button[data-cpl]'); if (!b) return; e.preventDefault(); e.stopPropagation();
-    const c = b.closest('.pcard'); if (!c) return; if (!c.classList.contains('flip')) pcFlip(c);
-    setTimeout(() => { const p = c.querySelector('.pc-la .play'); if (p && !(window.Player && Player.box && Player.box === p.closest('.chant, .poly'))) p.click(); }, document.body.classList.contains('eco') ? 60 : 520); }, true);
+    const c = b.closest('.pcard'); if (c && !c.classList.contains('flip')) pcFlip(c); }, true);   // retourne seulement la carte côté partition (Ludwig, 8 déc. 2026)
   function pcFix(on) { document.body.classList.toggle('pc-fix', !!on); document.documentElement.classList.toggle('pc-lock', !!on); if (on) window.scrollTo(0, 0); }
   function chCard() {
     const sec = document.querySelector('#view > section.part'); if (!sec) return;
@@ -6110,7 +6111,7 @@
     let i0 = 0; try { const sv = JSON.parse(store('missel-ofpos') || 'null'); if (sv && sv.k === isoD + OF.h + OF.pv && Date.now() - sv.t < 6 * 3600e3) i0 = sv.i || 0; } catch (e) {}
     box._ofk = isoD + OF.h + OF.pv;
     el.classList.toggle('of-cards', mcOn());
-    if (mcOn()) { deckBuild(box, r.parts.map(p => ofCard(p, lang)).join(''), i0); cfsAdd(box, 'of'); }
+    if (mcOn()) { deckBuild(box, r.parts.map(p => ofCard(p, lang)).join(''), i0); }
     else { box.classList.remove('deck'); box._dk = null; box.innerHTML = r.parts.map(p => ofPart(p)).join(''); }
     el.querySelector('.of-src').textContent = 'Textes : Divinum Officium (' + (OF.pv ? 'Petit Office de la Sainte Vierge' : 'Bréviaire romain') + ', rubriques de 1960), licence MIT. ' + r.t;
     el.querySelector('.of-sum b').textContent = hn; el.querySelector('.of-sum small').textContent = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + (OF.pv ? ' · Petit Office' : '');
@@ -7291,7 +7292,7 @@
       { t: 'Les cartes en largeur', p: 'Tournez le téléphone : les cartes restent. Pour la messe, la carte prend tout l’écran, sans passer sous l’encoche. Le bouton plein écran (quatre petits coins) cache la barre du haut et celle du bas ; en plein écran, le bouton rond fait revenir les barres. La première carte de la messe montre le jour : nom de la messe, couleur, classe.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },    { id: '2026-12-07b', steps: [
-      { sect: 'messe', sel: ['#view .mc-deck > .cfs', '#day > .cfs'], t: 'Plein écran', p: 'Le bouton rond en haut à droite de la carte agrandit la carte sur tout l’écran ; touchez-le encore pour la rétrécir. Le bouton violet en haut à gauche lit la partition : la carte se retourne et le chant commence.', ic: 'ok' },
+      { sect: 'messe', sel: ['#view .dk-cur > .cfs', '#day > .cfs'], t: 'Plein écran', p: 'Le bouton rond en haut à droite de la carte agrandit la carte sur tout l’écran ; touchez-le encore pour la rétrécir. Le bouton violet en haut à gauche retourne la carte du côté de la partition.', ic: 'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },    { id: '2026-12-07c', steps: [
       { t: 'Les chants en cartes', p: 'Dans Chants, chaque chant ouvert est une carte : le texte devant, la partition derrière (touchez la carte pour la retourner). La carte reste en place : seul le texte défile.', ic: 'logo' },
@@ -7462,8 +7463,8 @@
       { sect:'accueil', sel:['#gear'], t:'Cartes ou défilement : dans les Réglages', p:'Le bouton des cartes a quitté le haut de la Messe. Pour lire la messe en cartes ou en défilement, allez dans Réglages › Messe et chants › Affichage de la messe.', ic:'ok' },
       { sect:'messe', sel:['#day'], t:'Le Credo en semaine', p:'Les jours où les rubriques ne prévoient pas le Credo, la première carte propose « Ajouter le Credo », si votre prêtre le dit. Et en plein écran, une carte retournée reste du côté de la partition. En cartes, la bulle des partitions disparaît du haut : les partitions sont au dos des cartes.', ic:'ok' },
       { sect:'chants', sel:['#ddBtn'], t:'Votre partition en photo', p:'Dans Chants › Mes cantiques, « Ajouter un cantique » permet maintenant de prendre la partition en photo (une photo par page). Elle s’affiche au dos de la carte du cantique, et la loupe l’agrandit. La photo reste dans votre téléphone.', ic:'ok' },
-      { sect:'messe', sel:['#view .mc-deck > .cfs', '#day > .cfs'], t:'Plein écran sur la carte', p:'Le bouton pour agrandir ou rétrécir est maintenant sur la carte, en haut à droite : à la messe, dans les prières, les chants et le bréviaire.', ic:'ok' },
-      { sect:'messe', sel:['#view .dk-cur .cpl', '#view .cpl'], t:'Lire la partition d’un geste', p:'Quand une carte a une partition, un bouton violet apparaît en haut à gauche : la carte se retourne et le chant commence.', ic:'ok' },
+      { sect:'messe', sel:['#view .dk-cur > .cfs', '#day > .cfs'], t:'Plein écran sur la carte', p:'Le bouton pour agrandir ou rétrécir est maintenant sur la carte, en haut à droite : à la messe, dans les prières, les chants et le bréviaire.', ic:'ok' },
+      { sect:'messe', sel:['#view .dk-cur .cpl', '#view .cpl'], t:'La partition d’un geste', p:'Quand une carte a une partition, un bouton violet avec une note apparaît en haut à gauche : la carte se retourne du côté de la partition.', ic:'ok' },
       { sect:'messe', sel:['#view .mc-deck'], t:'Des partitions plus grandes', p:'Au dos des cartes, les partitions sont plus grandes. Pincez la partition avec deux doigts pour l’agrandir ou la réduire, comme pour le texte : elle se redessine à la nouvelle taille, et ce réglage est gardé.', ic:'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
