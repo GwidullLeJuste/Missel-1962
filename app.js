@@ -983,8 +983,10 @@
         return pair(prayer('la', 'Ultima Evangelium'), prayer('fr', 'Ultima Evangelium'));
       case 'Communio_Populi': {
         const cut = (ls, re) => { const i = ls.findIndex(l => re.test(l)); return i > 0 ? ls.slice(i - 1) : ls; };
-        const la = cut(P().la.communio, /Ecce Agnus/), fr = (P().fr.communio || []).length ? P().fr.communio : la;
-        return '<details class="more"><summary>' + T('communio') + '</summary>' + pair(la, fr) + '</details>';
+        const la = cut(P().la.communio, /Ecce Agnus/), fr = (P().fr.communio || []).length ? cut(P().fr.communio, /Agneau|Agnus|Lamb|Agnello|Cordero|Cordeiro|Baranek|Lam Gods/) : la;
+        // sa propre carte, avec le geste : se frapper la poitrine aux trois « Domine, non sum dignus » (Ludwig, 8 déc. 2026)
+        ordoHTML.ab = true;
+        return '<section class="part" data-toc="Communion des fidèles"><div class="ph"><h3>Communion des fidèles</h3><span class="alt">Ecce Agnus Dei · Dómine, non sum dignus</span></div>' + geste('nonsum') + pair(la, fr) + '</section>';
       }
       case 'Vidiaquam': {
         if (!day.sunday || ctx.requiem) return '';
@@ -1044,7 +1046,7 @@
   ];
 
   function ordoHTML(ctx, day) {
-    const LA = P().la.ordo, FR = P().fr.ordo; ordoHTML.ag = false;
+    const LA = P().la.ordo, FR = P().fr.ordo; ordoHTML.ag = ordoHTML.ab = false;
     let html = '';
     let curHead = null;
     for (let i = 0; i < LA.length; i++) {
@@ -1118,7 +1120,8 @@
         if (/Sanctus, Sanctus, Sanctus/.test(laTxt)) curHead = { la: 'Sanctus', fr: 'Sanctus' };
         else if (/Agnus Dei, qui tollis/.test(laTxt)) { curHead = { la: 'Agnus Dei', fr: 'Agnus Dei' }; ordoHTML.ag = true; }
         else if (ordoHTML.ag) { curHead = { la: 'Ante Communionem', fr: 'Prières avant la communion' }; ordoHTML.ag = false; }
-      } else if (curHead) ordoHTML.ag = false;
+        else if (ordoHTML.ab) { curHead = { la: 'Ablutiones', fr: 'Ablutions' }; ordoHTML.ab = false; }
+      } else if (curHead) ordoHTML.ag = ordoHTML.ab = false;
       if (part) {
         const gs = ORD_GESTES.filter(([re, k]) => re.test(laTxt) && !(ctx.requiem && (k === 'agnus' || k === 'blessing'))).map(([, k]) => k);
         if (gs.length) part = geste(...gs) + part;
@@ -7709,6 +7712,10 @@
     ] },
     { id: '2026-12-07x', steps: [
       { sect: 'messe', t: 'La messe en paysage', p: 'Téléphone couché : les indications en rouge sont au-dessus, sur toute la largeur, et chaque phrase latine a sa traduction juste en face, en gris clair et en italique, comme en portrait.', ic: 'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-07y', steps: [
+      { sect: 'messe', t: 'La communion des fidèles', p: 'Dans « Messe entière », une carte à part montre l’Ecce Agnus Dei et les trois « Dómine, non sum dignus », avec le geste : on se frappe la poitrine à chacun. Les ablutions suivent sur leur propre carte.', ic: 'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];
