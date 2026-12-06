@@ -214,7 +214,8 @@ body[data-sect="messe"] .secttl { display: block; }
 .today-card { position: relative; }
 .today-card .hm-mois { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .45s var(--spring, ease), opacity .3s; }
 .today-card .hm-mois.off { grid-template-rows: 0fr; opacity: 0; }
-.today-card .hm-mois-in { overflow: hidden; min-height: 0; }
+.today-card .hm-mois-in { overflow: hidden; overflow: clip; min-height: 0; }
+.hm-mois-l .dn-ck { margin-right: 0; }
 .today-card .hm-mois-in > .hm-k { margin-top: 14px; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--gold) 45%, var(--line)); }
 .hm-mois-tog { position: absolute; right: 6px; bottom: 6px; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--ink-soft); cursor: pointer; padding: 0; }
 .hm-mois-tog svg { width: 16px; height: 10px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transform: rotate(180deg); transition: transform .45s var(--spring, ease); }
@@ -2075,6 +2076,7 @@ body.eco .lx-fg { transition: none; } body.eco .lx-ed .lx-row, body.eco .lx-tg i
 .wpbtn.locked { opacity: .55; pointer-events: none; }
 /* débloqués avec les couronnes : coins enluminés, vitrail du jour, signet de la messe, grains */
 .tc-vit { display: none; }
+.hm-mois-l { margin: 8px 0 6px; } .hm-mois-pr, .hm-mois-fe { font-size: .92em; margin-top: 6px; } .hm-mois-pr b, .hm-mois-fe b { font-weight: 600; color: var(--gold); }
 :root.acc-custom { --acc: var(--accl) !important; --acc-soft: color-mix(in srgb, var(--accl) 14%, transparent) !important; }
 @media (prefers-color-scheme: dark) { :root.acc-custom:not([data-theme="light"]) { --acc: var(--accd) !important; --acc-soft: color-mix(in srgb, var(--accd) 14%, transparent) !important; } }
 :root.acc-custom[data-theme="dark"] { --acc: var(--accd) !important; --acc-soft: color-mix(in srgb, var(--accd) 14%, transparent) !important; }
@@ -2927,9 +2929,9 @@ html.gros .mc-day :is(.mc-body, .day-in, .day-date) { white-space: normal; } htm
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=c0e3d2d90c"></script>
-<script src="./calendar.js?v=c0e3d2d90c"></script>
-<script src="./app.js?v=c0e3d2d90c"></script>
+<script src="./exsurge.min.js?v=9227cf40b2"></script>
+<script src="./calendar.js?v=9227cf40b2"></script>
+<script src="./app.js?v=9227cf40b2"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

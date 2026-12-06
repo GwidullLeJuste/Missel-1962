@@ -5185,14 +5185,40 @@
     ['Le mois du Rosaire', 'Octobre est le mois du Rosaire : l’Église demande de dire le chapelet chaque jour, en famille si possible.', 'Dire le chapelet', 'ro'],
     ['Le mois des défunts', 'Novembre est consacré aux âmes du purgatoire : on prie pour ses défunts, on visite les cimetières, on fait dire des messes.', 'De profundis', 'deprofundis'],
     ['Le mois de l’Immaculée Conception', 'Décembre, au temps de l’Avent, honore l’Immaculée Conception de la Vierge Marie, fêtée le 8 décembre.', 'Souvenez-vous', 'memorare']];
+  // enrichi (6 déc. 2026) : d'autres prières du mois (déjà dans l'app, jamais inventées), la pratique traditionnelle et les fêtes à venir
+  // MOIS_PLUS[mois] = [[clé de prière, titre]…, pratique]
+  const MOIS_PLUS = [
+    [[['jesus-priere', 'Prière de Jésus']], 'Dire souvent, avec respect, le saint Nom de Jésus, et s’incliner en l’entendant, comme le prêtre à la messe.'],
+    [[['famille', 'Pour la famille'], ['fam-benir', 'Bénir les enfants']], 'Prier ensemble chaque soir en famille, et bénir ses enfants avant qu’ils s’endorment.'],
+    [[['joseph-leon', 'Prière à saint Joseph'], ['joseph-messe', 'À saint Joseph avant la messe']], 'Le mercredi est le jour de saint Joseph : on lui confie son travail, sa famille et la grâce d’une bonne mort.'],
+    [[['aveverum', 'Salut, vrai Corps'], ['osalutaris-pr', 'Ô Hostie salutaire']], 'Faire une visite au Saint-Sacrement, et la communion spirituelle les jours où l’on ne peut pas communier.'],
+    [[['memorare', 'Souvenez-vous'], ['avemaris', 'Salut, étoile de la mer']], 'Dire chaque jour le chapelet ou les litanies devant une image de Marie, fleurie pour l’occasion.'],
+    [[['cor-jesu', 'Invocations au Sacré-Cœur'], ['consecr-mm', 'Consécration au Sacré-Cœur']], 'Communier le premier vendredi du mois en réparation, et consacrer sa famille au Sacré-Cœur.'],
+    [[['aveverum', 'Salut, vrai Corps']], 'Offrir au Père le Sang de Jésus pour les pécheurs et pour les âmes du purgatoire.'],
+    [[['totus', 'Je suis tout à vous'], ['subtuum', 'Sous votre protection']], 'Le premier samedi du mois, en l’honneur du Cœur immaculé de Marie : confession, communion, chapelet et un quart d’heure de méditation sur ses mystères.'],
+    [[['salveregina-pr', 'Salut, ô Reine']], 'Méditer les sept douleurs de Marie, par exemple une chaque jour de la semaine.'],
+    [[['fatima', 'Prière de Fatima'], ['lit-lorette', 'Litanies de la Sainte Vierge']], 'Dire le chapelet chaque jour en méditant ses mystères, en famille si possible.'],
+    [[['purgatoire', 'Pour les âmes du purgatoire'], ['requiem', 'Pour les défunts']], 'Du 1er au 8 novembre, une indulgence plénière, applicable seulement aux défunts, peut être gagnée chaque jour en visitant un cimetière et en priant pour eux, aux conditions habituelles.'],
+    [[['avemaris', 'Salut, étoile de la mer'], ['subtuum', 'Sous votre protection']], 'Préparer Noël avec Marie : la neuvaine de l’Immaculée Conception (du 29 novembre au 7 décembre), puis une bonne confession avant la fête.']];
+  function moisFetes(d) {   // fêtes de 1re et 2e classe qui restent dans le mois (hors dimanches)
+    const L = [], m = d.getMonth();
+    for (let x = new Date(d.getFullYear(), m, d.getDate() + 1); x.getMonth() === m && L.length < 3; x.setDate(x.getDate() + 1)) {
+      let r; try { r = Calendar1962.computeDay(x); } catch (e) { break; } if (!r || r.sunday || !/^I{1,2}$/.test(r.classe) || /Feria|Hebdomad|Quat(t)?uor|Vigilia|infra|Sabbato|Dominica/i.test(r.title || '')) continue;
+      L.push(x.getDate() + (x.getDate() === 1 ? 'er' : '') + ' : ' + dayTitle(r)); }
+    return L;
+  }
   function moisHTML(d) {
-    const [t, x, b, k] = MOIS[d.getMonth()];
+    const [t, x, b, k] = MOIS[d.getMonth()], [ex, pr] = MOIS_PLUS[d.getMonth()], fe = moisFetes(d);
+    const it = [[k, b]].concat(ex.filter(([e]) => e !== k)), li = ([kk, tt]) => '<li' + (dnHas('mois|' + kk) ? ' class="dn-on"' : '') + '><button class="qz-go" ' + (kk === 'ro' ? 'data-ro-open="1"' : 'data-home-open="prieres|' + kk + '"') + '><b>' + esc(tt) + '</b></button>' + dnCk('mois|' + kk, tt) + '</li>';
     // dans la carte du jour, tout en haut de l'accueil, sous la messe du jour (demande de Ludwig)
     // petite flèche pour replier le mois et ne garder que la messe du jour (choix gardé dans missel-mois-off), avec animation
     const off = store('missel-mois-off') === '1';
     return '<button class="hm-mois-tog" data-mois-tog="1" aria-expanded="' + !off + '" aria-label="' + (off ? 'Afficher le mois du moment' : 'Réduire : seulement la messe du jour') + '"><svg viewBox="0 0 20 12" aria-hidden="true"><path d="M2 2l8 8 8-8"/></svg></button>' +
-      '<div class="hm-mois' + (off ? ' off' : '') + '"><div class="hm-mois-in"><p class="hm-k">' + esc(t) + '</p><p class="hm-s">' + esc(x) + '</p><div class="hm-row">' +
-      (k === 'ro' ? '<button data-ro-open="1">' : '<button data-home-open="prieres|' + k + '">') + esc(b) + '</button>' + (d.getMonth() === 10 ? '<button data-cn-open="def">Mes défunts</button>' : '') + '</div></div></div>';
+      '<div class="hm-mois' + (off ? ' off' : '') + '"><div class="hm-mois-in"><p class="hm-k">' + esc(t) + '</p><p class="hm-s">' + esc(x) + '</p>' +
+      '<ul class="hm-obl dn-l hm-mois-l">' + it.map(li).join('') + '</ul>' +
+      '<p class="hm-s hm-mois-pr"><b>Pratique du mois.</b> ' + esc(pr) + '</p>' +
+      (fe.length ? '<p class="hm-s hm-mois-fe"><b>Fêtes à venir.</b> ' + fe.map(esc).join(' · ') + '</p>' : '') +
+      (d.getMonth() === 10 ? '<div class="hm-row"><button data-cn-open="def">Mes défunts</button></div>' : '') + '</div></div>';
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-mois-tog]'); if (!b) return; const m = b.parentNode.querySelector('.hm-mois'); if (!m) return;
     const off = !m.classList.contains('off'); m.classList.toggle('off', off); store('missel-mois-off', off ? '1' : '0');
@@ -7584,6 +7610,10 @@
     ] },
     { id: '2026-12-07s', steps: [
       { sect: 'accueil', t: 'Encore plus à débloquer', p: 'Avec vos couronnes : la couleur de l’appli, des coins enluminés et un petit vitrail du jour sur la carte du jour, de nouveaux grains pour le chapelet (nacre, ambre, jade, cèdre, vermeil), une cloche pour les rappels, un ruban et un sceau sur les cartes de la messe, et le titre que vos amis voient à côté de votre prénom. Tout se choisit dans « Mes couronnes ».', ic: 'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-07t', steps: [
+      { sect: 'accueil', sel: ['main #view .hm-mois'], t: 'Le mois du moment, plus complet', p: 'La carte du mois propose maintenant plusieurs prières à cocher (elles comptent pour vos couronnes), la pratique traditionnelle du mois et les grandes fêtes à venir.', ic: 'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];
