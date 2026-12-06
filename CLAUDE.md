@@ -550,3 +550,5 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
 - `deckFeet(box)` refait les pieds de carte quand la messe arrive par paquets (sinon « Fin de la messe » à la 4e carte).
 - Zone du sermon : le glisser de carte marche dessus (`.serm-ta` exclu du blocage textarea).
 - Bougie « J'ai prié » `.pr-candle` (clé `prieres|<clé>` dans missel-done, compte au programme du jour) + `deoPop()`.
+- Neuvaine : la bougie `.pr-candle[data-nv-done]` remplace le bouton « J'ai prié aujourd'hui » (seulement sur le jour du jour) ; clé `nv|<k>|<j>` dans missel-done.
+- Chapelet / chemin de croix plein écran : fond `--ro-img` (vitrail du mystère ou image de la station), bords des cartes du dessous en box-shadow.

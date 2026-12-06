@@ -6098,7 +6098,7 @@
     h += n.pr.map(k => all.find(y => y.k === k)).filter(Boolean).map(prayerHTML).join('') + '<p class="cf-lead nv-fin">' + NV_FIN + '<br><span lang="la">' + NV_FIN_LA + '</span></p>';
     if (on) {
       const dn = (x.done || []).includes(j);
-      h += '<div class="nv-act"><button class="btn' + (dn ? '' : ' primary') + '" data-nv-done="' + j + '">' + (dn ? 'Prière du jour faite ✓' : 'J’ai prié aujourd’hui') + '</button></div>' +
+      h += (dn ? '<p class="cf-lead nv-ok">Prière du jour faite. Deo gratias.</p>' : '') +   // le bouton « J'ai prié » est la bougie en bas de la carte (Ludwig, 6 déc. 2026)
         '<label class="cf-note nv-h"><span>Rappel chaque jour à</span><input type="time" data-nv-h value="' + esc(x.h || '20:00') + '"></label>' +
         '<p class="cf-priv">' + (LN() ? 'Une notification vous rappelle la neuvaine chaque jour à cette heure.' : 'Dans l’application installée depuis l’App Store ou le Play Store, une notification vous la rappelle chaque jour.') + ' Rien ne quitte votre téléphone.</p>' +
         '<div class="nv-act"><button class="btn" data-nv-stop="1">Arrêter cette neuvaine</button></div>';
@@ -6135,7 +6135,11 @@
     el.querySelector('.nv-fsbtn').hidden = true;   // le bouton plein écran est sur la carte (Ludwig, 6 déc. 2026)
     // carte de la neuvaine : plein écran en haut à droite, flèches ‹ › pour passer d'un jour à l'autre, comme toutes les cartes
     if (n) { const c = el.querySelector('.cf-in .pcard'); if (c) { cfsAdd(c, 'nv'); const vd = NV.vd || ((nvGet()[n.k] && nvDay(nvGet()[n.k])) || 1), d = Math.min(9, Math.max(1, vd)); c.classList.add('has-pcfoot');
-      c.insertAdjacentHTML('beforeend', '<div class="dk-foot pc-foot"><button class="dk-arr" data-nv-day="-1" aria-label="Jour précédent"' + (d <= 1 ? ' disabled' : '') + '>‹</button><span class="dk-n">Jour ' + d + ' / 9</span><button class="dk-arr" data-nv-day="1" aria-label="Jour suivant"' + (d >= 9 ? ' disabled' : '') + '>›</button></div>'); } }
+      c.insertAdjacentHTML('beforeend', '<div class="dk-foot pc-foot"><button class="dk-arr" data-nv-day="-1" aria-label="Jour précédent"' + (d <= 1 ? ' disabled' : '') + '>‹</button><span class="dk-n">Jour ' + d + ' / 9</span><button class="dk-arr" data-nv-day="1" aria-label="Jour suivant"' + (d >= 9 ? ' disabled' : '') + '>›</button></div>');
+        // bougie « J'ai prié » comme sur les cartes de prière, pour le jour d'aujourd'hui
+        const x = nvGet()[n.k], j = x ? nvDay(x) : 0; if (x && j >= 1 && j <= 9 && d === j) { const dn = (x.done || []).includes(j); c.classList.add('has-candle');
+          c.querySelector(':scope > .pc-foot [data-nv-day="1"]').insertAdjacentHTML('beforebegin', '<button type="button" class="pr-candle' + (dn ? ' on' : '') + (NV.lit ? ' pop' : '') + '" data-nv-done="' + j + '" aria-pressed="' + dn + '" aria-label="J’ai prié aujourd’hui"><svg viewBox="0 0 20 28" aria-hidden="true"><path class="cd-fl" d="M10 1.5c2.6 3 3.6 5.2 3.6 7a3.6 3.6 0 0 1-7.2 0c0-1.8 1-4 3.6-7z"/><path class="cd-wk" d="M10 10.5v3"/><rect class="cd-bd" x="5.5" y="13.5" width="9" height="13" rx="1.6"/></svg><span class="cd-off">J’ai prié</span><span class="cd-on">Deo gratias</span></button>'); }
+        NV.lit = false; } }
     el.querySelector('.spage-body').scrollTop = 0;
   }
   function nvOpen(k) {
@@ -6157,7 +6161,8 @@
         const o = nvGet();
         if (b.dataset.nvStart) { o[NV.k] = { d0: b.dataset.nvStart, done: [], h: (o[NV.k] || {}).h || '20:00' }; nvSave(o); nvNotif(NV.k); toast('Neuvaine commencée : bonne prière !'); nvShow(); }
         else if (b.dataset.nvDone) { const x = o[NV.k]; if (!x) return; const j = +b.dataset.nvDone; x.done = x.done || [];
-          if (x.done.includes(j)) x.done = x.done.filter(d => d !== j); else { x.done.push(j); if (j === 9) deoGratias('Les neuf jours sont terminés.', 'Neuvaine finie'); else toast('Jour ' + j + ' noté.'); }
+          if (x.done.includes(j)) x.done = x.done.filter(d => d !== j); else { x.done.push(j); NV.lit = true; if (b.classList.contains('pr-candle')) deoPop(b); if (j === 9) deoGratias('Les neuf jours sont terminés.', 'Neuvaine finie'); }
+          try { dnToggle('nv|' + NV.k + '|' + j); } catch (er) {}   // une couronne par jour de neuvaine prié
           nvSave(o); nvNotif(NV.k); const st = el.querySelector('.spage-body').scrollTop; nvShow().then(() => { el.querySelector('.spage-body').scrollTop = st; }); }
         else if (b.dataset.nvStop) { if (!confirm('Arrêter cette neuvaine ?')) return; delete o[NV.k]; nvSave(o); nvNotif(NV.k); NV.k = null; nvShow(); }
       });
@@ -7709,6 +7714,10 @@
     ] },
     { id: '2026-12-08w', steps: [
       { sect:'prieres', sel:['#roBtn'], t:'Chapelet et chemin de croix', p:'En plein écran, le fond de la carte montre le vitrail du mystère médité, ou l’image de la station ; les cartes suivantes se devinent en dessous.', ic:'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-08x', steps: [
+      { sect:'prieres', t:'Neuvaines : la bougie', p:'Sur la carte de la neuvaine, la bougie « J’ai prié » s’allume pour le jour d’aujourd’hui : « Deo gratias », et une couronne.', ic:'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];
