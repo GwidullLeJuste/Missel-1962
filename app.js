@@ -5603,7 +5603,8 @@
     let el = $('#office');
     if (!el) {
       el = document.createElement('section'); el.id = 'office'; el.className = 'spage of'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Liturgie des heures'); el.hidden = true;
-      el.innerHTML = '<div class="spage-head"><button class="spage-back" data-of="close" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2>Liturgie des heures</h2></div>' +
+      el.innerHTML = '<div class="spage-head"><button class="spage-back" data-of="close" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2>Liturgie des heures</h2><button class="ib flat tog of-fsbtn" data-of="fs" aria-label="Plein écran" title="Plein écran" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>' +
+        '<button class="ib of-fsback" data-of="fs" aria-label="Quitter le plein écran" title="Quitter le plein écran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>' +
         '<button class="of-sum" data-of="bar" aria-expanded="false"><span><b></b><small></small></span><em>Changer</em><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></button>' +
         '<div class="of-fold"><div class="of-fold-in"><div class="of-bar"><div class="of-day"><button data-of="prev" aria-label="Jour précédent">‹</button><div class="of-date"></div><button data-of="next" aria-label="Jour suivant">›</button></div>' +
         '<div class="of-kind" role="group" aria-label="Office"><button data-of-k="0">Office du jour</button><button data-of-k="1">Petit Office de la Vierge</button></div>' +
@@ -5619,15 +5620,25 @@
         if (b.dataset.ofL) { store('missel-office-lang', b.dataset.ofL); ofShow(); return; }
         const a = b.dataset.of;
         if (a === 'bar') { const on = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', on); el.classList.toggle('of-open', on); return; }
+        if (a === 'fs') { ofFull(!el.classList.contains('of-full'), true); return; }
         if (a === 'close') ofClose();
         else if (a === 'prev' || a === 'next') { const d = new Date(OF.d); d.setDate(d.getDate() + (a === 'next' ? 1 : -1)); OF.d = d; ofShow(a === 'next' ? 1 : -1); }
       });
       document.addEventListener('keydown', e => { if (!el.hidden && e.key === 'Escape') ofClose(); });
     }
     OF.d = new Date(); OF.h = hour || ofHourNow(); OF.pv = pv != null ? pv : store('missel-office-pv') === '1'; ofShow();
+    ofFull(store('missel-ofplein') === '1', false);
     el.hidden = false; void el.offsetWidth; el.classList.add('open'); document.documentElement.classList.add('noscroll');
     const t = el.querySelector('.of-hours [aria-pressed="true"]'); if (t && t.scrollIntoView) try { t.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {}
   }
+  // plein écran du bréviaire (demande de Ludwig, 6 déc. 2026), comme pour la messe : la tête de page et la barre de l'heure se cachent,
+  // le bouton rond en haut à droite les fait revenir ; choix gardé (missel-ofplein)
+  function ofFull(on, anim) { const el = $('#office'); if (!el) return; store('missel-ofplein', on ? '1' : '0'); el.classList.toggle('of-full', on); if (on) { el.classList.remove('of-open'); const sm = el.querySelector('.of-sum'); if (sm) sm.setAttribute('aria-expanded', 'false'); }
+    const b = el.querySelector('.of-fsbtn'); if (b) b.setAttribute('aria-pressed', String(on));
+    const box = el.querySelector('.of-in.deck'); if (box && box._dk) requestAnimationFrame(() => deckLay(box));
+    if (!anim || document.body.classList.contains('eco') || !box || !box.animate) return;
+    box.animate(on ? [{ transform: 'scale(.92)', opacity: .5 }, { transform: 'scale(1.015)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }] : [{ transform: 'scale(1.04)', opacity: .5 }, { transform: 'none', opacity: 1 }], { duration: 460, easing: 'cubic-bezier(.3,.7,.2,1)' });
+    if (!on) el.querySelectorAll('.spage-head, .of-sum').forEach(e => e.animate && e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: 'ease-out' })); }
   function ofClose() { const el = $('#office'); if (!el || el.hidden) return; el.classList.remove('open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll');
     setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); }
   window.ofOpen = ofOpen;
@@ -6577,6 +6588,7 @@
       { sect: 'accueil', t: 'Un seul style', p: 'L’appli garde désormais un seul style, plus simple et plus lisible : l’effet de verre a été retiré.', ic: 'logo' },
       { sect: 'messe', t: 'Téléphones pliants', p: 'Ouvert à moitié comme un livre, la carte de la messe s’étale sur les deux écrans : le texte à gauche, la partition à droite. Posé en chevalet, le texte reste en haut. Rien ne tombe dans le pli.', ic: 'ok' },
       { sect: 'prieres', sel: '#lxBtn', t: 'Les lectures de l’année', p: 'Les lectures de l’année (la Bible en un an, l’Imitation, les livres) s’ouvrent maintenant par le petit livre en haut de la page Prières, à côté du chapelet. Se confesser est dans la Catéchèse.', ic: 'ok' },
+      { t: 'Le bréviaire en plein écran', p: 'Dans le bréviaire, le bouton aux quatre petits coins (en haut à droite) cache la tête de page et la barre de l’heure : les cartes prennent tout l’écran. Le bouton rond, en bas à droite, les fait revenir. Votre choix est gardé.', ic: 'ok' },
       { sect: 'messe', t: 'Trouver une messe et l’agenda', p: 'Dans la Messe, les boutons pour trouver une messe près de vous et pour ouvrir l’agenda sont maintenant tout à gauche, en haut.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
