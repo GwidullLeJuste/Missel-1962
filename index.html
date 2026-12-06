@@ -1475,6 +1475,11 @@ body.eco .qalt { animation: none; } body:not([data-sect="messe"]) .qalt { displa
 .pr-ind ul { margin: 4px 0 0 18px; padding: 0; } .pr-ind p { margin: 6px 0 0; } .pr-ind-src { font-size: .85em; font-style: italic; }
 /* taille du texte des cartes réglée en pinçant (--pcz, de 0,8 à 1,8) (Ludwig, 7 déc. 2026) */
 .pcard .pc-face > :not(.ph):not(.pc-rule):not(.pc-hint):not(.day-band) { zoom: var(--pcz, 1); }
+/* partitions des cartes : leur propre taille (--scz, pincée sur la partition, 1,3 de base) ; la partition est regravée à cette taille */
+.pcard .chant .score { zoom: calc(var(--scz, 1.3) / var(--pcz, 1)); }
+html.gros .pcard .chant .score { zoom: calc(var(--scz, 1.3) / (var(--pcz, 1) * 1.25)); }
+.pcard :is(.poly, .mcph) { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.pcard .poly-img, .pcard .mcph-one img { width: max(100%, calc(100% * var(--scz, 1.3) / 1.3)); max-width: none; }   /* images : pleine largeur de base, plus grandes si on pince */
 /* le texte qui défile ne dépasse plus du haut ni du bas de la carte (Ludwig, 7 déc. 2026) : le cadre doré est dessiné AU-DESSUS du texte
    (calque .pc-in::after qui ne défile pas), le fond de la carte est sur .pc-in, et le texte s'efface juste avant le cadre */
 :is(.dk-stack > .dk-card, body.pc-fix #view .pcard) .pc-in { position: relative; border-radius: 22px; box-shadow: 0 10px 28px rgba(60,40,20,.16); background: linear-gradient(color-mix(in srgb, var(--sheet) 93%, transparent), color-mix(in srgb, var(--sheet) 93%, transparent)), url("icons/vitrail.svg") center 30% / cover no-repeat, var(--paper); }
@@ -2802,9 +2807,9 @@ html.gros .mc-day :is(.mc-body, .day-in, .day-date) { white-space: normal; } htm
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=235f0139fc"></script>
-<script src="./calendar.js?v=235f0139fc"></script>
-<script src="./app.js?v=235f0139fc"></script>
+<script src="./exsurge.min.js?v=dedfe56004"></script>
+<script src="./calendar.js?v=dedfe56004"></script>
+<script src="./app.js?v=dedfe56004"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

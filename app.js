@@ -499,7 +499,7 @@
   function layoutScore(box, force) {
     const st = box._score; if (!st) return;
     const el = box.querySelector('.score');
-    const w = Math.max(260, Math.floor(el.clientWidth || box.clientWidth || 600));
+    const w = Math.max(box.closest('.pcard') ? 120 : 260, Math.floor(el.clientWidth || box.clientWidth || 600));   // sur les cartes, partition agrandie (--scz) : moins de notes par ligne
     if (!force && Math.abs(w - st.width) < 8) return;
     st.width = w;
     st.ctxt.width = w;
@@ -2632,10 +2632,18 @@
   // pincer une carte grossit ou réduit le texte de toutes les cartes (Ludwig, 7 déc. 2026) ; gardé sur le téléphone (missel-pcz)
   (() => { const set = z => { z = Math.max(.8, Math.min(1.8, Math.round(z * 100) / 100)); document.documentElement.style.setProperty('--pcz', z); return z; };
     let z = set(+store('missel-pcz') || 1), P = null;
+    // partitions : leur propre taille (--scz), pincée sur la partition ; plus grandes de base (Ludwig, 8 déc. 2026)
+    const setS = v => { v = Math.max(.8, Math.min(2.4, Math.round(v * 100) / 100)); document.documentElement.style.setProperty('--scz', v); return v; };
+    let zs = setS(+store('missel-scz') || 1.3);
+    const relay = () => { const all = [...document.querySelectorAll('.pcard .chant')].filter(b => b._score && Player.box !== b);
+      const cur = all.filter(b => b.closest('.dk-cur, body.pc-fix .pcard, .of-in .dk-cur')); cur.forEach(b => layoutScore(b, true));
+      let i = 0; const rest = all.filter(b => !cur.includes(b)), step = () => { rest.slice(i, i + 4).forEach(b => layoutScore(b, true)); i += 4; if (i < rest.length) setTimeout(step, 30); }; setTimeout(step, 30); };
+    window.scoreRelay = relay;
     const dist = e => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-    document.addEventListener('touchstart', e => { if (e.touches.length === 2 && e.target.closest('.pcard .pc-face')) P = { d: dist(e), z }; }, { passive: true });
-    document.addEventListener('touchmove', e => { if (!P || e.touches.length !== 2) return; if (e.cancelable) e.preventDefault(); z = set(P.z * dist(e) / Math.max(1, P.d)); }, { passive: false });
-    const end = e => { if (!P || e.touches.length >= 2) return; P = null; store('missel-pcz', String(z)); };
+    document.addEventListener('touchstart', e => { if (e.touches.length !== 2) return; const sc = e.target.closest('.pcard .chant, .pcard .poly, .pcard .mcph');
+      if (sc) P = { d: dist(e), z: zs, s: true }; else if (e.target.closest('.pcard .pc-face')) P = { d: dist(e), z }; }, { passive: true });
+    document.addEventListener('touchmove', e => { if (!P || e.touches.length !== 2) return; if (e.cancelable) e.preventDefault(); const k = dist(e) / Math.max(1, P.d); if (P.s) zs = setS(P.z * k); else z = set(P.z * k); }, { passive: false });
+    const end = e => { if (!P || e.touches.length >= 2) return; const s = P.s; P = null; if (s) store('missel-scz', String(zs)); else store('missel-pcz', String(z)); relay(); };
     document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);
     ['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, e => { if (e.target.closest && e.target.closest('.pcard')) e.preventDefault(); }, { passive: false }));
   })();
@@ -7456,6 +7464,7 @@
       { sect:'chants', sel:['#ddBtn'], t:'Votre partition en photo', p:'Dans Chants › Mes cantiques, « Ajouter un cantique » permet maintenant de prendre la partition en photo (une photo par page). Elle s’affiche au dos de la carte du cantique, et la loupe l’agrandit. La photo reste dans votre téléphone.', ic:'ok' },
       { sect:'messe', sel:['#view .mc-deck > .cfs', '#day > .cfs'], t:'Plein écran sur la carte', p:'Le bouton pour agrandir ou rétrécir est maintenant sur la carte, en haut à droite : à la messe, dans les prières, les chants et le bréviaire.', ic:'ok' },
       { sect:'messe', sel:['#view .dk-cur .cpl', '#view .cpl'], t:'Lire la partition d’un geste', p:'Quand une carte a une partition, un bouton violet apparaît en haut à gauche : la carte se retourne et le chant commence.', ic:'ok' },
+      { sect:'messe', sel:['#view .mc-deck'], t:'Des partitions plus grandes', p:'Au dos des cartes, les partitions sont plus grandes. Pincez la partition avec deux doigts pour l’agrandir ou la réduire, comme pour le texte : elle se redessine à la nouvelle taille, et ce réglage est gardé.', ic:'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];
