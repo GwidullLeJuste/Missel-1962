@@ -1297,6 +1297,34 @@
   function vTitle(day, m) {
     return sundayAfterPentecost(day) || (m && m.titleFr) || S.titles[day.winner] || (S.vl === 'fr' && TITLE_FR[day.winner]) || '';
   }
+  // petit vitrail de la carte du jour (débloqué avec les couronnes) : symbole selon la fête, deviné d'après son titre latin et français
+  function vitSym(r) { const t = ((r.title || '') + ' ' + dayTitle(r)).toLowerCase();
+    if (/mari(ae|e)\b|b\. ?m\. ?v|notre-dame|vierge marie|immacul|assumpt|annuntiat|purificat/.test(t)) return 'marie';
+    if (/pentecost|spiritus sanct|saint-esprit/.test(t)) return 'colombe';
+    if (/angel|ange|michael|michel|gabriel|raphael/.test(t)) return 'ange';
+    if (/apostol|apôtre|evangelist|évangéliste/.test(t)) return 'cles';
+    if (/virgin|vierge/.test(t)) return 'lys';
+    if (/martyr/.test(t)) return 'palme';
+    if (/doctor|docteur/.test(t)) return 'livre';
+    if (/episcop|évêque|pap(ae|e)\b|pontific/.test(t)) return 'mitre';
+    if (/domini|dominica|christi|jesu|nativitas|epiphan|pascha|resurrect|ascensio|corporis|cordis|trinit|transfig|dimanche|seigneur/.test(t)) return 'chrisme';
+    return 'croix'; }
+  const VIT_SYM = {
+    croix: '<path d="M27 26h6v12h10v6H33v20h-6V44H17v-6h10z"/>',
+    chrisme: '<path d="M18 32l24 28M42 32L18 60" stroke-width="4"/><path d="M30 24v42M30 24h7a7 7 0 010 14h-7" stroke-width="4" fill="none"/>',
+    marie: '<path d="M18 36l4-10 5 7 3-9 3 9 5-7 4 10z"/><path d="M19 64V44l11 12 11-12v20" stroke-width="4" fill="none"/>',
+    colombe: '<path d="M14 46c8-2 12-8 16-14 2 6 6 8 10 9l8-3-4 6c-4 6-12 10-22 9l-6 6 1-8z"/>',
+    ange: '<path d="M30 30l3 9h9l-7 6 3 9-8-6-8 6 3-9-7-6h9z"/><path d="M14 58c6-4 10-4 16 0 6-4 10-4 16 0" stroke-width="3" fill="none"/>',
+    cles: '<circle cx="21" cy="34" r="5" fill="none" stroke-width="3"/><circle cx="39" cy="34" r="5" fill="none" stroke-width="3"/><path d="M24 38l18 24M36 38L18 62M38 58l4-3M22 58l-4-3" stroke-width="3.5"/>',
+    lys: '<path d="M30 24c-5 8-5 16 0 24 5-8 5-16 0-24zM29 48c-6-2-12-8-12-14 6 0 10 6 12 14zM31 48c6-2 12-8 12-14-6 0-10 6-12 14z"/><path d="M30 48v18" stroke-width="3"/>',
+    palme: '<path d="M22 66C26 52 30 40 40 26" stroke-width="3" fill="none"/><path d="M38 30l-10-2M35 36l-11-1M32 42l-10 0M29 49l-9 1M36 31l2-10M33 38l5-9M30 45l6-8M27 52l7-6" stroke-width="2.4"/>',
+    mitre: '<path d="M20 64V40l10-14 10 14v24z"/><path d="M30 40v16M24 47h12" stroke="#f3dc8c" stroke-width="2.6"/>',
+    livre: '<path d="M14 40c6-2 11-2 16 2 5-4 10-4 16-2v22c-6-2-11-2-16 2-5-4-10-4-16-2z"/><path d="M30 42v22" stroke="#2b2118" stroke-width="1.6"/><path d="M40 24l-8 16" stroke-width="2.4"/>' };
+  function vitSaintHTML(r) { let k = 'croix'; try { k = vitSym(r); } catch (e) {}
+    return '<svg class="tc-vit" viewBox="0 0 60 80" aria-hidden="true"><defs><clipPath id="tcv"><path d="M4 78V30Q4 6 30 2q26 4 26 28v48z"/></clipPath></defs><g clip-path="url(#tcv)">' +
+      '<rect width="60" height="80" fill="var(--c)"/><path d="M0 0h30v40H0z" fill="#2f5a9a" opacity=".75"/><path d="M30 40h30v40H30z" fill="#2f5a9a" opacity=".75"/><path d="M30 0h30v40H30zM0 40h30v40H0z" fill="#e0b84a" opacity=".35"/>' +
+      '<g fill="#f3dc8c" stroke="#f3dc8c" stroke-linecap="round" stroke-linejoin="round">' + VIT_SYM[k] + '</g><path d="M30 0v80M0 40h60" stroke="#2b2118" stroke-width="1.2" opacity=".6"/></g>' +
+      '<path d="M4 78V30Q4 6 30 2q26 4 26 28v48z" fill="none" stroke="#c9a64a" stroke-width="3"/></svg>'; }
   function dayTitle(r) { return vTitle(r).replace(/\s+/g, ' ') || r.title; }
   // calendrier affiché : 1962 (par défaut) ou moderne (Réglages ; la messe reste celle de 1962)
   function calModern() { return store('missel-cal') === 'moderne' && !!window.CalendarModern; }
@@ -1448,7 +1476,10 @@
   // (la veille à 20 h, et le matin : à 8 h si la messe est après 10 h, sinon 1 h avant).
   // Une app web ne peut pas envoyer seule une notification programmée quand elle est fermée : l'agenda le fait.
   // dans l'app des stores (fabriquée avec Capacitor) : notifications du téléphone, chaque semaine (jamais d'agenda ni de Rappels)
-  const LN = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+  // son des notifications débloqué avec les couronnes (Mes couronnes › Son des notifications) : fichiers sons/<nom>.wav, à mettre aussi dans l'app native
+  const LN = () => { const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications; if (!P) return P;
+    let snd = ''; try { snd = deco('cloche'); } catch (e) {} if (!snd) return P;
+    return new Proxy(P, { get: (t, k) => k === 'schedule' ? (o => { (o && o.notifications || []).forEach(n => { if (!n.sound) { n.sound = snd + '.wav'; n.channelId = n.channelId || 'missel-' + snd; } }); return t.schedule(o); }) : t[k] }); };
   async function nativeReminders(x, idx, quiet) {
     const ln = LN(); const perm = await ln.requestPermissions();
     if (perm.display !== 'granted') { alert('Notifications refusées : autorisez-les dans les réglages du téléphone.'); return; }
@@ -3015,7 +3046,7 @@
       (calModern() ? (() => { const n = CalendarModern.computeDay(td); return '<section class="part today-card" style="--c: var(--lit-' + n.color + ')"><p class="hm-k">' + esc(cap(FR_DATE.format(td))) + '</p><p class="hm-t">' + esc(n.title) + '</p>' +
         (n.sub ? '<p class="hm-s">' + esc(n.sub) + '</p>' : '') + '<p class="hm-s"><i>Messe de 1962 : ' + esc(dayTitle(r)) + '</i></p>' +
         '<div class="cal-sel-m"><span class="chip"><i class="dot"></i>' + COLOR_NAME[n.color] + '</span><span class="chip">' + n.rank + '</span><span class="chip">Année ' + n.cycle + ' · ' + n.wcycle + '</span></div>'; })() :
-      '<section class="part today-card" style="--c: var(--lit-' + r.color + ')"><p class="hm-k">' + esc(cap(FR_DATE.format(td))) + '</p><p class="hm-t">' + esc(dayTitle(r)) + '</p>' +
+      '<section class="part today-card" style="--c: var(--lit-' + r.color + ')">' + vitSaintHTML(r) + '<p class="hm-k">' + esc(cap(FR_DATE.format(td))) + '</p><p class="hm-t">' + esc(dayTitle(r)) + '</p>' +
       (dayTitle(r) !== r.title ? '<p class="hm-s"><i>' + esc(r.title) + '</i></p>' : '') +
       '<div class="cal-sel-m"><span class="chip"><i class="dot"></i>' + COLOR_NAME[r.color] + '</span><span class="chip">' + classLbl(r.classe) + '</span></div>') +
       '<div class="hm-gorow"><button class="btn primary hm-go" data-home="messe">Voir la messe du jour</button>' +
@@ -3274,7 +3305,11 @@
     ['emeraude', 'Émeraude', ['#a7e8c2', '#1f9a5c', '#0d5232']], ['amethyste', 'Améthyste', ['#d9c2f2', '#8a5ac2', '#4b2a78']], ['lapis', 'Lapis-lazuli', ['#7fa3e8', '#24408f', '#0f1f52'], '#e0b84a'],
     ['bois', 'Bois d’olivier', ['#d8b98c', '#9b6b3c', '#5a3a1c']], ['onyx', 'Onyx', ['#6a6a70', '#222226', '#000000']], ['cristal', 'Cristal', ['#ffffff', '#dff0fb', '#9cc4dc']],
     ['corail', 'Corail', ['#ffc2a8', '#f0704a', '#a83a1c']], ['grenat', 'Grenat', ['#d77a86', '#7d1a2c', '#3c0812']], ['turquoise', 'Turquoise', ['#bdf2ee', '#33b8b0', '#16706a']],
+    // débloqués avec les couronnes (RO_COST)
+    ['nacre', 'Nacre', ['#ffffff', '#e8eef2', '#b8c4d8']], ['ambre', 'Ambre', ['#ffe0a0', '#d98e1e', '#7a4608']], ['jade', 'Jade', ['#d8f2d0', '#5aa070', '#245a34']],
+    ['cedre', 'Cèdre du Liban', ['#e8c49a', '#a0623a', '#4a2a14']], ['vermeil', 'Vermeil', ['#fff4c8', '#e8b24a', '#a0601c'], '#c0283a'],
   ];
+  const RO_COST = { nacre: 60, ambre: 110, jade: 160, cedre: 200, vermeil: 260 };
   const RO_LIT = { blanc: ['#ffffff', '#efe6cf', '#b9a675'], rouge: ['#f28b8b', '#c0283a', '#7a0f1e'], vert: ['#a7e8c2', '#2f8a56', '#14502e'], violet: ['#d9c2f2', '#7a4ab0', '#3e1f6a'], rose: ['#f7d4dc', '#e59bb0', '#b8607a'], noir: ['#6a6a70', '#26262a', '#000000'] };
   const RO_SET = { joyeux: ['#e6f0fb', '#7aa6dc', '#2f5a9a'], lumineux: ['#fff6cf', '#f0d067', '#a7801c'], douloureux: ['#e8b9c0', '#8e2b3d', '#4a0f1c'], glorieux: ['#fff1b8', '#e0b84a', '#9a7420'] };
   function roSkinColors(skin, set) {
@@ -3288,7 +3323,8 @@
   }
   function roSkinsHTML(cur) {
     return '<div class="ro-skins-t">Style du chapelet</div><div class="ro-skins">' + RO_SKINS.map(([k, t, c]) => { const col = c || (k === 'jour' ? roSkinColors('jour') : RO_SET.glorieux);
-      return '<button class="ro-skin" data-ro-skin="' + k + '" aria-pressed="' + (k === (cur || 'jour')) + '"><i style="background: radial-gradient(circle at 35% 30%, ' + col[0] + ', ' + col[1] + ' 55%, ' + col[2] + ')"></i><span>' + t + '</span></button>'; }).join('') + '</div>';
+      const lk = crownsNow() < (RO_COST[k] || 0) && k !== cur;
+      return '<button class="ro-skin" data-ro-skin="' + k + '" aria-pressed="' + (k === (cur || 'jour')) + '"' + (lk ? ' disabled aria-label="' + t + ' : ' + RO_COST[k] + ' couronnes"' : '') + '><i style="background: radial-gradient(circle at 35% 30%, ' + col[0] + ', ' + col[1] + ' 55%, ' + col[2] + ')"></i><span>' + t + (lk ? '<small class="ro-lk">' + RO_COST[k] + ' couronnes</small>' : '') + '</span></button>'; }).join('') + '</div>';
   }
   const RO_ORD = ['Premier', 'Deuxième', 'Troisième', 'Quatrième', 'Cinquième'];
   // bulle latin / français en haut (demande de Ludwig) : FR = prières en français, LA = en latin
@@ -3808,9 +3844,27 @@
     // options avec un 3e élément = seuil propre à cette option (débloquées une à une)
     ['icone', 0, 'Icône de l’appli', 'L’icône sur l’écran d’accueil du téléphone (dans l’application des stores).', ICONS.map(k => [k, ICON_NAMES[k], ICON_COST[k] || 0])],
     ['fond', 40, 'Fonds d’écran vitraux', 'Un autre vitrail en haut du fond de l’appli.', [['', 'Vitrail', 0], ['joyeux-1', 'Annonciation', 40], ['joyeux-3', 'Nativité', 80], ['glorieux-1', 'Résurrection', 140], ['glorieux-3', 'Pentecôte', 200], ['glorieux-5', 'Couronnement de Marie', 280]]],
-    ['photo', WP_COST, 'Votre photo en fond d’écran', 'Une image de votre téléphone en fond de l’appli. Elle reste seulement sur ce téléphone.', []]];
+    ['photo', WP_COST, 'Votre photo en fond d’écran', 'Une image de votre téléphone en fond de l’appli. Elle reste seulement sur ce téléphone.', []],
+    ['couleur', 30, 'Couleur de l’appli', 'La couleur des boutons et des onglets. Par défaut, elle suit la couleur liturgique du jour.', [['', 'Couleur du jour', 0], ['bleu', 'Bleu marial', 30], ['rouge', 'Rouge', 60], ['vert', 'Vert', 90], ['or', 'Or', 120], ['violet', 'Violet', 150], ['rose', 'Rose', 180]]],
+  ];
+  const ACC_COL = { bleu: ['#2f5a9a', '#8fb0ea'], rouge: ['#b0201f', '#e0675e'], vert: ['#2f7a4b', '#6cc08c'], or: ['#9a7424', '#d8b45e'], violet: ['#6a3d8f', '#b494d6'], rose: ['#b94c78', '#eb9dbd'] };
+  DECO.push(
+    ['coins', 70, 'Coins enluminés', 'Des ornements dorés aux quatre coins de la carte du jour.', [['', 'Sans'], ['1', 'Avec']]],
+    ['chapelet', 0, 'Grains du chapelet', 'De nouveaux grains pour le chapelet et le chemin de croix.', RO_SKINS.filter(x => RO_COST[x[0]]).map(x => [x[0], x[1], RO_COST[x[0]]])],
+    ['cloche', 40, 'Son des notifications', 'Une cloche pour les rappels de prière (dans l’application des stores). Touchez pour écouter.', [['', 'Son du téléphone', 0], ['cloche', 'Cloche', 40], ['clochette', 'Clochette d’autel', 90], ['angelus', 'Angélus (trois coups)', 150], ['carillon', 'Carillon', 230]]],
+    ['vitsaint', 100, 'Vitrail du jour', 'Un petit vitrail sur la carte du jour, avec le symbole de la fête : palme des martyrs, lys des vierges, mitre des évêques, livre des docteurs, clés des apôtres, couronne de Marie, chrisme du Christ.', [['', 'Sans'], ['1', 'Avec']]],
+    ['titre', 0, 'Titre auprès de vos amis', 'Le titre que vos amis voient à côté de votre prénom : votre niveau ou un haut fait obtenu.', []],
+    ['messe', 140, 'Signet et sceau de la messe', 'Un ruban de soie et un sceau de cire sur les cartes de la messe.', [['', 'Sans'], ['#9a2a2a', 'Ruban rouge'], ['#a8842c', 'Ruban d’or'], ['#2f5a9a', 'Ruban bleu'], ['#3a6a3a', 'Ruban vert'], ['#5a3a7a', 'Ruban violet']]]);
+  function titreOpts() { const s = dnStats(), lv = dnLevel(dnCrowns(s).n), got = new Set(dnGot(s));
+    return [['', 'Mon niveau (' + lv.name + ')']].concat(DN_LV.slice(0, lv.i).map(x => [x[1], x[1]]), DN_ACH.filter(a => got.has(a[0])).map(a => [a[2], a[2]])); }
+  function myTitre() { const v = decoAll().titre || '', o = titreOpts(); return o.some(x => x[0] === v) && v ? v : dnLevel(dnCrowns().n).name; }
+  // couleur, coins, vitrail, signet de la messe : appliqués à toute l'appli
+  function applyLook() { let c = 0; try { c = dnCrowns().n; } catch (e) { return; } const dk = id => deco(id, c), R = document.documentElement, B = document.body;
+    const col = ACC_COL[dk('couleur')]; R.classList.toggle('acc-custom', !!col); if (col) { R.style.setProperty('--accl', col[0]); R.style.setProperty('--accd', col[1]); }
+    B.classList.toggle('hm-coins', !!dk('coins')); B.classList.toggle('has-vitsaint', !!dk('vitsaint'));
+    const mr = dk('messe'); B.classList.toggle('mc-rib', !!mr); if (mr) R.style.setProperty('--mcrib', mr); }
   const decoOpt = (u, o) => o[2] || 0;
-  function decoCur(id) { if (id === 'icone') return ICONS.includes(store('missel-icon')) ? store('missel-icon') : 'classique'; return decoAll()[id] || ''; }
+  function decoCur(id) { if (id === 'chapelet') return roOpt().skin || 'jour'; if (id === 'icone') return ICONS.includes(store('missel-icon')) ? store('missel-icon') : 'classique'; return decoAll()[id] || ''; }
   function applyVit() { let c = 0; try { c = dnCrowns().n; } catch (e) {} const v = decoAll().fond || '', u = DECO.find(x => x[0] === 'fond'), o = u[4].find(x => x[0] === v);
     if (v && o && c >= o[2]) document.documentElement.style.setProperty('--vit', 'url("icons/myst/' + v + '.svg")'); else document.documentElement.style.removeProperty('--vit'); }
   const decoAll = () => { try { return JSON.parse(store('missel-deco') || '{}') || {}; } catch (e) { return {}; } };
@@ -3820,7 +3874,7 @@
     const s = dnStats(), c = dnCrowns(s).n, got0 = new Set(dnGot(before)), lv0 = dnLevel(c0).i, lv = dnLevel(c).i;
     const fresh = DN_ACH.filter(a => a[4](s) >= a[5] && !got0.has(a[0])), un = [];
     DECO.forEach(u => { if (u[1] > 0 && c0 < u[1] && c >= u[1]) un.push([u[0], 0, u[2], u[3]]); u[4].forEach(o => { const t = decoOpt(u, o); if (t > u[1] && c0 < t && c >= t) un.push([u[0], t, u[2] + ' : ' + o[1], u[0] === 'icone' ? 'Une nouvelle icône pour l’appli.' : 'Un nouveau fond d’écran.']); }); });
-    dnBarUpd(); showIcon(); applyWallpaper(); if ($('#trophees') && !$('#trophees').hidden) dnShow();
+    dnBarUpd(); showIcon(); applyWallpaper(); applyLook(); if ($('#trophees') && !$('#trophees').hidden) dnShow();
     if (fresh.length) setTimeout(() => dnPop(fresh[0], s), delay);
     else if (un.length) setTimeout(() => dnPop(null, s, un[0]), delay);
     else if (lv > lv0) setTimeout(() => dnPop(null, s), delay);
@@ -3829,7 +3883,7 @@
   function dnLevel(n) { let i = 0; DN_LV.forEach(([t], j) => { if (n >= t) i = j; });
     const nx = DN_LV[i + 1]; return { i, name: DN_LV[i][1], next: nx ? nx[1] : '', from: DN_LV[i][0], to: nx ? nx[0] : DN_LV[i][0], pct: nx ? Math.round(100 * (n - DN_LV[i][0]) / (nx[0] - DN_LV[i][0])) : 100 }; }
   const dnGot = s => DN_ACH.filter(a => a[4](s) >= a[5]).map(a => a[0]);
-  applyVit(); showIcon(); applyWallpaper();   // maintenant que les couronnes peuvent se compter
+  applyVit(); showIcon(); applyWallpaper(); applyLook();   // maintenant que les couronnes peuvent se compter
   // programme du jour : combien sont faits
   function dnToday() { const P = profil(); if (!P) return null; const it = qzPlan(P); if (!it.length) return null;
     const k = new Set(dnAll()[iso(new Date())] || []); const n = it.filter(x => k.has(dnKey(x))).length; return { n, t: it.length }; }
@@ -3871,10 +3925,10 @@
       '<div class="dn-lv"><span class="dn-prog"><i style="width:' + lv.pct + '%"></i></span><small>' + (lv.next ? c + ' / ' + lv.to + ' couronnes vers « ' + esc(lv.next) + ' »' : c + ' couronnes · niveau le plus haut') + '</small></div>' +
       '<div class="dn-nums"><div><b>' + (t ? t.n + '/' + t.t : '–') + '</b><span>aujourd’hui</span></div><div><b>' + s.streak + '</b><span>jours de suite</span></div><div><b>' + s.best + '</b><span>meilleure série</span></div><div><b>' + s.total + '</b><span>prières</span></div></div>' +
       '<p class="dn-k dn-sec">D’où viennent vos couronnes</p><ul class="dn-src">' + [['Prières cochées', C.pr], ['Bonnes réponses aux quiz', C.qz], ['Chapitres et leçons lus', C.lu], ['Régularité', C.reg], ['Hauts faits (' + DN_ACH.filter(a => got.has(a[0])).length + ' sur ' + DN_ACH.length + ')', C.ach]].map(([k, v]) => '<li><span>' + k + '</span><b>' + v + '</b></li>').join('') + '</ul>' +
-      '<p class="dn-k dn-sec">Ce que vos couronnes débloquent</p><ul class="dn-deco">' + DECO.map(u => { const ok = c >= u[1], v = D[u[0]] || '';
+      '<p class="dn-k dn-sec">Ce que vos couronnes débloquent</p><ul class="dn-deco">' + DECO.map(u => { if (u[0] === 'titre') u = u.slice(0, 4).concat([titreOpts()]); const ok = c >= u[1], v = D[u[0]] || '';
         const cur = decoCur(u[0]), lock = '<svg class="dn-lock" viewBox="0 0 16 18" aria-hidden="true"><rect x="2" y="8" width="12" height="9" rx="2"/><path d="M5 8V5a3 3 0 016 0v3"/></svg>';
         return '<li class="' + (ok ? 'ok' : '') + '"><b>' + esc(u[2]) + '</b><span>' + esc(u[3]) + '</span>' + (ok ? (u[0] === 'photo' ? '<div class="dn-ch"><button data-deco="photo|1">' + (store(WP_KEY) ? 'Changer la photo' : 'Choisir une photo') + '</button></div>' : '<div class="dn-ch' + (u[0] === 'icone' ? ' dn-ic-ch' : '') + '">' + u[4].map(o => { const [x, l] = o, t = decoOpt(u, o), op = c >= t;
-          return '<button data-deco="' + u[0] + '|' + esc(x) + '" aria-pressed="' + (op && (x === cur || (!u[4].some(q => q[0] === cur) && x === ''))) + '"' + (op ? '' : ' disabled aria-label="' + esc(l) + ' : ' + t + ' couronnes"') + (u[0] === 'ruban' && x ? ' style="--sw:' + x + '"' : '') + '>' + (u[0] === 'icone' ? '<img src="icons/alt/' + x + '-180.png" alt="" loading="lazy">' : '') + '<span>' + esc(l) + '</span>' + (op ? '' : '<small>' + lock + t + '</small>') + '</button>'; }).join('') + '</div>')
+          return '<button data-deco="' + u[0] + '|' + esc(x) + '" aria-pressed="' + (op && (x === cur || (!u[4].some(q => q[0] === cur) && x === ''))) + '"' + (op ? '' : ' disabled aria-label="' + esc(l) + ' : ' + t + ' couronnes"') + (u[0] === 'ruban' && x ? ' style="--sw:' + x + '"' : u[0] === 'couleur' && x ? ' style="--sw:' + ACC_COL[x][0] + '"' : '') + '>' + (u[0] === 'icone' ? '<img src="icons/alt/' + x + '-180.png" alt="" loading="lazy">' : '') + '<span>' + esc(l) + '</span>' + (op ? '' : '<small>' + lock + t + '</small>') + '</button>'; }).join('') + '</div>')
           : '<span class="dn-prog sm"><i style="width:' + Math.round(100 * c / u[1]) + '%"></i></span><small><svg class="dn-lock" viewBox="0 0 16 18" aria-hidden="true"><rect x="2" y="8" width="12" height="9" rx="2"/><path d="M5 8V5a3 3 0 016 0v3"/></svg>' + c + ' / ' + u[1] + ' couronnes</small>') + '</li>'; }).join('') + '</ul>' +
       amHTML() +
       '<p class="dn-k dn-sec">Hauts faits</p><ul class="dn-grid">' + DN_ACH.map(a => { const v = Math.min(a[4](s), a[5]), ok = got.has(a[0]);
@@ -3903,8 +3957,10 @@
     if (e.target.closest('[data-dn-open]')) { e.preventDefault(); dnOpen(); }
     const dc = e.target.closest('[data-deco]'); if (dc) { if (dc.disabled) return; const [id, v] = dc.dataset.deco.split('|');
       if (id === 'photo') { $('#wpFile').click(); return; }
+      if (id === 'chapelet') { const o = roOpt(); o.skin = v; roSaveOpt(o); dc.parentNode.querySelectorAll('[data-deco]').forEach(x => x.setAttribute('aria-pressed', String(x === dc))); return; }
+      if (id === 'cloche' && v) { try { const a = new Audio('sons/' + v + '.wav'); a.play().catch(() => {}); } catch (er) {} }
       if (id === 'icone') { setIcon(v); dc.parentNode.querySelectorAll('[data-deco]').forEach(x => x.setAttribute('aria-pressed', String(x === dc))); return; }
-      const D = decoAll(); if (v) D[id] = v; else delete D[id]; store('missel-deco', JSON.stringify(D));
+      const D = decoAll(); if (v) D[id] = v; else delete D[id]; store('missel-deco', JSON.stringify(D)); applyLook();
       if (id === 'fond') { const bg = $('#bgfix'), calm = document.body.classList.contains('eco') || matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (bg && bg.animate && !calm) bg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }).onfinish = () => { applyVit(); bg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380 }).onfinish = () => bg.getAnimations().forEach(a => a.cancel()); };
         else applyVit(); }
@@ -3922,12 +3978,12 @@
   const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
   function amCode() {
     const s = dnStats(), got = new Set(dnGot(s));
-    return b64e(JSON.stringify({ v: 1, i: amMyId(), n: amMyName().slice(0, 30), t: dnCrowns(s).n, s: s.streak, b: s.best, a: DN_ACH.filter(a => got.has(a[0])).map(a => a[0]), d: iso(new Date()) }));
+    return b64e(JSON.stringify({ v: 1, i: amMyId(), n: amMyName().slice(0, 30), t: dnCrowns(s).n, ti: myTitre().slice(0, 40), s: s.streak, b: s.best, a: DN_ACH.filter(a => got.has(a[0])).map(a => a[0]), d: iso(new Date()) }));
   }
   function amParse(txt) {
     const m = /[?&#]ami=([A-Za-z0-9_-]+)/.exec(txt || '') || /^\s*([A-Za-z0-9_-]{20,})\s*$/.exec(txt || ''); if (!m) return null;
     try { const o = JSON.parse(b64d(m[1])); if (!o || o.v !== 1 || !o.i || typeof o.t !== 'number') return null;
-      return { i: String(o.i).slice(0, 12), n: String(o.n || 'Un ami').slice(0, 30), t: +o.t || 0, s: +o.s || 0, b: +o.b || 0, a: (Array.isArray(o.a) ? o.a : []).filter(x => DN_ACH.some(a => a[0] === x)), d: String(o.d || '').slice(0, 10) }; } catch (e) { return null; } }
+      return { i: String(o.i).slice(0, 12), n: String(o.n || 'Un ami').slice(0, 30), t: +o.t || 0, ti: String(o.ti || '').slice(0, 40), s: +o.s || 0, b: +o.b || 0, a: (Array.isArray(o.a) ? o.a : []).filter(x => DN_ACH.some(a => a[0] === x)), d: String(o.d || '').slice(0, 10) }; } catch (e) { return null; } }
   function amName(cb) {
     if (amMyName()) return cb();
     const el = document.createElement('div'); el.className = 'sugg-scrim'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
@@ -3951,7 +4007,7 @@
     const A = amAll(), known = A[f.i], el = document.createElement('div'); el.className = 'sugg-scrim'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
     const lv = dnLevel(f.t);
     el.innerHTML = '<div class="sugg upd-card dn-card"><div class="dn-big">✦</div><p class="dn-k">' + (known ? 'Mise à jour d’un ami' : 'Nouvel ami') + '</p><p class="sugg-t">' + esc(f.n) + '</p>' +
-      '<p class="sugg-p">' + esc(lv.name) + ' · ' + f.a.length + '/' + DN_ACH.length + ' couronnes' + (f.s > 1 ? ' · ' + f.s + ' jours de suite' : '') + '</p>' +
+      '<p class="sugg-p">' + esc(f.ti || lv.name) + ' · ' + f.t + ' couronnes · ' + f.a.length + ' hauts faits' + (f.s > 1 ? ' · ' + f.s + ' jours de suite' : '') + '</p>' +
       '<div class="sugg-b"><button data-am="no">' + (known ? 'Fermer' : 'Non merci') + '</button><button class="upd-ok" data-am="ok">' + (known ? 'Mettre à jour' : 'Ajouter à mes amis') + '</button></div></div>';
     document.body.appendChild(el);
     el.addEventListener('click', e => { const b = e.target.closest('[data-am]') || (e.target === el ? { dataset: { am: 'no' } } : null); if (!b) return;
@@ -3983,9 +4039,9 @@
     const A = Object.values(amAll()).sort((x, y) => y.s - x.s || y.t - x.t), ago = d => { const n = Math.round((Date.now() - new Date(d + 'T12:00:00')) / 864e5); return n <= 0 ? 'aujourd’hui' : n === 1 ? 'hier' : 'il y a ' + n + ' jours'; };
     return '<p class="dn-k dn-sec">Mes amis</p>' +
       (A.length ? '<ul class="am-list">' + A.map(f => { const lv = dnLevel(f.t), got = new Set(f.a);
-        return '<li><details><summary><span class="am-av" aria-hidden="true">' + esc((f.n || '?').charAt(0).toUpperCase()) + '</span><span class="am-tx"><b>' + esc(f.n) + '</b><span>' + esc(lv.name) + ' · ' + f.a.length + '/' + DN_ACH.length + ' couronnes' + (f.s > 1 ? ' · ' + f.s + ' j. de suite' : '') + '</span><small>Mis à jour ' + ago(f.d) + '</small></span></summary>' +
+        return '<li><details><summary><span class="am-av" aria-hidden="true">' + esc((f.n || '?').charAt(0).toUpperCase()) + '</span><span class="am-tx"><b>' + esc(f.n) + '</b><span>' + esc(f.ti || lv.name) + ' · ' + f.t + ' couronnes · ' + f.a.length + ' hauts faits' + (f.s > 1 ? ' · ' + f.s + ' j. de suite' : '') + '</span><small>Mis à jour ' + ago(f.d) + '</small></span></summary>' +
           '<div class="am-ach">' + DN_ACH.map(a => '<span class="' + (got.has(a[0]) ? 'ok' : '') + '" title="' + esc(a[2]) + '">' + a[1] + '</span>').join('') + '</div>' +
-          '<p class="am-got">' + (f.a.length ? DN_ACH.filter(a => got.has(a[0])).map(a => esc(a[2])).join(' · ') : 'Pas encore de couronne.') + '</p>' +
+          '<p class="am-got">' + (f.a.length ? DN_ACH.filter(a => got.has(a[0])).map(a => esc(a[2])).join(' · ') : 'Pas encore de haut fait.') + '</p>' +
           '<button class="am-rm" data-am-rm="' + esc(f.i) + '">Retirer de mes amis</button></details></li>'; }).join('') + '</ul>'
         : '<p class="am-none">Invitez des amis à prier avec vous : ils verront vos couronnes, et vous les leurs.</p>') +
       '<div class="am-btns"><button class="btn primary" data-am-share="1">Envoyer mes couronnes</button><button class="btn" data-am-add="1">Ajouter un ami</button></div>' +
@@ -7524,6 +7580,10 @@
     ] },
     { id: '2026-12-07r', steps: [
       { sect: 'accueil', t: 'Icônes et fonds d’écran à débloquer', p: 'Vos couronnes débloquent aussi de nouvelles icônes pour l’appli, des fonds d’écran vitraux (Annonciation, Nativité, Résurrection, Pentecôte, Couronnement de Marie) et, à 120 couronnes, votre propre photo en fond d’écran. Tout se choisit dans « Mes couronnes ».', ic: 'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-07s', steps: [
+      { sect: 'accueil', t: 'Encore plus à débloquer', p: 'Avec vos couronnes : la couleur de l’appli, des coins enluminés et un petit vitrail du jour sur la carte du jour, de nouveaux grains pour le chapelet (nacre, ambre, jade, cèdre, vermeil), une cloche pour les rappels, un ruban et un sceau sur les cartes de la messe, et le titre que vos amis voient à côté de votre prénom. Tout se choisit dans « Mes couronnes ».', ic: 'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];

@@ -2073,6 +2073,22 @@ body.eco .lx-fg { transition: none; } body.eco .lx-ed .lx-row, body.eco .lx-tg i
 .dn-ic-ch button small { margin: 0; }
 [data-icon-set].locked { opacity: .5; } [data-icon-set] small { display: block; font-size: 11px; opacity: .8; }
 .wpbtn.locked { opacity: .55; pointer-events: none; }
+/* débloqués avec les couronnes : coins enluminés, vitrail du jour, signet de la messe, grains */
+.tc-vit { display: none; }
+:root.acc-custom { --acc: var(--accl) !important; --acc-soft: color-mix(in srgb, var(--accl) 14%, transparent) !important; }
+@media (prefers-color-scheme: dark) { :root.acc-custom:not([data-theme="light"]) { --acc: var(--accd) !important; --acc-soft: color-mix(in srgb, var(--accd) 14%, transparent) !important; } }
+:root.acc-custom[data-theme="dark"] { --acc: var(--accd) !important; --acc-soft: color-mix(in srgb, var(--accd) 14%, transparent) !important; }
+body.has-vitsaint .home .today-card .tc-vit { display: block; position: absolute; top: 12px; right: 14px; width: 46px; height: 62px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.25)); animation: pcqz .6s cubic-bezier(.3,.7,.2,1) both; }
+body.has-vitsaint .home .today-card > .hm-k, body.has-vitsaint .home .today-card > .hm-t, body.has-vitsaint .home .today-card > .hm-s { margin-right: 54px; }
+body.hm-coins .home .today-card::after { content: ''; position: absolute; inset: 3px; pointer-events: none; border-radius: 10px; animation: pcqz .6s both;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath d='M2 28V12Q2 2 12 2h16M2 20q8 0 10-8M10 2q0 8 8 10' fill='none' stroke='%23c9a64a' stroke-width='1.6'/%3E%3Ccircle cx='9' cy='9' r='2' fill='%23c9a64a'/%3E%3C/svg%3E") left top / 22px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cg transform='scale(-1 1) translate(-30 0)'%3E%3Cpath d='M2 28V12Q2 2 12 2h16M2 20q8 0 10-8M10 2q0 8 8 10' fill='none' stroke='%23c9a64a' stroke-width='1.6'/%3E%3Ccircle cx='9' cy='9' r='2' fill='%23c9a64a'/%3E%3C/g%3E%3C/svg%3E") right top / 22px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cg transform='scale(1 -1) translate(0 -30)'%3E%3Cpath d='M2 28V12Q2 2 12 2h16M2 20q8 0 10-8M10 2q0 8 8 10' fill='none' stroke='%23c9a64a' stroke-width='1.6'/%3E%3Ccircle cx='9' cy='9' r='2' fill='%23c9a64a'/%3E%3C/g%3E%3C/svg%3E") left bottom / 22px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cg transform='scale(-1 -1) translate(-30 -30)'%3E%3Cpath d='M2 28V12Q2 2 12 2h16M2 20q8 0 10-8M10 2q0 8 8 10' fill='none' stroke='%23c9a64a' stroke-width='1.6'/%3E%3Ccircle cx='9' cy='9' r='2' fill='%23c9a64a'/%3E%3C/g%3E%3C/svg%3E") right bottom / 22px no-repeat; }
+body.mc-rib #view .mc-deck .dk-stack::after { content: ''; position: absolute; top: -6px; right: 26px; width: 14px; height: 54px; z-index: 30; pointer-events: none; background: linear-gradient(90deg, color-mix(in srgb, var(--mcrib) 75%, #000), var(--mcrib) 40%, color-mix(in srgb, var(--mcrib) 80%, #fff) 60%, var(--mcrib)); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 86%, 0 100%); box-shadow: 0 2px 4px rgba(0,0,0,.25); animation: mcrib .6s cubic-bezier(.3,.7,.2,1) both; }
+body.mc-rib #view .mc-deck .dk-stack::before { content: '✠'; position: absolute; top: 34px; right: 19px; width: 28px; height: 28px; z-index: 31; pointer-events: none; display: grid; place-items: center; font-size: 13px; color: #f4e6c4; border-radius: 50%; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--mcrib) 55%, #fff), var(--mcrib) 60%, color-mix(in srgb, var(--mcrib) 65%, #000)); box-shadow: 0 2px 4px rgba(0,0,0,.3); animation: pcqz .6s .3s both; }
+@keyframes mcrib { from { transform: scaleY(0); transform-origin: top; } }
+.ro-skin:disabled { opacity: .5; } .ro-lk { display: block; font-size: 11px; opacity: .8; }
 .lv-page { perspective: 1800px; }
 .lv-sheet { position: absolute; z-index: 3; background: linear-gradient(90deg, var(--parch2, #efe4cc), var(--parch, #f6eedb) 8%); transform-origin: left center; backface-visibility: hidden; -webkit-backface-visibility: hidden; pointer-events: none; overflow: hidden; box-shadow: 0 0 18px rgba(60,40,20,.18); }
 .lv-sheet.go { transition: transform .55s cubic-bezier(.35,.6,.25,1); }
@@ -2911,9 +2927,9 @@ html.gros .mc-day :is(.mc-body, .day-in, .day-date) { white-space: normal; } htm
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=bb1b0036c4"></script>
-<script src="./calendar.js?v=bb1b0036c4"></script>
-<script src="./app.js?v=bb1b0036c4"></script>
+<script src="./exsurge.min.js?v=c0e3d2d90c"></script>
+<script src="./calendar.js?v=c0e3d2d90c"></script>
+<script src="./app.js?v=c0e3d2d90c"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
