@@ -259,6 +259,30 @@ body:not(.classic) .home .hm-row :is(a, button) { background: var(--glass); bord
 .libmom[data-mom="maison"] .libmom-h { border-left-color: var(--gold, #b8912e); }
 .mcdlg { border: 0; padding: 0; border-radius: 22px; width: min(calc(100% - 24px), 560px); max-height: calc(100dvh - 24px); overflow-y: auto; background: var(--paper); color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.35); }
 .mcdlg::backdrop { background: rgba(0,0,0,.55); }
+.mcph-f { display: grid; gap: 8px; font-family: var(--caps); font-size: 15px; letter-spacing: .03em; color: var(--ink-soft); }
+.mcph-f small { font-size: 13px; letter-spacing: 0; }
+.mcph-l { display: flex; flex-wrap: wrap; gap: 8px; } .mcph-l:empty { display: none; }
+.mcph-th { position: relative; width: 72px; height: 96px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: var(--sheet); animation: mcphIn .35s ease-out; }
+.mcph-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mcph-th button { position: absolute; top: 2px; right: 2px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; font-size: 20px; line-height: 1; cursor: pointer; }
+.mcph-add { display: inline-flex !important; grid-auto-flow: column; align-items: center; gap: 8px; justify-self: start; min-height: 44px; padding: 0 16px; border: 1px solid var(--acc); border-radius: 999px; color: var(--acc); cursor: pointer; font-family: var(--caps); }
+.mcph-add input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.mcph-add svg { width: 18px; height: 18px; }
+.mcph-st:empty { display: none; }
+@keyframes mcphIn { from { opacity: 0; transform: scale(.85); } }
+.mcph { display: grid; gap: 10px; margin: 8px 0; }
+.mcph-one { position: relative; margin: 0; }
+.mcph-one img { width: 100%; height: auto; display: block; border-radius: 10px; background: #fff; border: 1px solid var(--line); min-height: 80px; }
+.mcph-zoom { position: absolute; right: 8px; bottom: 8px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--sheet); color: var(--acc); display: grid; place-items: center; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+.mcph-zoom svg { width: 20px; height: 20px; }
+.mcph-missp { display: none; margin: 4px 0 0; font-size: 14px; color: var(--ink-soft); } .mcph-miss .mcph-missp { display: block; } .mcph-miss .mcph-zoom { display: none; }
+.mcph-big { position: fixed; inset: 0; z-index: 200; background: #fff; display: flex; flex-direction: column; opacity: 0; transform: scale(.96); transition: opacity .28s, transform .28s; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+.mcph-big.open { opacity: 1; transform: none; }
+body.eco .mcph-big { transition: none; }
+.mcph-x { align-self: flex-start; min-height: 44px; margin: 6px 10px; padding: 0 12px; border: 0; background: none; color: var(--acc); font-family: var(--caps); font-size: 17px; cursor: pointer; }
+.mcph-sc { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y pinch-zoom; }
+.mcph-sc img { width: 100%; height: auto; display: block; transition: width .3s; cursor: zoom-in; }
+.mcph-sc img.z2 { width: 220%; cursor: zoom-out; }
 .mcform { display: grid; gap: 12px; padding: 18px 16px 16px; }
 .mcform h2 { margin: 0; font-weight: 500; font-size: 22px; }
 .mcform label { display: grid; gap: 4px; font-family: var(--caps); font-size: 15px; letter-spacing: .03em; color: var(--ink-soft); }
@@ -277,7 +301,16 @@ body:not(.classic) .home .hm-row :is(a, button) { background: var(--glass); bord
 .chantlib .chfr { display: none; margin-top: 12px; padding: 2px 0 2px 12px; border-left: 3px solid var(--line); color: var(--ink-soft); font-size: .9em; line-height: 1.45; }   /* même présentation que la traduction de la messe (demande de Ludwig) */
 body.ch-tr .chantlib .chfr { display: block; }
 .chfr-t { font-family: var(--caps); font-size: 13px; letter-spacing: .05em; margin-bottom: 4px; }
-body[data-sect="chants"] .dd, body[data-sect="prieres"] .dd { display: none !important; }
+/* Prières et Chants : le menu déroulant donne les catégories (Ludwig, 8 déc. 2026) */
+.ddlist .ddh { display: block; padding: 10px 12px 4px; font-family: var(--caps); font-size: 12.5px; letter-spacing: .06em; color: var(--ink-soft); border-top: 1px solid var(--line); margin-top: 4px; }
+.ddlist .ddh:first-child { border-top: 0; margin-top: 0; }
+.ddlist a[data-lib-dd], .tocside a[data-lib-dd] { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; box-sizing: border-box; }
+.ddlist a[data-lib-dd] small, .tocside a[data-lib-dd] small { font-size: 12px; color: var(--ink-soft); font-family: var(--caps); }
+.ddlist a.cur[data-lib-dd] small { color: inherit; opacity: .8; }
+.tocside .ddh { padding: 12px 12px 2px; font-family: var(--caps); font-size: 12px; letter-spacing: .06em; color: var(--ink-soft); }
+.libddhint { display: flex; align-items: center; gap: 12px; width: 100%; margin: 18px 0 8px; padding: 12px 14px; min-height: 44px; border: 1px dashed var(--acc); border-radius: 14px; background: var(--acc-soft); color: var(--ink); font: inherit; font-size: 14.5px; text-align: left; cursor: pointer; }
+.libddhint svg { flex: none; width: 22px; height: 22px; fill: none; stroke: var(--acc); stroke-width: 2; stroke-linecap: round; }
+.libddhint b { color: var(--acc); font-weight: 600; }
 .liblist { display: grid; gap: 6px; }
 .librow { display: grid; gap: 1px; text-align: left; width: 100%; border: 1px solid var(--line); background: var(--sheet); color: var(--ink); border-radius: 14px; padding: 8px 14px; cursor: pointer; font: inherit; }
 .librow:active { background: var(--acc-soft); }
@@ -716,7 +749,10 @@ body[data-sect="messe"][data-view="avenir"] .top .tools, body[data-sect="messe"]
 .pdfbtn { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--acc); color: var(--acc); background: var(--sheet); border-radius: 10px; padding: 7px 14px; cursor: pointer; font-family: var(--caps); font-size: 15px; letter-spacing: .03em; }
 .pdfbtn svg { width: 16px; height: 16px; fill: currentColor; }
 .pdfbtn[disabled] { opacity: .6; cursor: progress; }
+.credo-tg[aria-pressed="true"] { background: color-mix(in srgb, var(--acc) 12%, transparent); }
+.credo-tg svg { transition: transform .3s; } .credo-tg:active svg { transform: rotate(90deg); }
 .credopick { padding-right: 6px; transition: border-color .25s, background .25s; }
+.srpick select { appearance: auto; background: transparent; border: 0; color: inherit; font: inherit; letter-spacing: inherit; min-height: 32px; cursor: pointer; padding: 0 2px; } .srpick select option { color: var(--ink); background: var(--sheet); } .srpick:focus-within { outline: 2px solid var(--acc); outline-offset: 2px; }
 .credopick select { appearance: auto; background: transparent; border: 0; color: inherit; font: inherit; letter-spacing: inherit; min-height: 32px; cursor: pointer; padding: 0 2px; }
 .credopick select option { color: var(--ink); background: var(--sheet); }
 .credopick:focus-within { outline: 2px solid var(--acc); outline-offset: 2px; }
@@ -1318,7 +1354,9 @@ body.pc-fix #view .pcard .pc-face { height: var(--pc-h, 70vh); min-height: 0 !im
 /* toutes les cartes de la messe : le texte défile dans la carte (la carte et le fond restent fixes) ; glisser de côté = carte suivante */
 body.ms-deck[data-sect="messe"] .mc-deck .dk-card .pc-face { touch-action: pan-y; }
 .mc-deck.mc-meas { position: absolute; left: 0; right: 0; top: 0; visibility: hidden; pointer-events: none; z-index: -1; }
-.mc-deck { margin: 4px 0 0; position: relative; } .mc-deck .dk-stack { margin-top: 0; }
+.mc-deck { margin: 0; position: relative; }
+/* la carte prend toute la place possible (Ludwig, 8 déc. 2026) */
+body.ms-deck[data-sect="messe"] main.gut { padding-top: 4px !important; } body.ms-deck[data-sect="messe"] #view { margin-top: 0 !important; padding-top: 0 !important; } .mc-deck .dk-stack { margin-top: 0; }
 /* flèches de la messe en cartes, dans les coins du bas de la carte (Ludwig, 8 déc. 2026) : on comprend qu'il faut glisser */
 .mc-deck .dk-foot { position: absolute; left: 0; right: 0; bottom: 14px; z-index: 40; padding: 0 16px; justify-content: space-between; pointer-events: none; }
 .mc-deck .dk-arr { pointer-events: auto; width: 42px; height: 42px; display: grid; place-items: center; font-size: 26px; padding: 0 0 3px; color: #b08a3e; border: 1.5px solid color-mix(in srgb, #b08a3e 70%, transparent);
@@ -1406,16 +1444,21 @@ html.eglise-mode body::after { content: ''; position: fixed; inset: 0; backgroun
 .serm-ok.on { animation: sermOk .5s ease-out; } @keyframes sermOk { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .serm-o { margin: 10px 0; } .serm-o b { font-family: var(--caps); font-weight: normal; font-size: .9em; color: var(--acc); } .serm-o p { margin: 4px 0 0; white-space: normal; }
 .fin-body .libwhen { display: none; }
+.sortie-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 8px; margin-top: 10px; width: 100%; }
+.sortie-row .sr-l { flex-basis: 100%; text-align: center; font-family: var(--caps); font-size: 13px; letter-spacing: .04em; color: var(--ink-soft); }
+.sortie-row .srpick { min-height: 40px; max-width: calc(50% - 4px); min-width: 0; padding: 6px 10px; gap: 6px; font-size: 13.5px; }
+.sortie-row .srpick select { min-width: 0; max-width: 100%; text-overflow: ellipsis; }
 /* première carte : petit mode d'emploi, toujours visible (les gens ne lisent pas le tutoriel) */
 .dk-guide { white-space: normal; box-sizing: border-box; max-width: 100%; margin: 16px 0 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--sheet) 82%, transparent); text-align: left; }
 .dkg-t { margin: 0 0 8px; font-family: var(--caps); font-size: 13px; letter-spacing: .05em; color: var(--acc); text-align: center; }
-.dkg-g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.dkg-r { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; font-size: 12.5px; line-height: 1.3; color: var(--ink); white-space: normal; overflow-wrap: anywhere; }
-.dkg-r b { font-weight: 600; }
+.dkg-g { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.dkg-r { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; font-size: 12px; line-height: 1.3; color: var(--ink); white-space: normal; overflow-wrap: anywhere; }
+.dkg-r b { font-weight: 600; } .dkg-l { font-style: normal; }
 .dkg-i { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--gold); display: grid; place-items: center; color: var(--gold); }
 .dkg-i svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-height: 700px) { .dk-guide { margin-top: 8px; padding: 8px 10px; } .dkg-r { font-size: 12px; } .dkg-t { margin-bottom: 6px; } }
-@media (max-height: 720px) { .mc-day .pc-fr { padding-top: 14px !important; } .mc-day .day-in { padding: 2px 2px; gap: 5px; } .mc-day .day-title { font-size: 25px; } .mc-day .dk-guide { margin-top: 4px; padding: 6px 8px; } .mc-day .dkg-t { display: none; } .mc-day .dkg-i { width: 26px; height: 26px; } .mc-day .dkg-r { gap: 4px; } }
+.mc-day .day-in { padding: 6px 2px; gap: 6px; } .mc-day .pc-fr { padding-top: 16px !important; } .mc-day .dkg-t { display: none; } .mc-day .dk-guide { margin-top: 8px; padding: 8px 10px; } .mc-day .actions { margin-top: 6px; } .mc-day .sortie-row { margin-top: 4px; }
+@media (max-height: 720px) { .mc-day .pc-fr { padding-top: 14px !important; } .mc-day .day-in { padding: 2px 2px; gap: 5px; } .mc-day .day-title { font-size: 25px; } .mc-day .dk-guide { margin-top: 4px; padding: 6px 8px; } .mc-day .dkg-t { display: none; } .mc-day .dkg-i { width: 26px; height: 26px; } .mc-day .dkg-r { gap: 4px; } .mc-day .dkg-l, .mc-day .sortie-row .sr-l, .mc-day .day-la, .mc-day .chips .chip:last-child { display: none; } .mc-day .sortie-row { margin-top: 6px; } .mc-day .actions { margin-top: 8px; } }
 /* cartes à partition : l'indication du dos est une étiquette bien visible */
 .pcard.pc-two .pc-hint { display: table; margin-left: auto; margin-right: auto; padding: 5px 12px; border: 1px solid color-mix(in srgb, var(--gold) 60%, transparent); border-radius: 999px; color: var(--ink); }
 /* en bas des cartes de la messe : ce qui vient ensuite */
@@ -1491,6 +1534,12 @@ body.eco .cf-cmd summary::after { transition: none; }
 body.classic .ro-go { border-radius: 10px; }
 .rosary { position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; background: var(--paper); color: var(--ink); padding: max(10px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; }
 .rosary[hidden] { display: none; }
+/* calendrier : page à part, comme le chapelet (Ludwig, 8 déc. 2026) */
+.rosary.calpg { overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-user-select: auto; user-select: auto; display: block; }
+.calpg .ro-head { position: sticky; top: calc(-1 * max(10px, env(safe-area-inset-top, 0px))); z-index: 2; margin: 0 -4px; padding: 2px 0 6px; background: inherit; }
+.calpg .ro-sp { min-width: 72px; }
+.calpg .cal-in { max-width: 720px; margin: 6px auto 0; padding-bottom: 24px; }
+
 body:not(.classic) .rosary { background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--acc) 16%, var(--paper)), var(--paper) 70%); }
 .ro-head { display: flex; align-items: center; gap: 8px; }
 .ro-head h2 { flex: 1; text-align: center; margin: 0; font-family: var(--caps); font-size: 17px; letter-spacing: .06em; color: var(--acc); }
@@ -2349,7 +2398,6 @@ html.gros .mc-day :is(.mc-body, .day-in, .day-date) { white-space: normal; } htm
       <button class="ib flat" id="vcBtn" data-vc-open="1" aria-label="Prier le chemin de croix" title="Chemin de croix"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v19M6.5 8h11"/><path d="M8 21.5h8"/></svg></button>
       <button class="ib flat tog" id="chTrBtn" aria-label="Afficher les traductions" title="Traductions" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5h9M8 3.5v2M10.5 5.5c-.8 3.6-3.4 6.6-7 8M5.8 8.6c1.3 2.2 3.3 3.9 5.6 4.9"/><path d="M12.5 20.5l4-9.5 4 9.5M14 17h5"/></svg></button>
       <button class="ib flat tog" id="chScBtn" aria-label="Afficher les partitions" title="Partitions" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 10h18M3 14h18"/><path d="M9.5 17.5V5.5l8-1.5v12"/><ellipse cx="7.6" cy="17.6" rx="2" ry="1.6"/><ellipse cx="15.6" cy="16.1" rx="2" ry="1.6"/></svg></button>
-      <button class="ib flat tog" id="msCdBtn" aria-label="Messe en cartes" title="Messe en cartes" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="6" width="11" height="15" rx="2"/><path d="M9 3h8a2 2 0 0 1 2 2v12"/></svg></button>
       <button class="ib flat" id="calBtn" aria-label="Calendrier" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M12 14h2M16 14h0M8 17h2M12 17h2"/></svg></button>
       <button class="ib flat" id="catBtn" data-cq-open="1" aria-label="Catéchèse" title="Catéchèse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M12 6.5v7M9.5 9h5"/></svg></button>
       <button class="ib flat" id="gear" aria-label="Réglages" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
@@ -2450,6 +2498,9 @@ html.gros .mc-day :is(.mc-body, .day-in, .day-date) { white-space: normal; } htm
       <div class="row"><span>Credo chanté</span>
         <select id="optCredo"><option value="749">Credo III</option><option value="344">Credo I</option><option value="2983">Credo II</option><option value="678">Credo IV</option><option value="955">Credo V</option><option value="2934">Credo VI</option></select>
       </div>
+      <div class="row"><span>Affichage de la messe<small class="row-sub">En cartes (une partie par carte, la partition au dos) ou en défilement (toute la messe sur une page). Les cartes servent sur le téléphone ; sur tablette, la messe défile.</small></span>
+        <select id="optMsMode"><option value="1">En cartes</option><option value="0">En défilement</option></select>
+      </div>
       <label class="ck"><input type="checkbox" id="optEglise"><span>Mode église<small>Pendant la messe, l’écran devient sombre et moins lumineux, pour ne pas gêner vos voisins.</small></span></label>
       <label class="ck"><input type="checkbox" id="optMsBas" checked><span>Toucher le bas de la carte pour avancer<small>Dans la messe en cartes, touchez le bas de la carte pour passer à la suivante.</small></span></label>
             <label class="ck"><input type="checkbox" id="optGestes" checked><span>Positions et gestes des fidèles<small>Debout, assis, à genoux, signes de croix… Ce sont des usages courants en France, pas des obligations : ils changent selon les pays et les communautés.</small></span></label>
@@ -2522,7 +2573,12 @@ html.gros .mc-day :is(.mc-body, .day-in, .day-date) { white-space: normal; } htm
     <label>Titre<input id="mcT" required maxlength="120" autocomplete="off"></label>
     <label>Quand le chanter <small>facultatif</small><input id="mcW" maxlength="80" placeholder="Ex. : À la Vierge, Noël…" autocomplete="off"></label>
     <label>Refrain <small>facultatif</small><textarea id="mcR" rows="4"></textarea></label>
-    <label>Couplets <small>une ligne vide entre deux couplets</small><textarea id="mcC" rows="10" required></textarea></label>
+    <label>Couplets <small>une ligne vide entre deux couplets</small><textarea id="mcC" rows="10"></textarea></label>
+    <div class="mcph-f"><span class="mcph-lab">Partition en photo <small>facultatif, une photo par page</small></span>
+      <div class="mcph-l" id="mcPhL"></div>
+      <label class="mcph-add"><input type="file" id="mcPhIn" accept="image/*" multiple><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h3l1.5-2h3L11 5h3v8H2zM8 7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span>Prendre ou choisir une photo</span></label>
+      <span class="mcph-st" id="mcPhSt" aria-live="polite"></span>
+      <small class="mcph-help">La photo s’affiche au dos de la carte du cantique. Prenez la page bien à plat, avec une bonne lumière.</small></div>
     <p class="mcnote">Ce cantique reste seulement sur ce téléphone : il n’est envoyé nulle part.</p>
     <div class="mcbtns"><button type="button" class="mccancel" id="mcCancel">Annuler</button><button type="submit" class="g-go">Enregistrer</button></div>
   </form>
@@ -2723,9 +2779,9 @@ html.gros .mc-day :is(.mc-body, .day-in, .day-date) { white-space: normal; } htm
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=8ad52477bc"></script>
-<script src="./calendar.js?v=8ad52477bc"></script>
-<script src="./app.js?v=8ad52477bc"></script>
+<script src="./exsurge.min.js?v=239f2c270e"></script>
+<script src="./calendar.js?v=239f2c270e"></script>
+<script src="./app.js?v=239f2c270e"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

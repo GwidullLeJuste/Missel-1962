@@ -28,7 +28,7 @@
 
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); if (window.__cloudSoon && k !== 'missel-cloud') window.__cloudSoon(); } catch (e) { return null; } }
   // à chaque lancement de l'appli, la messe s'ouvre en cartes, sans plein écran, à la première carte (Ludwig, 7 déc. 2026)
-  function msReset() { try { localStorage.setItem('missel-mscartes', '1'); localStorage.setItem('missel-msplein', '0'); } catch (e) {} }
+  function msReset() { try { localStorage.setItem('missel-msplein', '0'); } catch (e) {} }   // cartes ou défilement : le choix des Réglages est gardé (Ludwig, 8 déc. 2026)
   msReset();
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -1471,6 +1471,8 @@
     if (lazy) lazy.disconnect();
     lazy = new IntersectionObserver(ents => ents.forEach(en => { if (en.isIntersecting) { lazy.unobserve(en.target); renderScore(en.target); } }), { rootMargin: '600px 0px' });
     document.querySelectorAll('.chant[data-auto]').forEach(b => lazy.observe(b));
+    // Prières et Chants : le menu déroulant donne les catégories (Ludwig, 8 déc. 2026), plus de boutons de catégories dans la page
+    if (S.sect === 'prieres' || S.sect === 'chants') { if (spy) spy.disconnect(); libDD(); setHeadH(); return; }
     // sommaire
     const secs = [...document.querySelectorAll('#view section[data-toc]')];
     const toc = $('#toc');
@@ -1500,6 +1502,15 @@
       });
     }, { rootMargin: '-60px 0px -60% 0px' });
     if (document.body.classList.contains('ms-deck')) { const box = document.querySelector('#view .mc-deck'); if (box && box._dk) deckLay(box); } else secs.forEach(x => spy.observe(x));
+  }
+  function libDD() {
+    const kind = S.sect, L = S.libCats && S.libCats[kind], toc = $('#toc'), b = $('#ddBtn'), side = $('#tocSide');
+    if (!L || !L.length) { b.hidden = true; toc.innerHTML = ''; if (side) side.innerHTML = ''; return; }
+    const sel = S.libSel[kind] && S.libItems && S.libItems[kind] ? S.libItems[kind].find(x => x.key === S.libSel[kind]) : null, cur = sel ? sel.grp : S.libCat[kind];
+    toc.innerHTML = L.map(x => (x.h ? '<span class="ddh">' + esc(x.h) + '</span>' : '') + '<a href="#" data-lib-dd="' + esc(x.c) + '"' + (x.c === cur ? ' class="cur"' : '') + '><span>' + esc(x.c) + '</span>' + (x.n != null ? '<small>' + x.n + '</small>' : '') + '</a>').join('');
+    toc.setAttribute('aria-label', kind === 'chants' ? 'Catégories de chants' : 'Catégories de prières');
+    b.hidden = false; $('#ddLbl').textContent = cur || 'Catégories'; closeDD();
+    if (side) side.innerHTML = toc.innerHTML;
   }
   function setHeadH() { document.documentElement.style.setProperty('--head-h', document.querySelector('.top').offsetHeight + 'px'); }
 
@@ -1538,7 +1549,8 @@
     if (S.sect === 'messe' && v === 'messe' && !ctx.special) msExtras(ctx);
     const deck = S.sect === 'messe' && v !== 'avenir' && msCards() && cardsOK();
     document.body.classList.toggle('ms-deck', deck); msFullSync(deck, v); if (S.sect === 'messe' && !$('#msBarBtn')) { const b = document.createElement('button'); b.id = 'msBarBtn'; b.className = 'ib'; b.setAttribute('aria-label', 'Quitter le plein écran'); b.title = 'Quitter le plein écran'; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
-      b.addEventListener('click', () => msFullSet(false)); document.body.appendChild(b); } { const sb = $('#chScBtn'); if (sb) { sb.disabled = deck; sb.title = deck ? 'Partitions : au dos de chaque carte' : 'Partitions'; } } document.documentElement.classList.toggle('ms-lock', deck && S.sect === 'messe');
+      b.addEventListener('click', () => msFullSet(false)); document.body.appendChild(b); } { const sb = $('#chScBtn'); if (sb) { sb.disabled = deck; sb.style.display = deck ? 'none' : ''; sb.title = 'Partitions'; } }   // messe en cartes : le bouton partition disparaît, les partitions sont au dos (Ludwig, 8 déc. 2026)
+    document.documentElement.classList.toggle('ms-lock', deck && S.sect === 'messe');
     S.deckP = deck ? msDeck() : null; msWake();
     afterView();
     { const qj = !!S.qJump; S.qJump = false;
@@ -1566,6 +1578,8 @@
     }
     if (id !== S.renderId) return;
     ctx.iso = iso(S.date); ctx.kyriale = kyriale(day, ctx.m, ctx);
+    // Credo : prescrit par les rubriques (dimanches, fêtes de Ire classe…) ; les autres jours, on peut l'ajouter soi-même (Ludwig, 8 déc. 2026)
+    ctx.credoRub = ctx.credo; if (!ctx.credo && !ctx.requiem && credoJour()[ctx.iso]) ctx.credo = true;
     S.ctx = ctx; S.day = day;
     const m = ctx.m;
     const titleLa = m.title || day.title;
@@ -1582,10 +1596,20 @@
       h += '<div class="variants" role="group" aria-label="Choix de la messe">' + ctx.variants.map((r, k) => '<button class="btn' + (r === ctx.rel ? ' primary' : '') + '" data-variant="' + (k + 1) + '">' + names[k] + '</button>').join('') + '</div>';
     }
     h += indulgenceHTML(day);
-    h += '<div class="actions"><button class="pdfbtn" id="pdfBtn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h7l3 3v11H3zM9 2v3h3M5 8h6M5 10.5h6M5 13h4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span>PDF<span class="lg"> de la messe</span></span></button>' + credoPick(ctx) + '</div>';
+    h += '<div class="actions"><button class="pdfbtn" id="pdfBtn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h7l3 3v11H3zM9 2v3h3M5 8h6M5 10.5h6M5 13h4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span>PDF<span class="lg"> de la messe</span></span></button>' + credoPick(ctx) + credoTg(ctx) + '</div>';
     dIn.innerHTML = h;
     showView();
   }
+  function credoJour() { try { return JSON.parse(store('missel-credo-jour') || '{}') || {}; } catch (e) { return {}; } }
+  function credoTg(ctx) {
+    if (ctx.credoRub || ctx.requiem) return '';
+    const on = !!ctx.credo;
+    return '<button class="pdfbtn credo-tg" data-credo-tg aria-pressed="' + on + '" title="Le Credo n’est pas prévu par les rubriques ce jour-là ; vous pouvez l’ajouter si votre prêtre le dit">' +
+      '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="' + (on ? 'M3 8h10' : 'M8 3v10M3 8h10') + '" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>' + (on ? 'Retirer le Credo' : 'Ajouter le Credo') + '</span></button>';
+  }
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-credo-tg]'); if (!b || !S.ctx) return;
+    const J = credoJour(), k = S.ctx.iso; if (J[k]) delete J[k]; else J[k] = 1; store('missel-credo-jour', JSON.stringify(J));
+    const bx = document.querySelector('#view .mc-deck'); msDeck.keep = bx && bx._dk ? bx._dk.i : 0; render(); });
   // choix du Credo chanté, à côté du PDF, quand la messe a un Credo (Ludwig, 8 déc. 2026)
   function credoPick(ctx) {
     if (!ctx.credo || ctx.requiem || !S.chants || !S.chants.credo) return '';
@@ -1612,9 +1636,12 @@
   function msRedraw(flipped) {
     const bx = document.querySelector('#view .mc-deck'), i = bx && bx._dk ? bx._dk.i : 0; if (bx) msDeck.keep = i;
     const y = window.scrollY; showView(); window.scrollTo(0, y);
-    if (flipped && S.deckP) S.deckP.then(() => { const c = document.querySelectorAll('#view .mc-deck .dk-stack > .dk-card')[i];
-      if (c && c.classList.contains('pc-two') && !c.classList.contains('flip')) { c.classList.add('flip'); c.querySelector('.pc-fr').setAttribute('aria-hidden', 'true'); c.querySelector('.pc-la').setAttribute('aria-hidden', 'false'); } });
+    if (flipped) deckReflip(i);
   }
+  // remet la carte n° i côté partition après une reconstruction des cartes (choix du Credo, plein écran, rotation)
+  function deckReflip(i) { if (S.deckP) S.deckP.then(() => { const c = document.querySelectorAll('#view .mc-deck .dk-stack > .dk-card')[i];
+      if (c && c.classList.contains('pc-two') && !c.classList.contains('flip')) { c.classList.add('flip'); c.querySelector('.pc-fr').setAttribute('aria-hidden', 'true'); c.querySelector('.pc-la').setAttribute('aria-hidden', 'false'); } }); }
+  const deckFlipped = () => { const bx = document.querySelector('#view .mc-deck'); if (!bx || !bx._dk) return -1; const c = bx.querySelectorAll('.dk-stack > .dk-card')[bx._dk.i]; return c && c.classList.contains('flip') ? bx._dk.i : -1; };
   function msLib() {
     if (S.libData) return S.libData;
     if (!msLib.p) msLib.p = Promise.all([S.chantLib || (S.chantLib = getJSON('data/chants_lib.json')), S.polyData || getJSON('data/poly.json').catch(() => ({}))])
@@ -1636,22 +1663,38 @@
       if (v) A[k] = { t: ta.value, n: dt ? dt.textContent.trim() : '' }; else delete A[k];
       store('missel-sermons', JSON.stringify(A)); const ok = ta.parentNode.querySelector('.serm-ok'); if (ok) { ok.textContent = v ? 'Enregistré' : ''; ok.classList.remove('on'); void ok.offsetWidth; ok.classList.add('on'); } }, 450); });
   const finGet = () => { try { return JSON.parse(store('missel-fin') || '{}') || {}; } catch (e) { return {}; } };
-  function finHTML(kind) {
-    const lib = S.libData; if (!lib) return '';
+  // choix d'un chant de fin : 'ant' (antienne à la Vierge), 'sortie' (1er chant de sortie), 'sortie2' (2e chant de sortie, facultatif : souvent il y en a deux, Ludwig, 8 déc. 2026)
+  function finPick(kind, short) {
+    const lib = S.libData; if (!lib) return null;
     const all = lib.flatMap(g => g.items.map(it => Object.assign({ grp: g.sec }, it))), seas = chantSeasons(S.date || new Date()), nm = x => x.kind === 'greg' ? x.lt : x.t;
     const autoKey = kind === 'ant' ? (seas.has('alma') ? 'alma' : seas.has('avereg') ? 'avereg' : seas.has('regina') ? 'reginacaeli' : 'salve')
-      : ((all.find(x => x.kind === 'cant' && x.season && seas.has(x.season)) || all.find(x => x.season && seas.has(x.season) && !/Vierge/.test(x.grp)) || {}).k || '');
+      : kind === 'sortie2' ? '' : ((all.find(x => x.kind === 'cant' && x.season && seas.has(x.season)) || all.find(x => x.season && seas.has(x.season) && !/Vierge/.test(x.grp)) || {}).k || '');
     const v = finGet()[kind] || 'auto', key = v === 'auto' ? autoKey : v === 'none' ? '' : v, it = all.find(x => x.k === key), au = all.find(x => x.k === autoKey);
-    const groups = kind === 'ant' ? lib.filter(g => /Vierge/.test(g.sec)) : lib, title = kind === 'ant' ? 'Antienne à la Vierge' : 'Chant de sortie';
-    const sel = '<label class="ms-pick fin-pk"><span>' + (kind === 'ant' ? 'Antienne chantée' : 'Chant de sortie') + '</span><select class="fin-sel" data-fin="' + kind + '" aria-label="Choisir : ' + title + '">' +
-      '<option value="auto"' + (v === 'auto' ? ' selected' : '') + '>Selon le temps' + (au ? ' : ' + esc(nm(au)) : ' (aucun)') + '</option>' +
+    const groups = kind === 'ant' ? lib.filter(g => /Vierge/.test(g.sec)) : lib;
+    const opts = '<option value="auto"' + (v === 'auto' ? ' selected' : '') + '>' + (kind === 'sortie2' ? (short ? '+ 2e chant' : 'Pas de 2e chant') : short ? (au ? esc(nm(au)) : 'Aucun') : 'Selon le temps' + (au ? ' : ' + esc(nm(au)) : ' (aucun)')) + '</option>' +
       groups.map(g => '<optgroup label="' + esc(g.sec) + '">' + g.items.map(x => '<option value="' + x.k + '"' + (v === x.k ? ' selected' : '') + '>' + esc(nm(x)) + '</option>').join('') + '</optgroup>').join('') +
-      '<option value="none"' + (v === 'none' ? ' selected' : '') + '>Aucun</option></select></label>';
+      (kind === 'sortie2' ? '' : '<option value="none"' + (v === 'none' ? ' selected' : '') + '>Aucun</option>');
+    return { it, nm, opts };
+  }
+  function finHTML(kind) {
+    const P = finPick(kind); if (!P) return ''; const { it, nm, opts } = P;
+    if (kind === 'sortie2' && !it) return '';
+    const title = kind === 'ant' ? 'Antienne à la Vierge' : kind === 'sortie2' ? '2e chant de sortie' : 'Chant de sortie';
+    const sel = '<label class="ms-pick fin-pk"><span>' + (kind === 'ant' ? 'Antienne chantée' : title) + '</span><select class="fin-sel" data-fin="' + kind + '" aria-label="Choisir : ' + title + '">' + opts + '</select></label>';
     let inner = '<p class="ms-xt-help">Aucun chant choisi : touchez le menu ci-dessus pour en choisir un.</p>';
     if (it) { const tmp = document.createElement('div'); tmp.innerHTML = it.kind === 'greg' ? gregHTML(it) : cantHTML(it); const sc = tmp.firstElementChild, ph = sc && sc.querySelector('.ph'); if (ph) ph.remove();
       inner = sc ? '<div class="fin-body">' + sc.innerHTML + '</div>' : ''; }
     return '<section class="part ms-xt ms-fin" data-toc="' + title + '"><div class="ph"><h3>' + title + '</h3>' + (it ? '<span class="alt">' + esc(nm(it)) + '</span>' : '') + '</div>' +
-      '<p class="ms-xt-help">' + (kind === 'ant' ? 'Après la messe, on chante souvent l’antienne à la Vierge du temps liturgique.' : 'Puis un chant de sortie, pendant que le prêtre regagne la sacristie.') + '</p>' + sel + inner + '</section>';
+      (kind === 'sortie2' ? '' : '<p class="ms-xt-help">' + (kind === 'ant' ? 'Après la messe, on chante souvent l’antienne à la Vierge du temps liturgique.' : 'Puis un chant de sortie, pendant que le prêtre regagne la sacristie. Un 2e chant se choisit sur la première carte de la messe.') + '</p>') + sel + inner + '</section>';
+  }
+  // première carte (bulle du jour) : les chants de sortie se choisissent dès le début (Ludwig, 8 déc. 2026)
+  function sortieRow() {
+    const di = $('#day .day-in'); if (!di) return; const old = di.querySelector('.sortie-row'); if (old) old.remove();
+    const A = finPick('sortie', true), B = finPick('sortie2', true); if (!A || !B) return;
+    const note = '';
+    di.insertAdjacentHTML('beforeend', '<div class="sortie-row"><span class="sr-l">Chants de sortie</span>' +
+      '<label class="pdfbtn srpick">' + note + '<select class="fin-sel" data-fin="sortie" aria-label="1er chant de sortie">' + A.opts + '</select></label>' +
+      '<label class="pdfbtn srpick">' + note + '<select class="fin-sel" data-fin="sortie2" aria-label="2e chant de sortie">' + B.opts + '</select></label></div>');
   }
   document.addEventListener('change', e => { const s = e.target.closest && e.target.closest('.fin-sel'); if (!s) return; const F = finGet(); F[s.dataset.fin] = s.value; store('missel-fin', JSON.stringify(F)); msRedraw(); });
   function msExtras(ctx) {
@@ -1661,7 +1704,7 @@
     if (ch && S.chants && S.chants.credo) ch.insertAdjacentHTML('beforebegin', '<label class="ms-pick sc-side credo-pk"><span>Credo chanté</span><select class="credo-sel" aria-label="Choisir le Credo chanté">' +
       S.chants.credo.map(([id, n]) => '<option value="' + id + '"' + (+ch.dataset.id === id ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select></label>');
     if (ctx.requiem) return;
-    if (msLib()) v.insertAdjacentHTML('beforeend', finHTML('ant') + finHTML('sortie'));
+    if (msLib()) { v.insertAdjacentHTML('beforeend', finHTML('ant') + finHTML('sortie') + finHTML('sortie2')); sortieRow(); }
   }
   function prefName(k) {
     return ({ Communis: 'commune', Trinitate: 'de la Trinité', Adv_: 'de l’Avent', Nat: 'de Noël', Epi: 'de l’Épiphanie', Quad: 'du Carême', Quad5: 'de la Croix', Pasch: 'de Pâques', Asc: 'de l’Ascension', Spiritu: 'du Saint-Esprit', Maria: 'de la Vierge', Joseph: 'de saint Joseph', Apostolis: 'des Apôtres', Defunctorum: 'des défunts', Sacramento: 'du Saint-Sacrement', Cord: 'du Sacré-Cœur', Regis: 'du Christ-Roi', Sanctis: 'des saints', Dedicatio: 'de la Dédicace', Baptista: 'de saint Jean-Baptiste', Chrismatis: 'du saint chrême' })[k] || k;
@@ -2394,13 +2437,16 @@
     if (!same && !S.swipeAnim && S.sect && $('#view') && $('#view').childElementCount) takeSnap(S.sect);
     if (!same) { const bySwipe = !!S.swipeDir; setTimeout(() => document.dispatchEvent(new CustomEvent('missel:sect', { detail: { sect: s, swipe: bySwipe } })), 0); }
     // chaque page garde l'endroit où on en était : en y revenant (onglet ou glissement), on retrouve le même endroit
+    // messe en cartes : on garde aussi la carte où l'on était (Ludwig, 8 déc. 2026)
+    if (!same && S.sect === 'messe') { const bx = document.querySelector('#view .mc-deck'); S.deckPos = bx && bx._dk ? { d: iso(S.date), i: bx._dk.i } : null; }
     if (!same && S.sect) { S.pos[S.sect] = window.scrollY; S.ui[S.sect] = uiState(); S.anchor[S.sect] = scrollAnchor(); }
     const back = same ? 0 : (S.pos[s] || 0), topH0 = same ? 0 : document.querySelector('.top').offsetHeight;
     // messe terminée (dernière carte, ou bas de la page) : en y revenant, cartes, sans plein écran, à la première carte (Ludwig, 7 déc. 2026)
     // en quittant une page, les cartes reviennent à leur taille de base : pas de plein écran en revenant (Ludwig, 7 déc. 2026)
     if (!same && S.sect === 'messe') store('missel-msplein', '0');
     if (!same) document.body.classList.remove('pc-full');
-    if (!same && S.sect === 'messe' && S.msEnd) { S.msEnd = false; msReset(); S.pos.messe = 0; S.anchor.messe = null; S.ui.messe = null; }
+    if (!same && S.sect === 'messe' && S.msEnd) { S.msEnd = false; msReset(); S.pos.messe = 0; S.anchor.messe = null; S.ui.messe = null; S.deckPos = null; }
+    if (!same) calClose(true);
     S.sect = s;
     document.body.dataset.sect = s; if (s !== 'messe') document.documentElement.classList.remove('ms-lock'); if (s !== 'messe') { document.body.classList.remove('ms-deck'); msWake(); } egliseMode(); pcFix(false);
     $('#calBtn').setAttribute('aria-pressed', String(s === 'messe' && S.view === 'avenir'));
@@ -2414,7 +2460,7 @@
     closeDD();
     clearSearch(); $('#q').value = ''; $('#qn').textContent = ''; $('#qPrev').hidden = $('#qNext').hidden = true;
     $('#q').placeholder = s === 'chants' ? 'Rechercher un chant…' : s === 'prieres' ? 'Rechercher une prière…' : 'Rechercher…';
-    if (s === 'messe') { showView(); setHeadH(); return; }
+    if (s === 'messe') { if (S.deckPos && S.deckPos.d === iso(S.date)) msDeck.keep = S.deckPos.i; showView(); setHeadH(); return; }
     Player.stop();
     const d = SECTS[s];
     $('#sectTtl').textContent = d.t;
@@ -2696,7 +2742,7 @@
     return '<section class="part cantique' + (mine ? ' mine' : '') + '" data-toc="' + esc(it.t) + '"><div class="ph"><h3>' + esc(it.t) + '</h3></div>' +
       (it.when || badge ? '<div class="libwhen">' + esc(it.when || '') + (badge || '') + '</div>' : '') +
       (it.r && it.r.length ? '<div class="refrain"><span class="rlab">Refrain</span>' + it.r.map(esc).join('<br>') + '</div>' : '') +
-      polyHTML(it.poly) + '<ol class="couplets">' + it.c.map(v => '<li>' + v.map(esc).join('<br>') + '</li>').join('') + '</ol>' +
+      polyHTML(it.poly) + (mine ? mcPhHTML(it) : '') + (it.c && it.c.length ? '<ol class="couplets">' + it.c.map(v => '<li>' + v.map(esc).join('<br>') + '</li>').join('') + '</ol>' : '') +
       (it.src ? '<p class="cantsrc">' + esc(it.src) + '</p>' : '') +
       (mine ? '<div class="mcact"><button data-mc-edit="' + it.id + '">Modifier</button><button class="del" data-mc-del="' + it.id + '">Supprimer</button></div>' : '') + '</section>';
   }
@@ -4749,7 +4795,9 @@
     try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!k || !k.startsWith('missel-') || BK_SKIP.test(k)) continue; const v = localStorage.getItem(k); if (v != null && v.length < 300000) o[k] = v; } } catch (e) {}
     return { app: 'Missale Fidelium', v: 1, date: new Date().toISOString(), data: o }; }
   async function bkSave() {
-    const txt = JSON.stringify(bkData()), fname = 'Missale-Fidelium-sauvegarde-' + iso(new Date()) + '.json';
+    const bk = bkData();
+    try { const all = await phAll(), ph = {}; for (const [k, b] of Object.entries(all)) ph[k] = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); }); if (Object.keys(ph).length) bk.photos = ph; } catch (e) {}
+    const txt = JSON.stringify(bk), fname = 'Missale-Fidelium-sauvegarde-' + iso(new Date()) + '.json';
     const C = window.Capacitor && window.Capacitor.Plugins, Fs = C && C.Filesystem, Sh = C && C.Share;
     // application installée : fichier écrit dans le cache, puis feuille de partage (Fichiers, iCloud Drive, Google Drive, mail…)
     if (Fs && Sh) { try { const r = await Fs.writeFile({ path: fname, data: txt, directory: 'CACHE', encoding: 'utf8' });
@@ -4767,6 +4815,7 @@
       if (!o || o.app !== 'Missale Fidelium' || !o.data) { alert('Ce fichier n’est pas une sauvegarde de Missale Fidelium.'); return; }
       const n = Object.keys(o.data).length, d = o.date ? new Date(o.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
       if (!confirm('Restaurer la sauvegarde' + (d ? ' du ' + d : '') + ' ? Vos données actuelles sur ce téléphone seront remplacées par celles du fichier.')) return;
+      try { for (const [k, v] of Object.entries(o.photos || {})) if (/^ph-/.test(k) && /^data:image\//.test(v)) await phPut(k, await (await fetch(v)).blob()); } catch (e) {}
       try { Object.entries(o.data).forEach(([k, v]) => { if (k.startsWith('missel-') && typeof v === 'string') localStorage.setItem(k, v); }); } catch (e) { alert('La restauration n’a pas pu se faire (mémoire du téléphone pleine ?).'); return; }
       toast('Sauvegarde restaurée (' + n + ' éléments).'); setTimeout(() => location.reload(), 1200); };
     inp.click();
@@ -6070,7 +6119,7 @@
     const cur = cards[st.i]; if (cur) cur.querySelectorAll('.pc-face').forEach(f => { f.scrollTop = 0; });
     box.classList.toggle('dk-start', st.i < 2);
     if (cur && cur.classList.contains('pc-two') && box.classList.contains('mc-deck')) flipShow(cur);   // la flèche › bouge un peu sur les premières cartes
-    if (box.classList.contains('mc-deck') && n && st.i >= n - 1) S.msEnd = true;   // bout de la messe atteint
+    if (box.classList.contains('mc-deck') && !box.classList.contains('mc-meas') && n > 1 && st.i >= n - 1) S.msEnd = true;   // bout de la messe atteint
     if (cur && box.classList.contains('mc-deck')) { const a = document.querySelector('#toc [data-r="' + cur.id + '"]'); document.querySelectorAll('#toc .cur, #tocSide .cur').forEach(x => x.classList.remove('cur')); if (a) { a.classList.add('cur'); $('#ddLbl').textContent = a.textContent; const sa = document.querySelector('#tocSide [data-r="' + cur.id + '"]'); if (sa) sa.classList.add('cur'); } }
   }
   const deckGo = (box, d) => { if (!box || !box._dk) return; if (box.classList.contains('mc-deck')) { const k = +(store('missel-dk-n') || 0); if (k < 9) store('missel-dk-n', String(k + 1)); } const n = box.querySelectorAll('.dk-stack > .dk-card').length, i = box._dk.i + d; if (i < 0 || i >= n) return deckLay(box); box._dk.i = i; deckLay(box); };
@@ -6093,12 +6142,12 @@
   addEventListener('resize', () => { clearTimeout(cardsSync.t); cardsSync.t = setTimeout(() => { if (document.activeElement && document.activeElement.matches('#view textarea, #view input, #view select')) return;   // clavier ouvert (notes de sermon) : on ne refait pas les cartes
     const was = !document.body.classList.contains('nocards'), now = mcOn(); cardsSync();
     const msWas = document.body.classList.contains('ms-deck'), msNow = msCards() && cardsOK() && S.sect === 'messe' && S.view !== 'avenir';
-    if (msWas !== msNow || (msNow && Math.abs((msFit.h || 0) - innerHeight) > 40)) { const bx = document.querySelector('#view .mc-deck'); msDeck.keep = msWas && msNow && bx && bx._dk ? bx._dk.i : 0; showView(); }
+    if (msWas !== msNow || (msNow && Math.abs((msFit.h || 0) - innerHeight) > 40)) { const bx = document.querySelector('#view .mc-deck'); msDeck.keep = msDeck.keep ? msDeck.keep : msWas && msNow && bx && bx._dk ? bx._dk.i : 0; const fl = msWas && msNow ? deckFlipped() : -1; showView(); if (fl >= 0) deckReflip(fl); }   // plein écran ou rotation : la carte retournée reste retournée (Ludwig, 8 déc. 2026)
     if (was !== now) { if (S.sect === 'prieres' && S.libSel.prieres) showLib('prieres'); if ($('#office') && !$('#office').hidden) ofShow(); } }, 250); });
   // ------------------------------------------------------------------ la messe en cartes (demande de Ludwig, 6 déc. 2026)
   // option à part (bouton en haut de la page Messe, et Réglages › Messe) : chaque bulle de la messe devient une carte ;
   // recto = latin + traduction, verso = la partition (s'il y en a une). On glisse vers la gauche pour la partie suivante, vers la droite pour revenir ; toucher retourne la carte.
-  function msCards() { return store('missel-mscartes') === '1'; }
+  function msCards() { return store('missel-mscartes') !== '0'; }   // en cartes sauf si on a choisi « En défilement » dans les Réglages
   // la messe en cartes garde l'écran allumé (Ludwig, 7 déc. 2026) ; repris quand on revient dans l'appli
   async function msWake() { const on = document.body.classList.contains('ms-deck') && S.sect === 'messe' && document.visibilityState === 'visible';
     try { if (on && !msWake.l && 'wakeLock' in navigator) { msWake.l = await navigator.wakeLock.request('screen'); msWake.l.addEventListener('release', () => { msWake.l = null; }); }
@@ -6138,9 +6187,10 @@
       g.scroll = over();   // taille du texte normale ; trop long : il défile dans la carte (demande de Ludwig)
       g.z = z; const f = document.createDocumentFragment(); g.n.forEach(p => f.appendChild(p)); g.f = f; body.style.zoom = 1; };
     const cardHTML = (g, gi) => g.day ? '<section class="pcard mc-card mc-day' + (g.scroll ? ' mc-scroll' : '') + '" id="r' + gi + '" data-toc="Le jour"><div class="pc-in"><div class="pc-face pc-fr"><div class="day-band" aria-hidden="true"></div><div class="mc-body"></div>' + '<div class="dk-guide" role="note" aria-label="Comment utiliser les cartes"><p class="dkg-t">Comment suivre la messe</p><div class="dkg-g">' +
-      '<div class="dkg-r"><span class="dkg-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/><path d="M21 12H9"/></svg></span><span><b>Glissez</b> la carte : partie suivante</span></div>' +
-      '<div class="dkg-r"><span class="dkg-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span><span><b>Touchez</b> la carte : la partition au dos</span></div>' +
-      '<div class="dkg-r"><span class="dkg-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><span><b>Le menu</b> en haut : aller à une partie</span></div></div></div>' + '</div></div></section>' : '<section class="pcard mc-card' + (g.sc.length ? ' pc-two' : '') + (g.scroll ? ' mc-scroll' : '') + '" id="r' + gi + '" data-toc="' + esc(g.toc) + '"><div class="pc-in"><div class="pc-face pc-fr">' + head(g.t, g.a) + '<div class="mc-body"' + (g.z < 1 ? ' style="zoom:' + g.z.toFixed(3) + '"' : '') + '></div>' +
+      '<div class="dkg-r"><span class="dkg-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/><path d="M21 12H9"/></svg></span><span><b>Glissez</b><i class="dkg-l"> vers la gauche</i> : partie suivante</span></div>' +
+      '<div class="dkg-r"><span class="dkg-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span><span><b>Touchez</b><i class="dkg-l"> la carte</i> : partition<i class="dkg-l"> au dos</i></span></div>' +
+      '<div class="dkg-r"><span class="dkg-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><span><b>Le menu</b><i class="dkg-l"> en haut</i> : les parties</span></div>' +
+      '<div class="dkg-r"><span class="dkg-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/><path d="M3 12h12"/></svg></span><span><b>Glissez</b><i class="dkg-l"> vers la droite</i> : partie précédente</span></div></div></div>' + '</div></div></section>' : '<section class="pcard mc-card' + (g.sc.length ? ' pc-two' : '') + (g.scroll ? ' mc-scroll' : '') + '" id="r' + gi + '" data-toc="' + esc(g.toc) + '"><div class="pc-in"><div class="pc-face pc-fr">' + head(g.t, g.a) + '<div class="mc-body"' + (g.z < 1 ? ' style="zoom:' + g.z.toFixed(3) + '"' : '') + '></div>' +
       (g.sc.length ? hint('Touchez la carte : la partition est au dos') + '</div><div class="pc-face pc-la" aria-hidden="true">' + head(g.t, g.a) + '<div class="mc-body mc-sc"></div>' + hint('Touchez la carte : retour au texte') : '') + '</div></div></section>';
     const fill = (card, g) => { card.querySelector('.pc-fr .mc-body').appendChild(g.f); if (g.sc.length) { const b = card.querySelector('.pc-la .mc-body'); g.sc.forEach(c => b.appendChild(c)); } };
     let built = false, waiting = [];
@@ -6188,7 +6238,7 @@
     msFit.h = innerHeight; if (document.body.classList.contains('ms-full')) { box.style.height = ''; return; }   // plein écran : taille donnée par le CSS
     // pliant posé en chevalet : la carte s'arrête au-dessus de la barre posée sur le pli, jamais dans le pli
     let lim = innerHeight - low; if (Fold.mode === 'tabletop') { const top = box.getBoundingClientRect().top + window.scrollY; lim = Math.min(lim, parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--seg-top-h')) || lim, ...['.tabs', '.top'].map(sel => { const e = document.querySelector(sel); if (!e || getComputedStyle(e).display === 'none') return Infinity; const r = e.getBoundingClientRect(); return r.height && r.top > top + 80 ? r.top : Infinity; })) - 14; }
-    box.style.height = Math.max(160, lim - (box.getBoundingClientRect().top + window.scrollY) - 10) + 'px'; }
+    box.style.height = Math.max(160, lim - (box.getBoundingClientRect().top + window.scrollY) - 4) + 'px'; }
   // plein écran (demande de Ludwig, 7 déc. 2026) : choix gardé ; sans choix, plein écran seulement sur téléphone couché
   // aussi pour la messe en page (demande de Ludwig, 7 déc. 2026) : les barres ne se cachent plus en défilant, seulement avec ce bouton
   function msFull(deck) { const v = store('missel-msplein'); return v ? v === '1' : !!deck && msLand(); }
@@ -6202,7 +6252,7 @@
     if (v && v.animate) v.animate(on ? [{ transform: 'scale(.92)', opacity: .5 }, { transform: 'scale(1.015)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }] : [{ transform: 'scale(1.04)', opacity: .5 }, { transform: 'none', opacity: 1 }], { duration: 460, easing: 'cubic-bezier(.3,.7,.2,1)' });
     if (!on) [t, n].forEach(e => e && e.animate && e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: 'ease-out' })); }
   function msSet(on) { store('missel-mscartes', on ? '1' : '0'); const b = $('#msCdBtn'); if (b) { b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Messe en page' : 'Messe en cartes'); }
-    if ($('#optMsCards')) $('#optMsCards').checked = on; if (S.sect === 'messe') { showView(); window.scrollTo(0, 0); } }
+    if ($('#optMsCards')) $('#optMsCards').checked = on; if ($('#optMsMode')) $('#optMsMode').value = on ? '1' : '0'; if (S.sect === 'messe') { showView(); window.scrollTo(0, 0); } }
   function ofDeck() {} // hauteur des cartes : mise en page en colonne (CSS), plus de calcul (il bouclait en paysage)
   function ofOpen(hour, pv) {
     let el = $('#office');
@@ -6546,6 +6596,7 @@
     }
     return items;
   }
+  const LIB_MOM = [['messe', 'Pendant la messe'], ['apres', 'Après la messe'], ['maison', 'Chez soi et hors de la messe']];
   async function showLib(kind) {
     const isCh = kind === 'chants';
     if (!$('#view').querySelector('.librow, .libback')) $('#view').innerHTML = '<div class="loading">Chargement…</div>';
@@ -6558,6 +6609,15 @@
     if (S.sect !== kind) return;
     const items = libItems(kind, data);
     const sel = items.find(x => x.key === S.libSel[kind]);
+    { // catégories pour le menu déroulant (Ludwig, 8 déc. 2026)
+      const cs = []; for (const x of items) if (!cs.includes(x.grp)) cs.push(x.grp);
+      if (isCh && !cs.includes('Mes cantiques')) cs.unshift('Mes cantiques');
+      const n = c => items.filter(x => x.grp === c).length; let L;
+      if (isCh) L = cs.map(c => ({ c, n: n(c) }));
+      else { L = [{ c: JOUR }]; const done = new Set();
+        LIB_MOM.forEach(([m, t]) => cs.filter(c => !done.has(c) && items.some(x => x.grp === c && x.mom === m)).forEach((c, i) => { done.add(c); L.push({ c, n: n(c), h: i ? '' : t }); }));
+        cs.filter(c => !done.has(c)).forEach((c, i) => L.push({ c, n: n(c), h: i ? '' : 'Autres' })); }
+      S.libCats = S.libCats || {}; S.libCats[kind] = L; S.libItems = S.libItems || {}; S.libItems[kind] = items; }
     Player.stop();
     $('#qn').textContent = ''; $('#qPrev').hidden = $('#qNext').hidden = true;
     let h;
@@ -6638,7 +6698,7 @@
       if (isCh && !cats.includes('Mes cantiques')) cats.unshift('Mes cantiques');
       const catBtn = (c, ci) => '<button class="libcat" style="--i:' + (ci + 2) + '" data-lib-cat="' + esc(c) + '"><span>' + esc(c) + ' <b>' + items.filter(x => x.grp === c).length + '</b></span></button>';
       if (isCh) { h += '<div class="libfeat"><button data-gr-open="1" class="wide"><b>Apprendre à lire le grégorien</b><span>' + GR.length + ' leçons, de la première note à la messe chantée, avec des exercices pour l’œil, l’oreille et la voix</span></button></div>'; }  // l'exercice du jour est dans « Apprendre à lire le grégorien », plus sur l'accueil des Chants (Ludwig, 7 déc. 2026)
-      if (isCh) h += '<h2 class="libgrp">Catégories</h2><div class="libcats">' + cats.map(catBtn).join('') + '</div>';
+      // les catégories ne sont plus des boutons : elles sont dans le menu déroulant en haut (Ludwig, 8 déc. 2026)
       else {
         // en tête : la journée de prière ; le chapelet et le chemin de croix sont en haut de l'écran (bulles) — demande de Ludwig.
         // Le chemin de croix garde en plus sa grande carte les jours où l'Église le recommande : le vendredi et pendant le Carême.
@@ -6652,12 +6712,8 @@
           // « Lectures de l'année » : bouton livre en haut, à côté du chapelet ; « Se confesser » : dans la Catéchèse (demande de Ludwig, 6 déc. 2026)
           '</div>';
         // trois grands moments : pendant la messe, après la messe, chez soi (choix de Ludwig)
-        const MOM = [['messe', 'Pendant la messe', 'Préparation, avant et après la communion, chapelet'], ['apres', 'Après la messe', 'Action de grâces'], ['maison', 'Chez soi et hors de la messe', 'Matin, soir, Vierge Marie, litanies…']];
-        let ci = 0;
-        h += MOM.map(([m, t, sub]) => { const cs = cats.filter(c => items.some(x => x.grp === c && x.mom === m)); if (!cs.length) return '';
-          return '<section class="libmom" data-mom="' + m + '"><h2 class="libgrp libmom-h">' + t + '<small>' + sub + '</small></h2><div class="libcats">' + cs.map(c => catBtn(c, ci++)).join('') + '</div></section>'; }).join('');
       }
-      h += '<p class="libnote libhint">Ou tapez un mot dans « Rechercher » en haut.</p>';
+      h += '<button type="button" class="libddhint" data-dd-open="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Toutes les ' + (isCh ? 'catégories de chants' : 'catégories de prières') + ' sont dans le menu <b>Catégories</b>, en haut à côté de « Rechercher ».</span></button>';
     }
     pcFix(false);
     $('#view').innerHTML = h;
@@ -6753,17 +6809,23 @@
     $('#mcW').value = it ? (it.when || '') : '';
     $('#mcR').value = it && it.r ? it.r.join('\n') : '';
     $('#mcC').value = it ? it.c.map(v => v.join('\n')).join('\n\n') : '';
+    S.mcPh = it && it.ph ? it.ph.slice() : []; S.mcPhNew = {}; mcPhList();
     const d = $('#mcDlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
   }
   function closeMc() { const d = $('#mcDlg'); if (d.close) d.close(); else d.removeAttribute('open'); }
   $('#mcCancel').onclick = closeMc;
-  $('#mcForm').addEventListener('submit', e => {
+  $('#mcForm').addEventListener('submit', async e => {
     e.preventDefault();
     const t = $('#mcT').value.trim();
     const c = $('#mcC').value.replace(/\r/g, '').split(/\n\s*\n/).map(mcLines).filter(v => v.length);
-    if (!t || !c.length) return;
-    const list = mcLoad();
+    if (!t) return;
+    if (!c.length && !S.mcPh.length) { alert('Ajoutez les couplets, ou au moins une photo de la partition.'); return; }
+    const list = mcLoad(), old = list.find(x => x.id === S.mcEdit);
     const it = { id: S.mcEdit || Date.now().toString(36), t, when: $('#mcW').value.trim(), r: mcLines($('#mcR').value), c };
+    if (S.mcPh.length) it.ph = S.mcPh.slice();
+    // photos : d'abord enregistrées dans le téléphone, puis on oublie celles qu'on a retirées
+    try { for (const k of S.mcPh) if (S.mcPhNew[k]) await phPut(k, S.mcPhNew[k]); } catch (err) { alert('Les photos n’ont pas pu être enregistrées sur ce téléphone (mémoire pleine ?).'); return; }
+    if (old && old.ph) old.ph.filter(k => !S.mcPh.includes(k)).forEach(k => phDel(k));
     const i = list.findIndex(x => x.id === it.id);
     if (i >= 0) list[i] = it; else list.unshift(it);
     if (!mcSave(list)) { alert('Le cantique n’a pas pu être enregistré sur ce téléphone (stockage bloqué ou plein).'); return; }
@@ -6773,9 +6835,52 @@
   function mcDelete(id) {
     const list = mcLoad(), it = list.find(x => x.id === id);
     if (!it || !confirm('Supprimer « ' + it.t + ' » de ce téléphone ?')) return;
-    mcSave(list.filter(x => x.id !== id));
+    mcSave(list.filter(x => x.id !== id)); (it.ph || []).forEach(k => phDel(k));
     S.libSel.chants = null; S.libCat.chants = 'Mes cantiques'; window.scrollTo(0, 0); showChants();
   }
+
+  // ------------------------------------------------------------------ photos de partition dans « Mes cantiques » (Ludwig, 8 déc. 2026)
+  // La photo reste dans le téléphone (IndexedDB), réduite à 1800 px et en JPEG pour prendre peu de place. Elle s'affiche au dos de la carte du cantique.
+  const PH = { db: null, url: {} };
+  function phDB() { if (PH.db) return PH.db; PH.db = new Promise((ok, ko) => { const r = indexedDB.open('missel-photos', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('p'); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); }); return PH.db; }
+  const phTx = (mode, f) => phDB().then(db => new Promise((ok, ko) => { const t = db.transaction('p', mode), st = t.objectStore('p'), r = f(st); t.oncomplete = () => ok(r && r.result); t.onerror = () => ko(t.error); }));
+  const phPut = (k, blob) => phTx('readwrite', st => st.put(blob, k));
+  const phGet = k => phTx('readonly', st => st.get(k));
+  const phDel = k => phTx('readwrite', st => st.delete(k)).catch(() => {});
+  const phAll = () => phDB().then(db => new Promise((ok, ko) => { const o = {}, r = db.transaction('p').objectStore('p').openCursor(); r.onsuccess = () => { const c = r.result; if (!c) return ok(o); o[c.key] = c.value; c.continue(); }; r.onerror = () => ko(r.error); }));
+  function phShrink(file) { return new Promise((ok, ko) => { const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { const k = Math.min(1, 1800 / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement('canvas');
+      cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k); const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(u); cv.toBlob(b => b ? ok(b) : ko(new Error('photo')), 'image/jpeg', 0.82); };
+    im.onerror = () => { URL.revokeObjectURL(u); ko(new Error('photo')); }; im.src = u; }); }
+  async function phSrc(k) { if (PH.url[k]) return PH.url[k]; const b = (S.mcPhNew && S.mcPhNew[k]) || await phGet(k).catch(() => null); if (!b) return ''; return (PH.url[k] = URL.createObjectURL(b)); }
+  function phFill(root) { (root || document).querySelectorAll('img[data-mcph]:not([src])').forEach(async im => { const u = await phSrc(im.dataset.mcph); if (u) im.src = u; else im.closest('.mcph-one') && im.closest('.mcph-one').classList.add('mcph-miss'); }); }
+  new MutationObserver(() => phFill()).observe(document.body, { childList: true, subtree: true });
+  function mcPhHTML(it) {
+    if (!it.ph || !it.ph.length) return '';
+    return '<div class="chant-wrap mcph">' + it.ph.map((k, i) => '<figure class="mcph-one"><img data-mcph="' + esc(k) + '" alt="Partition : ' + esc(it.t) + (it.ph.length > 1 ? ', page ' + (i + 1) : '') + '">' +
+      '<button class="mcph-zoom" data-mcph-zoom="' + esc(k) + '" aria-label="Agrandir la partition"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 2a5 5 0 1 0 0 10A5 5 0 0 0 7 2zm3.6 8.6L14 14M7 5v4M5 7h4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>' +
+      '<p class="mcph-missp">Photo introuvable sur ce téléphone</p></figure>').join('') + '</div>';
+  }
+  // liste des photos dans le formulaire
+  function mcPhList() { const box = $('#mcPhL'); if (!box) return;
+    box.innerHTML = S.mcPh.map((k, i) => '<span class="mcph-th"><img data-mcph="' + esc(k) + '" alt="Page ' + (i + 1) + '"><button type="button" data-mcph-rm="' + esc(k) + '" aria-label="Retirer la page ' + (i + 1) + '">×</button></span>').join('');
+    phFill(box); }
+  $('#mcPhIn').addEventListener('change', async e => { const fs = [...(e.target.files || [])]; e.target.value = ''; if (!fs.length) return;
+    const st = $('#mcPhSt'); st.textContent = 'Préparation de ' + (fs.length > 1 ? 'des photos' : 'la photo') + '…';
+    for (const f of fs) { try { const b = await phShrink(f), k = 'ph-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); S.mcPhNew[k] = b; S.mcPh.push(k); } catch (err) { alert('Cette image n’a pas pu être lue.'); } }
+    st.textContent = ''; mcPhList(); });
+  $('#mcPhL').addEventListener('click', e => { const b = e.target.closest('[data-mcph-rm]'); if (!b) return; const k = b.dataset.mcphRm; S.mcPh = S.mcPh.filter(x => x !== k); delete S.mcPhNew[k]; mcPhList(); });
+  // agrandir : la photo seule sur tout l'écran, on zoome avec deux doigts ou en touchant
+  document.addEventListener('click', async e => { const b = e.target.closest('[data-mcph-zoom]'); if (!b) return; e.preventDefault(); e.stopPropagation();
+    const u = await phSrc(b.dataset.mcphZoom); if (!u) return;
+    const o = document.createElement('div'); o.className = 'mcph-big'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Partition agrandie');
+    o.innerHTML = '<button class="mcph-x" aria-label="Fermer">‹ Retour</button><div class="mcph-sc"><img src="' + u + '" alt="Partition agrandie"></div>';
+    document.body.appendChild(o); document.documentElement.classList.add('noscroll'); requestAnimationFrame(() => o.classList.add('open'));
+    o.querySelector('img').addEventListener('click', ev => ev.currentTarget.classList.toggle('z2'));
+    o.querySelector('.mcph-x').onclick = () => { o.classList.remove('open'); document.documentElement.classList.remove('noscroll'); setTimeout(() => o.remove(), document.body.classList.contains('eco') ? 0 : 300); };
+  }, true);
 
   // ------------------------------------------------------------------ signaler un bug
   function bugInfo() {
@@ -6839,7 +6944,7 @@
     <section><h3>Données personnelles</h3>
       <ul class="g-ul">
         <li><b>Aucune donnée personnelle n’est collectée</b> par ${nom} : pas de compte, pas de publicité, pas de statistiques de fréquentation, pas de traceur.</li>
-        <li>Vos réglages, vos cantiques ajoutés (« Mes cantiques ») et votre fond d’écran sont enregistrés <b>uniquement sur votre appareil</b> (stockage local du navigateur ou de l’application). Ils ne sont jamais envoyés. Vous pouvez les effacer à tout moment en supprimant les données de l’application.</li>
+        <li>Vos réglages, vos cantiques ajoutés (« Mes cantiques », avec leurs photos de partition) et votre fond d’écran sont enregistrés <b>uniquement sur votre appareil</b> (stockage local du navigateur ou de l’application). Ils ne sont jamais envoyés. Vous pouvez les effacer à tout moment en supprimant les données de l’application.</li>
         <li><b>Signaler un bug</b> et <b>Proposer une idée</b> : rien n’est envoyé automatiquement. Si vous choisissez d’envoyer un rapport, il contient votre message et des informations techniques (version, section et date affichées, langue, thème, taille d’écran, modèle d’appareil). Il est transmis par votre messagerie ou par GitHub, selon votre choix, et sert seulement à corriger le problème.</li>
         <li>Lors du premier chargement de la version web, l’hébergeur (GitHub) peut enregistrer des données techniques de connexion (adresse IP, date) dans ses journaux, selon sa propre politique de confidentialité.</li>
         <li>Conformément au RGPD, vous disposez d’un droit d’accès, de rectification et d’effacement. Pour l’exercer : ${v(EDITEUR.email)}. Vous pouvez aussi saisir la CNIL (cnil.fr).</li>
@@ -6891,7 +6996,7 @@
     { sel: '.tabs', g: 'tap', a: 'À vous : touchez une des quatre icônes.', t: 'Quatre pages', p: 'Aujourd’hui, Prières, Messe et Chants. Touchez une icône pour changer de page.' },
     { g: 'swipe', a: 'À vous : glissez le doigt sur le texte, vers la gauche ou la droite.', act: 'swipe', t: 'Glissez pour changer de page', p: 'Glissez le doigt vers la gauche ou la droite sur le texte : la page voisine arrive sous le doigt. Après Chants, on revient à Aujourd’hui.' },
     { sect: 'accueil', sel: ['main #view .today-card .hm-go', 'main #view .today-card', 'main #view > :first-child'], g: 'tap', a: 'À vous : touchez « Voir la messe du jour ».', t: 'Aujourd’hui', p: 'La fête du jour et sa couleur liturgique (l’icône à côté de « Voir la messe du jour » crée le PDF de la messe, à imprimer ou partager), ce que l’Église demande ce jour-là, votre programme de prière, votre prochaine messe, le chapelet et les chants du moment.' },
-    { sect: 'messe', sel: '#chScBtn', g: 'tap', a: 'À vous : touchez la bulle des partitions.', t: 'Partitions ou texte seul', p: 'La bulle des partitions, en haut : en couleur, les partitions grégoriennes sont affichées ; transparente, il ne reste que le texte, plus facile à lire.' },
+    { sect: 'messe', sel: '#chScBtn', skip: () => msCards(), g: 'tap', a: 'À vous : touchez la bulle des partitions.', t: 'Partitions ou texte seul', p: 'La bulle des partitions, en haut : en couleur, les partitions grégoriennes sont affichées ; transparente, il ne reste que le texte, plus facile à lire.' },
     { sect: 'messe', sel: ['#ddBtn', '.tocside'], g: 'tap', a: 'À vous : touchez ce menu.', after: 'dd', t: 'Aller à une partie', p: 'Ce menu mène directement à l’Introït, au Kyrie, à l’Évangile… La recherche trouve un mot dans la messe.' },
     { sect: 'messe', sel: ['main #view .kychip-b', 'main #view .kychip'], g: 'tap', a: 'À vous : touchez « Changer ».', t: 'Les chants de l’ordinaire', p: 'Tout en haut de la messe : la messe du Kyriale conseillée pour ce jour. Ce n’est qu’un conseil : « Changer » permet de prendre une autre messe, ou de choisir chaque chant (ad libitum compris), pour toutes les messes ou pour celle-ci seulement.' },
     { sect: 'messe', sel: 'main #view .play', g: 'tap', a: 'À vous : touchez « Jouer la partition ».', after: 'play', needScore: true, t: 'Écouter le chant', p: '« Jouer la partition » fait entendre la mélodie, note par note, pour apprendre le chant.' },
@@ -7144,7 +7249,6 @@
     ] },
     { id: '2026-12-06b', steps: [
       { sel: '.tabs button[data-sect="messe"]', t: 'Avant la messe', p: 'En touchant l’onglet Messe, un rappel vous invite à mettre le téléphone en mode avion et à couper les notifications et le son. Vous pouvez ne plus l’afficher.' },
-      { sect: 'messe', sel: '#msCdBtn', t: 'La messe en cartes', p: 'Le bouton à droite de celui des partitions affiche la messe en cartes, sur le téléphone tenu droit : une carte par partie, le latin et sa traduction au recto, la partition au verso (touchez la carte pour la retourner). Glissez vers la gauche pour la partie suivante, vers la droite pour revenir. Touchez-le encore pour revenir à la page habituelle.' },
       { sect: 'accueil', sel: '#gear', t: 'Les réglages', p: 'Le bouton des réglages est maintenant seulement en haut de la page Aujourd’hui.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
@@ -7315,6 +7419,24 @@
       { sect:'messe', sel:['#view'], t:'Antienne et chant de sortie', p:'Après la messe, deux cartes : l’antienne à la Vierge (celle du temps, ou une autre au choix) et un chant de sortie, avec leurs partitions. Puis l’action de grâces.', ic:'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
+    { id: '2026-12-08f', steps: [
+      { sect:'messe', sel:['#view'], t:'Les chants de sortie dès la première carte', p:'Sur la première carte de la messe, choisissez un ou deux chants de sortie. Ils viennent à la fin de la messe, chacun sur sa carte avec sa partition.', ic:'ok' },
+      { sect:'messe', sel:['#view'], t:'Revenir en arrière', p:'Le petit mode d’emploi de la première carte rappelle aussi qu’on glisse vers la droite pour revenir à la partie précédente.', ic:'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-08g', steps: [
+      { sect:'prieres', sel:['#ddBtn'], t:'Les catégories dans un menu', p:'Comme pour les parties de la messe, toutes les catégories de prières sont maintenant dans le menu « Catégories », en haut à côté de « Rechercher ».', ic:'ok' },
+      { sect:'chants', sel:['#ddBtn'], t:'Pareil pour les chants', p:'Antiennes à la Vierge, mes cantiques, chants du temps… : tout est dans le menu « Catégories » en haut de la page Chants.', ic:'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-08h', steps: [
+      { sect:'messe', sel:['#calBtn'], t:'Le calendrier, comme le chapelet', p:'Le calendrier s’ouvre maintenant sur sa propre page. « ‹ Retour » vous ramène à la messe, à l’endroit ou à la carte où vous étiez.', ic:'ok' },
+      { sect:'messe', sel:['#view'], t:'Une carte plus grande', p:'La carte de la messe prend plus de place sur l’écran. Et en revenant à la Messe depuis un autre onglet, vous retrouvez la carte où vous étiez.', ic:'ok' },
+      { sect:'accueil', sel:['#gear'], t:'Cartes ou défilement : dans les Réglages', p:'Le bouton des cartes a quitté le haut de la Messe. Pour lire la messe en cartes ou en défilement, allez dans Réglages › Messe et chants › Affichage de la messe.', ic:'ok' },
+      { sect:'messe', sel:['#day'], t:'Le Credo en semaine', p:'Les jours où les rubriques ne prévoient pas le Credo, la première carte propose « Ajouter le Credo », si votre prêtre le dit. Et en plein écran, une carte retournée reste du côté de la partition. En cartes, la bulle des partitions disparaît du haut : les partitions sont au dos des cartes.', ic:'ok' },
+      { sect:'chants', sel:['#ddBtn'], t:'Votre partition en photo', p:'Dans Chants › Mes cantiques, « Ajouter un cantique » permet maintenant de prendre la partition en photo (une photo par page). Elle s’affiche au dos de la carte du cantique, et la loupe l’agrandit. La photo reste dans votre téléphone.', ic:'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
   ];
   const NEWS_ID = NEWS.length ? NEWS[NEWS.length - 1].id : '';
   const Tour = { i: 0, el: null, steps: TOUR };
@@ -7323,7 +7445,7 @@
     return null;
   }
   function startTour(steps) {
-    Tour.steps = steps || TOUR;
+    Tour.steps = (steps || TOUR).filter(x => !x.skip || !x.skip());
     closeDD(); if (!$('#settings').hidden) closeSettings();
     if (Tour.el) Tour.el.remove();
     const el = document.createElement('div'); el.className = 'tour'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'tourT');
@@ -7426,7 +7548,7 @@
     try {
       if (st.after === 'dd') closeDD();
       if (st.after === 'play') Player.stop();
-      if (st.after === 'cal' && S.view === 'avenir') { S.view = 'messe'; if (S.sect === 'messe') showView(); }
+      if (st.after === 'cal') { calClose(); if (S.view === 'avenir') { S.view = 'messe'; if (S.sect === 'messe') showView(); } }
       if (st.after === 'settings' && !$('#settings').hidden) closeSettings();
       if (st.after === 'ro') roClose();
       if (st.after === 'vx') vxClose();
@@ -7487,6 +7609,7 @@
 
   // ------------------------------------------------------------------ événements
   document.addEventListener('click', async e => {
+    { const ld = e.target.closest('[data-lib-dd]'); if (ld) { e.preventDefault(); closeDD(); $('#q').value = ''; setLibCat(ld.dataset.libDd); return; } }
     const a = e.target.closest('#toc a, #tocSide a');
     const toc = $('#toc');
     if (a) {
@@ -7509,6 +7632,7 @@
     if (!e.target.closest('.dd')) closeDD();
     const t = e.target.closest('button');
     if (!t) return;
+    if (t.dataset.ddOpen) { const b = $('#ddBtn'); if (b && !b.hidden) { window.scrollTo({ top: 0, behavior: 'smooth' }); Head.show(); setTimeout(() => b.click(), 250); } return; }
     if (t.id === 'ddBtn') { const open = $('#toc').hidden; $('#toc').hidden = !open; t.setAttribute('aria-expanded', String(open)); if (open) { Head.show(); const c = $('#toc .cur'); if (c) c.scrollIntoView({ block: 'nearest' }); } return; }
     if (t.id === 'qNext') { stepSearch(1); return; }
     if (t.id === 'qPrev') { stepSearch(-1); return; }
@@ -7525,6 +7649,13 @@
     if (t.dataset.mcAdd) { openMc(); return; }
     if (t.dataset.mcEdit) { openMc(t.dataset.mcEdit); return; }
     if (t.dataset.mcDel) { mcDelete(t.dataset.mcDel); return; }
+    if (t.dataset.cal && t.closest('#calpg')) {
+      // page calendrier (façon chapelet, Ludwig, 8 déc. 2026) : choisir un jour change la date de toute l'app ; la messe derrière suit
+      S.calSel = fromIso(t.dataset.cal); S.calMonth = new Date(S.calSel.getFullYear(), S.calSel.getMonth(), 1);
+      S.date = new Date(S.calSel); const h = '#' + iso(S.date); if (location.hash !== h) history.replaceState(null, '', h);
+      const pg = $('#calpg'), y = pg.scrollTop, inList = !!t.closest('.cal-list'); calShow(); pg.scrollTop = inList ? 0 : y; render();
+      return;
+    }
     if (t.dataset.cal) {
       // choisir un jour dans le calendrier change la date de toute l'app (Propre et Messe entière suivent)
       S.calSel = fromIso(t.dataset.cal); S.calMonth = new Date(S.calSel.getFullYear(), S.calSel.getMonth(), 1);
@@ -7534,11 +7665,12 @@
       render().then(() => { if (!inList) window.scrollTo(0, y); });
       return;
     }
-    if (t.dataset.todayMass) { const td = new Date(); S.calSel = td; S.calMonth = null; S.view = 'messe'; go(td); return; }
-    if (t.dataset.calnav) { S.calMonth = new Date(S.calMonth.getFullYear(), S.calMonth.getMonth() + +t.dataset.calnav, 1); { const td = new Date(); S.calSel = td.getFullYear() === S.calMonth.getFullYear() && td.getMonth() === S.calMonth.getMonth() ? td : new Date(S.calMonth); } const y = window.scrollY; showView(); window.scrollTo(0, y); return; }
-    if (t.dataset.date) { S.view = 'messe'; go(fromIso(t.dataset.date)); return; }
+    if (t.dataset.todayMass) { calClose(); const td = new Date(); S.calSel = td; S.calMonth = null; S.view = 'messe'; go(td); return; }
+    if (t.dataset.calnav) { S.calMonth = new Date(S.calMonth.getFullYear(), S.calMonth.getMonth() + +t.dataset.calnav, 1); { const td = new Date(); S.calSel = td.getFullYear() === S.calMonth.getFullYear() && td.getMonth() === S.calMonth.getMonth() ? td : new Date(S.calMonth); } if (t.closest('#calpg')) { const pg = $('#calpg'), y = pg.scrollTop; calShow(); pg.scrollTop = y; return; } const y = window.scrollY; showView(); window.scrollTo(0, y); return; }
+    if (t.dataset.date) { calClose(); S.view = 'messe'; go(fromIso(t.dataset.date)); return; }
     if (t.dataset.lang) { setLang(t.dataset.lang, true); return; }
     if (t.dataset.sect) { setSect(t.dataset.sect); return; }
+    if (t.dataset.view === 'avenir') { calOpen(); return; }
     if (t.dataset.view) { if (t.dataset.view === 'avenir') { S.calSel = new Date(S.date); S.calMonth = null; } S.view = t.dataset.view; store('missel-view', 'messe'); showView(); return; }
     if (t.dataset.variant) { S.variant[iso(S.date)] = +t.dataset.variant; render(); return; }
     const pbox = t.closest('.poly');
@@ -7660,16 +7792,28 @@
   $('#gear').onclick = () => openSettings();
   // bouton Calendrier (en haut, sur toutes les pages) : ouvre le calendrier de la messe
   function openCalAt(d) {
-    S.calSel = new Date(d); S.calMonth = null; S.date = new Date(d); S.view = 'avenir';
+    S.date = new Date(d);
     const hs = '#' + iso(S.date); if (location.hash !== hs) history.replaceState(null, '', hs);
-    if (S.sect !== 'messe') setSect('messe'); else { animView(); showView(); }
-    render(); window.scrollTo({ top: 0 });
+    if (S.sect !== 'messe') setSect('messe');
+    render(); calOpen(d);
   }
-  $('#calBtn').onclick = () => {
-    S.calSel = new Date(S.date); S.calMonth = null; S.view = 'avenir';
-    if (S.sect !== 'messe') setSect('messe'); else { animView(); showView(); }
-    window.scrollTo({ top: 0 });
-  };
+  // le calendrier est une page à part, comme le chapelet (Ludwig, 8 déc. 2026) : « ‹ Retour » ramène à la messe, à l'endroit (ou la carte) où l'on était
+  function calOpen(d) {
+    if (S.view === 'avenir') S.view = 'messe';
+    S.calSel = new Date(d || S.date); S.calMonth = null;
+    let el = $('#calpg');
+    if (!el) { el = document.createElement('section'); el.id = 'calpg'; el.className = 'rosary calpg'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Calendrier'); el.hidden = true;
+      el.innerHTML = '<div class="ro-head"><button class="ro-x" data-cal-x="1" aria-label="Retour à la messe">‹ Retour</button><h2>Calendrier</h2><span class="ro-sp" aria-hidden="true"></span></div><div class="cal-in"></div>';
+      document.body.appendChild(el); el.addEventListener('click', e => { if (e.target.closest('[data-cal-x]')) calClose(); }); }
+    calShow(); el.scrollTop = 0; el.hidden = false; document.documentElement.classList.add('noscroll'); document.body.classList.add('cal-open'); openFrom(el);
+    $('#calBtn').setAttribute('aria-pressed', 'true');
+  }
+  function calShow() { const el = $('#calpg'); if (!el) return; el.querySelector('.cal-in').innerHTML = upcomingHTML(); }
+  function calClose(quiet) { const el = $('#calpg'); if (!el || el.hidden) return; $('#calBtn').setAttribute('aria-pressed', 'false');
+    const done = () => { el.hidden = true; el.classList.remove('cal-out'); document.body.classList.remove('cal-open'); if ($('#settings').hidden && !document.body.classList.contains('ro-open')) document.documentElement.classList.remove('noscroll'); };
+    if (quiet || document.body.classList.contains('eco') || !el.animate) return done();
+    el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(24px) scale(.98)' }], { duration: 260, easing: 'ease-in' }).onfinish = done; }
+  $('#calBtn').onclick = () => calOpen();
   $('#setBack').onclick = () => closeSettings();
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#settings').hidden && !document.querySelector('dialog[open]')) closeSettings(); });
   // réglages : les rubriques ouvertes restent ouvertes d'une fois sur l'autre (sur ce téléphone seulement)
@@ -7684,6 +7828,7 @@
     const on = !gestesOn(); store('missel-gestes', on ? '1' : '0'); if ($('#optGestes')) $('#optGestes').checked = on;
     b.outerHTML = gesBtn(); const y = window.scrollY; showView(); window.scrollTo(0, y); });
   if ($('#optMsCards')) $('#optMsCards').onchange = e => msSet(e.target.checked);
+  if ($('#optMsMode')) { $('#optMsMode').value = msCards() ? '1' : '0'; $('#optMsMode').onchange = e => msSet(e.target.value === '1'); }
   { const b = $('#msCdBtn'); if (b) { b.onclick = () => msSet(!msCards()); b.setAttribute('aria-pressed', String(msCards())); } }
   { const b = $('#msFsBtn'); if (b) b.onclick = () => msFullSet(!document.body.classList.contains('ms-full')); }
   if ($('#optCards')) $('#optCards').onchange = e => { store('missel-cartes', e.target.checked ? '1' : '0'); cardsSync(); if (S.ctx) render(); if (S.sect === 'prieres' && S.libSel.prieres) showLib('prieres'); if ($('#office') && !$('#office').hidden) ofShow(); };
