@@ -1441,6 +1441,8 @@ html.eglise-mode body::after { content: ''; position: fixed; inset: 0; backgroun
 .ms-pick.credo-pk { margin: 2px 0 12px; }
 .serm-ta { width: 100%; box-sizing: border-box; min-height: 150px; resize: vertical; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); font: inherit; font-size: 16px; line-height: 1.5; padding: 10px 12px; }
 .serm-ta:focus { outline: 2px solid var(--acc); outline-offset: 1px; }
+/* en carte : la zone d'écriture prend toute la place qui reste (Ludwig, 6 déc. 2026) */
+.dk-card .mc-body:has(> .ms-serm) { display: flex; flex-direction: column; } .dk-card .ms-serm { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; } .dk-card .ms-serm .serm-ta { flex: 1 1 auto; resize: none; }
 .serm-ok { min-height: 1.2em; margin: 4px 2px 0; font-size: .85em; color: var(--acc); text-align: right; }
 .serm-ok.on { animation: sermOk .5s ease-out; } @keyframes sermOk { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .serm-o { margin: 10px 0; } .serm-o b { font-family: var(--caps); font-weight: normal; font-size: .9em; color: var(--acc); } .serm-o p { margin: 4px 0 0; white-space: normal; }
