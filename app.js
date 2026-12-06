@@ -3126,34 +3126,56 @@
     let p = side.querySelector(':scope > .ro-pile'); if (!p) { p = document.createElement('div'); p.className = 'ro-pile'; p.setAttribute('aria-hidden', 'true'); p.innerHTML = '<i></i><i></i>'; side.insertBefore(p, c);
       if (window.ResizeObserver) { const ro = new ResizeObserver(() => roPile(el)); ro.observe(c); } }
     if (!el.classList.contains('ro-full')) return; Object.assign(p.style, { top: c.offsetTop + 'px', left: c.offsetLeft + 'px', width: c.offsetWidth + 'px', height: c.offsetHeight + 'px' }); }
+  // la carte du dessus est une copie (fantôme) qui part sur le côté ; la vraie carte, dessous, montre déjà la prière d'à côté (Ludwig, 6 déc. 2026)
+  const roIdx = el => el.id === 'rosary' ? RO.i : VX.i;
+  function roRender(el, i) { if (el.id === 'rosary') { RO.i = i; roShow(); } else { VX.i = i; vxShow(); } }
+  function roGhost(el) { const c = el.querySelector('.ro-card'), g = c.cloneNode(true); g.classList.add('ro-ghost'); g.setAttribute('aria-hidden', 'true'); g.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
+    g.style.cssText = 'position:absolute;margin:0;pointer-events:none;z-index:4;top:' + c.offsetTop + 'px;left:' + c.offsetLeft + 'px;width:' + c.offsetWidth + 'px;height:' + c.offsetHeight + 'px';
+    g.style.setProperty('--ro-img', getComputedStyle(el).getPropertyValue('--ro-img')); c.parentNode.appendChild(g);
+    const a = c.querySelector('.ro-text'), b = g.querySelector('.ro-text'); if (a && b) b.scrollTop = a.scrollTop; return g; }
+  const roUnder = (c, p) => { c.style.transition = 'none'; c.style.transform = 'translateY(' + (9 * (1 - p)) + 'px) scale(' + (.965 + .035 * p) + ')'; };
+  // fin du geste ou flèche : le fantôme s'envole (vers la gauche pour la suivante, la droite pour la précédente), la vraie carte prend sa place
+  function roFly(el, g, d, from) {
+    const c = el.querySelector('.ro-card'), W = c.offsetWidth, ez = 'cubic-bezier(.2,.8,.3,1)', calm = document.body.classList.contains('eco') || !g.animate;
+    const cur = c.style.transform || 'translateY(9px) scale(.965)'; c.style.transform = '';
+    if (calm) { g.remove(); return; }
+    c.animate([{ transform: cur }, { transform: 'none' }], { duration: 300, easing: ez });
+    g.animate([{ transform: from || 'none' }, { transform: 'translateX(' + (d > 0 ? -W * 1.25 : W * 1.25) + 'px) rotate(' + (d > 0 ? -16 : 16) + 'deg)' }], { duration: 280, easing: 'ease-in', fill: 'forwards' }).onfinish = () => g.remove();
+  }
   function roDeal(el, d) {
-    const c = el.querySelector('.ro-card'), go = el.id === 'rosary' ? roGo : vxGo;
-    if (!roCan(el, d)) return;
-    if (!c.animate || document.body.classList.contains('eco') || !el.classList.contains('ro-full')) { c.style.transform = ''; go(d); return; }
-    const cur = c.style.transform || 'none', W = c.offsetWidth, ez = 'cubic-bezier(.2,.8,.3,1)'; c.style.transition = 'none'; c.style.transform = '';
-    c.getAnimations().forEach(a => a.cancel());
-    if (d > 0) {   // suivante : la carte part à gauche, la suivante monte du paquet
-      c.animate([{ transform: cur }, { transform: 'translateX(' + (-W * 1.25) + 'px) rotate(-16deg)' }], { duration: 260, easing: 'ease-in', fill: 'forwards' }).onfinish = () => {
-        go(d); c.getAnimations().forEach(a => a.cancel()); c.animate([{ transform: 'translateY(9px) scale(.965)', opacity: .7 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: ez }); };
-    } else {   // précédente : la carte rentre dans le paquet, la précédente revient de la gauche
-      c.animate([{ transform: cur }, { transform: 'translateY(9px) scale(.965)', opacity: .7 }], { duration: 170, easing: 'ease-in', fill: 'forwards' }).onfinish = () => {
-        go(d); c.getAnimations().forEach(a => a.cancel()); c.animate([{ transform: 'translateX(' + (-W * 1.25) + 'px) rotate(-16deg)' }, { transform: 'none' }], { duration: 400, easing: ez }); };
-    }
+    const go = el.id === 'rosary' ? roGo : vxGo; if (!roCan(el, d)) return;
+    if (!el.classList.contains('ro-full') || document.body.classList.contains('eco') || !Element.prototype.animate) { go(d); return; }
+    el.querySelectorAll('.ro-ghost').forEach(x => x.remove()); const g = roGhost(el), c = el.querySelector('.ro-card'); go(d); roUnder(c, 0); requestAnimationFrame(() => roFly(el, g, d));
   }
   function roSwipe(el, go = roGo) {
     const side = el.querySelector('.ro-side'), tx = el.querySelector('.ro-text'); let t0 = null;
     roPile(el);
-    side.addEventListener('touchstart', e => { if (e.target.closest('.ro-nav')) return; const t = e.touches[0]; t0 = { y: t.clientY, x: t.clientX, s: tx.scrollTop }; }, { passive: true });
-    // carte agrandie (6 déc. 2026, mêmes gestes que toutes les cartes) : glisser à gauche = grain suivant, à droite = précédent ; toucher = retourner
+    // les événements suivants sont écoutés sur l'élément touché lui-même : son texte peut être remplacé pendant le geste (la carte d'à côté), et le
+    // téléphone continue d'envoyer le geste à cet élément sorti de la page, sans le faire remonter jusqu'au document
+    side.addEventListener('touchstart', e => { if (e.target.closest('.ro-nav')) return; const t = e.touches[0]; t0 = { y: t.clientY, x: t.clientX, s: tx.scrollTop };
+      const tg = e.target; tg.addEventListener('touchmove', mv, { passive: false }); tg.addEventListener('touchend', end, { passive: true }); tg.addEventListener('touchcancel', end, { passive: true });
+      t0.tg = tg; }, { passive: true });
     // glisser = seulement changer de prière (Ludwig, 6 déc. 2026) ; le plein écran a son bouton
-    side.addEventListener('touchmove', e => { if (!t0) return; const t = e.touches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y;
-      if (!t0.h) { if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.3) t0.h = 1; else return; }
-      if (e.cancelable) e.preventDefault(); const mv = el.classList.contains('ro-full') ? el.querySelector('.ro-card') : tx; mv.style.transition = 'none'; mv.style.transform = 'translateX(' + dx + 'px) rotate(' + dx * .035 + 'deg)'; }, { passive: false });
-    side.addEventListener('touchend', e => { if (!t0) return; const t = e.changedTouches[0], dy = t.clientY - t0.y, dx = t.clientX - t0.x, full = el.classList.contains('ro-full');
-      if (t0.h) { t0 = null; const mv = full ? el.querySelector('.ro-card') : tx;
-        if (Math.abs(dx) > 60 && roCan(el, dx < 0 ? 1 : -1)) { if (full) roDeal(el, dx < 0 ? 1 : -1); else { tx.style.transition = ''; tx.style.transform = ''; go(dx < 0 ? 1 : -1); } }
-        else { mv.style.transition = 'transform .3s'; mv.style.transform = ''; setTimeout(() => { mv.style.transition = ''; }, 320); } return; }
-      t0 = null; }, { passive: true });
+    // carte agrandie : on voit déjà, dessous, la prière suivante (ou précédente) pendant qu'on glisse
+    const mv = e => { if (!t0) return; const t = e.touches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y, full = el.classList.contains('ro-full');   // sur le document : le texte touché est remplacé pendant le geste
+      if (!t0.h) { if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.3) { t0.h = 1; t0.i0 = roIdx(el); t0.dir = 0; } else return; }
+      if (e.cancelable) e.preventDefault();
+      if (!full) { tx.style.transition = 'none'; tx.style.transform = 'translateX(' + dx + 'px) rotate(' + dx * .035 + 'deg)'; return; }
+      const c = el.querySelector('.ro-card'), d = dx < 0 ? 1 : -1;
+      if (d !== t0.dir && roCan(el, d)) { if (!t0.g) t0.g = roGhost(el); roRender(el, t0.i0 + d); t0.dir = d; }
+      else if (d !== t0.dir && t0.g && roIdx(el) !== t0.i0) { roRender(el, t0.i0); t0.dir = 0; }
+      if (t0.g) { t0.g.style.transform = 'translateX(' + dx + 'px) rotate(' + dx * .035 + 'deg)'; roUnder(c, t0.dir ? Math.min(1, Math.abs(dx) / c.offsetWidth) : 0); }
+      else { c.style.transition = 'none'; c.style.transform = 'translateX(' + dx * .3 + 'px)'; } };
+    const end = e => { if (!t0) return; const t = e.changedTouches ? e.changedTouches[0] : null, dx = t ? t.clientX - t0.x : 0, full = el.classList.contains('ro-full'), k = t0; t0 = null;
+      if (k.tg) { k.tg.removeEventListener('touchmove', mv); k.tg.removeEventListener('touchend', end); k.tg.removeEventListener('touchcancel', end); }
+      if (!k.h) return;
+      if (!full) { if (Math.abs(dx) > 60 && roCan(el, dx < 0 ? 1 : -1)) { tx.style.transition = ''; tx.style.transform = ''; go(dx < 0 ? 1 : -1); }
+        else { tx.style.transition = 'transform .3s'; tx.style.transform = ''; setTimeout(() => { tx.style.transition = ''; }, 320); } return; }
+      const c = el.querySelector('.ro-card'), d = dx < 0 ? 1 : -1;
+      if (k.g && k.dir === d && Math.abs(dx) > 60) {   // on passe à la carte d'à côté : état remis puis vraie avance (vibration, annonce du mystère)
+        if (el.id === 'rosary') RO.i = k.i0; else VX.i = k.i0; const keep = c.style.transform; go(d); c.style.transform = keep; roFly(el, k.g, d, k.g.style.transform); return; }
+      if (k.g) { const g = k.g; if (roIdx(el) !== k.i0) roRender(el, k.i0); c.style.transform = ''; if (g.animate) g.animate([{ transform: g.style.transform }, { transform: 'none' }], { duration: 250, easing: 'ease-out' }).onfinish = () => g.remove(); else g.remove(); return; }
+      c.style.transition = 'transform .3s'; c.style.transform = ''; setTimeout(() => { c.style.transition = ''; }, 320); };
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-salve-chant]'); if (!b) return;
     store('missel-salve-chant', store('missel-salve-chant') === '1' ? '0' : '1'); roShow(); });
