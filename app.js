@@ -3637,6 +3637,7 @@
     ['ab', 'L’Abandon à la Providence divine', 'Le P. de Caussade', 125, '#3a5a6a', 'Lecture', 'L’Abandon'],
     ['td', 'Traité de l’amour de Dieu', 'Saint François de Sales', 203, '#7a3a4a', 'Lecture', 'Traité de l’amour de Dieu'],
     ['pc', 'Catéchisme de saint Pie X', 'Saint Pie X', 88, '#8a6a2a', 'Leçon', 'Le Catéchisme'],
+    ['st', 'Somme théologique', 'Saint Thomas d’Aquin', 2998, '#3a4a6e', 'Article', 'La Somme'],
   ];
   const QZ = [
     { k: 'nom', type: 'text', t: 'Bienvenue', p: 'Quelques questions pour composer votre guide de prière. Tout reste sur votre téléphone.', q: 'Votre prénom (facultatif)', ph: 'Pour vous saluer' },
@@ -5324,6 +5325,7 @@
   }
   window.cqVu = cqVu;
   const cqPct = k => { if (k === 'pc') { const o = lvGet('pc'); return Math.round(100 * Math.min((o.lu || []).length, 88) / 88); }
+    if (k === 'st') { const o = lvGet('st'), n = lvBook('st')[3]; return Math.round(100 * Math.min((o.lu || []).length, n) / n); }
     if (k === 'gr') { const L = grDone(); return Math.round(100 * GR.filter(x => L.includes(x[0])).length / GR.length); }
     const o = cqAll()[k]; return o && o.n ? Math.round(100 * Math.min(o.p.length, o.n) / o.n) : 0; };
   const CQ_IC = {
@@ -5334,8 +5336,9 @@
     chant: '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>' };
   // [clé de rubrique, titre, sous-titre, couleur, [[clé d'avancement, attribut, titre, description]]]
   const CQ = [
-    ['doc', 'La doctrine chrétienne', 'Le Catéchisme de saint Pie X, une leçon par jour', '#8a6a2a', [
-      ['pc', 'data-lv-open="pc"', 'Catéchisme de saint Pie X', 'Le Grand catéchisme en questions et réponses : le Credo, la prière, les commandements, les sacrements, les vertus']]],
+    ['doc', 'La doctrine chrétienne', 'Le Catéchisme de saint Pie X et la Somme de saint Thomas', '#8a6a2a', [
+      ['pc', 'data-lv-open="pc"', 'Catéchisme de saint Pie X', 'Le Grand catéchisme en questions et réponses : le Credo, la prière, les commandements, les sacrements, les vertus'],
+      ['st', 'data-lv-open="st"', 'Somme théologique de saint Thomas', 'Un article par jour : la question posée et la réponse du Docteur angélique, sans les objections']]],
     ['messe', 'La messe', 'Le déroulement, les mots, les ornements et les gestes', '#b3473b', [
       ['guide', 'data-cq="guide"', 'Découvrir la messe tridentine', 'Le guide pour débuter : déroulement, gestes, communion…'],
       ['lex', 'data-lex-open="1"', 'Lexique de la liturgie', 'Introït, chasuble, secrète, Quatre-Temps… les mots de la messe expliqués'],
@@ -5884,7 +5887,7 @@
     try { D = LVR.id === 'bi' ? { ch: [] } : await lvLoad(LVR.id); } catch (e) { pg.innerHTML = '<p class="cf-lead">Le texte n’a pas pu être chargé. Vérifiez la connexion, puis réessayez.</p>'; return; }
     const o = lvGet(LVR.id), lu = new Set(o.lu || []);
     if (LVR.list) {
-      el.classList.add('lv-list'); let h = '<p class="cf-lead">' + lu.size + ' sur ' + B[3] + ' lus. Touchez un chapitre pour le lire.</p>', part = null;
+      el.classList.add('lv-list'); let h = '<p class="cf-lead">' + lu.size + ' sur ' + B[3] + ' lus. Touchez ' + (LVR.id === 'st' ? 'un article' : 'un chapitre') + ' pour le lire.</p>', part = null;
       D.ch.forEach((c, k) => { const p = LVR.id === 'im' ? 'Livre ' + IM_B[imRef(k).includes('premier') ? 0 : imRef(k).includes('deuxième') ? 1 : imRef(k).includes('troisième') ? 2 : 3] : c.p;
         if (p !== part) { h += (part !== null ? '</ul>' : '') + (p ? '<h3 class="cf-h">' + esc(p) + '</h3>' : '') + '<ul class="im-l">'; part = p; }
         h += '<li><button data-lv-ch="' + k + '"' + (lu.has(k) ? ' class="lu"' : '') + '><span>' + (k + 1) + '</span>' + esc(c.t) + '</button></li>'; });
@@ -5899,8 +5902,8 @@
     pg.innerHTML = '<div class="lv-flow"><div class="lv-col">' +
       '<p class="lv-ref">' + (today ? 'Lecture du jour' + (c.ref ? ' · ' : '') : '') + esc(c.ref) + '</p><h3 class="lv-t">' + esc(c.t) + '</h3><p class="lv-au">' + esc(B[2]) + ' · ' + esc(B[1]) + '</p><p class="lv-orn" aria-hidden="true">' + LVR.orn + '</p>' +
       '<div class="lv-txt">' + body + '</div>' +
-      '<div class="lv-end"><p class="lv-orn" aria-hidden="true">✠</p>' + (rd || (lu.has(k) && !today) ? '<p class="lv-ok">' + (rd ? 'Lu aujourd’hui. Demain : ' + esc(lvLabel(LVR.id, (k + 1) % B[3]).toLowerCase()) + '.' : LVR.id === 'pc' ? 'Leçon déjà lue.' : 'Chapitre déjà lu.') + '</p>'
-        : '<button class="lv-seal" data-lv-lu="' + k + '"><span class="lv-wax" aria-hidden="true">✠</span><span><b>J’ai lu ce chapitre</b><small>Touchez le sceau</small></span></button>') +
+      '<div class="lv-end"><p class="lv-orn" aria-hidden="true">✠</p>' + (rd || (lu.has(k) && !today) ? '<p class="lv-ok">' + (rd ? 'Lu aujourd’hui. Demain : ' + esc(lvLabel(LVR.id, (k + 1) % B[3]).toLowerCase()) + '.' : LVR.id === 'pc' ? 'Leçon déjà lue.' : LVR.id === 'st' ? 'Article déjà lu.' : 'Chapitre déjà lu.') + '</p>'
+        : '<button class="lv-seal" data-lv-lu="' + k + '"><span class="lv-wax" aria-hidden="true">✠</span><span><b>' + (LVR.id === 'st' ? 'J’ai lu cet article' : LVR.id === 'pc' ? 'J’ai lu cette leçon' : 'J’ai lu ce chapitre') + '</b><small>Touchez le sceau</small></span></button>') +
       (LVR.id === 'pc' && (rd || lu.has(k)) ? pcQuizHTML(D, k) : '') +
       '<p class="of-src">' + esc(c.src || D.src) + '.</p></div></div></div>';
     LVR.p = 0; requestAnimationFrame(() => { lvPaginate(); });
@@ -5967,7 +5970,7 @@
     const el = $('#livre'), B = lvBook(LVR.id), o = lvGet(LVR.id), done = (o.lu || []).length;
     // comme une liseuse : page actuelle sur le nombre de pages, et ce qu'il reste dans le chapitre (demande de Ludwig)
     const rest = LVR.n - LVR.p - 1;
-    el.querySelector('.lv-pn').textContent = LVR.list ? '' : 'Page ' + (LVR.p + 1) + ' sur ' + LVR.n + ' · ' + (rest ? rest + ' page' + (rest > 1 ? 's' : '') + ' restante' + (rest > 1 ? 's' : '') + ' dans le chapitre' : 'fin du chapitre');
+    el.querySelector('.lv-pn').textContent = LVR.list ? '' : 'Page ' + (LVR.p + 1) + ' sur ' + LVR.n + ' · ' + (rest ? rest + ' page' + (rest > 1 ? 's' : '') + ' restante' + (rest > 1 ? 's' : '') + (LVR.id === 'st' ? ' dans l’article' : ' dans le chapitre') : LVR.id === 'st' ? 'fin de l’article' : 'fin du chapitre');
     // barre = avancée dans le chapitre (demande de Ludwig) : elle s'allonge et brille de plus en plus jusqu'à la dernière page
     { const f = LVR.list ? 0 : (LVR.p + 1) / Math.max(1, LVR.n), bar = el.querySelector('.lv-bar i'); void done; void o;
       bar.style.width = Math.round(100 * f) + '%'; bar.style.setProperty('--glow', f.toFixed(3)); }
@@ -7661,6 +7664,11 @@
     { id: '2026-12-07u', steps: [
       { sect: 'chants', sel: ['.libfeat [data-gr-open]'], t: 'Le chant de la semaine', p: 'Dans « Apprendre à lire le grégorien » : chaque semaine, un chant choisi selon le temps liturgique (cette semaine de l’Avent, l’Alma Redemptoris Mater). Écoutez-le, puis chantez-le phrase par phrase avec le micro : une aiguille vous dit si vous êtes juste. Rien n’est enregistré.', ic: 'ok' },
       { sect: 'chants', t: 'Les exercices rapportent des couronnes', p: 'Chaque note juste et chaque bonne réponse aux exercices de grégorien donne une couronne, une fois par jour pour chaque exercice. Les boutons des exercices s’ouvrent de nouveau correctement.', ic: 'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-07v', steps: [
+      { sect: 'accueil', sel: ['#catBtn'], t: 'La Somme théologique de saint Thomas', p: 'Nouveau livre dans les Lectures de l’année et dans la Catéchèse (La doctrine chrétienne) : un article par jour, la question posée et la réponse de saint Thomas, sans les objections. Traduction de l’abbé Drioux (1851).' },
+      { t: 'Catéchisme relu', p: 'Des phrases abîmées par la lecture des vieux scans ont été corrigées dans le Catéchisme de saint Pie X et dans ses quiz.', ic: 'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];
