@@ -377,7 +377,7 @@ body.pr-la .prayer .prl { display: block; }
 .pcard:not(.pc-anim) .pc-face { -webkit-backface-visibility: visible; backface-visibility: visible; }
 .pcard:not(.pc-anim):not(.flip) .pc-la, .pcard.flip:not(.pc-anim) .pc-fr { visibility: hidden; }
 .pc-face { grid-area: 1 / 1; -webkit-backface-visibility: hidden; backface-visibility: hidden; position: relative; padding: 26px 22px 18px; border-radius: 22px; border: 1px solid color-mix(in srgb, var(--frame) 45%, var(--line));
-  background: linear-gradient(color-mix(in srgb, var(--sheet) 93%, transparent), color-mix(in srgb, var(--sheet) 93%, transparent)), url("icons/vitrail.svg") center 30% / cover no-repeat, var(--sheet);
+  background: var(--card-bg), var(--sheet);
   box-shadow: 0 10px 30px rgba(40,20,60,.16), inset 0 0 0 6px color-mix(in srgb, var(--sheet) 70%, transparent), inset 0 0 0 7px color-mix(in srgb, var(--frame) 35%, transparent); }
 .pc-two .pc-face { cursor: pointer; }
 .pc-la { transform: rotateY(180deg); }
@@ -927,6 +927,9 @@ body:not(.classic) #bgfix {
     var(--paper);
 }
 /* vitrail en ogive (dessiné pour l'app, tools/vitrail.py) : fond d'origine, remplacé par l'image choisie par l'utilisateur */
+:root { --chas: url("icons/vitrail.svg");
+  /* fond des cartes = tissu de la chasuble du jour (Ludwig, 6 déc. 2026) : tissu visible en bordure, voile moyen derrière le texte */
+  --card-bg: linear-gradient(color-mix(in srgb, var(--sheet) 80%, transparent), color-mix(in srgb, var(--sheet) 80%, transparent)) center / calc(100% - 26px) calc(100% - 26px) no-repeat, linear-gradient(color-mix(in srgb, var(--sheet) 22%, transparent), color-mix(in srgb, var(--sheet) 22%, transparent)), var(--chas) center / cover no-repeat; }
 :root { --vit-a: color-mix(in srgb, var(--paper) 52%, transparent); --vit-b: color-mix(in srgb, var(--paper) 90%, transparent); }
 :root[data-theme="dark"] { --vit-a: color-mix(in srgb, var(--paper) 58%, transparent); --vit-b: color-mix(in srgb, var(--paper) 92%, transparent); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --vit-a: color-mix(in srgb, var(--paper) 58%, transparent); --vit-b: color-mix(in srgb, var(--paper) 92%, transparent); } }
@@ -1474,7 +1477,7 @@ body.eco.ms-deck .mc-deck, body.eco #msBarBtn { animation: none !important; }
 .dk-n { min-width: 64px; text-align: center; font-family: var(--caps); font-size: 15px; color: var(--ink-soft); }
 .dk-arr { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--sheet); color: var(--acc); font-size: 24px; line-height: 1; cursor: pointer; } .dk-arr:disabled { opacity: .35; }
 body.eco .dk-stack > .dk-card { transition: none; }
-.dk-stack > .dk-card .pc-face { background: linear-gradient(color-mix(in srgb, var(--sheet) 93%, transparent), color-mix(in srgb, var(--sheet) 93%, transparent)), url("icons/vitrail.svg") center 30% / cover no-repeat, var(--paper); }
+.dk-stack > .dk-card .pc-face { background: var(--card-bg), var(--paper); }
 /* prières : la carte prend tout l'écran libre ; deux cartes du paquet dépassent derrière, en bas */
 #view .pcard { position: relative; z-index: 0; } .pr-foot { margin: 4px 0 0; padding-bottom: 6px; } #view .pcard { touch-action: pan-y pinch-zoom; }
 #view .pcard .pc-face { min-height: var(--pc-h, 70vh); display: flex; flex-direction: column; } #view .pcard .pc-face .prv, #view .pcard .pc-face .prl { flex: 1; }
@@ -1535,7 +1538,7 @@ html.gros .pcard .chant .score { zoom: calc(var(--scz, 1.3) / (var(--pcz, 1) * 1
 .pcard .poly-img, .pcard .mcph-one img { width: max(100%, calc(100% * var(--scz, 1.3) / 1.3)); max-width: none; }   /* images : pleine largeur de base, plus grandes si on pince */
 /* le texte qui défile ne dépasse plus du haut ni du bas de la carte (Ludwig, 7 déc. 2026) : le cadre doré est dessiné AU-DESSUS du texte
    (calque .pc-in::after qui ne défile pas), le fond de la carte est sur .pc-in, et le texte s'efface juste avant le cadre */
-:is(.dk-stack > .dk-card, body.pc-fix #view .pcard) .pc-in { position: relative; border-radius: 22px; box-shadow: 0 10px 28px rgba(60,40,20,.16); background: linear-gradient(color-mix(in srgb, var(--sheet) 93%, transparent), color-mix(in srgb, var(--sheet) 93%, transparent)), url("icons/vitrail.svg") center 30% / cover no-repeat, var(--paper); }
+:is(.dk-stack > .dk-card, body.pc-fix #view .pcard) .pc-in { position: relative; border-radius: 22px; box-shadow: 0 10px 28px rgba(60,40,20,.16); background: var(--card-bg), var(--paper); }
 :is(.dk-stack > .dk-card, body.pc-fix #view .pcard) .pc-in::after { content: ''; grid-area: 1 / 1; position: relative; z-index: 3; pointer-events: none; border-radius: 22px; border: 1px solid color-mix(in srgb, var(--frame) 55%, var(--line)); box-shadow: inset 0 0 0 6px color-mix(in srgb, var(--sheet) 70%, transparent), inset 0 0 0 7px color-mix(in srgb, var(--frame) 45%, transparent); }
 :is(.dk-stack > .dk-card, body.pc-fix #view .pcard):not(.pc-anim) .pc-face { box-shadow: none !important; border-color: transparent !important; -webkit-mask-image: linear-gradient(transparent 0, transparent 7px, #000 20px, #000 calc(100% - 18px), transparent calc(100% - 7px)); mask-image: linear-gradient(transparent 0, transparent 7px, #000 20px, #000 calc(100% - 18px), transparent calc(100% - 7px)); padding-top: 20px !important; padding-bottom: 16px !important; }
 :is(.dk-stack > .dk-card, body.pc-fix #view .pcard).pc-anim .pc-in { background: none; box-shadow: none; } :is(.dk-stack > .dk-card, body.pc-fix #view .pcard).pc-anim .pc-in::after { display: none; }
@@ -1743,7 +1746,7 @@ body.eco .ro-rot { transition: none; }
 .ro-pile { display: none; }
 .rosary.ro-full .ro-pile { display: block; position: absolute; z-index: 1; pointer-events: none; }
 .ro-pile i { position: absolute; inset: 0; border-radius: 18px; transform-origin: 50% 100%; border: 2px solid color-mix(in srgb, var(--frame) 70%, var(--line));
-  background: linear-gradient(color-mix(in srgb, var(--sheet) 88%, transparent), color-mix(in srgb, var(--sheet) 88%, transparent)), url("icons/vitrail.svg") center 30% / cover no-repeat, var(--paper);
+  background: linear-gradient(color-mix(in srgb, var(--sheet) 88%, transparent), color-mix(in srgb, var(--sheet) 88%, transparent)), var(--ro-img, url("icons/vitrail.svg")) center 30% / cover no-repeat, var(--paper);
   box-shadow: 0 4px 12px rgba(40,20,60,.12), inset 0 0 0 4px color-mix(in srgb, var(--sheet) 85%, transparent), inset 0 0 0 5px color-mix(in srgb, var(--frame) 45%, transparent); }
 .ro-pile i:first-child { transform: translateY(8px) scale(.965); } .ro-pile i:last-child { transform: translateY(16px) scale(.93); z-index: -1; filter: brightness(.97); }
 .rosary.ro-night .ro-pile i { background: color-mix(in srgb, #050403 92%, transparent); }

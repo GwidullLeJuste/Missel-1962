@@ -1521,6 +1521,7 @@
     rs.setProperty('--lit', 'var(--lit-' + c + ')');
     rs.setProperty('--acc', 'var(--acc-' + c + ', var(--lit-' + c + '))');
     rs.setProperty('--acc-soft', 'var(--soft-' + c + ')');
+    if (COLOR_NAME[c]) rs.setProperty('--chas', 'url("icons/chas/' + c + '.svg")');   // fond des cartes : la chasuble de la couleur du jour
   }
   function showView() {
     // toujours la messe entière : le choix « Propre / Messe entière » a été retiré (Ludwig, 8 déc. 2026)
@@ -3051,7 +3052,9 @@
     // le vitrail du mystère en cours en fond (pendant sa dizaine)
     { const bg = el.querySelector('.ro-bg'), src = st.d != null ? 'icons/myst/' + RO.set + '-' + (st.d + 1) + '.svg' : '';
       if (src) { if (bg.getAttribute('src') !== src) bg.src = src; bg.hidden = false; } else bg.hidden = true;
-      el.style.setProperty('--ro-img', src ? 'url("' + src + '")' : 'url("icons/vitrail.svg")'); }   // fond de la carte = vitrail du mystère (Ludwig, 6 déc. 2026)
+      // hors des dizaines : 1er mystère avant, 5e après ; jamais le vitrail générique sur ces cartes (Ludwig, 8 déc. 2026)
+      const cs = src || 'icons/myst/' + RO.set + '-' + (RO.steps.slice(0, RO.i).some(x => x.d != null) ? 5 : 1) + '.svg';
+      el.style.setProperty('--ro-img', 'url("' + cs + '")'); }   // fond de la carte = vitrail du mystère (Ludwig, 6 déc. 2026)
     // compteur au centre
     const dz = st.d != null ? st.d : -1;
     { const nv = st.k === 'ave' && st.d != null ? (st.n + 1) : st.k === 'ave' ? (st.v + 1) : dz >= 0 ? (dz + 1) : null; el.querySelector('.ro-n').innerHTML = nv == null ? RO_CROSS : nv; }
@@ -3297,7 +3300,7 @@
     el.querySelectorAll('.vx-st').forEach(st => { const i = +st.dataset.b - 1, p = vxPos(i); st.setAttribute('transform', 'translate(' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ') rotate(' + (-VX.rot) + ')'); });
     el.querySelector('.ro-svg').classList.toggle('in-loop', k >= 1 && k <= n);
     roApplySkin(el);
-    { const bg = el.querySelector('.ro-bg'); if (k >= 1 && k <= n) { const src = 'icons/myst/station-' + k + '.svg'; if (bg.getAttribute('src') !== src) bg.src = src; bg.hidden = false; el.style.setProperty('--ro-img', 'url("' + src + '")'); } else { bg.hidden = true; el.style.setProperty('--ro-img', 'url("icons/vitrail.svg")'); } }   // fond de la carte = image de la station
+    { const bg = el.querySelector('.ro-bg'); if (k >= 1 && k <= n) { const src = 'icons/myst/station-' + k + '.svg'; if (bg.getAttribute('src') !== src) bg.src = src; bg.hidden = false; el.style.setProperty('--ro-img', 'url("' + src + '")'); } else { bg.hidden = true; el.style.setProperty('--ro-img', 'url("icons/myst/station-' + (k === 0 ? 1 : n) + '.svg")'); } }   // fond de la carte = image de la station
     el.querySelector('.ro-n').innerHTML = k === 0 || k === n + 1 ? RO_CROSS : k;
     el.querySelector('.ro-sub').textContent = k === 0 ? 'Pour commencer' : k === n + 1 ? 'Pour finir' : 'station sur ' + n;
     const p = a => a.map(x => '<p class="ro-pr">' + esc(x) + '</p>').join(''), la = o.la;
@@ -7805,6 +7808,11 @@
     ] },
     { id: '2026-12-08z3', steps: [
       { sect:'prieres', t:'Glisser d’une prière à l’autre', p:'Sur une carte de prière ou de chant, glissez à gauche ou à droite : la carte part, et vous voyez déjà dessous la prière ou le chant suivant. Le chapelet et le chemin de croix font de même.', ic:'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-08z4', steps: [
+      { sect:'messe', t:'Des cartes aux couleurs du jour', p:'Le fond des cartes rappelle la chasuble du prêtre, dans la couleur liturgique du jour : blanc, rouge, vert, violet, rose ou noir. Pour la messe, le bréviaire, les neuvaines, les prières et les chants.', ic:'messe' },
+      { sect:'prieres', t:'Chapelet et chemin de croix', p:'Chaque carte montre l’image du mystère ou de la station, dès la première prière.', ic:'prieres' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];
