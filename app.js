@@ -2292,12 +2292,14 @@
     }, 7000);   // mesuré une fois l'appli chargée, et seuil à 24 images/s : un iPhone en mode économie tourne à 30 images/s et anime très bien (Ludwig, 6 déc. 2026 : plus d'animations)
   }
   // style des cartes (Ludwig, 8 déc. 2026) : parchemin (par défaut), chasuble du jour, parchemin teinté de la couleur du jour
-  function applyCS(anim) { const v = ['chas', 'teint'].includes(store('missel-cs')) ? store('missel-cs') : 'parch', de = document.documentElement;
+  function applyCS(anim) { const v = ['chas', 'teint', 'verre', 'verret'].includes(store('missel-cs')) ? store('missel-cs') : 'parch', de = document.documentElement;
     if (v === 'parch') delete de.dataset.cs; else de.dataset.cs = v;
     document.querySelectorAll('[data-cs-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.csSet === v)));
+    { const se = document.getElementById('csSel'); if (se) se.value = v; }
     if (anim && !document.body.classList.contains('eco')) document.querySelectorAll('.pc-face, .pc-in').forEach(c => c.animate && c.animate([{ opacity: .55, filter: 'brightness(1.08)' }, { opacity: 1, filter: 'none' }], { duration: 420, easing: 'ease-out' })); }
   applyCS();
   document.addEventListener('click', e => { const b = e.target.closest('[data-cs-set]'); if (!b) return; store('missel-cs', b.dataset.csSet); applyCS(true); });
+  document.addEventListener('change', e => { if (e.target.id !== 'csSel') return; store('missel-cs', e.target.value); applyCS(true); });
   document.addEventListener('click', e => { const b = e.target.closest('[data-eco-set]'); if (!b) return; store('missel-eco', b.dataset.ecoSet); applyEco(); });
   ecoDetect();
   // ------------------------------------------------------------------ icône de l'application (Classique, Sombre, Verre, Verre teinté)
@@ -6383,7 +6385,7 @@
   function deckLay(box) {
     const st = box._dk, cards = [...box.querySelectorAll('.dk-stack > .dk-card')], n = cards.length; st.i = Math.max(0, Math.min(n - 1, st.i));
     cards.forEach((c, j) => { const r = j - st.i; c.style.opacity = ''; c.style.zIndex = n - Math.abs(r);
-      c.classList.toggle('dk-cur', r === 0); c.setAttribute('aria-hidden', String(r !== 0));
+      c.classList.toggle('dk-cur', r === 0); c.classList.toggle('dk-r1', r === 1); c.setAttribute('aria-hidden', String(r !== 0));
       // les cartes du dessous dépassent en bas, en portrait comme en paysage (Ludwig, 6 déc. 2026) : on compense le rétrécissement, qui les cachait derrière une carte haute
       { const k = Math.min(Math.max(r, 0), 3), sc = 1 - k * .035, H = c.offsetHeight || box.clientHeight || 0;
         c.style.transform = r < 0 ? 'translate(-118%, -24px) rotate(-13deg)' : r === 0 ? '' : 'translateY(' + Math.round(k * 7 + H * (1 - sc) / 2) + 'px) scale(' + sc + ')'; }
@@ -7844,6 +7846,10 @@
     ] },
     { id: '2026-12-08z6', steps: [
       { sect:'prieres', t:'Le style des cartes', p:'Dans les Réglages, choisissez le fond des cartes : Parchemin (crème en clair, gris en sombre), Chasuble (le tissu de la chasuble du jour) ou Teinté (le parchemin prend la couleur liturgique du jour, avec un voile pour bien lire).', ic:'prieres' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-08z7', steps: [
+      { sect:'prieres', t:'Des cartes en verre', p:'Dans les Réglages, Style des cartes : Verre donne une vitre floutée, claire en mode clair et foncée en mode sombre. Verre teinté du jour la colore de la couleur liturgique du jour.', ic:'prieres' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];
