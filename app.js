@@ -2286,9 +2286,9 @@
     setTimeout(() => {
       if (document.hidden) return;
       let n = 0; const t0 = performance.now();
-      const tick = t => { n++; if (t - t0 < 2000) requestAnimationFrame(tick); else { const fps = n * 1000 / (t - t0); if (fps < 40 && !why.includes('téléphone lent')) { why.push('téléphone lent'); done(); } } };
+      const tick = t => { n++; if (t - t0 < 2000) requestAnimationFrame(tick); else { const fps = n * 1000 / (t - t0); if (fps < 24 && !why.includes('téléphone lent')) { why.push('téléphone lent'); done(); } } };
       requestAnimationFrame(tick);
-    }, 2500);
+    }, 7000);   // mesuré une fois l'appli chargée, et seuil à 24 images/s : un iPhone en mode économie tourne à 30 images/s et anime très bien (Ludwig, 6 déc. 2026 : plus d'animations)
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-eco-set]'); if (!b) return; store('missel-eco', b.dataset.ecoSet); applyEco(); });
   ecoDetect();
@@ -8125,13 +8125,13 @@
     if (!el) { el = document.createElement('section'); el.id = 'calpg'; el.className = 'rosary calpg'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Calendrier'); el.hidden = true;
       el.innerHTML = '<div class="ro-head"><button class="ro-x" data-cal-x="1" aria-label="Retour à la messe">‹ Retour</button><h2>Calendrier</h2><span class="ro-sp" aria-hidden="true"></span></div><div class="cal-in"></div>';
       document.body.appendChild(el); el.addEventListener('click', e => { if (e.target.closest('[data-cal-x]')) calClose(); }); }
-    calShow(); el.scrollTop = 0; el.hidden = false; document.documentElement.classList.add('noscroll'); document.body.classList.add('cal-open'); slideIn(el);
+    calShow(); el.scrollTop = 0; el.hidden = false; document.documentElement.classList.add('noscroll'); document.body.classList.add('cal-on'); slideIn(el);
     $('#calBtn').setAttribute('aria-pressed', 'true');
   }
   function calShow() { const el = $('#calpg'); if (!el) return; el.querySelector('.cal-in').innerHTML = upcomingHTML(); }
   function calClose(quiet) { const el = $('#calpg'); if (!el || el.hidden) return; $('#calBtn').setAttribute('aria-pressed', 'false');
     setTimeout(() => { const b = document.querySelector('#view .mc-deck'); if (b && window.msFitNow) { b.style.transition = 'height .3s var(--spring)'; msFitNow(); if (b._dk) deckLayNow(b); setTimeout(() => { b.style.transition = ''; }, 350); } }, 650);   // la carte reprend sa taille exacte une fois la page en place
-    const done = () => { el.hidden = true; el.classList.remove('cal-out'); document.body.classList.remove('cal-open'); if ($('#settings').hidden && !document.body.classList.contains('ro-open')) document.documentElement.classList.remove('noscroll'); };
+    const done = () => { el.hidden = true; el.classList.remove('cal-out'); document.body.classList.remove('cal-on'); if ($('#settings').hidden && !document.body.classList.contains('ro-open')) document.documentElement.classList.remove('noscroll'); };
     if (quiet || document.body.classList.contains('eco') || !el.animate) return done();
     const an = el.animate([{ transform: 'none' }, { transform: 'translateY(-105%)' }], { duration: 300, easing: 'ease-in', fill: 'forwards' }); an.onfinish = () => { done(); an.cancel(); }; }
   $('#calBtn').onclick = () => calOpen();

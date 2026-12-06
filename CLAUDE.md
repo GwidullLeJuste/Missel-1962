@@ -554,3 +554,5 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
 - Chapelet / chemin de croix plein écran : fond `--ro-img` (vitrail du mystère ou image de la station), bords des cartes du dessous en box-shadow.
 - Bréviaire : toujours à la 1re carte (missel-ofpos n'est plus lu) ; bougie sur la dernière carte, clé `of|<heure>` (ou `of|pv-<heure>`).
 - Chapelet / chemin de croix plein écran : `roDeal(el, d)` fait partir toute la `.ro-card` (avec son fond) et monter la suivante ; `.ro-pile` (2 cartes dessous) suit la carte via `roPile` + ResizeObserver. `.ro-side` est `position: relative` (absolu en portrait).
+- Calendrier : la classe du body est `cal-on` (et pas `cal-open`, qui est le style du bouton « Voir la messe » : padding 9px → la carte sautait).
+- Économie d'énergie auto : la fluidité est mesurée 7 s après le démarrage, seuil 24 images/s (avant : 2,5 s et 40, ce qui coupait les animations à tort).
