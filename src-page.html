@@ -2386,7 +2386,17 @@ body.pc-fix #view .pcard:not(.dk-card) > .cpl { top: 24px; left: 26px; } body.pc
 .cpl:active { transform: scale(.9); }
 /* bouton de traduction : FR ou LA selon la langue affichée (Ludwig, 8 déc. 2026) ; il reste visible côté latin pour revenir au français */
 .cpl .cpl-l { font-family: var(--caps); font-size: 15px; font-weight: 700; letter-spacing: .06em; line-height: 1; }
-.pcard.flip > .cpl.cpl-tr { opacity: 1; transform: none; pointer-events: auto; }
+.pcard.flip > .cpl:is(.cpl-tr, .cpl-sc) { opacity: 1; transform: none; pointer-events: auto; }
+/* bouton partition : icône partition côté texte, icône texte côté partition, avec un petit tour (Ludwig, 8 déc. 2026) */
+.cpl-sc svg { grid-area: 1 / 1; transition: opacity .3s, transform .35s var(--spring); }
+.cpl-sc .cpl-i-tx, .pcard.flip > .cpl-sc .cpl-i-sc { opacity: 0; transform: rotate(-90deg) scale(.5); }
+.pcard.flip > .cpl-sc .cpl-i-tx { opacity: 1; transform: none; }
+/* boutons figés sur la carte du dessus : sur iPhone, ceux des cartes du paquet ressortaient (Ludwig, iPhone 16 Pro, 8 déc. 2026).
+   Seule la carte du dessus montre ses boutons ; ils passent au premier plan (au-dessus de la 3D du retournement). */
+.dk-stack > .dk-card > :is(.cfs, .cpl) { transition: opacity .25s, transform .3s; }
+.dk-stack > .dk-card:not(.dk-cur) > :is(.cfs, .cpl) { opacity: 0 !important; visibility: hidden; pointer-events: none; }
+/* au repos, pas de perspective sur la carte : Safari ne mélange plus les boutons avec la 3D ; elle ne sert que pendant le retournement */
+.pcard:not(.pc-anim) { -webkit-perspective: none; perspective: none; }
 .cpl svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 body.eco .cpl { animation: none; transition: none; }
 body.eco .cfs { animation: none; transition: none; }

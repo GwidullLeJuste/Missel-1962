@@ -242,6 +242,9 @@
   function pair(la, fr, ctx) {
     const hasV = !!fr && (Array.isArray(fr) ? fr.join('\n') : String(fr)).trim() !== (Array.isArray(la) ? la.join('\n') : String(la || '')).trim();
     if (hasV) [la, fr] = swapRubrics(la, fr);
+    // « &Gloria » (Gloire au Père) déplié en ses deux lignes, pour que chaque ligne latine ait sa traduction juste dessous (Ludwig, 8 déc. 2026)
+    if (hasV) { const gx = (t, lg) => [].concat(...(Array.isArray(t) ? t : String(t || '').split('\n')).map(l => /^&Gloria\s*$/.test(l) ? (ctx && ctx.noGloriaPatri ? [] : [].concat(prayer(lg, 'Gloria') || []).join('\n').split('\n')) : [l]));
+      la = gx(la, 'la'); fr = gx(fr, 'fr'); }
     const c1 = Object.assign({}, ctx, { lang: 'la', dropInline: hasV && S.lang !== 'la' }), c2 = Object.assign({}, ctx, { lang: 'fr' });
     // phrase par phrase : quand le latin et la traduction ont le même découpage, chaque verset latin
     // est suivi de sa traduction (téléphone) ou aligné en face (deux colonnes)
@@ -870,11 +873,8 @@
     const block = (title, alt, la, fr, chants, tag, pre) => {
       pre = pre || '';
       if (!chants) return '<section class="part" data-toc="' + esc(title) + '">' + head(title, alt, tag) + pre + pair(la, fr, tctx) + '</section>';
-      const c1 = Object.assign({}, tctx, { lang: 'la' }), c2 = Object.assign({}, tctx, { lang: 'fr' });
-      const showLa = S.lang === 'la';
-      return '<section class="part" data-toc="' + esc(title) + '">' + head(title, alt, tag) + pre + chants +
-        '<div class="trans"' + (showLa ? '' : ' lang="' + vlAttr() + '"') + '><div class="trans-l">' + (showLa ? 'Texte latin' : 'Traduction · ' + VL[S.vl]) + '</div>' + fmt(showLa ? la : (fr || la), showLa ? c1 : c2) + '</div>' +
-        (showLa ? '' : '<details class="more"><summary>Texte latin complet</summary>' + fmt(la, c1) + '</details>') + '</section>';
+      // texte sous la partition : chaque ligne latine, sa traduction en gris dessous, comme partout ailleurs (Ludwig, 8 déc. 2026)
+      return '<section class="part" data-toc="' + esc(title) + '">' + head(title, alt, tag) + pre + chants + pair(la, fr, tctx) + '</section>';
     };
     const comms = (secName) => ctx.comms.map(c => {
       const s = (c.secs[secName] || c.secs['Oratio' === secName ? 'Oratio' : secName]);
@@ -2676,7 +2676,7 @@
   // retournement façon jeu de cartes : la carte se soulève, tourne en 3D avec un reflet doré, puis se repose
   function pcFlip(c) {
     const pin = c.querySelector('.pc-in'), was = c.classList.contains('flip'), a0 = was ? 180 : 0, a1 = was ? 360 : 180;
-    c.classList.toggle('flip'); const f = !was; { const t = c.querySelector(':scope > .cpl-tr .cpl-l'); if (t) t.textContent = f ? 'LA' : 'FR'; } { const k = +(store('missel-flip-n') || 0); if (k < 9) store('missel-flip-n', String(k + 1)); }
+    c.classList.toggle('flip'); const f = !was; { const t = c.querySelector(':scope > .cpl-tr .cpl-l'); if (t) t.textContent = f ? 'LA' : 'FR'; } { const sb = c.querySelector(':scope > .cpl-sc'); if (sb) { const l = f ? 'Revenir au texte' : 'Voir la partition'; sb.setAttribute('aria-label', l); sb.title = l; } } { const k = +(store('missel-flip-n') || 0); if (k < 9) store('missel-flip-n', String(k + 1)); }
     c.querySelector('.pc-fr').setAttribute('aria-hidden', f); c.querySelector('.pc-la').setAttribute('aria-hidden', !f);
     if (!pin || !pin.animate || document.body.classList.contains('eco')) return;
     c.classList.add('pc-anim'); pin.style.transition = 'none';
@@ -2870,10 +2870,12 @@
     const sc = !!la.querySelector('.play, .poly, .mcph, .chant'), lb = sc ? 'Voir la partition' : 'Voir la traduction';
     const ic = sc ? '<path d="M3 6h18M3 10h18M3 14h18"/><path d="M9.5 17.5V5.5l8-1.5v12"/><ellipse cx="7.6" cy="17.6" rx="2" ry="1.6"/><ellipse cx="15.6" cy="16.1" rx="2" ry="1.6"/>'
       : '<path d="M3.5 5.5h9M8 3.5v2M10.5 5.5c-.8 3.6-3.4 6.6-7 8M5.8 8.6c1.3 2.2 3.3 3.9 5.6 4.9"/><path d="M12.5 20.5l4-9.5 4 9.5M14 17h5"/>';
-    c.classList.add('has-cpl'); c.insertAdjacentHTML('beforeend', '<button type="button" class="cpl' + (sc ? '' : ' cpl-tr') + '" data-cpl="1" aria-label="' + lb + '" title="' + lb + '">' + (sc ? '<svg viewBox="0 0 24 24" aria-hidden="true">' + ic + '</svg>' : '<b class="cpl-l">' + (c.classList.contains('flip') ? 'LA' : 'FR') + '</b>') + '</button>'); }); }
+    // côté partition, le même bouton montre une icône « texte » pour revenir au texte (Ludwig, 8 déc. 2026)
+    const tx = '<path d="M5 6h14M5 10h14M5 14h14M5 18h9"/>';
+    c.classList.add('has-cpl'); c.insertAdjacentHTML('beforeend', '<button type="button" class="cpl' + (sc ? ' cpl-sc' : ' cpl-tr') + '" data-cpl="1" aria-label="' + lb + '" title="' + lb + '">' + (sc ? '<svg class="cpl-i-sc" viewBox="0 0 24 24" aria-hidden="true">' + ic + '</svg><svg class="cpl-i-tx" viewBox="0 0 24 24" aria-hidden="true">' + tx + '</svg>' : '<b class="cpl-l">' + (c.classList.contains('flip') ? 'LA' : 'FR') + '</b>') + '</button>'); }); }
   new MutationObserver(() => { cplScan(); cfsScan(); }).observe(document.body, { childList: true, subtree: true });
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button[data-cpl]'); if (!b) return; e.preventDefault(); e.stopPropagation();
-    const c = b.closest('.pcard'); if (c && (b.classList.contains('cpl-tr') || !c.classList.contains('flip'))) pcFlip(c); }, true);   // traduction : FR ⇄ LA dans les deux sens   // retourne seulement la carte côté partition (Ludwig, 8 déc. 2026)
+    const c = b.closest('.pcard'); if (c) pcFlip(c); }, true);   // partition ⇄ texte, FR ⇄ LA : dans les deux sens   // retourne seulement la carte côté partition (Ludwig, 8 déc. 2026)
   function pcFix(on) { document.body.classList.toggle('pc-fix', !!on); document.documentElement.classList.toggle('pc-lock', !!on); if (on) window.scrollTo(0, 0); }
   function chCard() {
     const sec = document.querySelector('#view > section.part'); if (!sec) return;
@@ -5393,12 +5395,15 @@
   // les titres de la messe qui sont dans le lexique sont soulignés en pointillé : les toucher affiche la définition.
   // LEX = [terme, définition, autres noms (titres de la messe, latin)]
   const LEX = [
+    ['Ablutions', 'Après la communion, le servant verse du vin, puis du vin et de l’eau, sur les doigts du prêtre au-dessus du calice ; le prêtre les boit pour que rien des saintes espèces ne se perde, puis essuie le calice avec le purificatoire.', []],
     ['Absoute', 'Prières dites après la messe des funérailles, autour du cercueil : le prêtre l’asperge d’eau bénite et l’encense, puis on chante le Libera me.', ['Libera me']],
     ['Acolyte', 'Servant qui porte les cierges, présente les burettes et aide le prêtre à l’autel. C’était aussi le dernier des ordres mineurs.', []],
     ['Agnus Dei', '« Agneau de Dieu » : prière dite trois fois avant la communion, en se frappant la poitrine. Aux messes des morts, on demande le repos éternel au lieu de « prenez pitié de nous ».', []],
     ['Alléluia', 'Mot hébreu qui veut dire « louez Dieu ». Chant joyeux avant l’évangile, avec un verset. Il disparaît de la Septuagésime à Pâques, remplacé par le Trait.', ['Alleluia']],
     ['Amict', 'Linge blanc que le prêtre pose d’abord sur ses épaules et autour du cou. Il signifie le « casque du salut » qui garde des tentations.', []],
     ['Antienne', 'Courte phrase chantée avant et après un psaume, qui en donne le sens pour la fête. L’introït, l’offertoire et la communion sont des antiennes.', []],
+    ['Antienne à la Vierge', 'Chant à la Sainte Vierge qui change selon le temps : Alma Redemptoris Mater de l’Avent au 2 février, Ave Regina caelorum jusqu’au Jeudi saint, Regina caeli au temps pascal, Salve Regina le reste de l’année. On le chante souvent après la messe.', []],
+    ['Après la messe', 'Quand le prêtre a quitté l’autel, on reste un moment pour l’action de grâces : remercier Dieu pour la messe et pour la communion reçue. On chante souvent une antienne à la Vierge et un chant de sortie.', []],
     ['Aspersion', 'Avant la grand-messe du dimanche, le prêtre bénit les fidèles avec l’eau bénite en chantant l’Asperges me (au temps pascal : Vidi aquam). Elle rappelle le baptême.', ['Asperges me', 'Vidi aquam']],
     ['Aube', 'Longue tunique blanche portée sous la chasuble. Elle rappelle la pureté du baptême.', []],
     ['Autel', 'La table de pierre où le sacrifice de la messe est offert. Il contient des reliques de martyrs. Le prêtre le baise souvent, car il représente le Christ.', []],
@@ -5410,6 +5415,7 @@
     ['Canon', 'La grande prière, dite à voix basse, de la fin du Sanctus jusqu’au Pater. C’est le cœur de la messe : la consécration y a lieu. Il ne change presque jamais.', ['Canon de la messe', 'Canon Missae']],
     ['Carême', 'Les quarante jours de pénitence du mercredi des Cendres à Pâques. Couleur violette ; ni Gloria ni Alléluia.', []],
     ['Célébrant', 'Le prêtre qui dit la messe.', []],
+    ['Chant de sortie', 'Cantique chanté pendant que le prêtre et les servants retournent à la sacristie. Il ne fait pas partie de la messe : on le choisit selon le temps ou la fête.', []],
     ['Chape', 'Grand manteau de cérémonie, ouvert devant, porté aux processions, à l’aspersion, aux vêpres et aux bénédictions.', []],
     ['Chasuble', 'Le vêtement du dessus, à la couleur du jour, que le prêtre porte pour dire la messe. Elle signifie la charité et le joug léger du Christ.', []],
     ['Chœur', 'La partie de l’église autour de l’autel, réservée au clergé et aux servants. C’est aussi le groupe des chanteurs.', []],
@@ -5418,6 +5424,7 @@
     ['Collecte', 'La première oraison de la messe, dite après le Gloria. Elle « rassemble » la prière de tous et donne le sens de la fête.', ['Oraison', 'Oratio']],
     ['Commémoraison', 'Oraison d’un autre saint ou d’un autre jour, ajoutée après celle du jour quand deux fêtes tombent ensemble.', ['Commemoratio']],
     ['Communion', 'Recevoir le Corps du Christ. C’est aussi l’antienne chantée pendant ou après la communion des fidèles.', ['Communio', 'Communion des fidèles']],
+    ['Conclusion', 'Fin de la messe : le prêtre dit « Ite, missa est » (ou « Benedicamus Domino »), bénit les fidèles qui sont à genoux, puis lit le dernier évangile. On fait la génuflexion à « Et Verbum caro factum est ».', []],
     ['Confiteor', '« Je confesse » : la confession des péchés au début de la messe, faite par le prêtre puis par les servants au nom des fidèles. On la redit avant la communion des fidèles.', []],
     ['Consécration', 'Le moment où le prêtre dit les paroles du Christ sur le pain et le vin, qui deviennent le Corps et le Sang de Jésus. On se met à genoux.', []],
     ['Corporal', 'Linge carré, plié en neuf, étendu sur l’autel : on y pose l’hostie et le calice.', []],
@@ -5441,8 +5448,8 @@
     ['Hostie', 'Le pain sans levain, rond et mince, qui devient le Corps du Christ. Le mot veut dire « victime offerte ».', []],
     ['Introït', 'Le chant d’entrée de la messe : une antienne, un verset de psaume et le Gloria Patri. Ses premiers mots donnent souvent son nom au dimanche (Gaudete, Lætare…).', ['Introitus']],
     ['Ite missa est', '« Allez, c’est l’envoi » : le renvoi à la fin de la messe. On répond « Deo gratias ». C’est de là que vient le mot « messe ».', []],
-    ['Kyrie', '« Seigneur, ayez pitié » : neuf invocations en grec (trois Kyrie, trois Christe, trois Kyrie), dites après l’introït.', ['Kyrie eleison']],
     ['Kyriale', 'Le recueil des chants de l’ordinaire (Kyrie, Gloria, Credo, Sanctus, Agnus) : dix-huit messes et des chants au choix, selon les fêtes.', []],
+    ['Kyrie', '« Seigneur, ayez pitié » : neuf invocations en grec (trois Kyrie, trois Christe, trois Kyrie), dites après l’introït.', ['Kyrie eleison']],
     ['Lavabo', 'Le prêtre se lave le bout des doigts après l’offertoire, en disant le psaume « Lavabo inter innocentes » : signe de la pureté du cœur.', []],
     ['Manipule', 'Petite bande d’étoffe portée au bras gauche par le prêtre à la messe. Il rappelait le mouchoir qui essuie les larmes et la sueur du travail.', []],
     ['Mémento', 'Deux prières du Canon : pour les vivants avant la consécration, pour les défunts après. Le prêtre s’arrête pour prier pour ceux qu’il veut recommander.', ['Memento']],
@@ -5459,12 +5466,13 @@
     ['Ordo', 'Le calendrier qui dit, pour chaque jour, quelle messe et quel office dire, avec leur couleur.', []],
     ['Ostensoir', 'Pièce d’orfèvrerie en forme de soleil où l’on expose l’hostie consacrée à l’adoration, pour le salut du Saint-Sacrement.', []],
     ['Pale', 'Petit carton carré couvert de lin qu’on pose sur le calice.', []],
-    ['Pater', 'Le Notre Père, chanté ou dit par le prêtre après le Canon. Les fidèles répondent la dernière demande : « Sed libera nos a malo ».', ['Pater noster', 'Notre Père']],
     ['Patène', 'Petite assiette d’or où l’on pose la grande hostie.', []],
+    ['Pater', 'Le Notre Père, chanté ou dit par le prêtre après le Canon. Les fidèles répondent la dernière demande : « Sed libera nos a malo ».', ['Pater noster', 'Notre Père']],
     ['Postcommunion', 'L’oraison dite après la communion, pour demander les fruits du sacrement.', ['Postcommunio']],
     ['Préface', 'Le chant d’action de grâces qui précède le Canon, de « Sursum corda » (« Élevons nos cœurs ») au Sanctus. Elle change selon le temps et la fête.', ['Præfatio', 'Sursum corda']],
-    ['Prières au bas de l’autel', 'Le début de la messe : le psaume Judica me et le Confiteor, dits par le prêtre et les servants au pied des marches.', ['Judica me']],
     ['Prières après la messe', 'Après la messe basse : trois Ave Maria, le Salve Regina, une oraison et l’invocation à saint Michel, demandées par Léon XIII.', ['Prières léonines']],
+    ['Prières au bas de l’autel', 'Le début de la messe : le psaume Judica me et le Confiteor, dits par le prêtre et les servants au pied des marches.', ['Judica me', 'Incipit']],
+    ['Prières avant la communion', 'Après l’Agnus Dei, le prêtre dit à voix basse trois prières pour se préparer à communier, puis communie. Il montre ensuite l’hostie aux fidèles (« Ecce Agnus Dei ») et l’on dit trois fois « Domine, non sum dignus » avant de recevoir la communion.', ['Préparation à la Communion', 'Préparation à la communion']],
     ['Propre', 'Les parties de la messe qui changent chaque jour : introït, oraisons, lectures, graduel, offertoire, communion…', ['Propre du jour', 'Propre du temps', 'Propre des saints']],
     ['Purificatoire', 'Linge blanc avec lequel le prêtre essuie le calice et ses doigts.', []],
     ['Quatre-Temps', 'Trois jours de jeûne et de prière (mercredi, vendredi, samedi) au début de chaque saison, pour sanctifier l’année et prier pour les vocations.', []],
@@ -5475,8 +5483,9 @@
     ['Sanctus', '« Saint, saint, saint » : le chant des anges, à la fin de la préface. La clochette sonne.', ['Benedictus']],
     ['Schola', 'Le petit chœur de chanteurs qui chante le grégorien.', []],
     ['Secrète', 'L’oraison dite à voix basse à la fin de l’offertoire, sur les dons offerts.', ['Secreta']],
-    ['Séquence', 'Long chant poétique après l’alléluia à Pâques (Victimæ paschali), à la Pentecôte (Veni Sancte Spiritus), à la Fête-Dieu (Lauda Sion), aux Sept Douleurs (Stabat Mater) et aux messes des morts (Dies iræ).', ['Sequentia']],
     ['Septuagésime', 'Les trois dimanches avant le Carême (Septuagésime, Sexagésime, Quinquagésime) : on quitte l’Alléluia et on se prépare à la pénitence. Couleur violette.', []],
+    ['Séquence', 'Long chant poétique après l’alléluia à Pâques (Victimæ paschali), à la Pentecôte (Veni Sancte Spiritus), à la Fête-Dieu (Lauda Sion), aux Sept Douleurs (Stabat Mater) et aux messes des morts (Dies iræ).', ['Sequentia']],
+    ['Sermon', 'Après l’évangile, le prêtre peut prêcher : il explique l’évangile ou l’épître du jour, ou un point de la foi. Le sermon ne fait pas partie du texte de la messe ; on s’assoit pour l’écouter.', []],
     ['Servant de messe', 'Celui qui répond au prêtre au nom des fidèles et l’aide à l’autel.', []],
     ['Sous-diacre', 'Ministre qui chante l’épître et sert le diacre à la messe solennelle.', []],
     ['Surplis', 'Vêtement blanc et léger, plus court que l’aube, porté par les clercs et les servants au chœur.', []],
@@ -7894,6 +7903,15 @@
     ] },
     { id: '2026-12-08z12', steps: [
       { sect:'prieres', list: true, sel:['.libfeat [data-sn-open]'], t:'Mes notes de sermons', p:'À chaque messe, la carte « Sermon » repart vide. Vos notes sont rangées dans Prières › Mes notes de sermons, avec la date et la messe. Elles restent sur votre téléphone.', ic:'tap' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-08z13', steps: [
+      { sect:'messe', t:'Partition et texte', p:'Sur une carte de la messe avec partition, le bouton en haut à gauche montre une note côté texte, et une icône de texte côté partition : touchez-le pour revenir au texte.', ic:'tap' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-08z14', steps: [
+      { sect:'messe', t:'Chaque titre s’explique', p:'Tous les titres des cartes de la messe sont soulignés de petits points : touchez-les pour savoir ce que c’est et ce qui se passe à ce moment de la messe.', ic:'tap' },
+      { sect:'messe', t:'Introït, Graduel, Offertoire, Communion', p:'Sous la partition, chaque ligne latine a maintenant sa traduction en gris juste dessous, comme pour le reste de la messe.', ic:'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];
