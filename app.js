@@ -1672,7 +1672,7 @@
       : kind === 'sortie2' ? '' : ((all.find(x => x.kind === 'cant' && x.season && seas.has(x.season)) || all.find(x => x.season && seas.has(x.season) && !/Vierge/.test(x.grp)) || {}).k || '');
     const v = finGet()[kind] || 'auto', key = v === 'auto' ? autoKey : v === 'none' ? '' : v, it = all.find(x => x.k === key), au = all.find(x => x.k === autoKey);
     const groups = kind === 'ant' ? lib.filter(g => /Vierge/.test(g.sec)) : lib;
-    const opts = '<option value="auto"' + (v === 'auto' ? ' selected' : '') + '>' + (kind === 'sortie2' ? (short ? '+ 2e chant' : 'Pas de 2e chant') : short ? (au ? esc(nm(au)) : 'Aucun') : 'Selon le temps' + (au ? ' : ' + esc(nm(au)) : ' (aucun)')) + '</option>' +
+    const opts = '<option value="auto"' + (v === 'auto' ? ' selected' : '') + '>' + (kind === 'sortie2' ? (short ? '+ chant' : 'Pas d’autre chant') : short ? (au ? esc(nm(au)) : 'Aucun') : 'Selon le temps' + (au ? ' : ' + esc(nm(au)) : ' (aucun)')) + '</option>' +
       groups.map(g => '<optgroup label="' + esc(g.sec) + '">' + g.items.map(x => '<option value="' + x.k + '"' + (v === x.k ? ' selected' : '') + '>' + esc(nm(x)) + '</option>').join('') + '</optgroup>').join('') +
       (kind === 'sortie2' ? '' : '<option value="none"' + (v === 'none' ? ' selected' : '') + '>Aucun</option>');
     return { it, nm, opts, au };
@@ -1680,19 +1680,21 @@
   function finHTML(kind) {
     const P = finPick(kind); if (!P) return ''; const { it, nm, opts } = P;
     if (kind === 'sortie2' && !it) return '';
-    const title = kind === 'ant' ? 'Antienne à la Vierge' : kind === 'sortie2' ? '2e chant de sortie' : 'Chant de sortie';
+    // première carte : la ligne « 1er » (clé sortie2) est chantée d'abord, la ligne « 2e » (clé sortie, selon le temps) ensuite (Ludwig, 6 déc. 2026)
+    const has1 = kind === 'sortie' && !!(finPick('sortie2') || {}).it;
+    const title = kind === 'ant' ? 'Antienne à la Vierge' : has1 ? '2e chant de sortie' : 'Chant de sortie';
     const sel = '<label class="ms-pick fin-pk"><span>' + (kind === 'ant' ? 'Antienne chantée' : title) + '</span><select class="fin-sel" data-fin="' + kind + '" aria-label="Choisir : ' + title + '">' + opts + '</select></label>';
     let inner = '<p class="ms-xt-help">Aucun chant choisi : touchez le menu ci-dessus pour en choisir un.</p>';
     if (it) { const tmp = document.createElement('div'); tmp.innerHTML = it.kind === 'greg' ? gregHTML(it) : cantHTML(it); const sc = tmp.firstElementChild, ph = sc && sc.querySelector('.ph'); if (ph) ph.remove();
       inner = sc ? '<div class="fin-body">' + sc.innerHTML + '</div>' : ''; }
     return '<section class="part ms-xt ms-fin" data-toc="' + title + '"><div class="ph"><h3>' + title + '</h3>' + (it ? '<span class="alt">' + esc(nm(it)) + '</span>' : '') + '</div>' +
-      (kind === 'sortie2' ? '' : '<p class="ms-xt-help">' + (kind === 'ant' ? 'Après la messe, on chante souvent l’antienne à la Vierge du temps liturgique.' : 'Puis un chant de sortie, pendant que le prêtre regagne la sacristie. Un 2e chant se choisit sur la première carte de la messe.') + '</p>') + sel + inner + '</section>';
+      (has1 ? '' : '<p class="ms-xt-help">' + (kind === 'ant' ? 'Après la messe, on chante souvent l’antienne à la Vierge du temps liturgique.' : 'Puis un chant de sortie, pendant que le prêtre regagne la sacristie. Les chants se choisissent sur la première carte de la messe.') + '</p>') + sel + inner + '</section>';
   }
   // choix d'un chant en deux menus : d'abord la catégorie, puis le chant de cette catégorie (Ludwig, 6 déc. 2026)
   function finCats(kind) {
     const lib = S.libData; if (!lib) return null;
     const P = finPick(kind, true), v = finGet()[kind] || 'auto', g = lib.find(x => x.items.some(it => it.k === v)), cat = finCats.pend && finCats.pend[kind] != null ? finCats.pend[kind] : finGet()[kind + '_t'] ? 'auto' : g ? g.sec : v;
-    const first = kind === 'sortie2' ? 'Pas de 2e chant' : 'Selon le temps';
+    const first = kind === 'sortie2' ? 'Aucun' : 'Selon le temps';
     const c = '<option value="auto"' + (cat === 'auto' ? ' selected' : '') + '>' + first + '</option>' + lib.map(x => '<option value="' + esc(x.sec) + '"' + (cat === x.sec ? ' selected' : '') + '>' + esc(x.sec) + '</option>').join('') +
       (kind === 'sortie2' ? '' : '<option value="none"' + (cat === 'none' ? ' selected' : '') + '>Aucun</option>');
     const gg = lib.find(x => x.sec === cat);
@@ -1711,7 +1713,7 @@
   function sortieRow() {
     const di = $('#day .day-in'); if (!di) return; const old = di.querySelector('.sortie-row'); if (old) old.remove();
     if (!finPick('sortie', true)) return;
-    di.insertAdjacentHTML('beforeend', '<div class="sortie-row"><span class="sr-l">Chants de sortie</span>' + finTwo('sortie2', '2e') + finTwo('sortie', '1er') + '</div>');
+    di.insertAdjacentHTML('beforeend', '<div class="sortie-row"><span class="sr-l">Chants de sortie</span>' + finTwo('sortie2', '1er') + finTwo('sortie', '2e') + '</div>');
   }
   document.addEventListener('change', e => { const s = e.target.closest && e.target.closest('.fin-cat'); if (!s) return; const k = s.dataset.fin, F = finGet();
     if (s.value === 'auto' || s.value === 'none') { if (finCats.pend) delete finCats.pend[k]; F[k] = s.value; delete F[k + '_t']; store('missel-fin', JSON.stringify(F)); msRedraw(); return; }
@@ -1726,7 +1728,7 @@
     if (ch && S.chants && S.chants.credo) ch.insertAdjacentHTML('beforebegin', '<label class="ms-pick sc-side credo-pk"><span>Credo chanté</span><select class="credo-sel" aria-label="Choisir le Credo chanté">' +
       S.chants.credo.map(([id, n]) => '<option value="' + id + '"' + (+ch.dataset.id === id ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select></label>');
     if (ctx.requiem) return;
-    if (msLib()) { v.insertAdjacentHTML('beforeend', finHTML('ant') + finHTML('sortie') + finHTML('sortie2')); sortieRow(); }
+    if (msLib()) { v.insertAdjacentHTML('beforeend', finHTML('ant') + finHTML('sortie2') + finHTML('sortie')); sortieRow(); }
   }
   function prefName(k) {
     return ({ Communis: 'commune', Trinitate: 'de la Trinité', Adv_: 'de l’Avent', Nat: 'de Noël', Epi: 'de l’Épiphanie', Quad: 'du Carême', Quad5: 'de la Croix', Pasch: 'de Pâques', Asc: 'de l’Ascension', Spiritu: 'du Saint-Esprit', Maria: 'de la Vierge', Joseph: 'de saint Joseph', Apostolis: 'des Apôtres', Defunctorum: 'des défunts', Sacramento: 'du Saint-Sacrement', Cord: 'du Sacré-Cœur', Regis: 'du Christ-Roi', Sanctis: 'des saints', Dedicatio: 'de la Dédicace', Baptista: 'de saint Jean-Baptiste', Chrismatis: 'du saint chrême' })[k] || k;
