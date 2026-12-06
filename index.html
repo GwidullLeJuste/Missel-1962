@@ -690,7 +690,7 @@ html, body { overflow-x: clip; }
 /* ---------- texte ---------- */
 #view { display: grid; gap: 12px; margin-top: 10px; }
 .part { background: var(--sheet); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px 16px; min-width: 0; }
-.part.ordo { background: transparent; border-color: transparent; padding: 4px 4px 0; }
+/* l'ordinaire a le même fond que l'Aspersion et le propre (demande de Ludwig, 6 déc. 2026) */
 .ph { display: flex; align-items: baseline; gap: 8px 10px; flex-wrap: wrap; margin: 0 0 8px; }
 .ph h3 { margin: 0; font-family: var(--caps); font-weight: 700; letter-spacing: .07em; color: var(--acc); font-size: 18px; }
 .ph .alt { font-family: var(--caps); color: var(--ink-soft); font-size: 14px; letter-spacing: .04em; }
@@ -1068,7 +1068,7 @@ body:not(.classic) .upd-ok {
 body:not(.classic) .poly-img { box-shadow: 0 1px 0 var(--glass-hi); }
 /* toutes les bulles au coloris des cartes (demande de Ludwig, 7 déc. 2026) : fond de la carte avec le vitrail très estompé, bord doré, cadre intérieur doré.
    Dans tous les thèmes. Les grandes bulles ont le vitrail ; les petites (rangées, catégories, boutons) le fond et le bord doré. */
-body:not(.no-skin) :is(.part:not(.pcard):not(.ordo):not(.mc-sec), .day) {
+body:not(.no-skin) :is(.part:not(.pcard):not(.mc-sec), .day) {
   background: linear-gradient(color-mix(in srgb, var(--sheet) 93%, transparent), color-mix(in srgb, var(--sheet) 93%, transparent)), url("icons/vitrail.svg") center 30% / cover no-repeat, var(--sheet);
   border: 1px solid color-mix(in srgb, #b08a3e 45%, var(--line)); border-radius: 22px;
   box-shadow: 0 8px 24px rgba(40,20,60,.12), inset 0 0 0 5px color-mix(in srgb, var(--sheet) 70%, transparent), inset 0 0 0 6px color-mix(in srgb, #b08a3e 30%, transparent); }
@@ -2701,9 +2701,9 @@ html.fold-tabletop::after { content: ''; position: fixed; left: 0; right: 0; top
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=1d558d63d7"></script>
-<script src="./calendar.js?v=1d558d63d7"></script>
-<script src="./app.js?v=1d558d63d7"></script>
+<script src="./exsurge.min.js?v=50a4985723"></script>
+<script src="./calendar.js?v=50a4985723"></script>
+<script src="./app.js?v=50a4985723"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
