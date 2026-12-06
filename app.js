@@ -1688,16 +1688,33 @@
     return '<section class="part ms-xt ms-fin" data-toc="' + title + '"><div class="ph"><h3>' + title + '</h3>' + (it ? '<span class="alt">' + esc(nm(it)) + '</span>' : '') + '</div>' +
       (kind === 'sortie2' ? '' : '<p class="ms-xt-help">' + (kind === 'ant' ? 'Après la messe, on chante souvent l’antienne à la Vierge du temps liturgique.' : 'Puis un chant de sortie, pendant que le prêtre regagne la sacristie. Un 2e chant se choisit sur la première carte de la messe.') + '</p>') + sel + inner + '</section>';
   }
+  // choix d'un chant en deux menus : d'abord la catégorie, puis le chant de cette catégorie (Ludwig, 6 déc. 2026)
+  function finCats(kind) {
+    const lib = S.libData; if (!lib) return null;
+    const P = finPick(kind, true), v = finGet()[kind] || 'auto', g = lib.find(x => x.items.some(it => it.k === v)), cat = finCats.pend && finCats.pend[kind] != null ? finCats.pend[kind] : g ? g.sec : v;
+    const first = kind === 'sortie2' ? 'Pas de 2e chant' : 'Selon le temps';
+    const c = '<option value="auto"' + (cat === 'auto' ? ' selected' : '') + '>' + first + '</option>' + lib.map(x => '<option value="' + esc(x.sec) + '"' + (cat === x.sec ? ' selected' : '') + '>' + esc(x.sec) + '</option>').join('') +
+      (kind === 'sortie2' ? '' : '<option value="none"' + (cat === 'none' ? ' selected' : '') + '>Aucun</option>');
+    const gg = lib.find(x => x.sec === cat);
+    const it = gg ? '<option value=""' + (gg.items.some(x => x.k === v) ? '' : ' selected') + ' disabled>Choisir un chant…</option>' + gg.items.map(x => '<option value="' + x.k + '"' + (v === x.k ? ' selected' : '') + '>' + esc(P.nm(x)) + '</option>').join('') : '';
+    const auto = !gg && cat === 'auto' && P.it ? '<span class="sr-auto">' + esc(P.nm(P.it)) + '</span>' : '';
+    return { c, it, auto };
+  }
+  function finTwo(kind, label) { const F = finCats(kind); if (!F) return '';
+    return '<div class="sr-two" data-fin-two="' + kind + '"><span class="sr-n">' + label + '</span><label class="pdfbtn srpick"><select class="fin-cat" data-fin="' + kind + '" aria-label="' + label + ' : catégorie">' + F.c + '</select></label>' +
+      (F.it ? '<label class="pdfbtn srpick"><select class="fin-sel" data-fin="' + kind + '" aria-label="' + label + ' : chant">' + F.it + '</select></label>' : F.auto) + '</div>'; }
   // première carte (bulle du jour) : les chants de sortie se choisissent dès le début (Ludwig, 8 déc. 2026)
   function sortieRow() {
     const di = $('#day .day-in'); if (!di) return; const old = di.querySelector('.sortie-row'); if (old) old.remove();
-    const A = finPick('sortie', true), B = finPick('sortie2', true); if (!A || !B) return;
-    const note = '';
-    di.insertAdjacentHTML('beforeend', '<div class="sortie-row"><span class="sr-l">Chants de sortie</span>' +
-      '<label class="pdfbtn srpick">' + note + '<select class="fin-sel" data-fin="sortie" aria-label="1er chant de sortie">' + A.opts + '</select></label>' +
-      '<label class="pdfbtn srpick">' + note + '<select class="fin-sel" data-fin="sortie2" aria-label="2e chant de sortie">' + B.opts + '</select></label></div>');
+    if (!finPick('sortie', true)) return;
+    di.insertAdjacentHTML('beforeend', '<div class="sortie-row"><span class="sr-l">Chants de sortie</span>' + finTwo('sortie', '1er') + finTwo('sortie2', '2e') + '</div>');
   }
-  document.addEventListener('change', e => { const s = e.target.closest && e.target.closest('.fin-sel'); if (!s) return; const F = finGet(); F[s.dataset.fin] = s.value; store('missel-fin', JSON.stringify(F)); msRedraw(); });
+  document.addEventListener('change', e => { const s = e.target.closest && e.target.closest('.fin-cat'); if (!s) return; const k = s.dataset.fin, F = finGet();
+    if (s.value === 'auto' || s.value === 'none') { if (finCats.pend) delete finCats.pend[k]; F[k] = s.value; store('missel-fin', JSON.stringify(F)); msRedraw(); return; }
+    (finCats.pend = finCats.pend || {})[k] = s.value;   // catégorie choisie : on attend le choix du chant
+    const box = s.closest('[data-fin-two]'), lb = box.querySelector('.sr-n').textContent; const tmp = document.createElement('div'); tmp.innerHTML = finTwo(k, lb); const nb = tmp.firstElementChild;
+    nb.classList.add('sr-new'); box.replaceWith(nb); const ns = nb.querySelector('.fin-sel'); if (ns) { try { ns.focus({ preventScroll: true }); ns.showPicker && ns.showPicker(); } catch (er) {} } });
+  document.addEventListener('change', e => { const s = e.target.closest && e.target.closest('.fin-sel'); if (!s) return; const F = finGet(); if (!s.value) return; if (finCats.pend) delete finCats.pend[s.dataset.fin]; F[s.dataset.fin] = s.value; store('missel-fin', JSON.stringify(F)); msRedraw(); });
   function msExtras(ctx) {
     const v = $('#view'), secs = [...v.querySelectorAll(':scope > section.part')]; if (!secs.length) return;
     const gos = secs.find(x => x.dataset.toc === T('gospel')); if (gos) gos.insertAdjacentHTML('afterend', sermHTML());
@@ -7513,6 +7530,10 @@
     { id: '2026-12-08o', steps: [
       { sect:'messe', sel:['#view .dk-cur', '#view .mc-deck'], t:'Cadres et motifs dorés', p:'Sur toutes les cartes, le contour et les petits motifs restent dorés. Les boutons des cartes, eux, prennent la couleur liturgique du jour.', ic:'ok' },
       { sect:'prieres', sel:['#roBtn'], t:'Chapelet : le bouton traduction', p:'Dans le chapelet et le chemin de croix, le petit bouton en haut à gauche du texte passe du français au latin, comme sur les cartes de prière.', ic:'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-08p', steps: [
+      { sect:'messe', sel:['#view .sortie-row', '#day'], t:'Chants de sortie : deux menus', p:'Sur la première carte de la messe, choisissez d’abord une catégorie (cantiques, à la Vierge, au Saint-Sacrement…), puis le chant de cette catégorie. La carte du sermon offre aussi plus de place pour écrire.', ic:'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];

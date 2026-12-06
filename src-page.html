@@ -1451,6 +1451,9 @@ html.eglise-mode body::after { content: ''; position: fixed; inset: 0; backgroun
 .sortie-row .sr-l { flex-basis: 100%; text-align: center; font-family: var(--caps); font-size: 13px; letter-spacing: .04em; color: var(--ink-soft); }
 .sortie-row .srpick { min-height: 40px; max-width: calc(50% - 4px); min-width: 0; padding: 6px 10px; gap: 6px; font-size: 13.5px; }
 .sortie-row .srpick select { min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+.sortie-row .sr-two { display: flex; align-items: center; justify-content: center; gap: 6px; flex-basis: 100%; min-width: 0; } .sortie-row .sr-n { flex: none; font-family: var(--caps); font-size: 13px; color: var(--ink-soft); min-width: 22px; }
+.sortie-row .sr-two .srpick { max-width: none; flex: 1 1 0; min-width: 0; overflow: hidden; } .sortie-row .sr-two .srpick select { width: 100%; } .sortie-row .sr-two { max-width: 100%; overflow: hidden; padding: 3px 2px; box-sizing: border-box; } .sortie-row .sr-auto { font-size: 13px; color: var(--ink-soft); font-style: italic; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sortie-row .sr-new .srpick:last-child { animation: bubbleGrow .35s var(--spring) backwards; } body.eco .sortie-row .sr-new .srpick { animation: none; }
 /* première carte : petit mode d'emploi, toujours visible (les gens ne lisent pas le tutoriel) */
 .dk-guide { white-space: normal; box-sizing: border-box; max-width: 100%; margin: 16px 0 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--sheet) 82%, transparent); text-align: left; }
 .dkg-t { margin: 0 0 8px; font-family: var(--caps); font-size: 13px; letter-spacing: .05em; color: var(--acc); text-align: center; }
