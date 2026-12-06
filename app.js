@@ -2040,6 +2040,7 @@
     store('missel-style', v);
     document.body.classList.toggle('classic', v === 'classic');
     document.querySelectorAll('[data-style-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.styleSet === v)));
+    if (typeof applyCS === 'function') applyCS();   // cartes en Automatique : suivent le style
   }
   setStyle(store('missel-style') || 'classic');   // style Normal (classique, par défaut) ou Glace (verre), remis au choix dans Réglages › Affichage (Ludwig, 8 déc. 2026)
   applyTr();
@@ -2292,8 +2293,9 @@
     }, 7000);   // mesuré une fois l'appli chargée, et seuil à 24 images/s : un iPhone en mode économie tourne à 30 images/s et anime très bien (Ludwig, 6 déc. 2026 : plus d'animations)
   }
   // style des cartes (Ludwig, 8 déc. 2026) : parchemin (par défaut), chasuble du jour, parchemin teinté de la couleur du jour
-  function applyCS(anim) { const v = ['neutre', 'chas', 'teint', 'verre', 'verret'].includes(store('missel-cs')) ? store('missel-cs') : 'parch', de = document.documentElement;
-    if (v === 'parch') delete de.dataset.cs; else de.dataset.cs = v;
+  // Automatique (par défaut, Ludwig, 8 déc. 2026) : cartes unies en style Normal, en verre en style Glace
+  function applyCS(anim) { const v = ['parch', 'chas', 'teint'].includes(store('missel-cs')) ? store('missel-cs') : 'auto', de = document.documentElement;
+    if (v === 'parch') delete de.dataset.cs; else de.dataset.cs = v === 'auto' ? (document.body.classList.contains('classic') ? 'neutre' : 'verre') : v;
     document.querySelectorAll('[data-cs-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.csSet === v)));
     { const se = document.getElementById('csSel'); if (se) se.value = v; }
     if (anim && !document.body.classList.contains('eco')) document.querySelectorAll('.pc-face, .pc-in').forEach(c => c.animate && c.animate([{ opacity: .55, filter: 'brightness(1.08)' }, { opacity: 1, filter: 'none' }], { duration: 420, easing: 'ease-out' })); }
@@ -7859,6 +7861,10 @@
     ] },
     { id: '2026-12-08z9', steps: [
       { t:'Le style Glace', p:'Dans Réglages › Affichage, choisissez le style : Normal (barres et bulles à fond uni) ou Glace (verre dépoli). Puis Clair ou Sombre juste en dessous.', ic:'logo' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-08z10', steps: [
+      { t:'Style des cartes automatique', p:'Par défaut, les cartes suivent le style de l’application : fond uni en Normal, verre en Glace, clair ou sombre selon le thème. Dans les Réglages, vous pouvez aussi choisir Parchemin, Parchemin teinté du jour ou Chasuble du jour.', ic:'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];
