@@ -4389,8 +4389,39 @@
     cnSet('missel-resol', cnGet('missel-resol').map(x => x.id === id ? Object.assign(x, { log: Object.assign({}, x.log, { [td]: +v }) }) : x));
     if (+v) deoGratias('Continuez demain, avec la grâce de Dieu.', 'Résolution tenue');
     if ($('#carnet') && !$('#carnet').hidden) cnShow(true); else if (S.sect === 'accueil') showAccueil(); });
+  // examen particulier selon saint Ignace (Exercices spirituels, n° 24-31) (demande de Ludwig, 6 déc. 2026) :
+  // un seul défaut (ou une vertu) à la fois ; le matin on se le propose, à midi et le soir on compte ses chutes, et on compare les jours.
+  // missel-expart = {t: sujet, d: date de début, log: {iso: {m: chutes du matin à midi, s: de midi au soir}}}. Rien ne quitte le téléphone.
+  const EX_IDEES = ['La médisance', 'L’impatience', 'La colère', 'La paresse au lever', 'Les jugements téméraires', 'La gourmandise', 'Les distractions volontaires dans la prière', 'L’orgueil (vouloir avoir raison)', 'La curiosité inutile (écrans)', 'La douceur envers le prochain', 'La présence de Dieu dans la journée', 'L’obéissance'];
+  const exGet = () => { try { return JSON.parse(store('missel-expart') || 'null'); } catch (e) { return null; } };
+  const exSet = v => store('missel-expart', v ? JSON.stringify(v) : '');
+  function exHTML() {
+    const X = exGet(), td = iso(new Date());
+    let h = '<h3 class="cf-h">Mon examen particulier</h3><p class="cf-lead">La méthode de saint Ignace : on combat <b>un seul défaut</b> (ou on travaille une seule vertu) pendant plusieurs semaines. Le matin, on se le propose ; à midi puis le soir, on compte ses chutes et on demande pardon ; chaque jour, on compare avec la veille.</p>';
+    if (!X) return h + '<form class="cn-add" data-cn-form="ex"><input type="text" maxlength="80" placeholder="Le défaut ou la vertu" aria-label="Sujet de l’examen particulier" list="exIdees"><datalist id="exIdees">' + EX_IDEES.map(t => '<option value="' + esc(t) + '">').join('') + '</datalist><button class="btn primary">Commencer</button></form>' +
+      '<div class="ex-idees">' + EX_IDEES.map(t => '<button class="btn" data-ex-pick="' + esc(t) + '">' + esc(t) + '</button>').join('') + '</div>';
+    const L = X.log[td] || { m: 0, s: 0 }, pm = new Date().getHours() >= 12;
+    const cnt = (k, t) => '<div class="ex-c"><span>' + t + '</span><button class="ex-pm" data-ex-add="' + k + '|-1" aria-label="Une chute de moins">−</button><b aria-live="polite">' + (L[k] || 0) + '</b><button class="ex-pm" data-ex-add="' + k + '|1" aria-label="Une chute de plus">+</button></div>';
+    // les 14 derniers jours : une barre par jour (chutes du jour), pour voir si l'on progresse
+    const days = [...Array(14)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 13 + i); const k = iso(d), v = X.log[k]; return { k, n: v ? (v.m || 0) + (v.s || 0) : null, d }; });
+    const mx = Math.max(3, ...days.map(x => x.n || 0));
+    const nDays = Math.round((fromIso(td) - fromIso(X.d)) / 864e5) + 1;
+    h += '<div class="ex-card"><p class="ex-k">Depuis ' + nDays + ' jour' + (nDays > 1 ? 's' : '') + '</p><p class="ex-t">' + esc(X.t) + '</p>' +
+      '<p class="ex-q">' + (pm ? 'Ce soir : combien de fois depuis midi ? Et ce matin ?' : 'À midi : combien de fois depuis le lever ?') + '</p>' + cnt('m', 'Du lever à midi') + cnt('s', 'De midi au soir') +
+      '<div class="ex-ch" role="img" aria-label="Chutes des 14 derniers jours">' + days.map(x => '<span class="ex-bar' + (x.k === td ? ' now' : '') + '" title="' + x.d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + ' : ' + (x.n == null ? 'non noté' : x.n) + '"><i style="height:' + (x.n == null ? 0 : Math.max(4, Math.round(x.n / mx * 100))) + '%"></i><small>' + x.d.getDate() + '</small></span>').join('') + '</div>' +
+      '<p class="cf-priv">Chaque barre : les chutes d’un jour. Elles doivent baisser peu à peu ; quand le défaut est vaincu, passez à un autre.</p>' +
+      '<div class="nv-act"><button class="btn" data-ex-new="1">Changer de sujet</button></div></div>' +
+      '<details class="cn-old"><summary>Comment faire</summary><p>Le matin, au lever, proposez-vous de vous garder de ce défaut. À midi, demandez à Dieu la grâce de vous rappeler combien de fois vous y êtes tombé, comptez-les, et proposez-vous de faire mieux jusqu’au soir. Le soir, faites de même pour l’après-midi, et comparez avec le matin et avec la veille. Saint Ignace conseille de porter la main à la poitrine, en signe de regret, chaque fois qu’on y tombe.</p></details>';
+    return h;
+  }
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-ex-add], [data-ex-pick], [data-ex-new]'); if (!a) return; e.preventDefault();
+    if (a.dataset.exPick) { exSet({ t: a.dataset.exPick, d: iso(new Date()), log: {} }); toast('Que Dieu vous aide.'); }
+    else if (a.dataset.exNew) { if (!confirm('Changer de sujet ? Le suivi de « ' + (exGet() || {}).t + ' » sera effacé.')) return; exSet(null); }
+    else { const X = exGet(); if (!X) return; const [k, d] = a.dataset.exAdd.split('|'), td = iso(new Date()), L = X.log[td] || { m: 0, s: 0 }; L[k] = Math.max(0, (L[k] || 0) + +d); X.log[td] = L; exSet(X); }
+    cnShow(true); });
   async function cnHTML() {
-    const tabs = [['jr', 'Journal'], ['int', 'Intentions'], ['def', 'Défunts'], ['pat', 'Patrons']];
+    const tabs = [['jr', 'Journal'], ['ex', 'Examen'], ['int', 'Intentions'], ['def', 'Défunts'], ['pat', 'Patrons']];
     let h = '<div class="cn-tabs" role="tablist">' + tabs.map(([k, t]) => '<button data-cn-tab="' + k + '" aria-pressed="' + (CN.tab === k) + '">' + t + '</button>').join('') + '</div>';
     if (CN.tab === 'int') {
       // choix de Ludwig : aucun mot sur la réponse de Dieu ; on prie depuis N jours, puis « Rendre grâce » range l'intention dans « Anciennes intentions » (champ g = date)
@@ -4410,6 +4441,8 @@
         '<form class="cn-add cn-jr" data-cn-form="jr"><textarea rows="3" maxlength="4000" placeholder="Écrire…" aria-label="Nouvelle page du journal"></textarea><button class="btn primary">Enregistrer</button></form>' +
         (J.length ? '<ul class="cn-l cn-jl">' + J.map(x => '<li><div><small>' + esc(cnDate(x.d)) + '</small><p>' + esc(x.t) + '</p></div><button class="cn-del" data-cn-del="jr|' + x.id + '" aria-label="Supprimer">×</button></li>').join('') + '</ul>' : '') +
         '<p class="cf-priv">Rien ne quitte votre téléphone : pensez à le sauvegarder de temps en temps, pour ne rien perdre en changeant de téléphone.</p><div class="nv-act"><button class="btn" data-bk="save">Sauvegarder mes données</button></div>';
+    } else if (CN.tab === 'ex') {
+      h += exHTML();
     } else if (CN.tab === 'def') {
       const L = cnGet('missel-defunts');
       h += '<p class="cf-lead">Les personnes qui vous ont quitté. Le jour anniversaire de leur mort, et pendant le mois de novembre, l’application vous invite à prier pour elles.</p>' +
@@ -4464,7 +4497,8 @@
       document.body.appendChild(el);
       el.addEventListener('submit', e => { const f = e.target.closest('[data-cn-form]'); if (!f) return; e.preventDefault();
         const [a, b] = f.querySelectorAll('input, textarea'); const v = a.value.trim(); if (!v) { a.focus(); return; }
-        if (f.dataset.cnForm === 'res') { const L = cnGet('missel-resol'); L.push({ id: cnId(), t: v, d: iso(new Date()), log: {} }); cnSet('missel-resol', L); }
+        if (f.dataset.cnForm === 'ex') { exSet({ t: v, d: iso(new Date()), log: {} }); toast('Que Dieu vous aide.'); }
+        else if (f.dataset.cnForm === 'res') { const L = cnGet('missel-resol'); L.push({ id: cnId(), t: v, d: iso(new Date()), log: {} }); cnSet('missel-resol', L); }
         else if (f.dataset.cnForm === 'jr') { const L = cnGet('missel-journal'); L.unshift({ id: cnId(), t: v, d: iso(new Date()) }); cnSet('missel-journal', L); toast('C’est noté.'); }
         else if (f.dataset.cnForm === 'int') { const L = cnGet('missel-intentions'); L.unshift({ id: cnId(), t: v, d: iso(new Date()) }); cnSet('missel-intentions', L); }
         else { const L = cnGet('missel-defunts'); L.push({ id: cnId(), n: v, d: b.value || '' }); cnSet('missel-defunts', L); cnNotif(); toast('Requiescat in pace.'); }
@@ -4725,7 +4759,7 @@
   // nouveau téléphone : rien ici mais une sauvegarde dans iCloud / Google → proposer de la remettre
   async function cloudCheck() {
     const P = cloudP(); if (!P || !cloudOn()) { CLOUD.ready = true; return; }
-    const mine = ['missel-profil', 'missel-journal', 'missel-intentions', 'missel-defunts', 'missel-patrons', 'missel-bible', 'missel-imit', 'missel-resol', 'missel-vd'];
+    const mine = ['missel-profil', 'missel-journal', 'missel-intentions', 'missel-defunts', 'missel-patrons', 'missel-bible', 'missel-imit', 'missel-resol', 'missel-vd', 'missel-expart'];
     const empty = !mine.some(k => store(k));
     if (empty) try {
       const r = await P.load(), o = r && r.json ? JSON.parse(r.json) : null;
@@ -6589,6 +6623,7 @@
       { sect: 'messe', t: 'Téléphones pliants', p: 'Ouvert à moitié comme un livre, la carte de la messe s’étale sur les deux écrans : le texte à gauche, la partition à droite. Posé en chevalet, le texte reste en haut. Rien ne tombe dans le pli.', ic: 'ok' },
       { sect: 'prieres', sel: '#lxBtn', t: 'Les lectures de l’année', p: 'Les lectures de l’année (la Bible en un an, l’Imitation, les livres) s’ouvrent maintenant par le petit livre en haut de la page Prières, à côté du chapelet. Se confesser est dans la Catéchèse.', ic: 'ok' },
       { t: 'Le bréviaire en plein écran', p: 'Dans le bréviaire, le bouton aux quatre petits coins (en haut à droite) cache la tête de page et la barre de l’heure : les cartes prennent tout l’écran. Le bouton rond, en bas à droite, les fait revenir. Votre choix est gardé.', ic: 'ok' },
+      { sect: 'prieres', sel: ['.libfeat [data-cn-open]'], t: 'L’examen particulier', p: 'Dans « Mon carnet de prière », onglet Examen : la méthode de saint Ignace. Choisissez un seul défaut à combattre (ou une vertu), comptez vos chutes à midi et le soir, et voyez sur 14 jours si vous progressez. Tout reste dans votre téléphone.', ic: 'ok' },
       { sect: 'messe', t: 'Trouver une messe et l’agenda', p: 'Dans la Messe, les boutons pour trouver une messe près de vous et pour ouvrir l’agenda sont maintenant tout à gauche, en haut.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },

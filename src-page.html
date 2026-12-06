@@ -2303,6 +2303,20 @@ html.fold-tabletop::after { content: ''; position: fixed; left: 0; right: 0; top
   bottom: calc(max(6px, env(safe-area-inset-bottom, 0px)) + 4px); right: calc(max(10px, env(safe-area-inset-right, 0px)) + 8px);
   background: color-mix(in srgb, var(--sheet) 86%, transparent); border: 1px solid var(--line); color: var(--ink); box-shadow: 0 4px 14px rgba(0,0,0,.14); animation: bubbleGrow .4s var(--spring) both; }
 body.eco #office .of-fsback { animation: none; }
+
+/* examen particulier (carnet, onglet Examen) */
+.ex-idees { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; } .ex-idees .btn { min-height: 40px; font-size: 14px; }
+.ex-card { border: 1px solid color-mix(in srgb, #b08a3e 45%, var(--line)); border-radius: 18px; padding: 16px; margin: 8px 0 14px; background: var(--sheet); }
+.ex-k { margin: 0; font-family: var(--caps); font-size: 13px; letter-spacing: .05em; color: var(--ink-soft); } .ex-t { margin: 2px 0 10px; font-size: 21px; color: var(--acc); }
+.ex-q { margin: 0 0 8px; color: var(--ink-soft); font-style: italic; }
+.ex-c { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); } .ex-c span { flex: 1; }
+.ex-c b { min-width: 30px; text-align: center; font-size: 22px; font-variant-numeric: tabular-nums; }
+.ex-pm { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer; transition: transform .15s; } .ex-pm:active { transform: scale(.9); }
+.ex-ch { display: flex; align-items: flex-end; gap: 4px; height: 96px; margin: 14px 0 4px; padding-bottom: 18px; position: relative; }
+.ex-bar { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; }
+.ex-bar i { display: block; width: 100%; max-width: 18px; border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--acc) 55%, transparent); transition: height .45s var(--spring); }
+.ex-bar.now i { background: var(--acc); } .ex-bar small { position: absolute; bottom: -18px; font-size: 11px; color: var(--ink-soft); }
+body.eco .ex-bar i { transition: none; }
 </style>
 
 <div id="bgfix" aria-hidden="true"></div>
