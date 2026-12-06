@@ -4043,7 +4043,9 @@
     ['mois', 'Le mois du moment (le 1er du mois)', '09:00', '', 'mois'],
     ['lect', 'Ma lecture du jour (si elle n’est pas faite)', '20:30', '', 'lect'],
     // rappel de confession (Ludwig, 7 déc. 2026) : le samedi, jour habituel des confessions ; désactivé par défaut
-    ['confession', 'Rappel de confession (le samedi)', '10:00', 'Pensez à vous confesser : le guide de la confession vous aide à vous préparer.', 'confess', 7]];
+    ['confession', 'Rappel de confession (le samedi)', '10:00', 'Pensez à vous confesser : le guide de la confession vous aide à vous préparer.', 'confess', 7],
+    // prière pour les prêtres (Ludwig, 6 déc. 2026) : le jeudi, jour du sacerdoce ; désactivé par défaut
+    ['pretres', 'Prier pour les prêtres (le jeudi)', '20:00', 'Le jeudi, jour du sacerdoce : une prière pour les prêtres et les vocations.', 'prieres|pretres', 5]];
   const NOTIF_SP = ['veille', 'vendredi', 'mois', 'lect'];
   function notifCfg(P) {
     P = P || profil() || {}; const c = Object.assign({}, P.notif || {});
@@ -6663,6 +6665,7 @@
       { t: 'Le bréviaire en plein écran', p: 'Dans le bréviaire, le bouton aux quatre petits coins (en haut à droite) cache la tête de page et la barre de l’heure : les cartes prennent tout l’écran. Le bouton rond, en bas à droite, les fait revenir. Votre choix est gardé.', ic: 'ok' },
       { sect: 'prieres', sel: ['.libfeat [data-cn-open]'], t: 'L’examen particulier', p: 'Dans « Mon carnet de prière », onglet Examen : la méthode de saint Ignace. Choisissez un seul défaut à combattre (ou une vertu), comptez vos chutes à midi et le soir, et voyez sur 14 jours si vous progressez. Tout reste dans votre téléphone.', ic: 'ok' },
       { sect: 'chants', sel: ['.libfeat [data-gr-open]'], t: 'Apprendre à lire le grégorien', p: 'En haut de la page Chants : six leçons courtes (la portée, les clés, les notes, les neumes, les signes) avec un petit exemple à écouter. Ensuite, vous suivrez sans peine les partitions de la messe.', ic: 'ok' },
+      { sect: 'prieres', t: 'Pour les prêtres et les vocations', p: 'Une nouvelle rubrique dans les Prières : pour les prêtres, pour le prêtre de votre paroisse, pour les séminaristes, pour les vocations, à Notre-Dame Reine du clergé, et pour un prêtre défunt. Le jeudi, jour du sacerdoce, elle est signalée « En ce moment » ; un rappel le jeudi soir peut être activé dans les réglages.', ic: 'ok' },
       { sect: 'messe', t: 'Trouver une messe et l’agenda', p: 'Dans la Messe, les boutons pour trouver une messe près de vous et pour ouvrir l’agenda sont maintenant tout à gauche, en haut.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },

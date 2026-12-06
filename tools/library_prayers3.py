@@ -427,3 +427,33 @@ NEW_SECTIONS.append({'sec': 'Prières aux saints', 'mom': 'maison', 'items': [
  }
 ]})
 ORDER.insert(ORDER.index('À la Vierge et aux saints') + 1, 'Prières aux saints')
+
+# ---------------------------------------------------------------- Pour les prêtres et les vocations (demande de Ludwig, 6 déc. 2026)
+# « Pour les prêtres » et « Pour les vocations » quittent « Au fil de la journée » pour cette rubrique ; rappel facultatif le jeudi (jour du sacerdoce).
+_PV = []
+for _s in NEW_SECTIONS:
+    for _it in list(_s['items']):
+        if _it.get('key') in ('pretres', 'vocations'): _s['items'].remove(_it); _PV.append(_it)
+for _k, _L in MORE.items():
+    for _it in list(_L):
+        if _it.get('key') in ('pretres', 'vocations'): _L.remove(_it); _PV.append(_it)
+_PV.sort(key=lambda x: ['pretres', 'vocations'].index(x['key']))
+for _it in _PV:
+    if _it['key'] == 'pretres': _it['days'] = [4]   # « En ce moment » le jeudi, jour du sacerdoce
+NEW_SECTIONS.append({'sec': 'Pour les prêtres et les vocations', 'mom': 'maison', 'items': _PV + [
+ {'key': 'rogate', 't': {'fr': 'Priez le maître de la moisson', 'en': 'Pray the Lord of the harvest'}, 'la_t': 'Rogate ergo',
+  'la': ['Messis quidem multa, operárii autem pauci. Rogáte ergo Dóminum messis, ut mittat operários in messem suam. (Matth. 9, 37-38)'],
+  'fr': ['La moisson est abondante, mais les ouvriers sont peu nombreux. Priez donc le maître de la moisson d’envoyer des ouvriers à sa moisson. (Matthieu 9, 37-38)',
+         'Seigneur, donnez-nous des prêtres, donnez-nous de saints prêtres, donnez-nous beaucoup de saints prêtres. Ainsi soit-il.']},
+ {'key': 'regina-cleri', 't': {'fr': 'À Notre-Dame, Reine du clergé', 'en': 'To Our Lady, Queen of the Clergy'}, 'la_t': 'Regina cleri',
+  'la': ['Regína cleri, ora pro nobis.'],
+  'fr': ['Reine du clergé, priez pour nous.', 'Ô Marie, Mère du Prêtre éternel, gardez nos prêtres dans votre cœur maternel ; obtenez-leur la sainteté, la force et la persévérance, et faites naître dans nos familles de nombreuses et saintes vocations. Ainsi soit-il.']},
+ {'key': 'cure', 't': {'fr': 'Pour le prêtre de ma paroisse', 'en': 'For my parish priest'},
+  'fr': ['Seigneur Jésus, Bon Pasteur, je vous confie le prêtre qui célèbre pour nous le saint Sacrifice. Donnez-lui la joie de son sacerdoce, gardez-le dans la pureté et la fidélité, soutenez-le dans ses fatigues et ses épreuves. Que sa messe soit sainte, sa parole fidèle, son confessionnal plein de votre miséricorde. Et donnez-lui la récompense promise aux bons serviteurs. Ainsi soit-il.']},
+ {'key': 'seminaristes', 't': {'fr': 'Pour les séminaristes', 'en': 'For seminarians'},
+  'fr': ['Seigneur, vous qui avez appelé ces jeunes gens à vous suivre, achevez en eux ce que vous avez commencé. Donnez-leur l’amour de la prière, de l’étude et de votre sainte liturgie ; gardez-les du découragement et de l’esprit du monde ; et faites-en, par l’intercession de la Vierge Marie et de saint Joseph, des prêtres selon votre Cœur. Ainsi soit-il.']},
+ {'key': 'pretre-defunt', 't': {'fr': 'Pour un prêtre défunt', 'en': 'For a deceased priest'}, 'la_t': 'Pro defuncto sacerdote',
+  'la': ['Deus, qui inter apostólicos sacerdótes fámulum tuum N. sacerdotáli fecísti dignitáte vigére: præsta, quǽsumus; ut eórum quoque perpétuo aggregétur consórtio. Per Dóminum nostrum Jesum Christum, Fílium tuum: qui tecum vivit et regnat in unitáte Spíritus Sancti Deus, per ómnia sǽcula sæculórum. Amen.'],
+  'fr': ['Oraison du Missel :', 'Ô Dieu, qui avez élevé votre serviteur N. à la dignité sacerdotale parmi les prêtres successeurs des Apôtres, faites, nous vous en prions, qu’il soit aussi pour toujours associé à leur compagnie. Par notre Seigneur Jésus-Christ, votre Fils, qui, étant Dieu, vit et règne avec vous, en l’unité du Saint-Esprit, dans tous les siècles des siècles. Ainsi soit-il.']},
+]})
+ORDER.insert(ORDER.index('Pour l’Église et le Sacré-Cœur') + 1, 'Pour les prêtres et les vocations')
