@@ -2574,11 +2574,20 @@
   function pgDown() { const v = $('#view'); if (!v || !v.animate || document.body.classList.contains('eco')) return;
     const spring = getComputedStyle(document.documentElement).getPropertyValue('--spring').trim() || 'cubic-bezier(.32,.72,0,1)';
     v.animate([{ transform: 'translateY(-105vh)' }, { transform: 'none' }], { duration: 450, easing: spring }); }
+  // hauteur occupée en bas de l'écran (barre des onglets, bulle en paysage, petite flèche) : calculée sur la place FINALE des barres
+  // (pas sur leur position pendant l'animation), pour que la carte s'agrandisse en même temps que la barre descend (Ludwig, 6 déc. 2026)
+  function lowEdge() { const B = document.body, off = B.classList.contains('bar-off'), tm = B.classList.contains('bar-tabs'), R = getComputedStyle(document.documentElement);
+    const bar = q => { const e = document.querySelector(q); if (!e) return 0; const cs = getComputedStyle(e); if (cs.display === 'none' || cs.position !== 'fixed' || e.classList.contains('hide')) return 0;
+      if (off && (q === '.tabs' ? tm : !tm)) return 0; const b = parseFloat(cs.bottom); return isNaN(b) || b > innerHeight / 2 || !e.offsetHeight ? 0 : b + e.offsetHeight; };
+    let low = Math.max(bar('.tabs'), bar('.top'));
+    const g = document.getElementById('tabGrip'); if (g && !g.hidden && getComputedStyle(g).display !== 'none') low = Math.max(low, off ? g.offsetHeight + (parseFloat(R.paddingBottom) || 0) : (parseFloat(R.getPropertyValue('--grip-b')) || 0) + g.offsetHeight);
+    return low; }
+  window.pcDealNow = () => pcDeal(false);
   function pcDeal(anim = true) {
     const cards = [...document.querySelectorAll('#view .pcard')]; if (!cards.length) return;
     const tabs = document.querySelector('.tabs'), tr = tabs && getComputedStyle(tabs).display !== 'none' ? tabs.getBoundingClientRect() : null;
     // comme la messe : la carte va jusqu'au-dessus de ce qui est en bas de l'écran (onglets en portrait, toute la bulle en paysage), 10 px de marge
-    const low = Math.max(0, ...['.tabs', '.top'].map(q => { const e = document.querySelector(q); if (!e || getComputedStyle(e).display === 'none') return 0; const r = e.getBoundingClientRect(); return r.height && r.top > innerHeight / 2 ? innerHeight - r.top : 0; }));
+    const low = lowEdge();
     const sb = parseFloat(getComputedStyle(document.documentElement).paddingBottom) || 0;   // barre du bas du téléphone (marge de sécurité de :root)
     const ft = document.querySelector('#view .pr-foot'), bottom = innerHeight - Math.max(low, sb) - 10 - (ft ? ft.offsetHeight + 4 : 0), top0 = cards[0].getBoundingClientRect().top + (document.body.classList.contains('pc-fix') ? 0 : window.scrollY);
     cards.forEach((c, j) => c.style.setProperty('--pc-h', Math.max(150, bottom - (j ? 80 : top0)) + 'px'));
@@ -6359,7 +6368,7 @@
   window.msFitNow = () => msFit(); window.deckLayNow = b => deckLay(b);
   function msFit() { const box = document.querySelector('#view .mc-deck'); if (!box) return;
     // ce qui est en bas de l'écran : la barre des onglets (téléphone droit) ou toute la bulle du haut (téléphone couché)
-    const low = Math.max(0, ...['.tabs', '.top', '.tab-grip'].map(s => { const e = document.querySelector(s); if (!e || getComputedStyle(e).display === 'none') return 0; const r = e.getBoundingClientRect(); return r.height && r.top > innerHeight / 2 ? innerHeight - r.top : 0; }));
+    const low = lowEdge();
     msFit.h = innerHeight; if (document.body.classList.contains('ms-full')) { box.style.height = ''; return; }   // plein écran : taille donnée par le CSS
     // pliant posé en chevalet : la carte s'arrête au-dessus de la barre posée sur le pli, jamais dans le pli
     let lim = innerHeight - low; if (Fold.mode === 'tabletop') { const top = box.getBoundingClientRect().top + window.scrollY; lim = Math.min(lim, parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--seg-top-h')) || lim, ...['.tabs', '.top'].map(sel => { const e = document.querySelector(sel); if (!e || getComputedStyle(e).display === 'none') return Infinity; const r = e.getBoundingClientRect(); return r.height && r.top > top + 80 ? r.top : Infinity; })) - 14; }
@@ -8193,11 +8202,13 @@
     if (on && T.offsetHeight) document.documentElement.style.setProperty('--grip-b', Math.round((parseFloat(getComputedStyle(T).bottom) || 0) + T.offsetHeight - 6) + 'px');
     g.setAttribute('aria-label', off ? 'Réafficher la barre du bas' : 'Cacher la barre du bas'); };
   // la carte de la messe s'agrandit (ou se resserre) en douceur
-  const refit = () => { const box = document.querySelector('#view .mc-deck'); const calm = document.body.classList.contains('eco');
-    if (box && !calm) { box.style.transition = 'height .45s cubic-bezier(.32,.72,0,1)'; setTimeout(() => { box.style.transition = ''; }, 520); }
-    if (window.msFitNow) msFitNow(); if (box && box._dk && window.deckLayNow) deckLayNow(box); };
+  const refit = () => { const box = document.querySelector('#view .mc-deck'), calm = document.body.classList.contains('eco'), pcs = box ? [] : [...document.querySelectorAll('#view .pcard .pc-face')];
+    const tr = 'height .4s var(--spring), min-height .4s var(--spring)';   // même durée et même courbe que la barre : la carte suit la barre, sans retard
+    if (!calm) { if (box) box.style.transition = tr; pcs.forEach(c => { c.dataset.trOld = c.style.transition || ''; c.style.transition = tr; });
+      setTimeout(() => { if (box) box.style.transition = ''; pcs.forEach(c => { c.style.transition = c.dataset.trOld || ''; delete c.dataset.trOld; }); }, 460); }
+    if (window.msFitNow) msFitNow(); if (box && box._dk && window.deckLayNow) deckLayNow(box); if (!box && pcs.length && window.pcDealNow) pcDealNow(); };
   const set = v => { if (v === off) return; off = v; try { localStorage.setItem('missel-bar-off', v ? '1' : '0'); } catch (e) {} sync();
-    if (v) setTimeout(refit, 60); else setTimeout(refit, 420); };
+    refit(); };
   g.addEventListener('click', () => set(!off));
   let t0 = null;
   const st = e => { if (!ok() || e.touches.length !== 1) return; const el = e.target;
