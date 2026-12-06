@@ -3575,6 +3575,7 @@
     ['im', 'L’Imitation de Jésus-Christ', 'Thomas a Kempis', 114, '#2f4a6a', 'Chapitre', 'L’Imitation'],
     ['vd', 'Introduction à la vie dévote', 'Saint François de Sales', 121, '#4e6a3a', 'Chapitre', 'La vie dévote'],
   ['cs', 'Le Combat spirituel', 'Laurent Scupoli', 81, '#5a3a5e', 'Chapitre', 'Le Combat spirituel'],
+    ['th', 'Histoire d’une âme', 'Sainte Thérèse de l’Enfant-Jésus', 144, '#9a5b6f', 'Lecture', 'Histoire d’une âme'],
   ];
   const QZ = [
     { k: 'nom', type: 'text', t: 'Bienvenue', p: 'Quelques questions pour composer votre guide de prière. Tout reste sur votre téléphone.', q: 'Votre prénom (facultatif)', ph: 'Pour vous saluer' },
@@ -4530,17 +4531,39 @@
   setTimeout(() => { if (LN() && (cnGet('missel-patrons').length || cnGet('missel-defunts').length)) cnNotif(); }, 3500);
   document.addEventListener('click', e => { const b = e.target.closest('[data-cn-open]'); if (!b) return; e.preventDefault(); cnOpen(b.dataset.cnOpen === '1' ? null : b.dataset.cnOpen); });
 
-  // Apprendre à lire le grégorien (demande de Ludwig, 6 déc. 2026) : six leçons courtes, chacune avec une petite partition à écouter.
+  // Apprendre à lire le grégorien (demande de Ludwig, 6 déc. 2026) : seize leçons (approfondies le même jour), chacune avec une petite partition à écouter.
   // Les exemples sont écrits ici en gabc (pas de données à télécharger). missel-greg = [leçons comprises].
   const GR = [
-    ['La portée', 'Le chant grégorien s’écrit sur une portée de <b>quatre lignes</b> (et non cinq). Les notes sont <b>carrées</b>. On lit de gauche à droite, comme un texte, et chaque note se chante sous la syllabe placée dessous. Ici, la gamme, de do à do, en montant.', '(c4) Do(c) ré(d) mi(e) fa(f) sol(g) la(h) si(i) do(j) (::)'],
-    ['Les clés', 'Au début de chaque ligne, une <b>clé</b> dit où se trouve une note. La <b>clé d’ut</b> (deux petits carrés l’un sur l’autre) montre le <b>do</b> ; la <b>clé de fa</b> (avec une petite queue) montre le <b>fa</b>. La clé peut être sur n’importe quelle ligne : on lit toujours à partir d’elle. Les trois notes ci-dessous sont trois do, avec trois clés différentes.', '(c4) do(j) (::) (c3) do(h) (::) (f3) fa(h) do(l) (::)'],
-    ['Les notes simples', 'Le <b>punctum</b> est le carré de base. La <b>virga</b> a une petite queue à droite : elle se chante comme le punctum, en un peu plus haut placé dans la phrase. Les <b>losanges</b>, en descendant, se chantent légèrement et vite, sans traîner.', '(c4) Punc(h)tum(h) vir(hv)ga(hv) lo(hGFE)san(e)ges.(e) (::)'],
-    ['Les neumes', 'Quand plusieurs notes sont sur une même syllabe, elles forment un <b>neume</b>. Deux notes qui montent, l’une sur l’autre : le <b>podatus</b> (on chante celle du bas d’abord). Deux notes qui descendent : la <b>clivis</b>. Trois notes bas-haut-bas : le <b>torculus</b>. Haut-bas-haut, avec un trait oblique : le <b>porrectus</b>. Trois notes qui montent : le <b>scandicus</b> ; qui descendent : le <b>climacus</b>.', '(c4) po(gh)da(e)tus(e) (,) cli(hg)vis(f) (,) tor(ghg)cu(f)lus(f) (,) por(hgh)rec(g)tus(g) (;) scan(ghi)di(h)cus(h) (,) cli(iHG)ma(f)cus.(f) (::)'],
-    ['Les signes', 'Le <b>point</b> après une note double sa durée. Le petit trait horizontal (<b>épisème</b>) l’allonge un peu. La note dentelée (<b>quilisma</b>) se chante légère, en appuyant sur la note d’avant. Le <b>bémol</b> baisse le si. Les <b>barres</b> sont des respirations : quart de barre (petite pause), demi-barre, grande barre (on respire), double barre (fin).', '(c4) point(h.) é(h_)pi(g)sème(g) (,) qui(gwh)lis(g)ma(g) (;) bé(ixi)mol(h) (:) fin.(h) (::)'],
-    ['À vous de chanter', 'Toutes les notes ont à peu près <b>la même durée</b> : c’est le texte qui donne le mouvement, comme quand on lit à voix haute, sans battre la mesure. Écoutez d’abord, puis chantez en suivant les notes qui s’allument. Ensuite, ouvrez la messe du dimanche : le Kyrie et le Sanctus de l’ordinaire sont un bon début.', '(c4) Ky(f)ri(gh)e(h) e(h)lé(ixhi)i(hg)son.(g.) (::)'],
+    ['Le chant de l’Église', 'Le chant grégorien est le chant propre de l’Église romaine. Il porte le nom du pape <b>saint Grégoire le Grand</b> (590-604), à qui la tradition attribue sa mise en ordre ; ses mélodies ont été fixées entre le VIII<sup>e</sup> et le X<sup>e</sup> siècle. Oublié et déformé avec le temps, il a été restauré au XIX<sup>e</sup> siècle par les moines de <b>Solesmes</b>, à partir des plus anciens manuscrits, puis publié dans l’<b>édition vaticane</b> voulue par saint Pie X. <br><br>Trois choses le caractérisent : il est chanté <b>à l’unisson</b> (une seule mélodie, tous ensemble), <b>sans accompagnement obligé</b>, et <b>en latin</b>, sur les paroles mêmes de la liturgie. Ce n’est pas un ornement de la messe : c’est la prière de la messe, chantée. Écoutez ce Kyrie très simple, celui des messes de semaine.', 545],
+    ['La portée', 'Le grégorien s’écrit sur une portée de <b>quatre lignes</b> (et non cinq), qui délimitent trois interlignes. Les notes sont <b>carrées</b>, héritières de l’écriture à la plume d’oie. Une note peut être <b>sur une ligne</b> (la ligne la traverse) ou <b>dans un interligne</b>. Si la mélodie monte ou descend trop, on ajoute une petite <b>ligne supplémentaire</b>. On lit de gauche à droite, et chaque note se chante sur la syllabe écrite dessous. Ici, la gamme de do à do, en montant.', '(c4) Do(c) ré(d) mi(e) fa(f) sol(g) la(h) si(i) do(j) (::)'],
+    ['Les clés', 'Au début de chaque ligne, une <b>clé</b> donne le nom d’une note. La <b>clé d’ut</b> (deux petits carrés l’un au-dessus de l’autre) désigne la ligne du <b>do</b> ; la <b>clé de fa</b> (avec une petite queue à gauche) désigne la ligne du <b>fa</b>. La clé se place sur la 2<sup>e</sup>, la 3<sup>e</sup> ou la 4<sup>e</sup> ligne (comptées <b>à partir du bas</b>), selon la hauteur de la mélodie : on la déplace pour que les notes restent sur la portée. Les trois notes ci-dessous sont trois do, écrits avec trois clés différentes.', '(c4) do(j) (::) (c3) do(h) (::) (f3) fa(h) do(l) (::)'],
+    ['Nommer les notes', 'Pour lire une note : partez de la clé, puis comptez en montant ou en descendant, <b>ligne, interligne, ligne</b>… chaque position est la note suivante de la gamme (do, ré, mi, fa, sol, la, si, do). Avec la clé d’ut, la note juste au-dessus de la clé est ré, celle juste au-dessous est si. Avec la clé de fa, juste au-dessus c’est sol, juste au-dessous mi. Essayez de nommer les notes de cet exemple, puis touchez « Écouter » pour vérifier : do, ré, mi, ré, do, si, do.', '(c3) do(h) ré(i) mi(j) ré(i) do(h) si(g) do.(h) (::)'],
+    ['Le guidon', 'À la fin de chaque ligne de partition, une toute petite note, le <b>guidon</b>, annonce la première note de la ligne suivante : la voix sait où aller avant de tourner les yeux. Il ne se chante pas. Dans l’exemple, le guidon à la fin de la première ligne annonce le sol qui commence la seconde.', '(c4) Le(f) gui(g)don(h) an(h)non(g)ce(h) (g+) (z) la(g) sui(h)te.(g) (::)'],
+    ['Les intervalles', 'L’écart entre deux notes s’appelle un <b>intervalle</b>. Deux notes voisines (do-ré) font une <b>seconde</b> ; en sautant une note (do-mi), une <b>tierce</b> ; puis la <b>quarte</b> (do-fa) et la <b>quinte</b> (do-sol). Sur la portée, c’est facile à voir : une seconde va d’une ligne à l’interligne voisin ; une tierce, d’une ligne à la ligne suivante (ou d’un interligne au suivant). Attention : entre <b>mi et fa</b>, et entre <b>si et do</b>, l’écart est plus petit (un <b>demi-ton</b>) que entre les autres notes (un ton) : chantez-les bien serrés. Pour chanter juste un grand intervalle, pensez dans votre tête aux notes qui sont entre les deux.', '(c4) do(c) ré,(d) (;) do(c) mi,(e) (;) do(c) fa,(f) (;) do(c) sol.(g) (::)'],
+    ['Les notes simples', 'Le <b>punctum</b> est le carré de base. La <b>virga</b> a une petite queue à droite : elle se chante comme le punctum, et marque souvent une note un peu plus haute que ses voisines. Les <b>losanges</b> (punctum inclinatum) se trouvent en descendant, après une note plus haute : on les chante légèrement, sans traîner, comme on descend un escalier.', '(c4) Punc(h)tum(h) vir(hv)ga(hv) lo(hGFE)san(e)ges.(e) (::)'],
+    ['Les neumes de deux notes', 'Quand plusieurs notes sont chantées sur la même syllabe, elles forment un <b>neume</b>. Le <b>podatus</b> (ou pes) : deux notes l’une au-dessus de l’autre, qui <b>montent</b> ; on chante d’abord celle <b>du bas</b>. La <b>clivis</b> : deux notes qui <b>descendent</b>, reliées par un trait à gauche ; on chante d’abord celle du haut. Retenez : dans un neume, on lit toujours de gauche à droite, et de bas en haut quand les notes sont superposées.', '(c4) po(gh)da(h)tus,(h) (,) cli(hg)vis,(g) (;) mon(fh)ter,(h) des(hf)cen(f)dre.(f) (::)'],
+    ['Les neumes de trois notes', 'Trois notes <b>bas-haut-bas</b> : le <b>torculus</b>. Trois notes <b>haut-bas-haut</b> : le <b>porrectus</b>, dont les deux premières notes sont dessinées par un trait oblique (on chante le haut du trait, puis le bas, puis la troisième note). Trois notes qui <b>montent</b> : le <b>scandicus</b>. Trois notes qui <b>descendent</b> : le <b>climacus</b>, une virga suivie de losanges.', '(c4) tor(ghg)cu(f)lus(f) (,) por(hgh)rec(g)tus(g) (;) scan(ghi)di(h)cus(h) (,) cli(iHG)ma(f)cus.(f) (::)'],
+    ['Les neumes composés', 'Les neumes plus longs sont faits de neumes simples mis bout à bout : il suffit de les décomposer. Un torculus suivi d’une note qui remonte : <b>torculus resupinus</b>. Un porrectus suivi d’une note qui redescend : <b>porrectus flexus</b>. Un podatus suivi de deux losanges : <b>pes subbipunctis</b>. Lisez lentement, note après note : ce sont toujours les mêmes briques.', '(c4) re(ghgh)su(g)pi(g)nus,(g) (;) fle(hghg)xus,(g) (;) sub(ghGF)bi(f)punc(g)tis.(g) (::)'],
+    ['Les notes répétées', 'Deux ou trois petites notes sur la même ligne, côte à côte, forment une <b>distropha</b> ou une <b>tristropha</b> : on les chante comme une seule note tenue deux ou trois temps, avec une très légère reprise de la voix sur chacune, sans couper le son. On les rencontre souvent sur les notes do et fa.', '(c4) Dis(hh)tro(g)pha,(g) (;) tris(hhh)tro(g)pha.(g) (::)'],
+    ['Les notes d’ornement', 'Le <b>quilisma</b>, note dentelée, se trouve en montant : on appuie et on allonge un peu la note qui le précède, puis on passe le quilisma légèrement. L’<b>oriscus</b>, petite note en forme de vague, se chante léger, en prolongeant l’élan de la note d’avant. La <b>note liquescente</b>, plus petite, se trouve sur les syllabes qui finissent par une consonne sonore (m, n, l, r…) ou une diphtongue : on la chante doucement, en passant à la syllabe suivante.', '(c4) qui(gwh)lis(h)ma,(h) (;) o(ho)ris(g)cus,(g) (;) li(hg~)ques(g)cen(gf~)te.(f) (::)'],
+    ['Le rythme', 'En grégorien, il n’y a pas de mesure à battre : <b>toutes les notes ont à peu près la même durée</b>, et c’est le texte qui donne le mouvement, comme quand on lit à voix haute. Les notes se groupent naturellement par <b>deux ou par trois</b>. Le <b>point</b> après une note double sa durée, surtout à la fin des phrases. Le petit <b>trait horizontal</b> (épisème) l’allonge légèrement. Le petit <b>trait vertical</b> sous une note (ictus, dans les éditions de Solesmes) marque un appui très léger, qui aide à grouper les notes. L’accent latin est <b>léger et élevé</b>, jamais lourd.', '(c4) Ré(g\')gem(h) ve(h_)ni(g)tú(h\')rum(hi) Dó(g)mi(f)num,(g.) (;) ve(h)ní(i)te,(h) a(g_)do(f)ré(g)mus.(g.) (::)'],
+    ['Les barres et les signes', 'Les <b>barres</b> sont les respirations du chant : le <b>quart de barre</b> (petite pause, sans forcément respirer), la <b>demi-barre</b> (on peut respirer), la <b>grande barre</b> (on respire, fin de phrase) et la <b>double barre</b> (fin de la pièce, ou changement de chœur). L’<b>astérisque</b> (*) montre jusqu’où chante le chantre seul (l’intonation) ; tout le monde continue ensuite. « <b>ij</b> » ou « <b>iij</b> » : la phrase se chante deux ou trois fois. Le <b>bémol</b> baisse le si d’un demi-ton, jusqu’au mot suivant ou jusqu’à la prochaine barre ; le <b>bécarre</b> l’annule.', '(c4) Ky(f)ri(g)e(h) *(,) e(h)lé(ixhi)i(hg)son.(g.) <i>iij.</i>(::) bé(ixi)mol,(h) (;) bé(iyi)car(h)re.(h) (::)'],
+    ['Lire une pièce entière', 'Devant une pièce nouvelle, procédez dans l’ordre. <b>1.</b> Regardez la <b>clé</b> et le numéro du <b>mode</b>. <b>2.</b> Lisez le <b>texte latin</b> à voix haute, lentement, en marquant légèrement les accents. <b>3.</b> <b>Nommez les notes</b> à voix basse, phrase par phrase, d’une barre à l’autre. <b>4.</b> Chantez la mélodie sur « la », sans les paroles. <b>5.</b> Chantez enfin avec le texte, en gardant les notes égales et la phrase souple. Essayez avec cet <i>Adoro te</i>, une hymne de saint Thomas d’Aquin : toutes les strophes se chantent sur la même mélodie.', 3020],
+    ['Les huit modes', 'Le grégorien n’utilise ni majeur ni mineur, mais <b>huit modes</b>, chacun avec sa couleur. Un mode se reconnaît à sa <b>finale</b> (la note sur laquelle la pièce s’achève) et à sa <b>dominante</b> (la note autour de laquelle tourne la mélodie) : mode I, finale ré et dominante la ; II, ré et fa ; III, mi et do ; IV, mi et la ; V, fa et do ; VI, fa et la ; VII, sol et ré ; VIII, sol et do. Les modes impairs montent au-dessus de la finale, les modes pairs tournent autour. Le numéro du mode est souvent écrit au début de la pièce. Ce Salve Regina du ton simple est du 5<sup>e</sup> mode : écoutez comme il se pose sur le fa.', 2435],
+    ['Les trois styles', 'On distingue trois manières d’habiller le texte. Le style <b>syllabique</b> : une note par syllabe, ou presque, comme dans le Credo et les réponses ; c’est le plus facile, on y apprend à lire. Le style <b>neumatique</b> : deux, trois ou quatre notes par syllabe, comme dans beaucoup de Kyrie et d’hymnes. Le style <b>mélismatique</b> : de longues vocalises (des <b>mélismes</b>) sur une seule syllabe, comme dans le Graduel et l’Alléluia, réservés en général à la schola. Écoutez le Credo III : presque une note par syllabe.', 749],
+    ['La psalmodie', 'Les psaumes se chantent sur des <b>tons psalmodiques</b>, des formules simples, une par mode. Chaque verset a deux moitiés, séparées dans le livre par un astérisque. On chante : une <b>intonation</b> (deux ou trois notes, au premier verset seulement), puis la <b>teneur</b>, une seule note où l’on récite presque tout le texte, puis la <b>médiante</b> (une petite cadence au milieu, à l’astérisque), de nouveau la teneur, et la <b>terminaison</b> à la fin du verset. Les deux chœurs alternent les versets. Une <b>antienne</b> encadre le psaume, et son mode donne le ton. Dans l’Asperges me, écoutez le verset du psaume Miserere et le Gloria Patri récités sur la teneur.', 497],
+    ['Prononcer le latin', 'À l’église, on prononce le latin <b>à la romaine</b>. Les voyelles sont pures : <b>u</b> se dit « ou » (Dóminus = Dóminous), <b>e</b> se dit « é », et il n’y a <b>pas de son nasal</b> : « in » se dit « ine », « an » se dit « âne », « um » se dit « oum ». <b>æ</b> et <b>œ</b> se disent « é ». Devant e, i, æ, œ : <b>c</b> se dit « tch » (cælum = tchélum), <b>g</b> se dit « dj » (Génitum = djénitoum), et <b>sc</b> se dit « ch » (descendit = déchéndit). <b>ti</b> suivi d’une voyelle se dit « tsi » (grátia = grâtsia). <b>gn</b> se dit comme dans « agneau », <b>j</b> comme « y » (Jesus = Yésous), <b>ch</b> comme « k », et <b>h</b> se dit « k » dans mihi et nihil. L’accent écrit sur une syllabe (Dóminus) montre où porter la voix, légèrement. Écoutez l’Ave Maria chanté.', 1860],
+    ['Les chants du propre', 'Le <b>propre</b>, ce sont les chants qui changent chaque jour. L’<b>introït</b> accompagne l’entrée du prêtre : une antienne, un verset de psaume, le Gloria Patri, et l’antienne reprise. Le <b>graduel</b>, après l’épître, est un chant de méditation, très orné. L’<b>alléluia</b>, joyeux, prépare l’évangile ; en temps de pénitence, il est remplacé par le <b>trait</b>. L’<b>offertoire</b> accompagne l’offrande du pain et du vin, et la <b>communion</b> est chantée pendant la communion des fidèles. Ces chants sont dans le <b>Graduel</b> ; ils sont souvent confiés à la schola, et l’on peut les chanter sur un ton de psaume si on ne peut pas faire mieux. Écoutez l’introït de la messe du jour de Noël, <i>Puer natus est</i>.', 72],
+    ['Le Kyriale', 'L’<b>ordinaire</b> chanté (Kyrie, Gloria, Sanctus, Agnus, et Ite missa est) est rassemblé dans le <b>Kyriale</b>, en dix-huit messes numérotées, avec plusieurs Credo et des chants au choix. Chaque messe convient à certains jours : la I<sup>re</sup> au temps pascal, la IV<sup>e</sup> aux fêtes des Apôtres, la IX<sup>e</sup> et la X<sup>e</sup> aux fêtes de la Vierge, la XI<sup>e</sup> aux dimanches de l’année, la XVII<sup>e</sup> aux dimanches de l’Avent et du Carême, la XVIII<sup>e</sup> aux jours de semaine de l’Avent et du Carême, la VIII<sup>e</sup> (messe des Anges) aux fêtes. Dans l’appli, la messe du Kyriale conseillée est indiquée en haut de la messe du jour, et on peut en choisir une autre. Écoutez le Kyrie de la messe des Anges.', 1184],
+    ['Les antiennes à la Vierge', 'Chaque jour, après complies, l’Église salue la Vierge par une antienne qui change avec les saisons : <b>Alma Redemptoris Mater</b> de l’Avent au 2 février, <b>Ave Regina cælorum</b> du 2 février au Mercredi saint, <b>Regina cæli</b> de Pâques à la Pentecôte, et <b>Salve Regina</b> de la Trinité jusqu’à l’Avent. Elles existent en ton solennel et en <b>ton simple</b>, plus facile, qu’on chante souvent à la fin de la messe ou de la prière en famille. Écoutez le Regina cæli du ton simple.', 2290],
+    ['Les livres de chant', 'Le <b>Graduel romain</b> contient les chants de la messe (le propre de chaque jour et le Kyriale). L’<b>Antiphonaire</b> contient les chants de l’office (antiennes, psaumes, hymnes, répons). Le <b>Liber usualis</b>, « livre d’usage », réunit l’essentiel des deux pour les dimanches et les fêtes : c’est le livre des chantres et des fidèles. Il existe aussi de petits recueils pour les paroisses. Toutes les partitions de l’appli viennent de ces livres, en notation carrée, telle que vous venez d’apprendre à la lire.', null],
+    ['Chanter à la messe', 'Les fidèles ont leur part du chant : les <b>réponses</b> (Amen ; Et cum spíritu tuo ; Deo grátias ; Habémus ad Dóminum ; Dignum et justum est), et l’<b>ordinaire</b> : Kyrie, Gloria, Credo, Sanctus et Agnus Dei, que l’on trouve dans le <b>Kyriale</b> (la messe du Kyriale change selon le temps et la fête : ouvrez la messe du jour, elle est indiquée en haut). Le prêtre entonne seul le Gloria et le Credo ; on continue avec lui. Quelques conseils : écoutez la schola et suivez-la, chantez léger sans forcer, respirez aux barres, et laissez le texte guider la mélodie. Voici un Ite missa est, avec sa réponse Deo grátias : la dernière réponse de la messe.', 620],
   ];
-  function grOpen() {
+  // leçons comprises : missel-greg = [titres des leçons] (les anciens numéros sont ignorés)
+  const grDone = () => { try { return (JSON.parse(store('missel-greg') || '[]') || []).filter(x => typeof x === 'string'); } catch (x) { return []; } };
+  // exercices proposés après certaines leçons
+  const GR_EX = { 'La portée': ['ligne'], 'Nommer les notes': ['nom-c4', 'nom-cles'], 'Les intervalles': ['hautbas', 'intervalle', 'voix-note'], 'Les neumes de trois notes': ['neume'], 'Les barres et les signes': ['signes'], 'Lire une pièce entière': ['voix-gamme', 'voix-phrase'] };
+  function grOpen(go) {
     let el = $('#gregorien');
     if (!el) {
       el = document.createElement('section'); el.id = 'gregorien'; el.className = 'spage cf gr'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Apprendre à lire le grégorien'); el.hidden = true;
@@ -4548,24 +4571,212 @@
       document.body.appendChild(el);
       el.addEventListener('click', e => { const b = e.target.closest('[data-gr]'); if (!b) return;
         if (b.dataset.gr === 'close') { grClose(); return; }
-        const i = +b.dataset.gr, L = (() => { try { return JSON.parse(store('missel-greg') || '[]'); } catch (x) { return []; } })();
-        if (!L.includes(i)) L.push(i); store('missel-greg', JSON.stringify(L)); b.closest('.gr-l').classList.add('gr-done'); b.textContent = 'Compris';
-        if (L.length === GR.length) deoGratias('Vous savez lire une partition grégorienne. Chantez maintenant à la messe !', 'Les six leçons');
+        const i = +b.dataset.gr, t = GR[i][0], L = grDone();
+        if (!L.includes(t)) L.push(t); store('missel-greg', JSON.stringify(L)); b.closest('.gr-l').classList.add('gr-done'); b.textContent = 'Compris';
+        grHead();
+        if (GR.every(x => L.includes(x[0]))) deoGratias('Vous savez lire une partition grégorienne. Continuez chaque jour avec l’exercice du jour, et chantez à la messe !', 'Toutes les leçons');
         const nx = el.querySelectorAll('.gr-l')[i + 1]; if (nx) setTimeout(() => nx.scrollIntoView({ behavior: 'smooth', block: 'start' }), 250); });
-      document.addEventListener('keydown', e => { if (!el.hidden && e.key === 'Escape') grClose(); });
+      document.addEventListener('keydown', e => { if (!el.hidden && e.key === 'Escape' && $('#grex')?.hidden !== false) grClose(); });
     }
-    const done = (() => { try { return JSON.parse(store('missel-greg') || '[]'); } catch (x) { return []; } })();
-    el.querySelector('.gr-in').innerHTML = '<p class="cf-lead">Six leçons de quelques minutes pour lire les partitions de la messe. Touchez « Écouter » pour entendre chaque exemple : la note chantée s’allume.</p>' +
-      GR.map(([t, p, g], i) => '<section class="gr-l' + (done.includes(i) ? ' gr-done' : '') + '" style="--i:' + i + '"><p class="gr-n">Leçon ' + (i + 1) + '</p><h3 class="cf-h">' + t + '</h3><p>' + p + '</p>' +
-        '<div class="chant" data-gabc="' + esc('name:' + t + ';\noffice-part:kyriale;\nmode:;\n%%\n' + g) + '" data-label="' + esc(t) + '" data-auto="1"><div class="chant-bar"><button class="play" data-act="play">' + PLAY_SVG + '<span>Écouter</span></button></div><div class="score"></div></div>' +
-        '<div class="nv-act"><button class="btn' + (done.includes(i) ? '' : ' primary') + '" data-gr="' + i + '">' + (done.includes(i) ? 'Compris' : 'J’ai compris') + '</button></div></section>').join('');
+    const done = grDone(), best = gxBest();
+    el.querySelector('.gr-in').innerHTML = '<div class="gr-head"></div>' +
+      GR.map(([t, p, g], i) => '<section class="gr-l' + (done.includes(t) ? ' gr-done' : '') + '" style="--i:' + Math.min(i, 6) + '"><p class="gr-n">Leçon ' + (i + 1) + ' sur ' + GR.length + '</p><h3 class="cf-h">' + t + '</h3><p>' + p + '</p>' +
+        (g == null ? '' : '<div class="chant" ' + (typeof g === 'number' ? 'data-id="' + g + '"' : 'data-gabc="' + esc('name:' + t + ';\noffice-part:kyriale;\nmode:;\n%%\n' + g) + '"') + ' data-label="' + esc(t) + '" data-auto="1"><div class="chant-bar"><button class="play" data-act="play">' + PLAY_SVG + '<span>Écouter</span></button></div><div class="score"></div></div>') +
+        (GR_EX[t] ? '<div class="gx-list">' + GR_EX[t].map(k => gxBtn(k, best)).join('') + '</div>' : '') +
+        '<div class="nv-act"><button class="btn' + (done.includes(t) ? '' : ' primary') + '" data-gr="' + i + '">' + (done.includes(t) ? 'Compris' : 'J’ai compris') + '</button></div></section>').join('');
+    grHead();
     el.hidden = false; void el.offsetWidth; el.classList.add('open'); document.documentElement.classList.add('noscroll');
-    setTimeout(() => el.querySelectorAll('.gr-in .chant').forEach(b => renderScore(b)), 80);
+    // partitions gravées quand elles approchent de l'écran (24 leçons : pas tout d'un coup)
+    const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { io.unobserve(x.target); renderScore(x.target); } }), { root: el.querySelector('.spage-body'), rootMargin: '400px 0px' });
+    setTimeout(() => el.querySelectorAll('.gr-in .chant').forEach(b => io.observe(b)), 80);
+    el.querySelector('.spage-body').scrollTop = 0;
+    if (go === 'jour') setTimeout(() => gxOpen(gxToday()), 350);
+  }
+  // en haut : avancement, exercice du jour, tous les exercices
+  function grHead() {
+    const el = $('#gregorien'); if (!el) return; const h = el.querySelector('.gr-head'), done = grDone().filter(t => GR.some(x => x[0] === t)).length, k = gxToday(), E = GX[k], today = gxDoneToday(), best = gxBest();
+    h.innerHTML = '<p class="cf-lead">' + GR.length + ' leçons pour apprendre à lire et à chanter le grégorien, même sans avoir jamais lu une note, avec des exercices pour l’œil, pour l’oreille et pour la voix. Touchez « Écouter » pour entendre chaque exemple : la note chantée s’allume.</p>' +
+      '<div class="cq-tot"><span><b>Leçons comprises</b><em>' + done + ' / ' + GR.length + '</em></span>' + cqBar(Math.round(100 * done / GR.length)) + '</div>' +
+      '<button class="gx-day' + (today ? ' ok' : '') + '" data-gx="' + k + '"><span class="gx-day-k">L’exercice du jour' + (today ? ' · fait' : '') + '</span><b>' + esc(E.t) + '</b><span>' + esc(E.s) + '</span></button>' +
+      '<details class="gx-all"><summary>Tous les exercices</summary><div class="gx-list">' + Object.keys(GX).map(x => gxBtn(x, best)).join('') + '</div></details>';
   }
   function grClose() { const el = $('#gregorien'); if (!el || el.hidden) return; { const c = $('#catechese'); if (c && !c.hidden) cqShow(); } if (Player.box && el.contains(Player.box)) Player.stop(); el.classList.remove('open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll');
     setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); }
   window.grOpen = grOpen;
-  document.addEventListener('click', e => { if (e.target.closest('[data-gr-open]')) { e.preventDefault(); grOpen(); } });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-gr-open]'); if (b) { e.preventDefault(); grOpen(b.dataset.grOpen); } });
+
+  // ------------------------------------------------------------------ Exercices de grégorien (demande de Ludwig, 6 déc. 2026)
+  // Lire (nommer les notes, neumes, signes), entendre (plus haut ou plus bas, intervalles) et chanter juste (micro).
+  // Le micro sert seulement à mesurer la hauteur de la voix, sur le téléphone : rien n'est enregistré ni envoyé.
+  // missel-grex = { clé: meilleur score en % } ; missel-grex-jour = date du dernier exercice du jour fait.
+  const GX_NOMS = ['do', 'ré', 'mi', 'fa', 'sol', 'la', 'si'], GX_L = 'abcdefghijklm', GX_SC = [0, 2, 4, 5, 7, 9, 11], GX_DO = 55;
+  const GX_CLE = { c4: ['j', 0, 'clé d’ut sur la 4e ligne'], c3: ['h', 0, 'clé d’ut sur la 3e ligne'], c2: ['f', 0, 'clé d’ut sur la 2e ligne'], f3: ['h', 3, 'clé de fa sur la 3e ligne'] };
+  const gxSt = (cle, l) => GX_L.indexOf(l) - GX_L.indexOf(GX_CLE[cle][0]) + GX_CLE[cle][1];
+  const gxDeg = (cle, l) => ((gxSt(cle, l) % 7) + 7) % 7;
+  const gxMidi = (cle, l) => { const st = gxSt(cle, l); return GX_DO + 12 * Math.floor(st / 7) + GX_SC[((st % 7) + 7) % 7]; };
+  const gxR = a => a[Math.floor(Math.random() * a.length)];
+  const gxBest = () => { try { return JSON.parse(store('missel-grex') || '{}') || {}; } catch (e) { return {}; } };
+  const gxDoneToday = () => store('missel-grex-jour') === iso(new Date());
+  // l'exercice du jour change chaque jour et fait tourner tous les exercices
+  const gxToday = () => { const K = Object.keys(GX), d = new Date(), n = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); return K[n % K.length]; };
+  const gxBtn = (k, best) => '<button class="gx-b" data-gx="' + k + '"><span class="gx-ic" aria-hidden="true">' + (GX[k].v ? '♪' : GX[k].ear ? '◉' : '✎') + '</span><span><b>' + esc(GX[k].t) + '</b><small>' + (best[k] != null ? 'Meilleur score : ' + best[k] + ' %' : esc(GX[k].s)) + '</small></span></button>';
+  const gxG = g => 'name:;\noffice-part:kyriale;\nmode:;\n%%\n' + g;
+  // les exercices : t titre, s sous-titre, n nombre de questions, q() une question { g: partition, ear: notes jouées sans partition, o: choix, ok, ex: explication, play: notes jouées après la réponse }
+  // ou, pour la voix (v), seq() la suite de notes à chanter { g, notes: [[midi, nom]], first: donner seulement la 1re note }
+  const GX = {
+    'ligne': { t: 'Ligne ou interligne ?', s: 'Repérer où est posée une note', n: 8, q() { const l = gxR('defghijk'.split('')), on = 'dfhj'.includes(l);
+      return { g: '(c4) (' + l + ')', o: ['Sur une ligne', 'Dans un interligne'], ok: on ? 0 : 1, ex: on ? 'La ligne traverse la note : elle est sur une ligne.' : 'La note est entre deux lignes : dans un interligne.' }; } },
+    'nom-c4': { t: 'Nommer les notes (clé d’ut)', s: 'La clé d’ut sur la 4e ligne, la plus courante', n: 10, q() { const l = gxR('cdefghijk'.split('')), d = gxDeg('c4', l);
+      return { g: '(c4) (' + l + ')', o: GX_NOMS, ok: d, ex: 'La clé montre le do ; en comptant ligne, interligne, ligne… depuis le do, on arrive à ' + GX_NOMS[d] + '.', play: [gxMidi('c4', l)] }; } },
+    'nom-cles': { t: 'Nommer les notes (toutes les clés)', s: 'Clés d’ut et de fa à différentes hauteurs', n: 10, q() { const c = gxR(Object.keys(GX_CLE)), l = gxR('cdefghijk'.split('')), d = gxDeg(c, l);
+      return { g: '(' + c + ') (' + l + ')', o: GX_NOMS, ok: d, ex: 'Avec la ' + GX_CLE[c][2] + ', cette note est un ' + GX_NOMS[d] + '.', play: [gxMidi(c, l)] }; } },
+    'neume': { t: 'Quel est ce neume ?', s: 'Podatus, clivis, torculus, porrectus…', n: 8, q() { const b = GX_L.indexOf(gxR('efg'.split(''))), L = i => GX_L[i], U = i => GX_L[i].toUpperCase();
+      const N = [['Podatus', L(b) + L(b + 2)], ['Clivis', L(b + 2) + L(b)], ['Torculus', L(b) + L(b + 2) + L(b + 1)], ['Porrectus', L(b + 2) + L(b) + L(b + 1)], ['Scandicus', L(b) + L(b + 1) + L(b + 2)], ['Climacus', L(b + 2) + U(b + 1) + U(b)]];
+      const k = Math.floor(Math.random() * N.length), hint = ['deux notes qui montent ; on chante celle du bas d’abord', 'deux notes qui descendent', 'bas, haut, bas', 'haut, bas (le trait oblique), haut', 'trois notes qui montent', 'une note haute, puis des losanges qui descendent'][k];
+      return { g: '(c4) (' + N[k][1] + ')', o: N.map(x => x[0]), ok: k, ex: N[k][0] + ' : ' + hint + '.', play: N[k][1].toLowerCase().split('').map(x => gxMidi('c4', x)) }; } },
+    'signes': { t: 'Quel est ce signe ?', s: 'Point, épisème, quilisma, bémol, barres', n: 8, q() { const S = [['Le point', '(g) (h.)', 'il double la durée de la note.'], ['L’épisème', '(g) (h_)', 'le petit trait allonge un peu la note.'], ['Le quilisma', '(f) (gwh)', 'la note dentelée se chante légère.'], ['Le bémol', '(h) (ixi) (h)', 'il baisse le si d’un demi-ton.'], ['La grande barre', '(g) (h) (:) (g) (h)', 'on respire.'], ['La double barre', '(g) (h) (g) (::)', 'c’est la fin.']];
+      const k = Math.floor(Math.random() * S.length), o = [k]; while (o.length < 4) { const r = Math.floor(Math.random() * S.length); if (!o.includes(r)) o.push(r); } o.sort(() => Math.random() - 0.5);
+      return { g: '(c4) ' + S[k][1], o: o.map(i => S[i][0]), ok: o.indexOf(k), ex: S[k][0] + ' : ' + S[k][2] }; } },
+    'hautbas': { t: 'Plus haut ou plus bas ?', s: 'Entraîner l’oreille, sans partition', ear: 1, n: 10, q() { const a = Math.floor(Math.random() * 6), d = gxR([-3, -2, -1, 0, 1, 2, 3, 1, -1]), b = Math.max(0, Math.min(8, a + d));
+      const m = i => GX_DO + 12 * Math.floor(i / 7) + GX_SC[i % 7], ok = b > a ? 0 : b < a ? 1 : 2;
+      return { ear: [m(a), m(b)], o: ['Plus haute', 'Plus basse', 'La même'], ok, ex: ['La deuxième note monte.', 'La deuxième note descend.', 'Les deux notes sont pareilles.'][ok], qt: 'La deuxième note est-elle plus haute, plus basse, ou la même ?' }; } },
+    'intervalle': { t: 'Reconnaître l’intervalle', s: 'Seconde, tierce, quarte ou quinte, à l’oreille', ear: 1, n: 10, q() { const a = Math.floor(Math.random() * 4), k = Math.floor(Math.random() * 4), m = i => GX_DO + 12 * Math.floor(i / 7) + GX_SC[i % 7];
+      return { ear: [m(a), m(a + k + 1)], o: ['Une seconde', 'Une tierce', 'Une quarte', 'Une quinte'], ok: k, ex: ['Seconde : deux notes voisines, ' + GX_NOMS[a] + '-' + GX_NOMS[(a + 1) % 7] + '.', 'Tierce : une note sautée, ' + GX_NOMS[a] + '-' + GX_NOMS[(a + 2) % 7] + '.', 'Quarte : ' + GX_NOMS[a] + '-' + GX_NOMS[(a + 3) % 7] + '.', 'Quinte : ' + GX_NOMS[a] + '-' + GX_NOMS[(a + 4) % 7] + ', un grand saut lumineux.'][k], qt: 'Quel est l’écart entre ces deux notes ?' }; } },
+    'voix-note': { t: 'Chantez la note', s: 'Justesse : écouter, puis chanter la même note', v: 1, n: 5, seq() { const d = Math.floor(Math.random() * 6), l = GX_L[GX_L.indexOf('c') + d];
+      return { g: '(c4) (' + l + ')', notes: [[gxMidi('c4', l), GX_NOMS[d]]] }; } },
+    'voix-gamme': { t: 'Chantez la gamme', s: 'Do, ré, mi, fa, sol, puis redescendre', v: 1, n: 1, seq() { const L = 'cdefgfedc'.split('');
+      return { g: '(c4) ' + L.map(l => '(' + l + ')').join(' ') + ' (::)', notes: L.map(l => [gxMidi('c4', l), GX_NOMS[gxDeg('c4', l)]]) }; } },
+    'voix-phrase': { t: 'Lire et chanter une phrase', s: 'Déchiffrer seul : on ne vous donne que la première note', v: 1, n: 2, seq() { let i = 0; const L = [0]; for (let k = 0; k < 4; k++) { i = Math.max(0, Math.min(5, i + gxR([-1, 1, 1, 2, -2, 1]))); L.push(i); } L.push(gxR([0, 1, 2]));
+      const ls = L.map(d => GX_L[GX_L.indexOf('c') + d]);
+      return { g: '(c4) ' + ls.map(l => '(' + l + ')').join(' ') + ' (::)', notes: ls.map(l => [gxMidi('c4', l), GX_NOMS[gxDeg('c4', l)]]), first: 1 }; } },
+  };
+  let GXS = null;   // l'exercice en cours
+  // ---- son : une petite synthèse (comme les partitions), jouée par un élément <audio>
+  let GXA = null;
+  function gxPlay(ms, unit = 0.75) {
+    const sr = 22050; let t = 0; const T = ms.map(m => { const o = { m, t }; t += 1; return o; });
+    const n = Math.ceil((t * unit + 0.9) * sr), x = new Float32Array(n), A = Math.floor(0.03 * sr), R = Math.floor(0.22 * sr);
+    T.forEach(e => { const inc = 440 * Math.pow(2, (e.m - 69) / 12) / sr, s0 = Math.floor((e.t * unit + 0.05) * sr), len = Math.floor(unit * 0.94 * sr); let ph = 0;
+      for (let k = 0; k < len + R && s0 + k < n; k++) { const env = k < A ? k / A : k < len ? 1 : Math.exp(-5 * (k - len) / R), tri = 4 * Math.abs(ph - Math.floor(ph + 0.5)) - 1;
+        x[s0 + k] += env * (0.55 * tri + 0.16 * Math.sin(4 * Math.PI * ph) + 0.12 * Math.sin(2 * Math.PI * ph)); ph += inc; if (ph >= 1) ph -= 1; } });
+    let lp = 0; for (let i = 0; i < n; i++) { lp += 0.35 * (x[i] - lp); x[i] = lp; }
+    try { if (Player.box) Player.stop(); } catch (e) {}
+    if (!GXA) { GXA = new Audio(); GXA.setAttribute('playsinline', ''); }
+    if (GXA._u) URL.revokeObjectURL(GXA._u); GXA._u = URL.createObjectURL(wavBlob({ getChannelData: () => x, sampleRate: sr }));
+    GXA.src = GXA._u; GXS && (GXS.mute = Date.now() + (t * unit + 0.5) * 1000); const pr = GXA.play(); if (pr && pr.catch) pr.catch(() => {});
+  }
+  // ---- micro : hauteur de la voix par autocorrélation, sur le téléphone
+  const GXM = { st: null, ctx: null, an: null, buf: null, raf: 0 };
+  async function gxMicOn() { if (GXM.st) return true;
+    try { GXM.st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch (e) { return false; }
+    const C = window.AudioContext || window.webkitAudioContext; GXM.ctx = new C(); try { await GXM.ctx.resume(); } catch (e) {}
+    const src = GXM.ctx.createMediaStreamSource(GXM.st); GXM.an = GXM.ctx.createAnalyser(); GXM.an.fftSize = 2048; src.connect(GXM.an); GXM.buf = new Float32Array(2048); return true; }
+  function gxMicOff() { cancelAnimationFrame(GXM.raf); if (GXM.st) GXM.st.getTracks().forEach(t => t.stop()); if (GXM.ctx) GXM.ctx.close().catch(() => {}); GXM.st = GXM.ctx = GXM.an = null; }
+  function gxPitch() { const b = GXM.buf, sr = GXM.ctx.sampleRate; GXM.an.getFloatTimeDomainData(b);
+    let rms = 0; for (let i = 0; i < b.length; i++) rms += b[i] * b[i]; if (Math.sqrt(rms / b.length) < 0.01) return 0;
+    const N = b.length, lo = Math.floor(sr / 1000), hi = Math.min(Math.floor(sr / 65), N - 2), c = new Float32Array(hi + 2); let mx = 0;
+    for (let l = lo; l <= hi + 1; l++) { let s = 0; for (let i = 0; i < N - l; i++) s += b[i] * b[i + l]; c[l] = s; if (l <= hi && s > mx) mx = s; }
+    for (let l = lo + 1; l <= hi; l++) if (c[l] > c[l - 1] && c[l] >= c[l + 1] && c[l] > 0.86 * mx) { const a = c[l - 1], m = c[l], z = c[l + 1], dn = a - 2 * m + z; return sr / (l + (dn ? (a - z) / (2 * dn) : 0)); }
+    return 0; }
+  // écart en cents avec la note visée, sans tenir compte de l'octave (voix d'homme, de femme ou d'enfant)
+  const gxCents = (f, m) => { const c = 1200 * Math.log2(f / (440 * Math.pow(2, (m - 69) / 12))); return ((c % 1200) + 1800) % 1200 - 600; };
+  // ---- la page d'exercice
+  function gxOpen(k) {
+    let el = $('#grex');
+    if (!el) {
+      el = document.createElement('section'); el.id = 'grex'; el.className = 'spage cf gx'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Exercice'); el.hidden = true;
+      el.innerHTML = '<div class="spage-head"><button class="spage-back" data-gxa="close" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2>Exercice</h2></div><div class="spage-body"><div class="sheet-in cf-in gx-in"></div></div>';
+      document.body.appendChild(el);
+      el.addEventListener('click', gxClick);
+      document.addEventListener('keydown', e => { if (!el.hidden && e.key === 'Escape') gxClose(); });
+    }
+    GXS = { k, i: 0, ok: 0, q: null, done: false };
+    el.querySelector('h2').textContent = GX[k].t;
+    el.hidden = false; void el.offsetWidth; el.classList.add('open'); document.documentElement.classList.add('noscroll');
+    if (GX[k].v) gxVoiceIntro(); else gxQ();
+  }
+  function gxClose() { const el = $('#grex'); if (!el || el.hidden) return; gxMicOff(); try { GXA && GXA.pause(); } catch (e) {} GXS = null;
+    el.classList.remove('open'); setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450);
+    grHead(); const ex = document.querySelectorAll('#gregorien .gx-b'), best = gxBest(); ex.forEach(b => b.outerHTML = gxBtn(b.dataset.gx, best)); }
+  window.gxOpen = gxOpen;
+  const gxBox = () => $('#grex .gx-in');
+  const gxScore = g => '<div class="chant gx-sc" data-gabc="' + esc(gxG(g)) + '"><div class="score"></div></div>';
+  const gxDots = () => { const S = GXS, n = GX[S.k].n; return n > 1 ? '<div class="gx-dots" aria-label="Question ' + (S.i + 1) + ' sur ' + n + '">' + Array.from({ length: n }, (_, j) => '<i class="' + (j < S.i ? 'p' : j === S.i ? 'c' : '') + '"></i>').join('') + '</div>' : ''; };
+  function gxQ() {
+    const S = GXS, E = GX[S.k], q = S.q = E.q(), box = gxBox(); S.answered = false;
+    box.innerHTML = gxDots() + '<div class="gx-card">' + '<p class="gx-qt">' + esc(q.qt || (q.g && E.t.startsWith('Nommer') ? 'Quelle est cette note ?' : E.t)) + '</p>' +
+      (q.g ? gxScore(q.g) : '<button class="gx-ear" data-gxa="ear" aria-label="Écouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Écouter</span></button>') +
+      '<div class="gx-o' + (q.o.length > 4 ? ' many' : '') + '">' + q.o.map((o, j) => '<button data-gxo="' + j + '" style="--i:' + j + '">' + esc(o) + '</button>').join('') + '</div><p class="gx-ex" aria-live="polite"></p><div class="gx-next"></div></div>';
+    const sc = box.querySelector('.gx-sc'); if (sc) renderScore(sc);
+    if (q.ear) setTimeout(() => gxPlay(q.ear), 250);
+  }
+  function gxEnd(score, n) {
+    const S = GXS, pct = Math.round(100 * score / n), B = gxBest(); if (B[S.k] == null || pct > B[S.k]) B[S.k] = pct; store('missel-grex', JSON.stringify(B));
+    if (S.k === gxToday()) store('missel-grex-jour', iso(new Date()));
+    gxMicOff(); S.done = true;
+    gxBox().innerHTML = '<div class="gx-card gx-end"><p class="gx-big">' + score + ' / ' + n + '</p><p>' + (pct >= 90 ? 'Excellent ! Votre œil et votre oreille progressent.' : pct >= 60 ? 'Bien ! Encore un peu d’entraînement et ce sera parfait.' : 'Continuez : relisez la leçon, puis recommencez. Chaque jour un peu, et cela viendra.') + '</p>' +
+      '<div class="nv-act"><button class="btn primary" data-gxa="again">Recommencer</button><button class="btn" data-gxa="close">Retour aux leçons</button></div></div>';
+    if (pct >= 60 && navigator.vibrate) try { navigator.vibrate(20); } catch (e) {}
+  }
+  function gxClick(e) {
+    const S = GXS; if (!S) return;
+    const a = e.target.closest('[data-gxa]'), o = e.target.closest('[data-gxo]');
+    if (a) { const x = a.dataset.gxa;
+      if (x === 'close') gxClose(); else if (x === 'again') gxOpen(S.k); else if (x === 'ear') gxPlay(S.q.ear);
+      else if (x === 'next') { S.i++; if (S.i >= GX[S.k].n) gxEnd(S.ok, GX[S.k].n); else gxQ(); }
+      else if (x === 'mic') gxVoiceStart(); else if (x === 'tone') gxPlay([S.seq.notes[S.seq.first ? 0 : S.j][0]]);
+      else if (x === 'phrase') gxPlay(S.seq.notes.map(n => n[0])); else if (x === 'skip') gxVoiceNext(false);
+      return; }
+    if (o && !S.answered) { const q = S.q, j = +o.dataset.gxo, good = j === q.ok; S.answered = true; if (good) S.ok++;
+      const box = gxBox(); box.querySelectorAll('[data-gxo]').forEach(b => { const k = +b.dataset.gxo; b.disabled = true; if (k === q.ok) b.classList.add('good'); else if (k === j) b.classList.add('bad'); });
+      box.querySelector('.gx-ex').innerHTML = '<b>' + (good ? 'Juste !' : 'Pas tout à fait.') + '</b> ' + esc(q.ex);
+      box.querySelector('.gx-next').innerHTML = '<button class="btn primary" data-gxa="next">' + (S.i + 1 >= GX[S.k].n ? 'Voir le résultat' : 'Suivant') + '</button>';
+      if (q.play) gxPlay(q.play); if (navigator.vibrate) try { navigator.vibrate(good ? 12 : [20, 40, 20]); } catch (er) {}
+    }
+  }
+  // ---- exercices de voix
+  function gxVoiceIntro() {
+    gxBox().innerHTML = '<div class="gx-card"><p class="gx-qt">Chanter juste</p><p>L’appli joue une note ; vous la chantez sur « la » ou « ou », d’une voix posée. Une aiguille montre si vous êtes <b>trop bas</b>, <b>juste</b> ou <b>trop haut</b>. Hommes, femmes et enfants : chantez à la hauteur qui vous est naturelle, l’octave ne compte pas.</p>' +
+      '<p class="gx-priv">Le micro sert seulement à mesurer la hauteur de votre voix, ici, sur le téléphone : rien n’est enregistré ni envoyé.</p><div class="nv-act"><button class="btn primary" data-gxa="mic">Autoriser le micro et commencer</button></div><p class="gx-ex"></p></div>';
+  }
+  async function gxVoiceStart() {
+    const S = GXS; if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { gxBox().querySelector('.gx-ex').textContent = 'Ce téléphone ne permet pas d’utiliser le micro ici.'; return; }
+    const ok = await gxMicOn(); if (!ok) { gxBox().querySelector('.gx-ex').textContent = 'Le micro n’est pas autorisé. Vous pouvez l’autoriser dans les réglages du téléphone, puis réessayer.'; return; }
+    S.ok = 0; S.i = 0; gxVoiceSeq();
+  }
+  function gxVoiceSeq() {
+    const S = GXS, E = GX[S.k]; S.seq = E.seq(); S.j = 0;
+    gxBox().innerHTML = gxDots() + '<div class="gx-card"><p class="gx-qt"></p>' + gxScore(S.seq.g) + '<div class="gx-meter" aria-hidden="true"><span class="gx-lo">trop bas</span><span class="gx-mid"></span><span class="gx-hi">trop haut</span><i class="gx-needle"></i><b class="gx-hold"></b></div><p class="gx-state" aria-live="polite">Chantez…</p>' +
+      '<div class="nv-act gx-vb"><button class="btn" data-gxa="tone">' + (S.seq.first ? 'Donner la première note' : 'Écouter la note') + '</button>' + (S.seq.notes.length > 1 ? '<button class="btn" data-gxa="phrase">Écouter tout</button>' : '') + '<button class="btn" data-gxa="skip">Passer</button></div></div>';
+    renderScore(gxBox().querySelector('.gx-sc')); gxVoiceShow();
+    setTimeout(() => gxPlay([S.seq.notes[0][0]]), 300);
+    S.hold = 0; S.last = performance.now(); cancelAnimationFrame(GXM.raf); GXM.raf = requestAnimationFrame(gxLoop);
+  }
+  function gxVoiceShow() { const S = GXS, [, nm] = S.seq.notes[S.j], n = S.seq.notes.length;
+    gxBox().querySelector('.gx-qt').textContent = 'Chantez : ' + nm + (n > 1 ? ' (note ' + (S.j + 1) + ' sur ' + n + ')' : '');
+  }
+  function gxVoiceNext(good) {
+    const S = GXS; if (good) S.ok++;
+    S.j++; S.hold = 0;
+    if (S.j < S.seq.notes.length) { gxVoiceShow(); if (!S.seq.first) gxPlay([S.seq.notes[S.j][0]]); return; }
+    S.i++; const E = GX[S.k];
+    if (S.i >= E.n) { const tot = E.n * S.seq.notes.length; gxEnd(Math.min(S.ok, tot), tot); return; }
+    gxVoiceSeq();
+  }
+  function gxLoop(now) {
+    const S = GXS; if (!S || S.done || !GXM.an) return;
+    GXM.raf = requestAnimationFrame(gxLoop);
+    if (now - (S.tick || 0) < 45) return; const dt = Math.min(200, now - (S.tick || now)); S.tick = now;
+    const box = gxBox(), nd = box.querySelector('.gx-needle'), st = box.querySelector('.gx-state'), hb = box.querySelector('.gx-hold'); if (!nd) return;
+    if (S.mute && Date.now() < S.mute) { st.textContent = 'Écoutez…'; nd.style.opacity = .25; return; }
+    const f = gxPitch(); if (!f) { st.textContent = 'Chantez…'; nd.style.opacity = .25; S.hold = Math.max(0, S.hold - dt); hb.style.width = (100 * S.hold / 700) + '%'; return; }
+    const c = gxCents(f, S.seq.notes[S.j][0]), x = Math.max(-100, Math.min(100, c));
+    nd.style.opacity = 1; nd.style.left = (50 + x / 2) + '%';
+    const good = Math.abs(c) < 30; nd.classList.toggle('good', good);
+    st.textContent = good ? 'Juste !' : c < 0 ? 'Un peu trop bas : montez' : 'Un peu trop haut : descendez';
+    S.hold = good ? S.hold + dt : Math.max(0, S.hold - dt * 0.5); hb.style.width = Math.min(100, 100 * S.hold / 700) + '%';
+    if (S.hold >= 700) { if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) {} st.textContent = 'Bravo !'; S.hold = 0; gxVoiceNext(true); }
+  }
 
   // L'Imitation de Jésus-Christ (trad. Lamennais, domaine public ; data/imitation.json fait par tools/imitation.py) : un chapitre par jour.
   // missel-imit = {i: prochain chapitre (0-113), d: date du dernier « J'ai lu », t: chapitre lu ce jour-là, lu: [chapitres lus]}. Rien ne quitte le téléphone.
@@ -4904,7 +5115,7 @@
     const el = $('#catechese'); if (el && !el.hidden) cqShow();
   }
   window.cqVu = cqVu;
-  const cqPct = k => { if (k === 'gr') { let L = []; try { L = JSON.parse(store('missel-greg') || '[]'); } catch (e) {} return Math.round(100 * Math.min(L.length, GR.length) / GR.length); }
+  const cqPct = k => { if (k === 'gr') { const L = grDone(); return Math.round(100 * GR.filter(x => L.includes(x[0])).length / GR.length); }
     const o = cqAll()[k]; return o && o.n ? Math.round(100 * Math.min(o.p.length, o.n) / o.n) : 0; };
   const CQ_IC = {
     messe: '<path d="M7 3h10c0 5-2 8-5 8s-5-3-5-8z"/><path d="M12 11v7M8 21h8M10 18h4"/>',
@@ -5252,7 +5463,7 @@
   function lvChap(id, D, k) {
     if (id === 'im') { const c = D.ch[k]; return { ref: imRef(k), t: c.t, x: c.p.concat(c.r.length ? ['<h4>Réflexion</h4>'].concat(c.r) : []) }; }
     const c = D.ch[k]; let n = 0; for (let j = 0; j <= k; j++) if (D.ch[j].p === c.p) n++;
-    return { ref: c.p ? c.p + ' · chapitre ' + n : '', t: c.t, x: c.x };
+    return { ref: c.r || (c.p ? c.p + ' · ' + (id === 'th' ? 'lecture ' : 'chapitre ') + n : ''), t: c.t, x: c.x };
   }
   async function lvShow() {
     const el = $('#livre'), B = lvBook(LVR.id), pg = el.querySelector('.lv-page'); let D;
@@ -6376,7 +6587,8 @@
       for (const x of items) if (!cats.includes(x.grp)) cats.push(x.grp);
       if (isCh && !cats.includes('Mes cantiques')) cats.unshift('Mes cantiques');
       const catBtn = (c, ci) => '<button class="libcat" style="--i:' + (ci + 2) + '" data-lib-cat="' + esc(c) + '"><span>' + esc(c) + ' <b>' + items.filter(x => x.grp === c).length + '</b></span></button>';
-      if (isCh) h += '<div class="libfeat"><button data-gr-open="1" class="wide"><b>Apprendre à lire le grégorien</b><span>Six leçons courtes : la portée, les clés, les notes, les neumes, les signes, à vous de chanter</span></button></div>';
+      if (isCh) { const gk = gxToday(), gd = gxDoneToday(); h += '<div class="libfeat"><button data-gr-open="1" class="wide"><b>Apprendre à lire le grégorien</b><span>' + GR.length + ' leçons, de la première note à la messe chantée, avec des exercices pour l’œil, l’oreille et la voix</span></button>' +
+        '<button data-gr-open="jour" class="wide' + (gd ? ' gx-dd' : '') + '"><b>L’exercice du jour' + (gd ? ' · fait' : '') + '</b><span>' + esc(GX[gk].t) + ' : ' + esc(GX[gk].s) + '</span></button></div>'; }
       if (isCh) h += '<h2 class="libgrp">Catégories</h2><div class="libcats">' + cats.map(catBtn).join('') + '</div>';
       else {
         // en tête : la journée de prière ; le chapelet et le chemin de croix sont en haut de l'écran (bulles) — demande de Ludwig.
@@ -6947,6 +7159,9 @@
       { t: 'Grand texte', p: 'Dans les réglages, rubrique Affichage : « Grand texte » agrandit le texte de la messe, des prières et des cartes, le rend plus contrasté, et élargit les boutons. Pratique pour les yeux fatigués.', ic: 'ok' },
       { sect: 'prieres', t: 'La neuvaine du moment', p: 'En haut de la page Prières, dans « En ce moment », la neuvaine en cours apparaît à côté du chapelet du jour, avec le jour où vous en êtes. Touchez-la pour prier. Le vendredi, le chemin de croix y est aussi.', ic: 'ok' },
       { sect: 'prieres', t: 'La prière du soir en famille', p: 'Une nouvelle rubrique dans les Prières, « Le soir en famille » : sept cartes à faire glisser (se rassembler, dire merci, demander pardon, Notre Père et Je vous salue, les intentions des enfants, confier la nuit, bénir les enfants), avec ce que dit le père et ce que tous répondent. Uniquement des prières traditionnelles. Le soir, elle apparaît dans « En ce moment ».', ic: 'ok' },
+      { sect: 'prieres', sel: ['[data-gr-open]'], t: 'Le grégorien en 24 leçons', p: 'Le cours de grégorien (Prières, puis Chants) compte maintenant 24 leçons, pensées pour quelqu’un qui n’a jamais lu de musique : la portée, les clés, le nom des notes, les neumes, le rythme, les modes, la psalmodie, le latin chanté. Chaque leçon montre un vrai chant et se termine par « J’ai compris ».', ic: 'ok' },
+      { sect: 'prieres', sel: ['[data-gr-open]'], t: 'Les exercices et l’exercice du jour', p: 'Des exercices pour lire (nommer les notes, reconnaître les neumes), pour l’oreille (plus haut ou plus bas, les intervalles) et pour la voix : l’application écoute votre voix et vous dit si vous chantez juste. Rien n’est enregistré ni envoyé. Chaque jour, un nouvel exercice vous attend, même quand les leçons sont finies.', ic: 'ok' },
+      { sect: 'prieres', sel: ['#lxBtn'], t: 'Sainte Thérèse : Histoire d’une âme', p: 'Un nouveau livre dans les Lectures de l’année (l’icône du livre, en haut des Prières) : l’Histoire d’une âme de sainte Thérèse de l’Enfant-Jésus, édition de 1912. Le récit de sa vie en lectures d’un quart d’heure, puis ses conseils, ses prières, ses lettres et ses poésies.', ic: 'ok' },
       { sect: 'accueil', sel: ['#catBtn'], t: 'La Catéchèse en rubriques', p: 'La Catéchèse est rangée en rubriques, comme les réglages : la messe, les sacrements, la vie chrétienne, le chant grégorien. Chaque partie montre où vous en êtes, et « Mon avancement » en haut fait le total.', ic: 'ok' },
       { sect: 'accueil', sel: ['#catBtn'], t: 'Ornements et gestes du prêtre', p: 'Dans la Catéchèse : les vêtements du prêtre dans l’ordre où il les met, ce que disent les couleurs, les vases et linges sacrés, et le sens des gestes de la messe (mains étendues, baiser de l’autel, pouce et index joints…).', ic: 'ok' },
       { sect: 'accueil', sel: ['#catBtn'], t: 'Le lexique de la liturgie', p: 'Dans la Catéchèse : introït, secrète, chasuble, Quatre-Temps… près de cent mots de la messe expliqués simplement, avec une recherche. Dans la messe, les titres soulignés en pointillé s’expliquent d’un toucher.', ic: 'ok' },

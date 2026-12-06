@@ -153,9 +153,10 @@ def th_paras(s):
     s = re.sub(r'<div class="(?:headertemplate|footertemplate)[^"]*".*?</div>\s*</div>', '', s, flags=re.S)
     # vers : <br> dans les blocs « poem » → marqueur gardé par clean()
     s = re.sub(r'(<div[^>]*class="poem"[^>]*>)(.*?)(</div>)', lambda m: m.group(1) + re.sub(r'<br\b[^>]*>\s*', '\x01', m.group(2)) + m.group(3), s, flags=re.S)
+    s = re.sub(r'<br\b[^>]*>', ' ', s)  # hors des vers : un retour à la ligne vaut une espace
     out = []
     for m in re.finditer(r'<(p|h[2-5])\b[^>]*>(.*?)</\1>', s, re.S):
-        x = clean(m.group(2).replace('\ufeff', '')).replace('\x01', '<br>').replace('<br> ', '<br>')
+        x = clean(m.group(2)).replace('\ufeff', '').replace('\x01', '<br>').replace('<br> ', '<br>')
         x = re.sub(r'^(?:<br>\s*)+|(?:\s*<br>)+$', '', x).strip()
         if not plain(x).strip() or re.fullmatch(r'[_*\s.—–-]+', plain(x)): continue
         out.append(('h' if m.group(1) != 'p' else 'p', x))
@@ -187,8 +188,9 @@ def th_build(d):
         body = [x if h == 'p' else '<h4>' + plain(x) + '</h4>' for h, x in P[k0 + 1:]]
         cuts = th_cut(body)
         for j, c in enumerate(cuts):
-            add('Histoire d’une âme', 'Chapitre ' + TH_ROM[i] + (' (' + str(j + 1) + '/' + str(len(cuts)) + ')' if len(cuts) > 1 else ''), c,
-                'Chapitre ' + TH_ROM[i] + ' · ' + sub.rstrip('.') if sub else '')
+            t1 = re.split(r'\.\s|\s—\s|\.—', sub)[0].strip().rstrip('.') if sub else 'Chapitre ' + TH_ROM[i]
+            add('Histoire d’une âme', t1 + (' (' + str(j + 1) + '/' + str(len(cuts)) + ')' if len(cuts) > 1 else ''), c,
+                'Chapitre ' + TH_ROM[i] + (' · lecture ' + str(j + 1) + ' sur ' + str(len(cuts)) if len(cuts) > 1 else ''))
     # conseils, prières, lettres, poésies
     for sec, part, rng, size in (('2', 'Conseils et prières', range(1, 9), 6000), ('3', 'Lettres', range(1, 8), 6000)):
         for i in rng:

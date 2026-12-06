@@ -2345,6 +2345,40 @@ body.eco .ex-bar i { transition: none; }
 .cq-it .cq-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; } .cq-it .cq-row .cq-pg { flex: 1; }
 .cq-it .cq-row em { font-style: normal; font-size: 13px; color: var(--ink-soft); white-space: nowrap; }
 .cq-done { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-left: 8px; border-radius: 50%; background: #b08a3e; color: #fff; font-size: 12px; vertical-align: 2px; animation: bubbleGrow .4s var(--pop) both; }
+/* Exercices de grégorien */
+.gr-head { display: grid; gap: 12px; margin-bottom: 16px; } .gr-head .cf-lead { margin: 0; }
+.gx-day { display: grid; gap: 3px; text-align: left; padding: 14px 16px; border-radius: 18px; border: 1.5px solid #b08a3e; background: linear-gradient(135deg, color-mix(in srgb, #b08a3e 22%, var(--sheet)), var(--sheet)); color: var(--ink); font: inherit; animation: riseIn .4s var(--spring) both; }
+.gx-day-k { font-family: var(--caps); font-size: 13px; letter-spacing: .06em; color: #b08a3e; } .gx-day b { font-size: 18px; } .gx-day > span:last-child { color: var(--ink-soft); font-size: 15px; }
+.gx-day.ok { border-style: dashed; }
+.gx-all { border: 1px solid var(--line); border-radius: 16px; background: var(--sheet); } .gx-all > summary { min-height: 44px; display: flex; align-items: center; padding: 0 14px; font-family: var(--caps); letter-spacing: .04em; cursor: pointer; }
+.gx-all .gx-list { padding: 0 10px 10px; }
+.gx-list { display: grid; gap: 8px; margin: 12px 0 4px; }
+.gx-b { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 12px; text-align: left; border-radius: 14px; border: 1px dashed color-mix(in srgb, #b08a3e 60%, var(--line)); background: color-mix(in srgb, #b08a3e 7%, var(--sheet)); color: var(--ink); font: inherit; }
+.gx-b b { display: block; font-size: 16px; } .gx-b small { color: var(--ink-soft); font-size: 13.5px; }
+.gx-ic { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #b08a3e; color: #fff; font-size: 17px; }
+.gx-in { display: grid; gap: 14px; }
+.gx-dots { display: flex; gap: 6px; justify-content: center; } .gx-dots i { width: 9px; height: 9px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 18%, transparent); transition: background .3s, transform .3s var(--spring); } .gx-dots i.p { background: #b08a3e; } .gx-dots i.c { background: #b08a3e; transform: scale(1.4); }
+.gx-card { padding: 16px; border-radius: 18px; border: 1px solid color-mix(in srgb, #b08a3e 45%, var(--line)); background: var(--sheet); animation: riseIn .35s var(--spring) both; }
+.gx-qt { margin: 0 0 10px; font-family: var(--caps); letter-spacing: .04em; font-size: 17px; text-align: center; }
+.gx-sc .score { min-height: 70px; } .gx-sc .score svg { max-width: 100%; }
+.gx-ear { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 8px auto 14px; min-height: 64px; padding: 0 26px; border-radius: 32px; border: 0; background: #b08a3e; color: #fff; font: inherit; font-size: 18px; }
+.gx-ear svg { width: 22px; height: 22px; fill: #fff; }
+.gx-o { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; } .gx-o.many { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); }
+.gx-o button { min-height: 48px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg, transparent); color: var(--ink); font: inherit; font-size: 17px; animation: riseIn .3s var(--spring) both; animation-delay: calc(var(--i, 0) * 30ms); transition: background .25s, border-color .25s, transform .2s; }
+.gx-o button:active { transform: scale(.96); }
+.gx-o button.good { background: #2f8a4e; border-color: #2f8a4e; color: #fff; animation: bubbleGrow .35s var(--pop); } .gx-o button.bad { background: #a3262a; border-color: #a3262a; color: #fff; }
+.gx-ex { margin: 12px 0 0; min-height: 1.4em; line-height: 1.45; } .gx-next { display: flex; justify-content: center; margin-top: 10px; } .gx-next:empty { display: none; }
+.gx-end { text-align: center; } .gx-big { font-family: var(--caps); font-size: 40px; color: #b08a3e; margin: 4px 0; animation: bubbleGrow .5s var(--pop) both; }
+.gx-priv { font-size: 14px; color: var(--ink-soft); }
+.gx-meter { position: relative; height: 54px; margin: 16px 4px 6px; border-radius: 27px; background: linear-gradient(90deg, color-mix(in srgb, #3d7be0 25%, transparent), color-mix(in srgb, #2f8a4e 35%, transparent) 42%, color-mix(in srgb, #2f8a4e 35%, transparent) 58%, color-mix(in srgb, #b3473b 25%, transparent)); overflow: hidden; }
+.gx-meter > span { position: absolute; top: 50%; transform: translateY(-50%); font-size: 12px; font-family: var(--caps); color: var(--ink-soft); } .gx-lo { left: 12px; } .gx-hi { right: 12px; }
+.gx-mid { left: 50% !important; width: 2px; height: 70%; background: #2f8a4e; }
+.gx-needle { position: absolute; top: 8px; bottom: 8px; left: 50%; width: 6px; margin-left: -3px; border-radius: 3px; background: var(--ink); opacity: .25; transition: left .12s linear, opacity .2s, background .2s; } .gx-needle.good { background: #2f8a4e; }
+.gx-hold { position: absolute; left: 0; bottom: 0; height: 4px; width: 0; background: #2f8a4e; transition: width .1s linear; }
+.gx-state { text-align: center; font-size: 18px; margin: 4px 0 8px; min-height: 1.4em; }
+.gx-vb { flex-wrap: wrap; justify-content: center; }
+.libfeat .gx-dd b { color: var(--ink-soft); }
+@media (prefers-reduced-motion: reduce) { .gx-needle, .gx-hold { transition: none; } }
 /* Ornements et gestes */
 .orn-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px; margin: 4px 0 6px; }
 .orn-tabs button { min-height: 42px; padding: 0 14px; border-radius: 21px; border: 1px solid var(--line); background: var(--sheet); color: var(--ink); font: inherit; font-family: var(--caps); font-size: 14px; letter-spacing: .03em; transition: background .25s, color .25s, border-color .25s; }
@@ -2786,9 +2820,9 @@ html.gros .mc-day :is(.mc-body, .day-in, .day-date) { white-space: normal; } htm
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=9a99652cae"></script>
-<script src="./calendar.js?v=9a99652cae"></script>
-<script src="./app.js?v=9a99652cae"></script>
+<script src="./exsurge.min.js?v=b4bbc6b96f"></script>
+<script src="./calendar.js?v=b4bbc6b96f"></script>
+<script src="./app.js?v=b4bbc6b96f"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
