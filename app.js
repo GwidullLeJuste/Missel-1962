@@ -3100,14 +3100,15 @@
   }
   // sur téléphone, le texte est par-dessus les grains : le toucher (sans le faire défiler) avance aussi
   // texte du chapelet en plein écran : glisser la partie basse vers le haut (et vers le bas pour revenir), ou toucher la poignée
-  function roFull(el, on) { const was = el.classList.contains('ro-full'); el.classList.toggle('ro-full', !!on);
+  function roFull(el, on) { const was = el.classList.contains('ro-full'); el.classList.toggle('ro-full', !!on); requestAnimationFrame(() => roPile(el));
     // la carte de prière sort du paquet quand on agrandit le texte
     if (!was && on && !document.body.classList.contains('eco')) { const tx = el.querySelector('.ro-text'); if (tx && tx.animate) tx.animate([{ transform: 'translateY(45%) rotate(4deg) scale(.92)', opacity: .4 }, { transform: 'none', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.25,.8,.25,1)' }); }
     if (was !== !!on) setTimeout(() => el.querySelectorAll('.ro-text .chant').forEach(b => { b._score = null; renderScore(b); }), 480); const g = el.querySelector('.ro-grip'); if (g) g.setAttribute('aria-label', on ? 'Réduire le texte' : 'Agrandir le texte en plein écran'); }
   // retourner la carte du chapelet / du chemin de croix : demi-tour, l'autre langue, puis l'autre demi-tour (demande de Ludwig)
   // chapelet / chemin de croix en carte : flèches ‹ › sur la carte, comme à la messe (Ludwig, 6 déc. 2026) ; elles appuient sur les vrais boutons du bas
   function rocSync(el, d) { setTimeout(() => el.querySelectorAll('[data-roc]').forEach(b => { const r = el.querySelector('.ro-nav [data-' + d + '="' + b.dataset.roc + '"]'); if (r) b.disabled = r.disabled; }), 0); }
-  document.addEventListener('click', e => { const b = e.target.closest('[data-roc]'); if (!b || b.disabled) return; const el = b.closest('.rosary'), r = el && el.querySelector('.ro-nav [data-ro="' + b.dataset.roc + '"], .ro-nav [data-vx="' + b.dataset.roc + '"]'); if (r && !r.disabled) r.click(); });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-roc]'); if (!b || b.disabled) return; const el = b.closest('.rosary'), r = el && el.querySelector('.ro-nav [data-ro="' + b.dataset.roc + '"], .ro-nav [data-vx="' + b.dataset.roc + '"]'); if (!r || r.disabled) return;
+    if (el.classList.contains('ro-full') && (b.dataset.roc === 'next' || b.dataset.roc === 'prev')) roDeal(el, b.dataset.roc === 'next' ? 1 : -1); else r.click(); });
   function roFlip(el, dir = -1, fromDrag) {
     const tx = el.querySelector('.ro-text'), lang = el.querySelector('[data-ro="lang"], [data-vx="lang"]'); if (!lang) return;
     if (!tx.animate || document.body.classList.contains('eco')) { tx.style.transform = ''; lang.dataset.flip = '1'; lang.click(); return; }
@@ -3118,16 +3119,40 @@
       t2.getAnimations().forEach(a => a.cancel());
       t2.animate([{ transform: 'perspective(1400px) rotateY(' + (-dir * 90) + 'deg)' }, { transform: 'perspective(1400px) rotateY(0deg)' }], { duration: 300, easing: 'cubic-bezier(.2,.7,.3,1)' }); };
   }
+  // chapelet / chemin de croix en plein écran : un vrai paquet de cartes (Ludwig, 6 déc. 2026). La carte du dessus, avec son vitrail,
+  // part sur le côté ; la suivante monte du paquet. Deux cartes dessous (.ro-pile) suivent la taille de la carte.
+  const roCan = (el, d) => el.id === 'rosary' ? RO.i + d >= 0 && RO.i + d < RO.steps.length : VX.i + d >= 0 && VX.i + d <= VX.it.vc.st.length + 1;
+  function roPile(el) { const c = el.querySelector('.ro-card'), side = el.querySelector('.ro-side'); if (!c || !side) return;
+    let p = side.querySelector(':scope > .ro-pile'); if (!p) { p = document.createElement('div'); p.className = 'ro-pile'; p.setAttribute('aria-hidden', 'true'); p.innerHTML = '<i></i><i></i>'; side.insertBefore(p, c);
+      if (window.ResizeObserver) { const ro = new ResizeObserver(() => roPile(el)); ro.observe(c); } }
+    if (!el.classList.contains('ro-full')) return; Object.assign(p.style, { top: c.offsetTop + 'px', left: c.offsetLeft + 'px', width: c.offsetWidth + 'px', height: c.offsetHeight + 'px' }); }
+  function roDeal(el, d) {
+    const c = el.querySelector('.ro-card'), go = el.id === 'rosary' ? roGo : vxGo;
+    if (!roCan(el, d)) return;
+    if (!c.animate || document.body.classList.contains('eco') || !el.classList.contains('ro-full')) { c.style.transform = ''; go(d); return; }
+    const cur = c.style.transform || 'none', W = c.offsetWidth, ez = 'cubic-bezier(.2,.8,.3,1)'; c.style.transition = 'none'; c.style.transform = '';
+    c.getAnimations().forEach(a => a.cancel());
+    if (d > 0) {   // suivante : la carte part à gauche, la suivante monte du paquet
+      c.animate([{ transform: cur }, { transform: 'translateX(' + (-W * 1.25) + 'px) rotate(-16deg)' }], { duration: 260, easing: 'ease-in', fill: 'forwards' }).onfinish = () => {
+        go(d); c.getAnimations().forEach(a => a.cancel()); c.animate([{ transform: 'translateY(9px) scale(.965)', opacity: .7 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: ez }); };
+    } else {   // précédente : la carte rentre dans le paquet, la précédente revient de la gauche
+      c.animate([{ transform: cur }, { transform: 'translateY(9px) scale(.965)', opacity: .7 }], { duration: 170, easing: 'ease-in', fill: 'forwards' }).onfinish = () => {
+        go(d); c.getAnimations().forEach(a => a.cancel()); c.animate([{ transform: 'translateX(' + (-W * 1.25) + 'px) rotate(-16deg)' }, { transform: 'none' }], { duration: 400, easing: ez }); };
+    }
+  }
   function roSwipe(el, go = roGo) {
     const side = el.querySelector('.ro-side'), tx = el.querySelector('.ro-text'); let t0 = null;
+    roPile(el);
     side.addEventListener('touchstart', e => { if (e.target.closest('.ro-nav')) return; const t = e.touches[0]; t0 = { y: t.clientY, x: t.clientX, s: tx.scrollTop }; }, { passive: true });
     // carte agrandie (6 déc. 2026, mêmes gestes que toutes les cartes) : glisser à gauche = grain suivant, à droite = précédent ; toucher = retourner
     // glisser = seulement changer de prière (Ludwig, 6 déc. 2026) ; le plein écran a son bouton
     side.addEventListener('touchmove', e => { if (!t0) return; const t = e.touches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y;
       if (!t0.h) { if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.3) t0.h = 1; else return; }
-      if (e.cancelable) e.preventDefault(); tx.style.transition = 'none'; tx.style.transform = 'translateX(' + dx + 'px) rotate(' + dx * .035 + 'deg)'; }, { passive: false });
+      if (e.cancelable) e.preventDefault(); const mv = el.classList.contains('ro-full') ? el.querySelector('.ro-card') : tx; mv.style.transition = 'none'; mv.style.transform = 'translateX(' + dx + 'px) rotate(' + dx * .035 + 'deg)'; }, { passive: false });
     side.addEventListener('touchend', e => { if (!t0) return; const t = e.changedTouches[0], dy = t.clientY - t0.y, dx = t.clientX - t0.x, full = el.classList.contains('ro-full');
-      if (t0.h) { t0 = null; if (Math.abs(dx) > 60) { tx.style.transition = ''; tx.style.transform = ''; go(dx < 0 ? 1 : -1); } else { tx.style.transition = 'transform .3s'; tx.style.transform = ''; setTimeout(() => { tx.style.transition = ''; }, 320); } return; }
+      if (t0.h) { t0 = null; const mv = full ? el.querySelector('.ro-card') : tx;
+        if (Math.abs(dx) > 60 && roCan(el, dx < 0 ? 1 : -1)) { if (full) roDeal(el, dx < 0 ? 1 : -1); else { tx.style.transition = ''; tx.style.transform = ''; go(dx < 0 ? 1 : -1); } }
+        else { mv.style.transition = 'transform .3s'; mv.style.transform = ''; setTimeout(() => { mv.style.transition = ''; }, 320); } return; }
       t0 = null; }, { passive: true });
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-salve-chant]'); if (!b) return;
@@ -7726,6 +7751,10 @@
     ] },
     { id: '2026-12-08y', steps: [
       { sect:'prieres', t:'Bréviaire : la bougie', p:'Le bréviaire s’ouvre toujours à la première carte. Sur la dernière, la bougie « J’ai prié » : « Deo gratias », et une couronne.', ic:'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-08z1', steps: [
+      { sect:'prieres', sel:['#roBtn'], t:'Chapelet : un vrai paquet de cartes', p:'En plein écran, chaque prière du chapelet et du chemin de croix est une carte, avec son vitrail : en glissant ou avec les flèches, elle part sur le côté et la suivante monte du paquet.', ic:'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];
