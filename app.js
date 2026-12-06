@@ -3134,6 +3134,19 @@
   function roFlip(el, dir = -1, fromDrag) {
     const tx = el.querySelector('.ro-text'), lang = el.querySelector('[data-ro="lang"], [data-vx="lang"]'); if (!lang) return;
     if (!tx.animate || document.body.classList.contains('eco')) { tx.style.transform = ''; lang.dataset.flip = '1'; lang.click(); return; }
+    // plein écran : c'est toute la carte qui se retourne, comme les cartes de la messe (Ludwig, 8 déc. 2026)
+    const cd = el.classList.contains('ro-full') && el.querySelector('.ro-card');
+    if (cd) { if (cd._fl) return; cd._fl = 1; tx.style.transform = ''; cd.style.transition = 'none';
+      const P = 'perspective(1600px) ';
+      cd.animate([{ transform: P + 'translateY(0) rotateY(0deg) scale(1)' }, { transform: P + 'translateY(-14px) rotateY(' + (dir * 50) + 'deg) rotateZ(-2deg) scale(1.06)', offset: .6 },
+        { transform: P + 'translateY(-14px) rotateY(' + (dir * 90) + 'deg) rotateZ(-1deg) scale(1.08)' }], { duration: 330, easing: 'cubic-bezier(.4,.1,.6,1)', fill: 'forwards' }).onfinish = () => {
+        lang.dataset.flip = '1'; lang.click(); const c2 = el.querySelector('.ro-card'); cd.getAnimations().forEach(x => x.cancel());
+        const an = c2.animate([{ transform: P + 'translateY(-14px) rotateY(' + (-dir * 90) + 'deg) rotateZ(1deg) scale(1.08)' }, { transform: P + 'translateY(-8px) rotateY(' + (-dir * 30) + 'deg) scale(1.04)', offset: .45 },
+          { transform: P + 'translateY(0) rotateY(0deg) scale(1)' }], { duration: 420, easing: 'cubic-bezier(.2,.7,.3,1)' });
+        an.onfinish = an.oncancel = () => { cd._fl = 0; c2._fl = 0; cd.style.transition = ''; };
+        const sh = document.createElement('i'); sh.className = 'pc-shine'; sh.style.borderRadius = '16px'; c2.appendChild(sh);
+        sh.animate([{ opacity: 0, transform: 'translateX(-60%)' }, { opacity: .9, offset: .5 }, { opacity: 0, transform: 'translateX(60%)' }], { duration: 480, easing: 'ease-out' }).onfinish = () => sh.remove(); };
+      return; }
     const cur = fromDrag ? tx.style.transform || 'perspective(1400px) rotateY(0deg)' : 'perspective(1400px) rotateY(0deg)';
     tx.style.transition = 'none';
     tx.animate([{ transform: cur }, { transform: 'perspective(1400px) rotateY(' + (dir * 90) + 'deg)' }], { duration: 230, easing: 'ease-in', fill: 'forwards' }).onfinish = () => {
@@ -7813,6 +7826,10 @@
     { id: '2026-12-08z4', steps: [
       { sect:'messe', t:'Des cartes aux couleurs du jour', p:'Le fond des cartes rappelle la chasuble du prêtre, dans la couleur liturgique du jour : blanc, rouge, vert, violet, rose ou noir. Pour la messe, le bréviaire, les neuvaines, les prières et les chants.', ic:'messe' },
       { sect:'prieres', t:'Chapelet et chemin de croix', p:'Chaque carte montre l’image du mystère ou de la station, dès la première prière.', ic:'prieres' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-08z5', steps: [
+      { sect:'prieres', t:'La carte se retourne', p:'Au chapelet et au chemin de croix en grand, touchez le milieu de la carte ou le bouton de traduction : toute la carte se retourne pour passer du français au latin, comme à la messe.', ic:'prieres' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];
