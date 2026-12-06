@@ -1389,7 +1389,15 @@ body.ms-deck[data-sect="messe"] main.gut { padding-top: 4px !important; } body.m
 .mc-deck.dk-start .dk-arr[data-dk="next"] { animation: dkNudge 1.6s ease-in-out .8s 4; }
 @keyframes dkNudge { 0%, 60%, 100% { transform: translateX(0); } 20% { transform: translateX(7px); } 40% { transform: translateX(-2px); } }
 .mc-deck.mc-meas .dk-foot { display: none; }
-.mc-deck.dk-cf > .dk-foot { display: none; } .mc-deck .dk-card > .dk-cfoot { display: flex; align-items: center; }
+.mc-deck.dk-cf > .dk-foot { display: none; }
+/* bréviaire (et autres paquets) : flèches et « 1 / 8 » dans la carte, la carte prend toute la place (Ludwig, 6 déc. 2026) */
+.deck.dk-cf:not(.mc-deck) > .dk-foot { display: none; }
+.deck:not(.mc-deck) .dk-card > .dk-cfoot { position: absolute; left: 0; right: 0; bottom: 18px; z-index: 8; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 0; pointer-events: none; }
+.deck:not(.mc-deck) .dk-card > .dk-cfoot .dk-arr { pointer-events: auto; width: 42px; height: 42px; display: grid; place-items: center; font-size: 26px; padding: 0 0 3px; border-radius: 50%; color: var(--acc); border: 1.5px solid color-mix(in srgb, var(--acc) 70%, transparent); background: color-mix(in srgb, var(--sheet) 88%, transparent); box-shadow: 0 2px 8px rgba(0,0,0,.18); transition: opacity .3s, transform .2s; }
+.deck:not(.mc-deck) .dk-card > .dk-cfoot .dk-arr:disabled { opacity: 0; pointer-events: none; } .deck:not(.mc-deck) .dk-card > .dk-cfoot .dk-arr:active { transform: scale(.9); }
+.deck:not(.mc-deck) .dk-card > .dk-cfoot .dk-n { flex: 1; text-align: center; font-family: var(--caps); font-size: 13px; letter-spacing: .04em; color: var(--ink-soft); }
+.deck:not(.mc-deck) .dk-card:not(.dk-cur) > .dk-cfoot .dk-arr { pointer-events: none; }
+#office .of-in.deck.dk-cf .dk-card .pc-face { padding-bottom: 66px !important; } #office .of-in.deck.dk-cf { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important; box-sizing: border-box; } .mc-deck .dk-card > .dk-cfoot { display: flex; align-items: center; }
 .mc-deck .dk-card:not(.dk-cur) > .dk-cfoot { pointer-events: none; } .mc-deck .dk-card:not(.dk-cur) > .dk-cfoot .dk-arr { pointer-events: none; }
 /* prières et chants en carte : mêmes flèches, attachées à la carte */
 #view .pcard > .pc-foot { position: absolute; left: 0; right: 0; bottom: 24px; z-index: 7; padding: 0 26px; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
@@ -2862,9 +2870,9 @@ html.gros .mc-day :is(.mc-body, .day-in, .day-date) { white-space: normal; } htm
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=7d02739854"></script>
-<script src="./calendar.js?v=7d02739854"></script>
-<script src="./app.js?v=7d02739854"></script>
+<script src="./exsurge.min.js?v=89a3253682"></script>
+<script src="./calendar.js?v=89a3253682"></script>
+<script src="./app.js?v=89a3253682"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

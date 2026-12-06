@@ -6228,8 +6228,8 @@
     box.classList.add('deck'); box.innerHTML = '<div class="dk-stack">' + html + '</div><div class="dk-foot"><button class="dk-arr" data-dk="prev" aria-label="Carte précédente">‹</button><span class="dk-n"></span><button class="dk-arr" data-dk="next" aria-label="Carte suivante">›</button></div>';
     box._dk = { i: i0 || 0 }; const cards = [...box.querySelectorAll('.dk-stack > .pcard')], calm = document.body.classList.contains('eco');
     // messe : les flèches et « Ensuite : … » sont sur chaque carte et la suivent quand elle bouge (Ludwig, 6 déc. 2026)
-    if (box.classList.contains('mc-deck')) { box.classList.add('dk-cf'); cards.forEach((c, j) => { const nx = cards[j + 1];
-      c.insertAdjacentHTML('beforeend', '<div class="dk-foot dk-cfoot"><button class="dk-arr" data-dk="prev" aria-label="Carte précédente"' + (j === 0 ? ' disabled' : '') + '>‹</button><span class="dk-n">' + esc(nx ? 'Ensuite : ' + (nx.dataset.toc || '') : 'Fin de la messe') + '</span><button class="dk-arr" data-dk="next" aria-label="Carte suivante"' + (nx ? '' : ' disabled') + '>›</button></div>'); }); }
+    if (!box.classList.contains('mc-meas')) { const ms = box.classList.contains('mc-deck'); box.classList.add('dk-cf'); cards.forEach((c, j) => { const nx = cards[j + 1];
+      c.insertAdjacentHTML('beforeend', '<div class="dk-foot dk-cfoot"><button class="dk-arr" data-dk="prev" aria-label="Carte précédente"' + (j === 0 ? ' disabled' : '') + '>‹</button><span class="dk-n">' + esc(!ms ? (j + 1) + ' / ' + cards.length : nx ? 'Ensuite : ' + (nx.dataset.toc || '') : 'Fin de la messe') + '</span><button class="dk-arr" data-dk="next" aria-label="Carte suivante"' + (nx ? '' : ' disabled') + '>›</button></div>'); }); }
     cards.forEach((c, j) => { c.classList.add('dk-card'); if (!calm) { c.style.transition = 'none'; c.style.transform = 'translate(30px, 70vh) rotate(' + (8 + j * 3) + 'deg)'; c.style.opacity = '0'; } });
     if (calm) return deckLay(box);
     void box.offsetWidth; requestAnimationFrame(() => { cards.forEach((c, j) => { c.style.transition = ''; c.style.transitionDelay = Math.min(j, 4) * 70 + 'ms'; }); deckLay(box);
