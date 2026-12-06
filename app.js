@@ -2291,6 +2291,13 @@
       requestAnimationFrame(tick);
     }, 7000);   // mesuré une fois l'appli chargée, et seuil à 24 images/s : un iPhone en mode économie tourne à 30 images/s et anime très bien (Ludwig, 6 déc. 2026 : plus d'animations)
   }
+  // style des cartes (Ludwig, 8 déc. 2026) : parchemin (par défaut), chasuble du jour, parchemin teinté de la couleur du jour
+  function applyCS(anim) { const v = ['chas', 'teint'].includes(store('missel-cs')) ? store('missel-cs') : 'parch', de = document.documentElement;
+    if (v === 'parch') delete de.dataset.cs; else de.dataset.cs = v;
+    document.querySelectorAll('[data-cs-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.csSet === v)));
+    if (anim && !document.body.classList.contains('eco')) document.querySelectorAll('.pc-face, .pc-in').forEach(c => c.animate && c.animate([{ opacity: .55, filter: 'brightness(1.08)' }, { opacity: 1, filter: 'none' }], { duration: 420, easing: 'ease-out' })); }
+  applyCS();
+  document.addEventListener('click', e => { const b = e.target.closest('[data-cs-set]'); if (!b) return; store('missel-cs', b.dataset.csSet); applyCS(true); });
   document.addEventListener('click', e => { const b = e.target.closest('[data-eco-set]'); if (!b) return; store('missel-eco', b.dataset.ecoSet); applyEco(); });
   ecoDetect();
   // ------------------------------------------------------------------ icône de l'application (Classique, Sombre, Verre, Verre teinté)
@@ -2655,10 +2662,14 @@
       { transform: 'translateY(-14px) rotateY(' + (a0 + 70) + 'deg) rotateZ(-2deg) scale(1.1)', offset: .35 },
       { transform: 'translateY(-14px) rotateY(' + (a0 + 150) + 'deg) rotateZ(1deg) scale(1.1)', offset: .7 },
       { transform: 'translateZ(0) rotateY(' + a1 + 'deg) scale(1)' }], { duration: 720, easing: 'cubic-bezier(.35,.1,.25,1)' });
-    an.onfinish = an.oncancel = () => { pin.style.transition = ''; c.classList.remove('pc-anim'); };
-    const sh = document.createElement('i'); sh.className = 'pc-shine'; c.appendChild(sh);
-    sh.animate([{ opacity: 0, transform: 'translateX(-60%)' }, { opacity: .9, offset: .5 }, { opacity: 0, transform: 'translateX(60%)' }], { duration: 720, easing: 'ease-out' }).onfinish = () => sh.remove();
+    an.onfinish = () => { pin.style.transition = ''; c.classList.remove('pc-anim'); cardShine(c, 22, pin); }; an.oncancel = () => { pin.style.transition = ''; c.classList.remove('pc-anim'); };
   }
+  // reflet doré après le retournement : posé DANS la carte une fois retombée à plat, pour qu'il ne soit jamais décalé (Ludwig, 8 déc. 2026)
+  function cardShine(card, r, ref) { if (!card.animate || document.body.classList.contains('eco')) return;
+    const w = document.createElement('i'); w.className = 'pc-shine-w'; w.style.borderRadius = (r || 22) + 'px'; if (getComputedStyle(card).position === 'static') card.style.position = 'relative';
+    if (ref && ref !== card) { const a = card.getBoundingClientRect(), b = ref.getBoundingClientRect(); Object.assign(w.style, { inset: 'auto', top: (b.top - a.top) + 'px', left: (b.left - a.left) + 'px', width: b.width + 'px', height: b.height + 'px' }); }
+    const sh = document.createElement('i'); sh.className = 'pc-shine'; w.appendChild(sh); card.appendChild(w);
+    sh.animate([{ opacity: 0, transform: 'translateX(-70%)' }, { opacity: .9, offset: .5 }, { opacity: 0, transform: 'translateX(70%)' }], { duration: 520, easing: 'ease-out' }).onfinish = () => w.remove(); }
   // gestes des cartes (demande de Ludwig, 6 déc. 2026), pour TOUTES les cartes (messe, Office, prières) :
   // glisser vers la gauche = carte suivante, vers la droite = carte précédente, toucher = retourner ; rien vers le haut ou le bas
   // prières et chants : pendant le glisser, la carte du dessous montre déjà la prière (le chant) d'à côté (Ludwig, 6 déc. 2026)
@@ -3143,9 +3154,8 @@
         lang.dataset.flip = '1'; lang.click(); const c2 = el.querySelector('.ro-card'); cd.getAnimations().forEach(x => x.cancel());
         const an = c2.animate([{ transform: P + 'translateY(-14px) rotateY(' + (-dir * 90) + 'deg) rotateZ(1deg) scale(1.08)' }, { transform: P + 'translateY(-8px) rotateY(' + (-dir * 30) + 'deg) scale(1.04)', offset: .45 },
           { transform: P + 'translateY(0) rotateY(0deg) scale(1)' }], { duration: 420, easing: 'cubic-bezier(.2,.7,.3,1)' });
-        an.onfinish = an.oncancel = () => { cd._fl = 0; c2._fl = 0; cd.style.transition = ''; };
-        const sh = document.createElement('i'); sh.className = 'pc-shine'; sh.style.borderRadius = '16px'; c2.appendChild(sh);
-        sh.animate([{ opacity: 0, transform: 'translateX(-60%)' }, { opacity: .9, offset: .5 }, { opacity: 0, transform: 'translateX(60%)' }], { duration: 480, easing: 'ease-out' }).onfinish = () => sh.remove(); };
+        an.oncancel = () => { cd._fl = 0; c2._fl = 0; cd.style.transition = ''; };
+        an.onfinish = () => { an.oncancel(); cardShine(c2, 16); }; };
       return; }
     const cur = fromDrag ? tx.style.transform || 'perspective(1400px) rotateY(0deg)' : 'perspective(1400px) rotateY(0deg)';
     tx.style.transition = 'none';
@@ -7830,6 +7840,10 @@
     ] },
     { id: '2026-12-08z5', steps: [
       { sect:'prieres', t:'La carte se retourne', p:'Au chapelet et au chemin de croix en grand, touchez le milieu de la carte ou le bouton de traduction : toute la carte se retourne pour passer du français au latin, comme à la messe.', ic:'prieres' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-08z6', steps: [
+      { sect:'prieres', t:'Le style des cartes', p:'Dans les Réglages, choisissez le fond des cartes : Parchemin (crème en clair, foncé en sombre), Chasuble (le tissu de la chasuble du jour) ou Teinté (le parchemin prend la couleur liturgique du jour, avec un voile pour bien lire).', ic:'prieres' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];
