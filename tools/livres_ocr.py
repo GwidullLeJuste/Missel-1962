@@ -620,6 +620,8 @@ def pc_build(path):
         if title.startswith('Ds l'): title = 'De l’Ave Maria'
         if re.match(r'^_?\s*Des préceptes de l’Église', title): title = 'Des préceptes de l’Église en général'
         title = re.sub(r'\s*\.\s*A\s*:?$', '', title)
+        c = {'Il': 'II'}.get(c, c)
+        if title == 'Du septième article': c = 'VIII'   # l'OCR lit VII
         ref = 'Grand catéchisme · ' + (ROMP[pa] if pa != '0' else 'Leçon préliminaire') + (' · chapitre ' + c if c and c != 'unique' else '') + (' · § ' + se if se else '')
         for j, x in enumerate(parts):
             ch.append({'p': ROMP[pa] + (' — ' + pt if pa != '0' and pt else ''), 't': title + (' (' + str(j + 1) + '/' + str(len(parts)) + ')' if len(parts) > 1 else ''), 'x': x,

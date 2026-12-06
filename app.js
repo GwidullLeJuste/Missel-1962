@@ -3736,8 +3736,8 @@
   const dnCk = (key, label, d) => { const on = dnHas(key, d || new Date());
     return '<button type="button" class="dn-ck' + (on ? ' on' : '') + '" data-done="' + esc(key) + '"' + (d ? ' data-done-d="' + iso(d) + '"' : '') + ' aria-pressed="' + on + '" aria-label="' + esc(label) + (on ? ' : fait' : ' : à faire') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>'; };
   function dnStats(A = dnAll()) {
-    const s = { total: 0, ev: 0, ep: 0, ang: 0, ro: 0, of: 0, vc: 0, ex: 0, messe: 0, full: 0, days: 0, streak: 0, best: 0, qz: 0, qzf: 0 };
-    try { const Q = JSON.parse(store('missel-cq') || '{}') || {}; Object.keys(Q).forEach(k => { if (k.startsWith('qz-')) { s.qz += (Q[k].p || []).length; if (Q[k].f) s.qzf++; } }); } catch (e) {}
+    const s = { total: 0, ev: 0, ep: 0, ang: 0, ro: 0, of: 0, vc: 0, ex: 0, messe: 0, full: 0, days: 0, streak: 0, best: 0, qz: 0, qzf: 0, qzp: 0 };
+    try { const Q = JSON.parse(store('missel-cq') || '{}') || {}; Object.keys(Q).forEach(k => { if (k.startsWith('qz-')) { s.qz += (Q[k].p || []).length; if (Q[k].f) { if (/^qz-pcc?-/.test(k)) s.qzp++; else s.qzf++; } } }); } catch (e) {}
     const days = Object.keys(A).filter(k => (A[k] || []).some(x => x !== '*')).sort();
     s.days = days.length;
     days.forEach(k => A[k].forEach(x => { if (x === '*') { s.full++; return; } s.total++;
@@ -3773,6 +3773,7 @@
     ['t365', '★', 'Une année de prière', 'Cocher 365 prières', s => s.total, 365],
     ['qz1', '✎', 'Premier quiz', 'Terminer un quiz de la Catéchèse', s => s.qzf, 1],
     ['qz3', '✎', 'Bon élève', 'Terminer les trois quiz de la Catéchèse', s => s.qzf, 3],
+    ['qzp', '✎', 'Fidèle au catéchisme', 'Terminer dix quiz du catéchisme de saint Pie X', s => s.qzp, 10],
     ['qzall', '✎', 'Bien instruit', 'Réussir toutes les questions des quiz de la Catéchèse', s => s.qz, 24]];  // 24 = nombre de questions de CZ (à changer si on en ajoute)
   const DN_LV = [[0, 'Catéchumène'], [5, 'Novice'], [15, 'Fidèle'], [30, 'Fervent'], [60, 'Pieux'], [100, 'Dévot'], [180, 'Zélé'], [300, 'Contemplatif'], [500, 'Pilier de prière'], [800, 'Âme d’oraison']];
   function dnLevel(n) { let i = 0; DN_LV.forEach(([t], j) => { if (n >= t) i = j; });
@@ -5240,7 +5241,7 @@
     }
     const o = cqAll()['qz-' + g] || {};
     CZS = { g, i: 0, ok: 0, nw: 0, old: new Set(o.p || []), answered: false };
-    el.querySelector('h2').textContent = 'Quiz : ' + CZ[g][0].toLowerCase();
+    el.querySelector('h2').textContent = /^pcc?-/.test(g) ? (g[2] === 'c' ? 'Quiz du chapitre' : 'Quiz de la leçon') : 'Quiz : ' + CZ[g][0].toLowerCase();
     el.querySelector('.spage-body').scrollTop = 0;
     el.hidden = false; void el.offsetWidth; el.classList.add('open'); document.documentElement.classList.add('noscroll');
     czQ();
@@ -5263,9 +5264,9 @@
     const S = CZS, L = CZ[S.g][1], k = 'qz-' + S.g, before = dnStats(), got0 = new Set(dnGot(before)), lv0 = dnLevel(before.total + before.qz).i;
     const A = cqAll(), o = A[k] || { p: [] }; o.n = L.length; o.f = 1; o.p = [...new Set([...(o.p || []), ...S.good])]; A[k] = o; store('missel-cq', JSON.stringify(A));
     const s = dnStats(), lv = dnLevel(s.total + s.qz), fresh = DN_ACH.filter(a => a[4](s) >= a[5] && !got0.has(a[0])), pct = Math.round(100 * S.ok / L.length);
-    czBox().innerHTML = '<div class="gx-card gx-end"><p class="gx-big">' + S.ok + ' / ' + L.length + '</p><p>' + (pct >= 90 ? 'Excellent ! Vous avez bien compris.' : pct >= 60 ? 'Bien ! Relisez les points manqués, et ce sera parfait.' : 'Relisez cette partie de la Catéchèse, puis recommencez : cela viendra.') + '</p>' +
+    czBox().innerHTML = '<div class="gx-card gx-end"><p class="gx-big">' + S.ok + ' / ' + L.length + '</p><p>' + (pct >= 90 ? 'Excellent ! Vous avez bien compris.' : pct >= 60 ? 'Bien ! Relisez les points manqués, et ce sera parfait.' : (/^pcc?-/.test(S.g) ? 'Relisez la leçon, puis recommencez : cela viendra.' : 'Relisez cette partie de la Catéchèse, puis recommencez : cela viendra.')) + '</p>' +
       '<p class="cz-pts">' + (S.nw ? '+ ' + S.nw + ' point' + (S.nw > 1 ? 's' : '') + ' pour vos couronnes' : o.p.length >= L.length ? 'Toutes les questions sont réussies : bravo !' : 'Pas de nouveau point cette fois : les points viennent des questions réussies pour la première fois.') + '</p>' +
-      '<div class="nv-act"><button class="btn primary" data-cza="again">Recommencer</button><button class="btn" data-cza="close">Retour à la Catéchèse</button></div></div>';
+      '<div class="nv-act"><button class="btn primary" data-cza="again">Recommencer</button><button class="btn" data-cza="close">' + (/^pcc?-/.test(S.g) ? 'Retour à la leçon' : 'Retour à la Catéchèse') + '</button></div></div>';
     dnBarUpd(); if ($('#trophees') && !$('#trophees').hidden) dnShow();
     if (pct >= 60 && navigator.vibrate) try { navigator.vibrate(20); } catch (e) {}
     if (fresh.length) setTimeout(() => dnPop(fresh[0], s), 500); else if (lv.i > lv0) setTimeout(() => dnPop(null, s), 500);
@@ -5287,6 +5288,58 @@
     }
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-cqz]'); if (b) czOpen(b.dataset.cqz); });
+  // Quiz du catéchisme de saint Pie X (demande de Ludwig, 6 déc. 2026) : après chaque leçon, et à la fin de chaque chapitre.
+  // Rien n'est inventé : la question est celle du catéchisme, la bonne réponse est la réponse du livre (début de phrase),
+  // les autres choix sont des réponses du livre à d'autres questions du même chapitre ; l'explication redonne la réponse entière.
+  const pcPlain = h => h.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+  const pcChapKey = r => (r || '').replace(/ · (§|\d+\/\d+).*$/, '');
+  function pcPairs(c) {   // [question, réponse] d'une leçon
+    const P = []; let q = null;
+    c.x.forEach(x => { if (x.startsWith('<h4>')) return; const t = pcPlain(x);
+      if (x.startsWith('<b class="lv-q">') || /\?\s*[°.]?\s*$/.test(t)) { q = [t.replace(/\s*[°.]\s*$/, ''), '']; P.push(q); }
+      else if (q) q[1] += (q[1] ? ' ' : '') + t; });
+    return P.filter(([a, b]) => b.length >= 25 && !/^(Oui|Non)\b/.test(b));
+  }
+  function pcShort(q, a) {   // la réponse sans la reprise de la question, coupée à la première phrase
+    const QW = new Set(q.toLowerCase().split(/[^a-zà-ÿœ]+/)), w = a.split(' '); let i = 0;
+    const inQ = x => { const t = x.toLowerCase().split(/[^a-zà-ÿœ]+/).filter(Boolean); return t.length > 0 && t.every(y => QW.has(y)); };
+    while (i < w.length && !/^parce$/i.test(w[i]) && inQ(w[i])) i++;
+    while (i < w.length && i >= 3 && /^[^A-Za-zÀ-ÿ0-9«]+$/.test(w[i])) i++;
+    let t = i >= 3 && w.slice(i).join(' ').length >= 20 ? '… ' + w.slice(i).join(' ') : a;
+    const m = t.slice(12).search(/[.;](\s|$)/); if (m >= 0) t = t.slice(0, m + 13);
+    if (t.length > 150) t = t.slice(0, t.lastIndexOf(' ', 145)) + '…';
+    return t.replace(/[,:;]$/, '…');
+  }
+  function pcQuiz(D, ks, n, seed) {   // n questions prises dans les leçons ks
+    const all = [], pool = [];
+    ks.forEach(k => pcPairs(D.ch[k]).forEach(p => { all.push(p); pool.push(pcShort(p[0], p[1])); }));
+    let near = [];   // si le chapitre a trop peu de réponses, on prend aussi celles des leçons voisines
+    if (pool.length < 4) [ks[0] - 1, ks[ks.length - 1] + 1].forEach(k => { if (D.ch[k]) pcPairs(D.ch[k]).forEach(p => near.push(pcShort(p[0], p[1]))); });
+    const step = all.length / Math.min(n, all.length), L = [];
+    for (let j = 0; j < Math.min(n, all.length); j++) {
+      const i = Math.floor((j + (seed % 2 ? .5 : 0)) * step) % all.length, [q, a] = all[i], ok = pool[i], pq = /^…? ?parce que/i.test(ok);
+      const oth = pool.concat(near).filter(t => t !== ok);
+      oth.sort((x, y) => (/^…? ?parce que/i.test(y) === pq) - (/^…? ?parce que/i.test(x) === pq) || ((x.length * 7 + i * 13 + seed) % 11) - ((y.length * 7 + i * 13 + seed) % 11));
+      const wr = []; oth.forEach(t => { if (wr.length < 2 && !wr.includes(t)) wr.push(t); });
+      if (wr.length) L.push([q, [ok].concat(wr), a.length > 600 ? a.slice(0, a.lastIndexOf(' ', 590)) + '…' : a]);
+    }
+    return L;
+  }
+  function pcChapter(D, k) { const key = pcChapKey(D.ch[k].r), ks = []; D.ch.forEach((c, j) => { if (pcChapKey(c.r) === key) ks.push(j); }); return ks; }
+  async function pcQuizOpen(k, chap) {
+    let D; try { D = await lvLoad('pc'); } catch (e) { return; }
+    const ks = chap ? pcChapter(D, k) : [k], g = chap ? 'pcc-' + ks[0] : 'pc-' + k, L = pcQuiz(D, ks, chap ? 6 : 3, ks[0]);
+    if (!L.length) return;
+    const c = D.ch[ks[0]], ch = pcChapKey(c.r).replace(/^Grand catéchisme · /, '');
+    CZ[g] = [chap ? 'Le ' + ch.replace(/^[^·]*· /, '').toLowerCase() + ' (' + c.p.split(' — ')[0].toLowerCase() + ')' : 'la leçon « ' + D.ch[k].t.replace(/ \(\d+\/\d+\)$/, '') + ' »', L];
+    czOpen(g);
+  }
+  function pcQuizHTML(D, k) {   // boutons à la fin d'une leçon lue
+    const ks = pcChapter(D, k), A = cqAll(), done = g => (A[g] || {}).f, last = ks[ks.length - 1] === k;
+    return '<div class="pc-qz"><p class="pc-qz-t">Pour retenir la leçon</p><button class="btn primary" data-pcq="' + k + '">' + (done('qz-pc-' + k) ? 'Refaire le petit quiz' : 'Petit quiz de la leçon') + '</button>' +
+      (last ? '<button class="btn" data-pcq="' + k + '" data-pcq-ch="1">' + (done('qz-pcc-' + ks[0]) ? 'Refaire le quiz du chapitre' : 'Quiz du chapitre') + '</button><small>Vous avez fini ce chapitre : quelques questions sur l’ensemble.</small>' : '') + '</div>';
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-pcq]'); if (b) pcQuizOpen(+b.dataset.pcq, !!b.dataset.pcqCh); });
   window.czOpen = czOpen;
   // ------------------------------------------------------------------ Lexique de la liturgie (demande de Ludwig, 6 déc. 2026) : dans la Catéchèse ;
   // les titres de la messe qui sont dans le lexique sont soulignés en pointillé : les toucher affiche la définition.
@@ -5658,8 +5711,9 @@
     pg.innerHTML = '<div class="lv-flow"><div class="lv-col">' +
       '<p class="lv-ref">' + (today ? 'Lecture du jour' + (c.ref ? ' · ' : '') : '') + esc(c.ref) + '</p><h3 class="lv-t">' + esc(c.t) + '</h3><p class="lv-au">' + esc(B[2]) + ' · ' + esc(B[1]) + '</p><p class="lv-orn" aria-hidden="true">❦</p>' +
       '<div class="lv-txt">' + body + '</div>' +
-      '<div class="lv-end"><p class="lv-orn" aria-hidden="true">✠</p>' + (rd || (lu.has(k) && !today) ? '<p class="lv-ok">' + (rd ? 'Lu aujourd’hui. Demain : ' + esc(lvLabel(LVR.id, (k + 1) % B[3]).toLowerCase()) + '.' : 'Chapitre déjà lu.') + '</p>'
+      '<div class="lv-end"><p class="lv-orn" aria-hidden="true">✠</p>' + (rd || (lu.has(k) && !today) ? '<p class="lv-ok">' + (rd ? 'Lu aujourd’hui. Demain : ' + esc(lvLabel(LVR.id, (k + 1) % B[3]).toLowerCase()) + '.' : LVR.id === 'pc' ? 'Leçon déjà lue.' : 'Chapitre déjà lu.') + '</p>'
         : '<button class="lv-seal" data-lv-lu="' + k + '"><span class="lv-wax" aria-hidden="true">✠</span><span><b>J’ai lu ce chapitre</b><small>Touchez le sceau</small></span></button>') +
+      (LVR.id === 'pc' && (rd || lu.has(k)) ? pcQuizHTML(D, k) : '') +
       '<p class="of-src">' + esc(c.src || D.src) + '.</p></div></div></div>';
     LVR.p = 0; requestAnimationFrame(() => { lvPaginate(); });
     // recompter quand la police est chargée et quand la taille du texte change (sinon du texte restait caché)
@@ -7394,6 +7448,10 @@
     { id: '2026-12-07o', steps: [
       { sect: 'accueil', t: 'Le Catéchisme de saint Pie X', p: 'Dans la Catéchèse, nouvelle rubrique « La doctrine chrétienne » : le Grand catéchisme de saint Pie X, en questions et réponses, une leçon courte par jour (traduction française de 1906). Il est aussi dans les Lectures de l’année.', ic: 'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-07p', steps: [
+      { sect: 'accueil', t: 'Quiz du catéchisme', p: 'Après chaque leçon du Catéchisme de saint Pie X, un petit quiz de trois questions, et à la fin de chaque chapitre, un quiz sur l’ensemble. Les questions et les réponses sont celles du catéchisme lui-même. Chaque bonne réponse trouvée une première fois compte pour vos couronnes.', ic: 'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];
   const NEWS_ID = NEWS.length ? NEWS[NEWS.length - 1].id : '';
