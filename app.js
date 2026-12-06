@@ -3736,7 +3736,7 @@
   const dnCk = (key, label, d) => { const on = dnHas(key, d || new Date());
     return '<button type="button" class="dn-ck' + (on ? ' on' : '') + '" data-done="' + esc(key) + '"' + (d ? ' data-done-d="' + iso(d) + '"' : '') + ' aria-pressed="' + on + '" aria-label="' + esc(label) + (on ? ' : fait' : ' : à faire') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>'; };
   function dnStats(A = dnAll()) {
-    const s = { total: 0, ev: 0, ep: 0, ang: 0, ro: 0, of: 0, vc: 0, ex: 0, messe: 0, full: 0, days: 0, streak: 0, best: 0, qz: 0, qzf: 0, qzp: 0 };
+    const s = { total: 0, ev: 0, ep: 0, ang: 0, ro: 0, of: 0, vc: 0, ex: 0, messe: 0, full: 0, days: 0, streak: 0, best: 0, qz: 0, qzf: 0, qzp: 0, wk: 0 };
     try { const Q = JSON.parse(store('missel-cq') || '{}') || {}; Object.keys(Q).forEach(k => { if (k.startsWith('qz-')) { s.qz += (Q[k].p || []).length; if (Q[k].f) { if (/^qz-pcc?-/.test(k)) s.qzp++; else s.qzf++; } } }); } catch (e) {}
     const days = Object.keys(A).filter(k => (A[k] || []).some(x => x !== '*')).sort();
     s.days = days.length;
@@ -3745,7 +3745,7 @@
       else if (x === 'vc') s.vc++; else if (x === 'prieres|examen') s.ex++; else if (x === 'messe') s.messe++; }));
     // séries : jours de suite avec au moins une prière cochée (la meilleure reste acquise)
     let run = 0, prev = null;
-    days.forEach(k => { const t = new Date(k + 'T12:00:00'); run = prev && Math.round((t - prev) / 864e5) === 1 ? run + 1 : 1; prev = t; s.best = Math.max(s.best, run); });
+    days.forEach(k => { const t = new Date(k + 'T12:00:00'); run = prev && Math.round((t - prev) / 864e5) === 1 ? run + 1 : 1; prev = t; s.best = Math.max(s.best, run); if (run % 7 === 0) s.wk++; });
     const td = new Date(), y = new Date(td); y.setDate(y.getDate() - 1);
     s.streak = prev && (iso(prev) === iso(td) || iso(prev) === iso(y)) ? run : 0;
     return s;
@@ -3775,7 +3775,41 @@
     ['qz3', '✎', 'Bon élève', 'Terminer les trois quiz de la Catéchèse', s => s.qzf, 3],
     ['qzp', '✎', 'Fidèle au catéchisme', 'Terminer dix quiz du catéchisme de saint Pie X', s => s.qzp, 10],
     ['qzall', '✎', 'Bien instruit', 'Réussir toutes les questions des quiz de la Catéchèse', s => s.qz, 24]];  // 24 = nombre de questions de CZ (à changer si on en ajoute)
-  const DN_LV = [[0, 'Catéchumène'], [5, 'Novice'], [15, 'Fidèle'], [30, 'Fervent'], [60, 'Pieux'], [100, 'Dévot'], [180, 'Zélé'], [300, 'Contemplatif'], [500, 'Pilier de prière'], [800, 'Âme d’oraison']];
+  const DN_LV = [[0, 'Catéchumène'], [10, 'Novice'], [30, 'Fidèle'], [60, 'Fervent'], [110, 'Pieux'], [180, 'Dévot'], [300, 'Zélé'], [480, 'Contemplatif'], [750, 'Pilier de prière'], [1100, 'Âme d’oraison']];
+  // ------------------------------------------------------------------ les couronnes (demande de Ludwig, 6 déc. 2026) : tout ce qu'on fait en rapporte
+  // 1 par prière cochée ; 1 par bonne réponse aux quiz (chaque jour où l'on refait un quiz, son meilleur score du jour compte : missel-cq-log
+  // { 'AAAA-MM-JJ': { rubrique: bonnes réponses } }) ; 1 par chapitre ou leçon lu dans les livres ; régularité : 1 par jour de prière,
+  // 2 de plus par programme complet, 5 par semaine de suite ; 10 par haut fait. On ne dépense rien : passer un seuil débloque des ornements.
+  const DN_LOG = 'missel-cq-log';
+  const dnLog = () => { try { return JSON.parse(store(DN_LOG) || '{}') || {}; } catch (e) { return {}; } };
+  function dnLogQuiz(g, ok) { const L = dnLog(), d = iso(new Date()); L[d] = L[d] || {}; L[d][g] = Math.max(L[d][g] || 0, ok); store(DN_LOG, JSON.stringify(L)); }
+  function dnCrowns(s = dnStats()) {
+    let qz = 0; if (store(DN_LOG) == null && s.qz) store(DN_LOG, JSON.stringify({ '0000-00-00': { avant: s.qz } })); const L = dnLog(); Object.values(L).forEach(o => Object.values(o || {}).forEach(n => { qz += +n || 0; }));
+    let lu = 0; LV.forEach(B => { try { lu += (lvGet(B[0]).lu || []).length; } catch (e) {} });
+    const reg = s.days + 2 * s.full + 5 * s.wk, ach = 10 * dnGot(s).length;
+    return { n: s.total + qz + lu + reg + ach, pr: s.total, qz, lu, reg, ach };
+  }
+  // ce que les couronnes débloquent : seulement des ornements (jamais une prière ni un texte) — choix gardés dans missel-deco
+  // [id, seuil, titre, description, [[valeur, libellé]]] ; la première valeur est celle de départ
+  const DECO = [
+    ['parch', 20, 'Parchemins du lecteur', 'Changez la couleur des pages des livres.', [['', 'Ordinaire'], ['velin', 'Vélin'], ['rose', 'Ivoire rosé'], ['gris', 'Pierre']]],
+    ['ruban', 50, 'Couleur du signet', 'Le ruban qui marque la page dans les livres.', [['', 'Celle du livre'], ['#9a2a2a', 'Rouge'], ['#2f5a9a', 'Bleu marial'], ['#3a6a3a', 'Vert'], ['#5a3a7a', 'Violet'], ['#a8842c', 'Or']]],
+    ['lettrine', 90, 'Lettrines enluminées', 'La première lettre de chaque chapitre, dorée sur fond de couleur, comme dans les manuscrits.', [['', 'Simples'], ['1', 'Enluminées']]],
+    ['orn', 150, 'Ornements des pages', 'Le petit ornement sous le titre de chaque chapitre.', [['', '❦'], ['✠', '✠'], ['✿', '✿'], ['☙', '☙'], ['⁂', '⁂']]],
+    ['nuit', 220, 'Parchemin bleu nuit', 'Des pages bleu nuit et une écriture claire, douces pour lire le soir.', [['', 'Non'], ['1', 'Oui']]],
+    ['sceau', 320, 'Sceau d’or', 'Le sceau « J’ai lu » en cire dorée.', [['', 'Cire du livre'], ['1', 'Cire dorée']]]];
+  const decoAll = () => { try { return JSON.parse(store('missel-deco') || '{}') || {}; } catch (e) { return {}; } };
+  function deco(id, c) { const u = DECO.find(x => x[0] === id); if ((c === undefined ? dnCrowns().n : c) < u[1]) return ''; const v = decoAll()[id] || ''; return u[4].some(o => o[0] === v) ? v : ''; }
+  // après une action : haut fait, ornement débloqué ou nouveau niveau → petit écran
+  function dnAfter(before, delay = 350, c0 = dnCrowns(before).n) {
+    const s = dnStats(), c = dnCrowns(s).n, got0 = new Set(dnGot(before)), lv0 = dnLevel(c0).i, lv = dnLevel(c).i;
+    const fresh = DN_ACH.filter(a => a[4](s) >= a[5] && !got0.has(a[0])), un = DECO.filter(u => c0 < u[1] && c >= u[1]);
+    dnBarUpd(); if ($('#trophees') && !$('#trophees').hidden) dnShow();
+    if (fresh.length) setTimeout(() => dnPop(fresh[0], s), delay);
+    else if (un.length) setTimeout(() => dnPop(null, s, un[0]), delay);
+    else if (lv > lv0) setTimeout(() => dnPop(null, s), delay);
+    return c - c0;
+  }
   function dnLevel(n) { let i = 0; DN_LV.forEach(([t], j) => { if (n >= t) i = j; });
     const nx = DN_LV[i + 1]; return { i, name: DN_LV[i][1], next: nx ? nx[1] : '', from: DN_LV[i][0], to: nx ? nx[0] : DN_LV[i][0], pct: nx ? Math.round(100 * (n - DN_LV[i][0]) / (nx[0] - DN_LV[i][0])) : 100 }; }
   const dnGot = s => DN_ACH.filter(a => a[4](s) >= a[5]).map(a => a[0]);
@@ -3783,34 +3817,30 @@
   function dnToday() { const P = profil(); if (!P) return null; const it = qzPlan(P); if (!it.length) return null;
     const k = new Set(dnAll()[iso(new Date())] || []); const n = it.filter(x => k.has(dnKey(x))).length; return { n, t: it.length }; }
   function dnToggle(key, d = new Date()) {
-    const A = dnAll(), k = iso(d), before = dnStats(A), got0 = new Set(dnGot(before)), lv0 = dnLevel(before.total + before.qz).i;
+    const A = dnAll(), k = iso(d), before = dnStats(A);
     const l = new Set(A[k] || []); const on = !l.has(key); on ? l.add(key) : l.delete(key);
     // programme complet ce jour-là ?
     if (k === iso(new Date())) { const P = profil(), it = P ? qzPlan(P) : []; l.delete('*'); if (it.length && it.every(x => l.has(dnKey(x)))) l.add('*'); }
     if (l.size) A[k] = [...l]; else delete A[k];
     store(DN_K, JSON.stringify(A));
-    const s = dnStats(A), lv = dnLevel(s.total + s.qz), fresh = on ? DN_ACH.filter(a => a[4](s) >= a[5] && !got0.has(a[0])) : [];
     document.querySelectorAll('[data-done="' + key.replace(/"/g, '\\"') + '"]').forEach(b => { if ((b.dataset.doneD || iso(new Date())) !== k) return;
       b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', b.getAttribute('aria-label').replace(/ : (fait|à faire)$/, on ? ' : fait' : ' : à faire'));
       if (on) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); } const li = b.closest('li'); if (li) li.classList.toggle('dn-on', on); });
-    dnBarUpd();
     if (on && navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
-    if (fresh.length) setTimeout(() => dnPop(fresh[0], s), 350);
-    else if (on && lv.i > lv0) setTimeout(() => dnPop(null, s), 350);
-    if ($('#trophees') && !$('#trophees').hidden) dnShow();
+    if (on) dnAfter(before); else { dnBarUpd(); if ($('#trophees') && !$('#trophees').hidden) dnShow(); }
   }
-  function dnBarHTML() { const t = dnToday(), s = dnStats(), lv = dnLevel(s.total + s.qz);
+  function dnBarHTML() { const t = dnToday(), s = dnStats(), c = dnCrowns(s).n, lv = dnLevel(c);
     return '<button type="button" class="dn-bar" data-dn-open="1" aria-label="Mes couronnes">' +
-      '<span class="dn-bar-t"><b>' + (t ? t.n + '/' + t.t + ' aujourd’hui' : s.total + ' prières') + '</b><span>' + esc(lv.name) + (s.streak > 1 ? ' · ' + s.streak + ' jours de suite' : '') + ' ›</span></span>' +
+      '<span class="dn-bar-t"><b>' + (t ? t.n + '/' + t.t + ' aujourd’hui' : c + ' couronne' + (c > 1 ? 's' : '')) + '</b><span>' + esc(lv.name) + (t ? ' · ' + c + ' couronne' + (c > 1 ? 's' : '') : '') + (s.streak > 1 ? ' · ' + s.streak + ' jours de suite' : '') + ' ›</span></span>' +
       '<span class="dn-prog"><i style="width:' + (t ? Math.round(100 * t.n / t.t) : lv.pct) + '%"></i></span></button>'; }
   function dnBarUpd() { document.querySelectorAll('.dn-bar').forEach(b => { b.outerHTML = dnBarHTML(); }); }
   // petit écran quand un haut fait est obtenu (ou un nouveau niveau)
-  function dnPop(a, s) {
+  function dnPop(a, s, u) {
     if (document.querySelector('.dn-scrim')) return;
-    const lv = dnLevel(s.total + s.qz), el = document.createElement('div'); el.className = 'sugg-scrim dn-scrim'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
-    el.innerHTML = '<div class="sugg upd-card dn-card"><div class="dn-rays" aria-hidden="true"></div><div class="dn-big">' + (a ? a[1] : '✦') + '</div>' +
-      '<p class="dn-k">' + (a ? 'Couronne obtenue' : 'Nouveau niveau') + '</p><p class="sugg-t">' + esc(a ? a[2] : lv.name) + '</p><p class="sugg-p">' + esc(a ? a[3] + '.' : 'Vous avez coché ' + s.total + ' prières. Continuez : « Priez sans cesse » (1 Th 5, 17).') + '</p>' +
-      '<div class="dn-lv"><span>' + esc(lv.name) + '</span><span class="dn-prog"><i style="width:' + lv.pct + '%"></i></span><small>' + (lv.next ? (s.total + s.qz) + ' / ' + lv.to + ' vers « ' + esc(lv.next) + ' »' : 'Niveau le plus haut') + '</small></div>' +
+    const c = dnCrowns(s).n, lv = dnLevel(c), el = document.createElement('div'); el.className = 'sugg-scrim dn-scrim'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+    el.innerHTML = '<div class="sugg upd-card dn-card"><div class="dn-rays" aria-hidden="true"></div><div class="dn-big">' + (a ? a[1] : u ? '❦' : '✦') + '</div>' +
+      '<p class="dn-k">' + (a ? 'Haut fait · + 10 couronnes' : u ? 'Débloqué avec vos couronnes' : 'Nouveau niveau') + '</p><p class="sugg-t">' + esc(a ? a[2] : u ? u[2] : lv.name) + '</p><p class="sugg-p">' + esc(a ? a[3] + '.' : u ? u[3] + ' Choisissez-le dans « Mes couronnes ».' : 'Vous avez ' + c + ' couronnes. Continuez : « Priez sans cesse » (1 Th 5, 17).') + '</p>' +
+      '<div class="dn-lv"><span>' + esc(lv.name) + '</span><span class="dn-prog"><i style="width:' + lv.pct + '%"></i></span><small>' + (lv.next ? c + ' / ' + lv.to + ' couronnes vers « ' + esc(lv.next) + ' »' : 'Niveau le plus haut') + '</small></div>' +
       '<div class="sugg-b"><button data-dnp="no">Continuer</button><button class="upd-ok" data-dnp="all">Mes couronnes</button></div></div>';
     document.body.appendChild(el);
     el.addEventListener('click', e => { const b = e.target.closest('[data-dnp]') || (e.target === el ? { dataset: { dnp: 'no' } } : null); if (!b) return;
@@ -3818,16 +3848,20 @@
   }
   function dnShow() {
     const el = $('#trophees'); if (!el) return;
-    const s = dnStats(), lv = dnLevel(s.total + s.qz), t = dnToday(), got = new Set(dnGot(s));
+    const s = dnStats(), C = dnCrowns(s), c = C.n, lv = dnLevel(c), t = dnToday(), got = new Set(dnGot(s)), D = decoAll();
     el.querySelector('.dn-in').innerHTML =
-      '<div class="dn-head"><div class="dn-big">' + DN_ACH.filter(a => got.has(a[0])).length + '<small>/' + DN_ACH.length + '</small></div><div><p class="dn-k">Niveau ' + (lv.i + 1) + '</p><p class="dn-lvn">' + esc(lv.name) + '</p></div></div>' +
-      '<div class="dn-lv"><span class="dn-prog"><i style="width:' + lv.pct + '%"></i></span><small>' + (lv.next ? (s.total + s.qz) + ' / ' + lv.to + ' prières vers « ' + esc(lv.next) + ' »' : s.total + ' prières · niveau le plus haut') + '</small></div>' +
+      '<div class="dn-head"><div class="dn-big">' + c + '<small> couronne' + (c > 1 ? 's' : '') + '</small></div><div><p class="dn-k">Niveau ' + (lv.i + 1) + '</p><p class="dn-lvn">' + esc(lv.name) + '</p></div></div>' +
+      '<div class="dn-lv"><span class="dn-prog"><i style="width:' + lv.pct + '%"></i></span><small>' + (lv.next ? c + ' / ' + lv.to + ' couronnes vers « ' + esc(lv.next) + ' »' : c + ' couronnes · niveau le plus haut') + '</small></div>' +
       '<div class="dn-nums"><div><b>' + (t ? t.n + '/' + t.t : '–') + '</b><span>aujourd’hui</span></div><div><b>' + s.streak + '</b><span>jours de suite</span></div><div><b>' + s.best + '</b><span>meilleure série</span></div><div><b>' + s.total + '</b><span>prières</span></div></div>' +
+      '<p class="dn-k dn-sec">D’où viennent vos couronnes</p><ul class="dn-src">' + [['Prières cochées', C.pr], ['Bonnes réponses aux quiz', C.qz], ['Chapitres et leçons lus', C.lu], ['Régularité', C.reg], ['Hauts faits (' + DN_ACH.filter(a => got.has(a[0])).length + ' sur ' + DN_ACH.length + ')', C.ach]].map(([k, v]) => '<li><span>' + k + '</span><b>' + v + '</b></li>').join('') + '</ul>' +
+      '<p class="dn-k dn-sec">Ce que vos couronnes débloquent</p><ul class="dn-deco">' + DECO.map(u => { const ok = c >= u[1], v = D[u[0]] || '';
+        return '<li class="' + (ok ? 'ok' : '') + '"><b>' + esc(u[2]) + '</b><span>' + esc(u[3]) + '</span>' + (ok ? '<div class="dn-ch">' + u[4].map(([x, l]) => '<button data-deco="' + u[0] + '|' + esc(x) + '" aria-pressed="' + (x === v || (!u[4].some(o => o[0] === v) && x === '')) + '"' + (u[0] === 'ruban' && x ? ' style="--sw:' + x + '"' : '') + '>' + esc(l) + '</button>').join('') + '</div>'
+          : '<span class="dn-prog sm"><i style="width:' + Math.round(100 * c / u[1]) + '%"></i></span><small><svg class="dn-lock" viewBox="0 0 16 18" aria-hidden="true"><rect x="2" y="8" width="12" height="9" rx="2"/><path d="M5 8V5a3 3 0 016 0v3"/></svg>' + c + ' / ' + u[1] + ' couronnes</small>') + '</li>'; }).join('') + '</ul>' +
       amHTML() +
-      '<p class="dn-k dn-sec">Couronnes</p><ul class="dn-grid">' + DN_ACH.map(a => { const v = Math.min(a[4](s), a[5]), ok = got.has(a[0]);
+      '<p class="dn-k dn-sec">Hauts faits</p><ul class="dn-grid">' + DN_ACH.map(a => { const v = Math.min(a[4](s), a[5]), ok = got.has(a[0]);
         return '<li class="' + (ok ? 'ok' : '') + '"><span class="dn-ic" aria-hidden="true">' + a[1] + '</span><b>' + esc(a[2]) + '</b><span>' + esc(a[3]) + '</span>' +
           (ok ? '<em>Obtenu</em>' : '<span class="dn-prog sm"><i style="width:' + Math.round(100 * v / a[5]) + '%"></i></span><small>' + v + ' / ' + a[5] + '</small>') + '</li>'; }).join('') + '</ul>' +
-      '<p class="of-src">Cochez la case à côté de chaque prière du programme du jour et des lectures. Tout reste sur votre téléphone, sauf ce que vous envoyez à vos amis.</p>';
+      '<p class="of-src">Chaque prière cochée, chaque bonne réponse aux quiz (une fois par jour pour chaque quiz) et chaque chapitre lu donne une couronne ; la régularité en donne d’autres : une par jour de prière, deux de plus quand tout le programme est fait, cinq par semaine de suite, et dix par haut fait. Tout reste sur votre téléphone, sauf ce que vous envoyez à vos amis.</p>';
   }
   function dnOpen() {
     let el = $('#trophees');
@@ -3848,6 +3882,8 @@
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-done]'); if (b) { e.preventDefault(); e.stopPropagation(); dnToggle(b.dataset.done, b.dataset.doneD ? new Date(b.dataset.doneD + 'T12:00:00') : new Date()); return; }
     if (e.target.closest('[data-dn-open]')) { e.preventDefault(); dnOpen(); }
+    const dc = e.target.closest('[data-deco]'); if (dc) { const [id, v] = dc.dataset.deco.split('|'), D = decoAll(); if (v) D[id] = v; else delete D[id]; store('missel-deco', JSON.stringify(D));
+      dc.parentNode.querySelectorAll('[data-deco]').forEach(x => x.setAttribute('aria-pressed', String(x === dc))); if ($('#livre') && !$('#livre').hidden) lvShow(); }
   }, true);
   // ------------------------------------------------------------------ amis (demande de Ludwig, 5 déc. 2026) : sans serveur.
   // On envoie à un ami un lien (…/?ami=CODE) qui contient un résumé de ses couronnes ; l'ami l'ouvre (ou colle le lien
@@ -3861,7 +3897,7 @@
   const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
   function amCode() {
     const s = dnStats(), got = new Set(dnGot(s));
-    return b64e(JSON.stringify({ v: 1, i: amMyId(), n: amMyName().slice(0, 30), t: s.total + s.qz, s: s.streak, b: s.best, a: DN_ACH.filter(a => got.has(a[0])).map(a => a[0]), d: iso(new Date()) }));
+    return b64e(JSON.stringify({ v: 1, i: amMyId(), n: amMyName().slice(0, 30), t: dnCrowns(s).n, s: s.streak, b: s.best, a: DN_ACH.filter(a => got.has(a[0])).map(a => a[0]), d: iso(new Date()) }));
   }
   function amParse(txt) {
     const m = /[?&#]ami=([A-Za-z0-9_-]+)/.exec(txt || '') || /^\s*([A-Za-z0-9_-]{20,})\s*$/.exec(txt || ''); if (!m) return null;
@@ -3879,7 +3915,7 @@
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); done(true); } });
   }
   function amShare() { amName(async () => {
-    const url = APP_URL + '?ami=' + amCode(), s = dnStats(), lv = dnLevel(s.total + s.qz);
+    const url = APP_URL + '?ami=' + amCode(), s = dnStats(), lv = dnLevel(dnCrowns(s).n);
     const data = { title: 'Mes couronnes · Missale Fidelium', text: amMyName() + ' vous invite à prier ensemble (' + lv.name + (s.streak > 1 ? ', ' + s.streak + ' jours de suite' : '') + '). Ouvrez le lien pour m’ajouter à vos amis :', url };
     const Sh = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share;
     try { if (Sh) { await Sh.share(Object.assign({ dialogTitle: 'Envoyer mes couronnes' }, data)); return; } if (navigator.share) { await navigator.share(data); return; } } catch (e) { return; }
@@ -5155,14 +5191,14 @@
       ['guide', 'data-cq="guide"', 'Découvrir la messe tridentine', 'Le guide pour débuter : déroulement, gestes, communion…'],
       ['lex', 'data-lex-open="1"', 'Lexique de la liturgie', 'Introït, chasuble, secrète, Quatre-Temps… les mots de la messe expliqués'],
       ['orn', 'data-orn-open="1"', 'Ornements et gestes du prêtre', 'Les vêtements, les couleurs, les vases sacrés et le sens des gestes de la messe'],
-      ['qz-messe', 'data-cqz="messe"', 'Petit quiz', 'Quelques questions pour vérifier ce que vous avez compris, et gagner des points pour vos couronnes']]],
+      ['qz-messe', 'data-cqz="messe"', 'Petit quiz', 'Quelques questions pour vérifier ce que vous avez compris, et gagner des couronnes']]],
     ['sac', 'Les sacrements', 'Les sacrements, les bénédictions et la confession', '#3d7be0', [
       ['rt', 'data-rt-open="1"', 'Sacrements et bénédictions', 'Baptême, confirmation, mariage, malades, funérailles, bénir sa maison'],
       ['cf', 'data-cf-open="1"', 'La confession', 'Examen de conscience et déroulement de la confession'],
-      ['qz-sac', 'data-cqz="sac"', 'Petit quiz', 'Quelques questions pour vérifier ce que vous avez compris, et gagner des points pour vos couronnes']]],
+      ['qz-sac', 'data-cqz="sac"', 'Petit quiz', 'Quelques questions pour vérifier ce que vous avez compris, et gagner des couronnes']]],
     ['vie', 'La vie chrétienne', 'Ce que l’Église demande à tous les catholiques', '#2f9a72', [
       ['rg', 'data-rg-open="1"', 'Les règles de l’Église', 'La messe du dimanche, les fêtes d’obligation, le jeûne et l’abstinence'],
-      ['qz-vie', 'data-cqz="vie"', 'Petit quiz', 'Quelques questions pour vérifier ce que vous avez compris, et gagner des points pour vos couronnes']]],
+      ['qz-vie', 'data-cqz="vie"', 'Petit quiz', 'Quelques questions pour vérifier ce que vous avez compris, et gagner des couronnes']]],
     ['chant', 'Le chant grégorien', 'Apprendre à lire les partitions de la messe', '#7a4fb0', [
       ['gr', 'data-gr-open="1"', 'Apprendre à lire le grégorien', 'Des leçons courtes, chacune avec un exemple à écouter']]],
   ];
@@ -5197,7 +5233,7 @@
     setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); }
   window.cqOpen = cqOpen;
   // Petits quiz de la Catéchèse (demande de Ludwig, 6 déc. 2026) : pas pour le grégorien. Après chaque réponse, l'explication et « J'ai compris ».
-  // Chaque bonne réponse trouvée une première fois donne un point pour les couronnes (missel-cq['qz-<rubrique>'].p = questions réussies, .f = quiz terminé).
+  // Chaque bonne réponse donne une couronne (une fois par jour et par quiz, voir dnCrowns) (missel-cq['qz-<rubrique>'].p = questions réussies, .f = quiz terminé).
   // CZ[rubrique] = [titre, [[question, [bonne réponse, autres…], explication]]]
   const CZ = {
     messe: ['La messe', [
@@ -5261,15 +5297,13 @@
     czBox().closest('.spage-body').scrollTop = 0;
   }
   function czEnd() {
-    const S = CZS, L = CZ[S.g][1], k = 'qz-' + S.g, before = dnStats(), got0 = new Set(dnGot(before)), lv0 = dnLevel(before.total + before.qz).i;
+    const S = CZS, L = CZ[S.g][1], k = 'qz-' + S.g, before = dnStats(), c0 = dnCrowns(before).n;
     const A = cqAll(), o = A[k] || { p: [] }; o.n = L.length; o.f = 1; o.p = [...new Set([...(o.p || []), ...S.good])]; A[k] = o; store('missel-cq', JSON.stringify(A));
-    const s = dnStats(), lv = dnLevel(s.total + s.qz), fresh = DN_ACH.filter(a => a[4](s) >= a[5] && !got0.has(a[0])), pct = Math.round(100 * S.ok / L.length);
+    dnLogQuiz(S.g, S.ok); const pct = Math.round(100 * S.ok / L.length), gain = dnAfter(before, 500, c0);
     czBox().innerHTML = '<div class="gx-card gx-end"><p class="gx-big">' + S.ok + ' / ' + L.length + '</p><p>' + (pct >= 90 ? 'Excellent ! Vous avez bien compris.' : pct >= 60 ? 'Bien ! Relisez les points manqués, et ce sera parfait.' : (/^pcc?-/.test(S.g) ? 'Relisez la leçon, puis recommencez : cela viendra.' : 'Relisez cette partie de la Catéchèse, puis recommencez : cela viendra.')) + '</p>' +
-      '<p class="cz-pts">' + (S.nw ? '+ ' + S.nw + ' point' + (S.nw > 1 ? 's' : '') + ' pour vos couronnes' : o.p.length >= L.length ? 'Toutes les questions sont réussies : bravo !' : 'Pas de nouveau point cette fois : les points viennent des questions réussies pour la première fois.') + '</p>' +
+      '<p class="cz-pts">' + (gain > 0 ? '+ ' + gain + ' couronne' + (gain > 1 ? 's' : '') : S.ok ? 'Les couronnes de ce quiz sont déjà comptées aujourd’hui : revenez demain, la constance aussi est récompensée.' : 'Relisez, puis recommencez : chaque bonne réponse donne une couronne.') + '</p>' +
       '<div class="nv-act"><button class="btn primary" data-cza="again">Recommencer</button><button class="btn" data-cza="close">' + (/^pcc?-/.test(S.g) ? 'Retour à la leçon' : 'Retour à la Catéchèse') + '</button></div></div>';
-    dnBarUpd(); if ($('#trophees') && !$('#trophees').hidden) dnShow();
     if (pct >= 60 && navigator.vibrate) try { navigator.vibrate(20); } catch (e) {}
-    if (fresh.length) setTimeout(() => dnPop(fresh[0], s), 500); else if (lv.i > lv0) setTimeout(() => dnPop(null, s), 500);
   }
   function czClick(e) {
     const S = CZS; if (!S) return;
@@ -5691,7 +5725,12 @@
   }
   async function lvShow() {
     const el = $('#livre'), B = lvBook(LVR.id), pg = el.querySelector('.lv-page'); let D;
-    el.querySelector('.lv-bt').textContent = B[6]; el.style.setProperty('--rib', B[4]);
+    el.querySelector('.lv-bt').textContent = B[6];
+    // ornements débloqués avec les couronnes (Mes couronnes)
+    const cr = dnCrowns().n, dk = id => deco(id, cr), pa = dk('parch');
+    el.style.setProperty('--rib', dk('ruban') || B[4]);
+    ['velin', 'rose', 'gris'].forEach(x => el.classList.toggle('lv-p-' + x, pa === x)); el.classList.toggle('lv-nuit', !!dk('nuit'));
+    el.classList.toggle('lv-illum', !!dk('lettrine')); el.classList.toggle('lv-gseal', !!dk('sceau')); LVR.orn = dk('orn') || '❦';
     if (LVR.id === 'bi') { LVR.list = false; }
     try { D = LVR.id === 'bi' ? { ch: [] } : await lvLoad(LVR.id); } catch (e) { pg.innerHTML = '<p class="cf-lead">Le texte n’a pas pu être chargé. Vérifiez la connexion, puis réessayez.</p>'; return; }
     const o = lvGet(LVR.id), lu = new Set(o.lu || []);
@@ -5709,7 +5748,7 @@
     const HL = vsHL(), body = c.x.map((x, j) => { if (x.startsWith('<h4>') || x.startsWith('<div')) return x; const key = 'l|' + LVR.id + '|' + k + '|' + j;
       return '<p class="lv-pa' + (j === j0 && drop ? ' lv-drop' : '') + '" data-pa="' + j + '"' + (HL[key] ? ' data-hl="' + HL[key] + '"' : '') + '>' + x + '</p>'; }).join('');
     pg.innerHTML = '<div class="lv-flow"><div class="lv-col">' +
-      '<p class="lv-ref">' + (today ? 'Lecture du jour' + (c.ref ? ' · ' : '') : '') + esc(c.ref) + '</p><h3 class="lv-t">' + esc(c.t) + '</h3><p class="lv-au">' + esc(B[2]) + ' · ' + esc(B[1]) + '</p><p class="lv-orn" aria-hidden="true">❦</p>' +
+      '<p class="lv-ref">' + (today ? 'Lecture du jour' + (c.ref ? ' · ' : '') : '') + esc(c.ref) + '</p><h3 class="lv-t">' + esc(c.t) + '</h3><p class="lv-au">' + esc(B[2]) + ' · ' + esc(B[1]) + '</p><p class="lv-orn" aria-hidden="true">' + LVR.orn + '</p>' +
       '<div class="lv-txt">' + body + '</div>' +
       '<div class="lv-end"><p class="lv-orn" aria-hidden="true">✠</p>' + (rd || (lu.has(k) && !today) ? '<p class="lv-ok">' + (rd ? 'Lu aujourd’hui. Demain : ' + esc(lvLabel(LVR.id, (k + 1) % B[3]).toLowerCase()) + '.' : LVR.id === 'pc' ? 'Leçon déjà lue.' : 'Chapitre déjà lu.') + '</p>'
         : '<button class="lv-seal" data-lv-lu="' + k + '"><span class="lv-wax" aria-hidden="true">✠</span><span><b>J’ai lu ce chapitre</b><small>Touchez le sceau</small></span></button>') +
@@ -5835,12 +5874,12 @@
   window.lvOpen = lvOpen;
   // « J'ai lu » : le sceau s'imprime, la lecture avance ; dernier chapitre → livre terminé, on propose le suivant
   function lvMark(id, k, btn) {
-    const B = lvBook(id), o = lvGet(id); o.lu = o.lu || []; if (!o.lu.includes(k)) o.lu.push(k);
+    const before = dnStats(), c0 = dnCrowns(before).n, B = lvBook(id), o = lvGet(id); o.lu = o.lu || []; if (!o.lu.includes(k)) o.lu.push(k);
     if (k === lvToday(id) || k === o.i % B[3]) { o.i = (k + 1) % B[3]; o.d = iso(new Date()); o.t = k; }
     const fin = k === B[3] - 1 && o.d === iso(new Date()); if (fin) o.fini = true;
     lvSet(id, o); if (!myBooks().includes(id)) lvSetMine(myBooks().concat(id)); else lvReminders();
     if (btn) btn.classList.add('stamp');
-    setTimeout(() => { deoGratias(fin ? 'Vous avez terminé « ' + B[1] + ' ».' : 'Un pas de plus dans « ' + B[1] + ' ».', fin ? 'Livre terminé' : 'Chapitre lu'); lvShow(); lxShow(); if (fin) setTimeout(() => lvNext(id), 2900); }, btn ? 450 : 0);
+    setTimeout(() => { deoGratias(fin ? 'Vous avez terminé « ' + B[1] + ' ».' : 'Un pas de plus dans « ' + B[1] + ' ».', fin ? 'Livre terminé' : 'Chapitre lu'); lvShow(); lxShow(); if (fin) setTimeout(() => lvNext(id), 2900); else dnAfter(before, 2900, c0); }, btn ? 450 : 0);
   }
   // livre fini : que lire ensuite ?
   function lvNext(id) {
@@ -5987,9 +6026,9 @@
         else if (b.dataset.biBook) { BI.stack.push([BI.nav, BI.view, BI.day]); BI.nav = 'b' + b.dataset.biBook; }
         else if (b.dataset.biCh) { if (!BI.view) BI.stack.push([BI.nav, BI.view, BI.day]); BI.view = b.dataset.biCh.split('|').map(Number); BI.nav = null; }
         else if (b.dataset.biDay) { biClose(); lvOpen('bi', +b.dataset.biDay); return; }
-        else if (b.dataset.biLu) { const k = +b.dataset.biLu, o = biGet(); if (!o.lu.includes(k)) o.lu.push(k);
+        else if (b.dataset.biLu) { const k = +b.dataset.biLu, before = dnStats(), c0 = dnCrowns(before).n, o = biGet(); if (!o.lu.includes(k)) o.lu.push(k);
           if (BI.day == null || k === o.i % 365) { o.i = (k + 1) % 365; o.d = iso(new Date()); o.t = k; }
-          if (k === 364 && o.d === iso(new Date())) { o.fini = true; setTimeout(() => lvNext('bi'), 2900); } store('missel-bible', JSON.stringify(o)); lvReminders(); deoGratias('« Ta parole est une lampe pour mes pieds » (Ps\u00a0118,\u00a0105).', 'Lecture du jour faite'); }
+          if (k === 364 && o.d === iso(new Date())) { o.fini = true; setTimeout(() => lvNext('bi'), 2900); } store('missel-bible', JSON.stringify(o)); lvReminders(); deoGratias('« Ta parole est une lampe pour mes pieds » (Ps\u00a0118,\u00a0105).', 'Lecture du jour faite'); if (k !== 364) dnAfter(before, 2900, c0); }
         else if (BI.stack.length) [BI.nav, BI.view, BI.day] = BI.stack.pop();
         else { biClose(); return; }
         biRender(); });
@@ -7451,6 +7490,11 @@
     ] },
     { id: '2026-12-07p', steps: [
       { sect: 'accueil', t: 'Quiz du catéchisme', p: 'Après chaque leçon du Catéchisme de saint Pie X, un petit quiz de trois questions, et à la fin de chaque chapitre, un quiz sur l’ensemble. Les questions et les réponses sont celles du catéchisme lui-même. Chaque bonne réponse trouvée une première fois compte pour vos couronnes.', ic: 'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-07q', steps: [
+      { sect: 'accueil', t: 'Des couronnes pour tout', p: 'Chaque prière cochée, chaque bonne réponse aux quiz et chaque chapitre lu vous donne une couronne. La régularité est récompensée : une par jour de prière, deux de plus quand tout le programme est fait, cinq par semaine de suite, et dix par haut fait.', ic: 'ok' },
+      { sect: 'accueil', t: 'Ce que vos couronnes débloquent', p: 'Plus vous avez de couronnes, plus vous débloquez d’ornements pour vos livres : parchemins, couleur du signet, lettrines enluminées, ornements, parchemin bleu nuit et sceau d’or. Choisissez-les dans « Mes couronnes ».', ic: 'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];
