@@ -2792,6 +2792,8 @@
     if (!same && S.sect) { S.pos[S.sect] = window.scrollY; S.ui[S.sect] = uiState(); S.anchor[S.sect] = scrollAnchor(); }
     const back = same ? 0 : (S.pos[s] || 0), topH0 = same ? 0 : document.querySelector('.top').offsetHeight;
     // messe terminée (dernière carte, ou bas de la page) : en y revenant, cartes, sans plein écran, à la première carte (Ludwig, 7 déc. 2026)
+    // en quittant une page, les cartes reviennent à leur taille de base : pas de plein écran en revenant (Ludwig, 7 déc. 2026)
+    if (!same && S.sect === 'messe') store('missel-msplein', '0');
     if (!same && S.sect === 'messe' && S.msEnd) { S.msEnd = false; msReset(); S.pos.messe = 0; S.anchor.messe = null; S.ui.messe = null; }
     S.sect = s;
     document.body.dataset.sect = s; if (s !== 'messe') document.documentElement.classList.remove('ms-lock'); if (s !== 'messe') { document.body.classList.remove('ms-deck'); msWake(); } egliseMode(); pcFix(false);
@@ -3230,6 +3232,8 @@
     const ov = el.querySelector('.ro-intro'); if (ov) { ov.hidden = true; ov.classList.remove('in', 'out'); }
     const op = el.querySelector('.ro-opts'); if (op) op.hidden = true;
     el.querySelectorAll('.ro-text, .ro-side, .ro-main').forEach(x => { x.scrollTop = 0; });
+    // à chaque ouverture, la carte revient à sa taille de base, jamais en plein écran (Ludwig, 7 déc. 2026)
+    el.classList.remove('ro-full'); if (typeof RO !== 'undefined') RO.fullBefore = null; const g = el.querySelector('.ro-grip'); if (g) g.setAttribute('aria-label', 'Agrandir le texte en plein écran');
   }
   function roClose() { const el = $('#rosary'); if (!el) return; voixStop(); RO.i = 0; roReset(el); el.hidden = true; document.body.classList.remove('ro-open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll'); roWake(false); }
   async function roWake(on) {
@@ -3373,7 +3377,7 @@
     if (was !== !!on) setTimeout(() => el.querySelectorAll('.ro-text .chant').forEach(b => { b._score = null; renderScore(b); }), 480); const g = el.querySelector('.ro-grip'); if (g) g.setAttribute('aria-label', on ? 'Réduire le texte' : 'Agrandir le texte en plein écran'); }
   // retourner la carte du chapelet / du chemin de croix : demi-tour, l'autre langue, puis l'autre demi-tour (demande de Ludwig)
   function roFlip(el, dir = -1, fromDrag) {
-    const tx = el.querySelector('.ro-text'), lang = el.querySelector('[data-ro="lang"]'); if (!lang) return;
+    const tx = el.querySelector('.ro-text'), lang = el.querySelector('[data-ro="lang"], [data-vx="lang"]'); if (!lang) return;
     if (!tx.animate || document.body.classList.contains('eco')) { tx.style.transform = ''; lang.dataset.flip = '1'; lang.click(); return; }
     const cur = fromDrag ? tx.style.transform || 'perspective(1400px) rotateY(0deg)' : 'perspective(1400px) rotateY(0deg)';
     tx.style.transition = 'none';
@@ -3398,11 +3402,11 @@
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-salve-chant]'); if (!b) return;
     store('missel-salve-chant', store('missel-salve-chant') === '1' ? '0' : '1'); roShow(); });
-  function roTapText(el, next) {
+  function roTapText(el, next, flip) {
     const tx = el.querySelector('.ro-text'); let t0 = null;
     tx.addEventListener('pointerdown', e => { t0 = { x: e.clientX, y: e.clientY, s: tx.scrollTop }; });
     tx.addEventListener('pointerup', e => { if (!t0 || e.target.closest('button, a, input, .chant')) { t0 = null; return; }
-      if (Math.hypot(e.clientX - t0.x, e.clientY - t0.y) < 10 && Math.abs(tx.scrollTop - t0.s) < 4) { if (el.classList.contains('ro-full')) roFlip(el); else next(); } t0 = null; });
+      if (Math.hypot(e.clientX - t0.x, e.clientY - t0.y) < 10 && Math.abs(tx.scrollTop - t0.s) < 4) { if (flip || el.classList.contains('ro-full')) roFlip(el); else next(); } t0 = null; });
   }
   function roBind(el) {
     el.addEventListener('click', e => {
@@ -3472,7 +3476,7 @@
         '<div class="ro-main"><div class="ro-stage"><img class="ro-bg" alt="" hidden>' + vxSVG() + '<div class="ro-ctr"><b class="ro-n"></b><span class="ro-sub"></span></div></div>' +
         '<div class="ro-side"><div class="ro-text" aria-live="polite"></div>' +
         '<div class="ro-nav"><button class="btn" data-vx="prev" aria-label="Station précédente">‹</button><button class="btn primary" data-vx="next">Station suivante ›</button></div>' +
-        '<p class="ro-hint">Touchez le cercle pour avancer, ou faites-le tourner du doigt.</p></div></div><div class="ro-opts" hidden></div>';
+        '<p class="ro-hint">Touchez le cercle pour avancer, ou faites-le tourner du doigt. Touchez le texte pour le retourner : latin ou français.</p></div></div><div class="ro-opts" hidden></div>';
       document.body.appendChild(el); vxBind(el);
     }
     // toujours depuis le début (demande de Ludwig : en quittant le chemin de croix, on ne garde pas la station où l'on était)
@@ -3540,7 +3544,7 @@
       if (a === 'close') vxClose(); else if (a === 'next') vxGo(1); else if (a === 'prev') vxGo(-1);
       else if (a === 'restart') { VX.i = 0; el.querySelector('.ro-opts').hidden = true; vxShow(); }
       else if (a === 'opts') { const op = el.querySelector('.ro-opts'); op.hidden = !op.hidden; if (!op.hidden) op.innerHTML = vxOptsHTML(); }
-      else if (a === 'lang' && el.classList.contains('ro-full') && !b.dataset.flip) roFlip(el);
+      else if (a === 'lang' && !b.dataset.flip) roFlip(el);
       else if (a === 'lang') { delete b.dataset.flip; const o = vxOpt(); o.la = !o.la; store('missel-vx-opt', JSON.stringify(o)); const op = el.querySelector('.ro-opts'); if (!op.hidden) op.innerHTML = vxOptsHTML(); vxShow(); }
       else if (b.dataset.vxPr) { vxClose(); setSect('chants'); setTimeout(() => openLib('stabat'), 60); }
     });
@@ -3549,7 +3553,8 @@
       const o = vxOpt(); o[c.dataset.vxOpt] = c.checked; store('missel-vx-opt', JSON.stringify(o));
       el.classList.toggle('ro-night', !!o.night); vxShow();
     });
-    roTapText(el, () => vxGo(1));
+    // chemin de croix (Ludwig, 7 déc. 2026) : toucher la carte, petite ou agrandie, la retourne et change la langue ; on avance avec les boutons, le cercle ou en glissant
+    roTapText(el, () => vxGo(1), true);
     if (el.querySelector('.ro-side')) roSwipe(el, vxGo);
     const stage = el.querySelector('.ro-stage'); let drag = null;
     const ang = ev => { const r = stage.querySelector('svg').getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * ((RO_CY + 215) / 420); return Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI; };
@@ -6211,7 +6216,7 @@
   // les cartes ne servent qu'au téléphone tenu en portrait (demande de Ludwig, 6 déc. 2026) : en paysage ou sur tablette, page simple
   function cardsOK() { const w = innerWidth, h = innerHeight; return h > w ? w <= 760 && h >= 560 : h <= 500 && w >= 560; }   // téléphone droit, ou téléphone couché (demande de Ludwig, 7 déc. 2026) ; pas l'écran extérieur du Flip ni la tablette
   function msLand() { return innerWidth > innerHeight && innerHeight <= 500; }   // téléphone couché : la carte de la messe prend tout l'écran (hors encoche)
-  function mcPref() { return store('missel-cartes') !== '0'; }
+  function mcPref() { return true; }  // toujours en cartes : l'option a été retirée des réglages (Ludwig, 7 déc. 2026)
   function mcOn() { return mcPref() && cardsOK(); }
   const cardsSync = () => document.body.classList.toggle('nocards', !mcOn());
   cardsSync();
@@ -6331,7 +6336,7 @@
       document.addEventListener('keydown', e => { if (!el.hidden && e.key === 'Escape') ofClose(); });
     }
     OF.d = new Date(); OF.h = hour || ofHourNow(); OF.pv = pv != null ? pv : store('missel-office-pv') === '1'; ofShow();
-    ofFull(store('missel-ofplein') === '1', false);
+    ofFull(false, false);  // toujours à la taille de base en ouvrant (Ludwig, 7 déc. 2026)
     el.hidden = false; void el.offsetWidth; el.classList.add('open'); document.documentElement.classList.add('noscroll');
     const t = el.querySelector('.of-hours [aria-pressed="true"]'); if (t && t.scrollIntoView) try { t.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {}
   }
@@ -7262,8 +7267,7 @@
     ] },
     { id: '2026-12-06b', steps: [
       { sel: '.tabs button[data-sect="messe"]', t: 'Avant la messe', p: 'En touchant l’onglet Messe, un rappel vous invite à mettre le téléphone en mode avion et à couper les notifications et le son. Vous pouvez ne plus l’afficher.' },
-      { sect: 'messe', sel: '#msCdBtn', t: 'La messe en cartes', p: 'Le bouton à droite de celui des partitions (ou Réglages › Messe) affiche la messe en cartes, sur le téléphone tenu droit : une carte par partie, le latin et sa traduction au recto, la partition au verso (touchez la carte pour la retourner). Glissez vers la gauche pour la partie suivante, vers la droite pour revenir. Touchez-le encore pour revenir à la page habituelle.' },
-      { t: 'Cartes ou page simple', p: 'Dans Réglages › Affichage, « Affichage en cartes » permet de choisir : prières et Liturgie des heures en cartes, ou en page simple. Les cartes ne s’affichent que sur le téléphone tenu droit ; en largeur, c’est la page simple.', ic: 'logo' },
+      { sect: 'messe', sel: '#msCdBtn', t: 'La messe en cartes', p: 'Le bouton à droite de celui des partitions affiche la messe en cartes, sur le téléphone tenu droit : une carte par partie, le latin et sa traduction au recto, la partition au verso (touchez la carte pour la retourner). Glissez vers la gauche pour la partie suivante, vers la droite pour revenir. Touchez-le encore pour revenir à la page habituelle.' },
       { sect: 'accueil', sel: '#gear', t: 'Les réglages', p: 'Le bouton des réglages est maintenant seulement en haut de la page Aujourd’hui.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
@@ -7320,6 +7324,11 @@
       { t: 'Grand texte', p: 'Dans les réglages, rubrique Affichage : « Grand texte » agrandit le texte de la messe, des prières et des cartes, le rend plus contrasté, et élargit les boutons. Pratique pour les yeux fatigués.', ic: 'ok' },
       { sect: 'prieres', t: 'La neuvaine du moment', p: 'En haut de la page Prières, dans « En ce moment », la neuvaine en cours apparaît à côté du chapelet du jour, avec le jour où vous en êtes. Touchez-la pour prier. Le vendredi, le chemin de croix y est aussi.', ic: 'ok' },
       { sect: 'prieres', list: true, sel: '#lxBtn', t: 'Choisir ses lectures du jour', p: 'Dans les Lectures de l’année, rubrique « Aujourd’hui » : glissez un livre vers la gauche pour faire apparaître « Retirer », comme sur iPhone, et vers la droite pour refermer. « Modifier » affiche un moins rouge pour retirer un livre et un plus vert pour en ajouter un. Votre avancée de lecture est gardée.', ic: 'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-07f', steps: [
+      { sect: 'prieres', t: 'Le chemin de croix en cartes', p: 'Comme pour le chapelet : touchez le texte de la station, ou le bouton FR / LA en haut, et la carte se retourne pour passer du français au latin. Cela marche aussi quand la carte est agrandie.', ic: 'ok' },
+      { t: 'Toujours la taille de base', p: 'En passant d’une page à l’autre, les cartes de la messe, du bréviaire, du chapelet et du chemin de croix reviennent à leur taille de base, jamais en plein écran. Tout est en cartes : l’option « Affichage en cartes » a donc été retirée des réglages.', ic: 'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
@@ -7692,10 +7701,10 @@
   document.addEventListener('click', e => { const b = e.target.closest('[data-ges-tg]'); if (!b) return;
     const on = !gestesOn(); store('missel-gestes', on ? '1' : '0'); if ($('#optGestes')) $('#optGestes').checked = on;
     b.outerHTML = gesBtn(); const y = window.scrollY; showView(); window.scrollTo(0, y); });
-  $('#optMsCards').onchange = e => msSet(e.target.checked);
+  if ($('#optMsCards')) $('#optMsCards').onchange = e => msSet(e.target.checked);
   { const b = $('#msCdBtn'); if (b) { b.onclick = () => msSet(!msCards()); b.setAttribute('aria-pressed', String(msCards())); } }
   { const b = $('#msFsBtn'); if (b) b.onclick = () => msFullSet(!document.body.classList.contains('ms-full')); }
-  $('#optCards').onchange = e => { store('missel-cartes', e.target.checked ? '1' : '0'); cardsSync(); if (S.ctx) render(); if (S.sect === 'prieres' && S.libSel.prieres) showLib('prieres'); if ($('#office') && !$('#office').hidden) ofShow(); };
+  if ($('#optCards')) $('#optCards').onchange = e => { store('missel-cartes', e.target.checked ? '1' : '0'); cardsSync(); if (S.ctx) render(); if (S.sect === 'prieres' && S.libSel.prieres) showLib('prieres'); if ($('#office') && !$('#office').hidden) ofShow(); };
   $('#optGestes').onchange = e => { store('missel-gestes', e.target.checked ? '1' : '0'); document.querySelectorAll('[data-ges-tg]').forEach(x => { x.outerHTML = gesBtn(); }); showView(); };
   $('#optRub').onchange = e => { document.body.classList.toggle('no-rub', !e.target.checked); store('missel-rub', e.target.checked ? '1' : '0'); };
   $('#optCredo').onchange = e => { store('missel-credo', e.target.value); showView(); };
@@ -7785,7 +7794,7 @@
     setMode(store('missel-mode') || 'chant');
     if (store('missel-rub') === '0') { $('#optRub').checked = false; document.body.classList.add('no-rub'); }
     if (store('missel-gestes') === '0') $('#optGestes').checked = false;
-    $('#optCards').checked = mcPref(); $('#optMsCards').checked = msCards();
+    if ($('#optCards')) $('#optCards').checked = mcPref(); if ($('#optMsCards')) $('#optMsCards').checked = msCards();
     S.view = store('missel-view') === 'messe' ? 'messe' : 'propre';
     const cr = store('missel-credo'); if (cr) $('#optCredo').value = cr;
     try {

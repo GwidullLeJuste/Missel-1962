@@ -480,3 +480,8 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
 ## Lectures du jour : retirer ou ajouter (2026-12)
 - Dans `lxShow`, la boîte « Aujourd'hui » vient de `lxTodayHTML` : glisser une ligne vers la gauche montre « Retirer » (la ligne rétrécit, le titre reste visible), vers la droite referme ; « Modifier » (`LXE`) montre − et la liste des autres livres avec +. `lxSet(id, on)` change `profil.livres` via `lvSetMine` ; l'avancée de lecture est gardée.
 - Écouteurs en phase de capture (la page bloque la propagation des pointeurs) ; `LXSW` empêche le clic qui suit un glissement d'ouvrir le livre.
+
+## Cartes : toujours en cartes, toujours à la taille de base (2026-12)
+- Option « Affichage en cartes » (et « Messe en cartes ») retirée des réglages : `mcPref()` renvoie toujours vrai. Le bouton de la page Messe reste.
+- En quittant la Messe, `missel-msplein` = '0' ; le bréviaire s'ouvre sans plein écran ; `roReset` retire `ro-full` (chapelet, chemin de croix). Ne jamais rouvrir une carte en plein écran.
+- Chemin de croix : toucher la carte (petite ou agrandie) ou le bouton FR/LA la retourne et change la langue (`roTapText(el, next, true)`, `roFlip` trouve `[data-vx="lang"]`).
