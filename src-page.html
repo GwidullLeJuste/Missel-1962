@@ -586,9 +586,9 @@ html, body { overflow-x: clip; }
 .bar-catch { position: fixed; z-index: 24; left: 0; right: 0; bottom: 0; height: calc(30px + env(safe-area-inset-bottom, 0px)); touch-action: none; }
 body.bar-off:not(.bar-tabs) .top { transform: translateY(calc(100% + 24px + env(safe-area-inset-bottom, 0px))) !important; pointer-events: none; }
 body.bar-off.bar-tabs .tabs { transform: translate(-50%, calc(100% + 40px)); opacity: 0; pointer-events: none; }
-body.bar-off .tab-grip { bottom: max(0px, env(safe-area-inset-bottom, 0px)); }
+body.bar-off .tab-grip { bottom: max(-10px, calc(env(safe-area-inset-bottom, 0px) - 12px)); }
 body.bar-off .tab-grip svg { transform: rotate(180deg); }
-body.ms-full .tab-grip, body:has(.spage.open) .tab-grip, body.ro-open .tab-grip, body.cal-open .tab-grip { display: none; }
+body.ms-full .tab-grip { display: none; }   /* sous les pages ouvertes (calendrier, chapelet…) la flèche reste en place, cachée par la page : la carte garde sa taille en revenant */
 body.eco .tab-grip, body.eco .tab-grip svg { transition: none; }
 @media (prefers-reduced-motion: reduce) { .tabs { transition: none; } }
 /* tous les formats sauf le téléphone en portrait (paysage, petits écrans des clapets fermés, tablettes et pliants ouverts) : la barre des onglets entre dans la bulle du haut, entre le titre et les boutons (icônes seules ; app.js la déplace : placeTabs) */

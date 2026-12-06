@@ -2580,9 +2580,9 @@
     const bar = q => { const e = document.querySelector(q); if (!e) return 0; const cs = getComputedStyle(e); if (cs.display === 'none' || cs.position !== 'fixed' || e.classList.contains('hide')) return 0;
       if (off && (q === '.tabs' ? tm : !tm)) return 0; const b = parseFloat(cs.bottom); return isNaN(b) || b > innerHeight / 2 || !e.offsetHeight ? 0 : b + e.offsetHeight; };
     let low = Math.max(bar('.tabs'), bar('.top'));
-    const g = document.getElementById('tabGrip'); if (g && !g.hidden && getComputedStyle(g).display !== 'none') low = Math.max(low, off ? g.offsetHeight + (parseFloat(R.paddingBottom) || 0) : (parseFloat(R.getPropertyValue('--grip-b')) || 0) + g.offsetHeight);
+    const g = document.getElementById('tabGrip'); if (g && !g.hidden && getComputedStyle(g).display !== 'none') low = Math.max(low, off ? 20 + (parseFloat(R.paddingBottom) || 0) : (parseFloat(R.getPropertyValue('--grip-b')) || 0) + g.offsetHeight);
     return low; }
-  window.pcDealNow = () => pcDeal(false);
+  window.pcDealNow = () => pcDeal(false); window.lowEdgeNow = () => lowEdge();
   function pcDeal(anim = true) {
     const cards = [...document.querySelectorAll('#view .pcard')]; if (!cards.length) return;
     const tabs = document.querySelector('.tabs'), tr = tabs && getComputedStyle(tabs).display !== 'none' ? tabs.getBoundingClientRect() : null;
@@ -6367,6 +6367,8 @@
   }
   window.msFitNow = () => msFit(); window.deckLayNow = b => deckLay(b);
   function msFit() { const box = document.querySelector('#view .mc-deck'); if (!box) return;
+    // la page est peut-être encore en train d'arriver (animation, ex. retour du calendrier) : on remesure quand elle est en place
+    { const v = $('#view'), an = v && v.getAnimations ? v.getAnimations() : []; if (an.length && !msFit.w) { msFit.w = 1; Promise.all(an.map(x => x.finished.catch(() => 0))).then(() => { msFit.w = 0; const b = document.querySelector('#view .mc-deck'); if (b) { msFit(); if (b._dk) deckLay(b); } }); } }
     // ce qui est en bas de l'écran : la barre des onglets (téléphone droit) ou toute la bulle du haut (téléphone couché)
     const low = lowEdge();
     msFit.h = innerHeight; if (document.body.classList.contains('ms-full')) { box.style.height = ''; return; }   // plein écran : taille donnée par le CSS
@@ -8013,6 +8015,7 @@
   }
   function calShow() { const el = $('#calpg'); if (!el) return; el.querySelector('.cal-in').innerHTML = upcomingHTML(); }
   function calClose(quiet) { const el = $('#calpg'); if (!el || el.hidden) return; $('#calBtn').setAttribute('aria-pressed', 'false');
+    setTimeout(() => { const b = document.querySelector('#view .mc-deck'); if (b && window.msFitNow) { b.style.transition = 'height .3s var(--spring)'; msFitNow(); if (b._dk) deckLayNow(b); setTimeout(() => { b.style.transition = ''; }, 350); } }, 650);   // la carte reprend sa taille exacte une fois la page en place
     const done = () => { el.hidden = true; el.classList.remove('cal-out'); document.body.classList.remove('cal-open'); if ($('#settings').hidden && !document.body.classList.contains('ro-open')) document.documentElement.classList.remove('noscroll'); };
     if (quiet || document.body.classList.contains('eco') || !el.animate) return done();
     const an = el.animate([{ transform: 'none' }, { transform: 'translateY(-105%)' }], { duration: 300, easing: 'ease-in', fill: 'forwards' }); an.onfinish = () => { done(); an.cancel(); }; }
