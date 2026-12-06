@@ -556,3 +556,4 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
 - Chapelet / chemin de croix plein écran : `roDeal(el, d)` fait partir toute la `.ro-card` (avec son fond) et monter la suivante ; `.ro-pile` (2 cartes dessous) suit la carte via `roPile` + ResizeObserver. `.ro-side` est `position: relative` (absolu en portrait).
 - Calendrier : la classe du body est `cal-on` (et pas `cal-open`, qui est le style du bouton « Voir la messe » : padding 9px → la carte sautait).
 - Économie d'énergie auto : la fluidité est mesurée 7 s après le démarrage, seuil 24 images/s (avant : 2,5 s et 40, ce qui coupait les animations à tort).
+- Bougie : affiche `deoGratias(sub, k)` plein écran (textes dans data-dg-k / data-dg-s) ; `dnAfter` attend la fin du Deo gratias avant d'annoncer haut fait ou niveau.

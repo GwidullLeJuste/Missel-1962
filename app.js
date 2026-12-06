@@ -3572,6 +3572,7 @@
   function deco(id, c) { const u = DECO.find(x => x[0] === id); if ((c === undefined ? dnCrowns().n : c) < u[1]) return ''; const v = decoAll()[id] || ''; return u[4].some(o => o[0] === v) ? v : ''; }
   // après une action : haut fait, ornement débloqué ou nouveau niveau → petit écran
   function dnAfter(before, delay = 350, c0 = dnCrowns(before).n) {
+    if (deoGratias.t && Date.now() - deoGratias.t < 2600) delay = Math.max(delay, 2900 - (Date.now() - deoGratias.t));   // après le grand « Deo gratias »
     const s = dnStats(), c = dnCrowns(s).n, got0 = new Set(dnGot(before)), lv0 = dnLevel(c0).i, lv = dnLevel(c).i;
     const fresh = DN_ACH.filter(a => a[4](s) >= a[5] && !got0.has(a[0])), un = [];
     DECO.forEach(u => { if (u[1] > 0 && c0 < u[1] && c >= u[1]) un.push([u[0], 0, u[2], u[3]]); u[4].forEach(o => { const t = decoOpt(u, o); if (t > u[1] && c0 < t && c >= t) un.push([u[0], t, u[2] + ' : ' + o[1], u[0] === 'icone' ? 'Une nouvelle icône pour l’appli.' : 'Un nouveau fond d’écran.']); }); });
@@ -3601,7 +3602,7 @@
     store(DN_K, JSON.stringify(A));
     document.querySelectorAll('[data-done="' + key.replace(/"/g, '\\"') + '"]').forEach(b => { if ((b.dataset.doneD || iso(new Date())) !== k) return;
       b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', b.getAttribute('aria-label').replace(/ : (fait|à faire)$/, on ? ' : fait' : ' : à faire'));
-      if (on) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); if (b.classList.contains('pr-candle')) deoPop(b); } const li = b.closest('li'); if (li) li.classList.toggle('dn-on', on); });
+      if (on) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); if (b.classList.contains('pr-candle')) deoGratias(b.dataset.dgS || '', b.dataset.dgK || 'Prière faite'); } const li = b.closest('li'); if (li) li.classList.toggle('dn-on', on); });
     if (on && navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
     if (on) dnAfter(before); else { dnBarUpd(); if ($('#trophees') && !$('#trophees').hidden) dnShow(); }
   }
@@ -3798,7 +3799,7 @@
   // « Plus tard » : redemandé 30 jours après (3 fois au plus) ; « Partager » / « Donner mon avis » : plus jamais.
   // Les jours d'utilisation sont comptés dans le téléphone (missel-use-days), rien n'est envoyé.
   // grande annonce « Deo grátias » (lecture faite, résolution tenue, neuvaine finie…) : plein écran, rayons dorés, croix qui grandit ; toucher ou 2,6 s pour fermer
-  function deoGratias(sub, k) {
+  function deoGratias(sub, k) { deoGratias.t = Date.now();
     document.querySelectorAll('.dg').forEach(x => x.remove());
     const el = document.createElement('div'); el.className = 'dg'; el.setAttribute('role', 'status');
     el.innerHTML = '<div class="dg-glow" aria-hidden="true"></div><div class="dg-cross" aria-hidden="true"><svg viewBox="0 0 40 60"><path d="M20 3v54M7 19h26"/></svg></div>' + (k ? '<p class="dg-k">' + esc(k) + '</p>' : '') +
@@ -6186,7 +6187,7 @@
         const o = nvGet();
         if (b.dataset.nvStart) { o[NV.k] = { d0: b.dataset.nvStart, done: [], h: (o[NV.k] || {}).h || '20:00' }; nvSave(o); nvNotif(NV.k); toast('Neuvaine commencée : bonne prière !'); nvShow(); }
         else if (b.dataset.nvDone) { const x = o[NV.k]; if (!x) return; const j = +b.dataset.nvDone; x.done = x.done || [];
-          if (x.done.includes(j)) x.done = x.done.filter(d => d !== j); else { x.done.push(j); NV.lit = true; if (b.classList.contains('pr-candle')) deoPop(b); if (j === 9) deoGratias('Les neuf jours sont terminés.', 'Neuvaine finie'); }
+          if (x.done.includes(j)) x.done = x.done.filter(d => d !== j); else { x.done.push(j); NV.lit = true; if (j === 9) deoGratias('Les neuf jours sont terminés.', 'Neuvaine finie'); else deoGratias('Jour ' + j + ' de la neuvaine.', 'Prière faite'); }
           try { dnToggle('nv|' + NV.k + '|' + j); } catch (er) {}   // une couronne par jour de neuvaine prié
           nvSave(o); nvNotif(NV.k); const st = el.querySelector('.spage-body').scrollTop; nvShow().then(() => { el.querySelector('.spage-body').scrollTop = st; }); }
         else if (b.dataset.nvStop) { if (!confirm('Arrêter cette neuvaine ?')) return; delete o[NV.k]; nvSave(o); nvNotif(NV.k); NV.k = null; nvShow(); }
@@ -6285,7 +6286,7 @@
     // dernière carte : la bougie « J'ai prié » (Deo gratias, une couronne), comme sur les cartes de prière (Ludwig, 6 déc. 2026)
     if (mcOn() && isoD === iso(new Date())) { const L = box.querySelectorAll('.dk-stack > .dk-card'), c = L[L.length - 1], f = c && c.querySelector(':scope > .dk-cfoot');
       if (f) { const dk = 'of|' + (OF.pv ? 'pv-' : '') + OF.h, on = dnHas(dk); c.classList.add('has-candle');
-        f.querySelector('[data-dk="next"]').insertAdjacentHTML('beforebegin', '<button type="button" class="pr-candle' + (on ? ' on' : '') + '" data-done="' + esc(dk) + '" aria-pressed="' + on + '" aria-label="J’ai prié' + (on ? ' : fait' : ' : à faire') + '"><svg viewBox="0 0 20 28" aria-hidden="true"><path class="cd-fl" d="M10 1.5c2.6 3 3.6 5.2 3.6 7a3.6 3.6 0 0 1-7.2 0c0-1.8 1-4 3.6-7z"/><path class="cd-wk" d="M10 10.5v3"/><rect class="cd-bd" x="5.5" y="13.5" width="9" height="13" rx="1.6"/></svg><span class="cd-off">J’ai prié</span><span class="cd-on">Deo gratias</span></button>'); } }
+        f.querySelector('[data-dk="next"]').insertAdjacentHTML('beforebegin', '<button type="button" class="pr-candle' + (on ? ' on' : '') + '" data-done="' + esc(dk) + '" data-dg-k="Office prié" data-dg-s="' + esc((OF.pv ? 'Petit Office de la Sainte Vierge · ' : '') + ((OF_HOURS.find(x => x[0] === OF.h) || [, ''])[1])) + '" aria-pressed="' + on + '" aria-label="J’ai prié' + (on ? ' : fait' : ' : à faire') + '"><svg viewBox="0 0 20 28" aria-hidden="true"><path class="cd-fl" d="M10 1.5c2.6 3 3.6 5.2 3.6 7a3.6 3.6 0 0 1-7.2 0c0-1.8 1-4 3.6-7z"/><path class="cd-wk" d="M10 10.5v3"/><rect class="cd-bd" x="5.5" y="13.5" width="9" height="13" rx="1.6"/></svg><span class="cd-off">J’ai prié</span><span class="cd-on">Deo gratias</span></button>'); } }
     else { box.classList.remove('deck'); box._dk = null; box.innerHTML = r.parts.map(p => ofPart(p)).join(''); }
     el.querySelector('.of-src').textContent = 'Textes : Divinum Officium (' + (OF.pv ? 'Petit Office de la Sainte Vierge' : 'Bréviaire romain') + ', rubriques de 1960), licence MIT. ' + r.t;
     el.querySelector('.of-sum b').textContent = hn; el.querySelector('.of-sum small').textContent = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + (OF.pv ? ' · Petit Office' : '');
@@ -6869,7 +6870,7 @@
         { const pc = document.querySelector('#view .pcard'); if (fx && pc && S.sect === 'prieres' && sel && sel.key) { const dk = 'prieres|' + sel.key, on = dnHas(dk);
           if (!pc.querySelector(':scope > .pc-foot')) { pc.classList.add('has-pcfoot'); pc.insertAdjacentHTML('beforeend', '<div class="dk-foot pc-foot"><span class="dk-n"></span></div>'); }
           const f = pc.querySelector(':scope > .pc-foot'), nx = f.querySelector('[data-prgo="1"]'); pc.classList.add('has-candle');
-          const cb = '<button type="button" class="pr-candle' + (on ? ' on' : '') + '" data-done="' + esc(dk) + '" aria-pressed="' + on + '" aria-label="J’ai prié' + (on ? ' : fait' : ' : à faire') + '"><svg viewBox="0 0 20 28" aria-hidden="true"><path class="cd-fl" d="M10 1.5c2.6 3 3.6 5.2 3.6 7a3.6 3.6 0 0 1-7.2 0c0-1.8 1-4 3.6-7z"/><path class="cd-wk" d="M10 10.5v3"/><rect class="cd-bd" x="5.5" y="13.5" width="9" height="13" rx="1.6"/></svg><span class="cd-off">J’ai prié</span><span class="cd-on">Deo gratias</span></button>';
+          const cb = '<button type="button" class="pr-candle' + (on ? ' on' : '') + '" data-done="' + esc(dk) + '" data-dg-k="Prière faite" data-dg-s="' + esc('« ' + sel.title + ' »') + '" aria-pressed="' + on + '" aria-label="J’ai prié' + (on ? ' : fait' : ' : à faire') + '"><svg viewBox="0 0 20 28" aria-hidden="true"><path class="cd-fl" d="M10 1.5c2.6 3 3.6 5.2 3.6 7a3.6 3.6 0 0 1-7.2 0c0-1.8 1-4 3.6-7z"/><path class="cd-wk" d="M10 10.5v3"/><rect class="cd-bd" x="5.5" y="13.5" width="9" height="13" rx="1.6"/></svg><span class="cd-off">J’ai prié</span><span class="cd-on">Deo gratias</span></button>';
           if (nx) nx.insertAdjacentHTML('beforebegin', cb); else f.insertAdjacentHTML('beforeend', cb); } }
         if (!fx) pcFull(false); }
       // indulgence de la prière, en bas du recto (ou de la page)
@@ -7755,6 +7756,10 @@
     ] },
     { id: '2026-12-08z1', steps: [
       { sect:'prieres', sel:['#roBtn'], t:'Chapelet : un vrai paquet de cartes', p:'En plein écran, chaque prière du chapelet et du chemin de croix est une carte, avec son vitrail : en glissant ou avec les flèches, elle part sur le côté et la suivante monte du paquet.', ic:'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-08z2', steps: [
+      { sect:'prieres', t:'Deo gratias', p:'Quand vous allumez la bougie « J’ai prié » (prières, neuvaines, bréviaire), le grand « Deo gratias » apparaît, comme après un chapitre lu ; vos couronnes s’affichent ensuite.', ic:'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];
