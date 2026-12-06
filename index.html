@@ -1400,7 +1400,7 @@ body.ms-deck[data-sect="messe"] main.gut { padding-top: 4px !important; } body.m
 .deck:not(.mc-deck) .dk-card > .dk-cfoot .dk-arr:disabled { opacity: 0; pointer-events: none; } .deck:not(.mc-deck) .dk-card > .dk-cfoot .dk-arr:active { transform: scale(.9); }
 .deck:not(.mc-deck) .dk-card > .dk-cfoot .dk-n { flex: 1; text-align: center; font-family: var(--caps); font-size: 13px; letter-spacing: .04em; color: var(--ink-soft); }
 .deck:not(.mc-deck) .dk-card:not(.dk-cur) > .dk-cfoot .dk-arr { pointer-events: none; }
-#office .of-in.deck.dk-cf .dk-card .pc-face { padding-bottom: 66px !important; } #office .of-in.deck.dk-cf { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important; box-sizing: border-box; } .mc-deck .dk-card > .dk-cfoot { display: flex; align-items: center; }
+#office .of-in.deck.dk-cf .dk-card .pc-face { padding-bottom: 66px !important; } #office .of-in.deck.dk-cf .dk-card.has-candle .pc-face { padding-bottom: 96px !important; } .deck:not(.mc-deck) .dk-card.has-candle > .dk-cfoot { justify-content: center; } .deck:not(.mc-deck) .dk-card.has-candle > .dk-cfoot .dk-n { position: absolute; left: 60px; right: 60px; bottom: 50px; } .deck:not(.mc-deck) .dk-card.has-candle > .dk-cfoot .dk-arr:first-child { margin-right: auto; } .deck:not(.mc-deck) .dk-card.has-candle > .dk-cfoot .dk-arr:last-child { margin-left: auto; } #office .of-in.deck.dk-cf { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important; box-sizing: border-box; } .mc-deck .dk-card > .dk-cfoot { display: flex; align-items: center; }
 .mc-deck .dk-card:not(.dk-cur) > .dk-cfoot { pointer-events: none; } .mc-deck .dk-card:not(.dk-cur) > .dk-cfoot .dk-arr { pointer-events: none; }
 /* prières et chants en carte : mêmes flèches, attachées à la carte */
 #view .pcard > .pc-foot, #neuv .pcard > .pc-foot { position: absolute; left: 0; right: 0; bottom: 24px; z-index: 7; padding: 0 26px; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
@@ -2891,9 +2891,9 @@ html.gros .mc-day :is(.mc-body, .day-in, .day-date) { white-space: normal; } htm
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=50103de5e2"></script>
-<script src="./calendar.js?v=50103de5e2"></script>
-<script src="./app.js?v=50103de5e2"></script>
+<script src="./exsurge.min.js?v=1b95f4fc62"></script>
+<script src="./calendar.js?v=1b95f4fc62"></script>
+<script src="./app.js?v=1b95f4fc62"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

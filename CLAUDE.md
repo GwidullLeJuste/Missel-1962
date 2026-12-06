@@ -552,3 +552,4 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
 - Bougie « J'ai prié » `.pr-candle` (clé `prieres|<clé>` dans missel-done, compte au programme du jour) + `deoPop()`.
 - Neuvaine : la bougie `.pr-candle[data-nv-done]` remplace le bouton « J'ai prié aujourd'hui » (seulement sur le jour du jour) ; clé `nv|<k>|<j>` dans missel-done.
 - Chapelet / chemin de croix plein écran : fond `--ro-img` (vitrail du mystère ou image de la station), bords des cartes du dessous en box-shadow.
+- Bréviaire : toujours à la 1re carte (missel-ofpos n'est plus lu) ; bougie sur la dernière carte, clé `of|<heure>` (ou `of|pv-<heure>`).

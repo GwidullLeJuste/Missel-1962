@@ -6253,10 +6253,14 @@
     const hn = OF_HOURS.find(x => x[0] === OF.h)[1];
     // cartes en plein écran (demande de Ludwig) : une carte par écran, on passe à la suivante en glissant vers le haut
     // reprendre l'heure à la carte où on l'avait laissée (même jour, même heure, dans les 6 heures) (Ludwig, 7 déc. 2026)
-    let i0 = 0; try { const sv = JSON.parse(store('missel-ofpos') || 'null'); if (sv && sv.k === isoD + OF.h + OF.pv && Date.now() - sv.t < 6 * 3600e3) i0 = sv.i || 0; } catch (e) {}
+    const i0 = 0;   // toujours à la première carte (Ludwig, 6 déc. 2026 : plus de reprise à la carte où l'on s'était arrêté)
     box._ofk = isoD + OF.h + OF.pv;
     el.classList.toggle('of-cards', mcOn());
     if (mcOn()) { deckBuild(box, r.parts.map(p => ofCard(p, lang)).join(''), i0); }
+    // dernière carte : la bougie « J'ai prié » (Deo gratias, une couronne), comme sur les cartes de prière (Ludwig, 6 déc. 2026)
+    if (mcOn() && isoD === iso(new Date())) { const L = box.querySelectorAll('.dk-stack > .dk-card'), c = L[L.length - 1], f = c && c.querySelector(':scope > .dk-cfoot');
+      if (f) { const dk = 'of|' + (OF.pv ? 'pv-' : '') + OF.h, on = dnHas(dk); c.classList.add('has-candle');
+        f.querySelector('[data-dk="next"]').insertAdjacentHTML('beforebegin', '<button type="button" class="pr-candle' + (on ? ' on' : '') + '" data-done="' + esc(dk) + '" aria-pressed="' + on + '" aria-label="J’ai prié' + (on ? ' : fait' : ' : à faire') + '"><svg viewBox="0 0 20 28" aria-hidden="true"><path class="cd-fl" d="M10 1.5c2.6 3 3.6 5.2 3.6 7a3.6 3.6 0 0 1-7.2 0c0-1.8 1-4 3.6-7z"/><path class="cd-wk" d="M10 10.5v3"/><rect class="cd-bd" x="5.5" y="13.5" width="9" height="13" rx="1.6"/></svg><span class="cd-off">J’ai prié</span><span class="cd-on">Deo gratias</span></button>'); } }
     else { box.classList.remove('deck'); box._dk = null; box.innerHTML = r.parts.map(p => ofPart(p)).join(''); }
     el.querySelector('.of-src').textContent = 'Textes : Divinum Officium (' + (OF.pv ? 'Petit Office de la Sainte Vierge' : 'Bréviaire romain') + ', rubriques de 1960), licence MIT. ' + r.t;
     el.querySelector('.of-sum b').textContent = hn; el.querySelector('.of-sum small').textContent = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + (OF.pv ? ' · Petit Office' : '');
@@ -7718,6 +7722,10 @@
     ] },
     { id: '2026-12-08x', steps: [
       { sect:'prieres', t:'Neuvaines : la bougie', p:'Sur la carte de la neuvaine, la bougie « J’ai prié » s’allume pour le jour d’aujourd’hui : « Deo gratias », et une couronne.', ic:'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-08y', steps: [
+      { sect:'prieres', t:'Bréviaire : la bougie', p:'Le bréviaire s’ouvre toujours à la première carte. Sur la dernière, la bougie « J’ai prié » : « Deo gratias », et une couronne.', ic:'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];
