@@ -2041,7 +2041,7 @@
     document.body.classList.toggle('classic', v === 'classic');
     document.querySelectorAll('[data-style-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.styleSet === v)));
   }
-  setStyle('classic');   // style « verre » retiré (Ludwig, 7 déc. 2026) : toujours le style classique
+  setStyle(store('missel-style') || 'classic');   // style Normal (classique, par défaut) ou Glace (verre), remis au choix dans Réglages › Affichage (Ludwig, 8 déc. 2026)
   applyTr();
   // fond d'écran du style verre : image réduite (JPEG) gardée sur le téléphone
   const WP_KEY = 'missel-wallpaper', WP_COST = 120;   // sa propre photo en fond : débloquée à 120 couronnes (une photo déjà mise reste)
@@ -7857,6 +7857,10 @@
       { sect:'prieres', t:'Cartes neutres', p:'Nouveau choix dans Style des cartes : Neutre, un fond uni clair ou foncé.', ic:'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
+    { id: '2026-12-08z9', steps: [
+      { t:'Le style Glace', p:'Dans Réglages › Affichage, choisissez le style : Normal (barres et bulles à fond uni) ou Glace (verre dépoli). Puis Clair ou Sombre juste en dessous.', ic:'logo' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
   ];
   const NEWS_ID = NEWS.length ? NEWS[NEWS.length - 1].id : '';
   const Tour = { i: 0, el: null, steps: TOUR };
@@ -8061,7 +8065,9 @@
     if (t.dataset.pdfDay) { homePdf(t, fromIso(t.dataset.pdfDay)); return; }
     if (t.dataset.pdf) { pdfAction(t.dataset.pdf); return; }
     if (t.dataset.themeSet) { setTheme(t.dataset.themeSet); return; }
-    if (t.dataset.styleSet) { setStyle(t.dataset.styleSet); return; }
+    if (t.dataset.styleSet) { setStyle(t.dataset.styleSet);
+      if (!document.body.classList.contains('eco')) document.querySelectorAll('.top, .tabs, #view .part, #view .day').forEach(x => x.animate && x.animate([{ opacity: .4, transform: 'scale(.985)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'ease-out' }));
+      return; }
     if (t.dataset.mode) { setMode(t.dataset.mode, true); return; }
     if (t.dataset.libOpen) { openLib(t.dataset.libOpen); return; }
     if (t.dataset.libBack) { backLib(); return; }
