@@ -1421,7 +1421,7 @@ body.ms-deck[data-sect="messe"] main.gut { padding-top: 4px !important; } body.m
 .deo-pop { position: fixed; z-index: 400; transform: translate(-50%, -100%); pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 2px; font-family: var(--caps); color: var(--frame, #b08a3e); text-shadow: 0 1px 6px var(--sheet); animation: deoUp 2s ease-out forwards; }
 .deo-pop b { font-size: 21px; font-style: italic; font-weight: 600; letter-spacing: .04em; } .deo-pop span { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; } .deo-pop svg { width: 20px; height: 14px; fill: var(--frame, #b08a3e); }
 @keyframes deoUp { 0% { opacity: 0; transform: translate(-50%, -70%) scale(.7); } 18% { opacity: 1; transform: translate(-50%, -120%) scale(1.05); } 70% { opacity: 1; transform: translate(-50%, -190%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -240%); } }
-body.eco .pr-candle.on .cd-fl, body.eco .pr-candle.pop .cd-fl { animation: none; } body.eco .deo-pop { animation: none; transform: translate(-50%, -150%); } #neuv .pcard { position: relative; } #neuv .pcard > .cfs { top: 14px; right: 14px; } .nv-dots i.vd { outline: 2px dashed var(--acc); outline-offset: 2px; } #view .pcard.flip > .pc-foot { z-index: 7; } body.eco #view .pcard > .pc-foot .dk-arr, #neuv .pcard > .pc-foot .dk-arr { animation: none; }
+body.eco .pr-candle.on .cd-fl, body.eco .pr-candle.pop .cd-fl { animation: none; } body.eco .deo-pop { animation: none; transform: translate(-50%, -150%); } #neuv .pcard { position: relative; } #neuv .cf-in .pcard { margin-bottom: 18px; box-shadow: 0 7px 0 -4px var(--sheet), 0 7px 0 -2px color-mix(in srgb, var(--frame) 70%, var(--line)), 0 14px 0 -9px var(--sheet), 0 14px 0 -7px color-mix(in srgb, var(--frame) 55%, var(--line)), 0 16px 28px rgba(40,20,60,.14); } #neuv .pcard > .cfs { top: 14px; right: 14px; } .nv-dots i.vd { outline: 2px dashed var(--acc); outline-offset: 2px; } #view .pcard.flip > .pc-foot { z-index: 7; } body.eco #view .pcard > .pc-foot .dk-arr, #neuv .pcard > .pc-foot .dk-arr { animation: none; }
 html body #view .mc-deck:not(.mc-meas) .dk-stack > .dk-card:not(.pc-anim) .pc-face { padding-bottom: 62px !important; -webkit-mask-image: linear-gradient(transparent 0, transparent 36px, #000 50px, #000 calc(100% - 62px), transparent calc(100% - 50px)) !important; mask-image: linear-gradient(transparent 0, transparent 36px, #000 50px, #000 calc(100% - 62px), transparent calc(100% - 50px)) !important; }
 .mc-deck .dk-stack > .dk-card.mc-scroll .pc-fr { overflow-y: auto !important; touch-action: pan-y; }
 .mc-deck .dk-stack > .dk-card .pc-face { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 16px 16px 10px; min-height: 0 !important; height: 100%; }
@@ -1760,8 +1760,11 @@ body.eco .ro-rot { transition: none; }
 .ro-card { display: contents; }
 .rosary.ro-full .ro-card { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; position: relative; margin: 6px 12px max(12px, env(safe-area-inset-bottom, 0px));
   border-radius: 18px; border: 2px solid color-mix(in srgb, var(--frame) 75%, var(--line));
-  background: linear-gradient(color-mix(in srgb, var(--sheet) 93%, transparent), color-mix(in srgb, var(--sheet) 93%, transparent)), url("icons/vitrail.svg") center 30% / cover no-repeat, var(--paper);
-  box-shadow: 0 10px 30px rgba(40,20,60,.16), inset 0 0 0 4px color-mix(in srgb, var(--sheet) 85%, transparent), inset 0 0 0 5px color-mix(in srgb, var(--frame) 60%, transparent); }
+  background: linear-gradient(color-mix(in srgb, var(--sheet) 80%, transparent), color-mix(in srgb, var(--sheet) 80%, transparent)), var(--ro-img, url("icons/vitrail.svg")) center 30% / cover no-repeat, var(--paper);
+  transition: background-image .5s;
+  /* cartes du dessous visibles (bords dorés empilés), comme à la messe (Ludwig, 6 déc. 2026) */
+  margin-bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 14px);
+  box-shadow: 0 7px 0 -4px var(--sheet), 0 7px 0 -2px color-mix(in srgb, var(--frame) 70%, var(--line)), 0 14px 0 -9px var(--sheet), 0 14px 0 -7px color-mix(in srgb, var(--frame) 55%, var(--line)), 0 18px 30px rgba(40,20,60,.16), inset 0 0 0 4px color-mix(in srgb, var(--sheet) 85%, transparent), inset 0 0 0 5px color-mix(in srgb, var(--frame) 60%, transparent); }
 .rosary.ro-full .ro-card::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 3; border-radius: 16px; background: var(--orn-t) top 3px center / 116px 29px no-repeat, var(--orn-b) bottom 3px center / 116px 29px no-repeat; }
 .rosary.ro-full .ro-card .ro-text { margin: 0 !important; flex: 1 1 auto !important; min-height: 0; border: 0; border-radius: 16px; box-shadow: none; background: none !important;
   -webkit-backdrop-filter: none; backdrop-filter: none; padding: 50px 20px 46px !important;
@@ -2887,9 +2890,9 @@ html.gros .mc-day :is(.mc-body, .day-in, .day-date) { white-space: normal; } htm
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=25a7dc97ac"></script>
-<script src="./calendar.js?v=25a7dc97ac"></script>
-<script src="./app.js?v=25a7dc97ac"></script>
+<script src="./exsurge.min.js?v=8f03a4013f"></script>
+<script src="./calendar.js?v=8f03a4013f"></script>
+<script src="./app.js?v=8f03a4013f"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

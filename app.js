@@ -3031,7 +3031,8 @@
     roApplySkin(el, RO.set);
     // le vitrail du mystère en cours en fond (pendant sa dizaine)
     { const bg = el.querySelector('.ro-bg'), src = st.d != null ? 'icons/myst/' + RO.set + '-' + (st.d + 1) + '.svg' : '';
-      if (src) { if (bg.getAttribute('src') !== src) bg.src = src; bg.hidden = false; } else bg.hidden = true; }
+      if (src) { if (bg.getAttribute('src') !== src) bg.src = src; bg.hidden = false; } else bg.hidden = true;
+      el.style.setProperty('--ro-img', src ? 'url("' + src + '")' : 'url("icons/vitrail.svg")'); }   // fond de la carte = vitrail du mystère (Ludwig, 6 déc. 2026)
     // compteur au centre
     const dz = st.d != null ? st.d : -1;
     { const nv = st.k === 'ave' && st.d != null ? (st.n + 1) : st.k === 'ave' ? (st.v + 1) : dz >= 0 ? (dz + 1) : null; el.querySelector('.ro-n').innerHTML = nv == null ? RO_CROSS : nv; }
@@ -3230,7 +3231,7 @@
     el.querySelectorAll('.vx-st').forEach(st => { const i = +st.dataset.b - 1, p = vxPos(i); st.setAttribute('transform', 'translate(' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ') rotate(' + (-VX.rot) + ')'); });
     el.querySelector('.ro-svg').classList.toggle('in-loop', k >= 1 && k <= n);
     roApplySkin(el);
-    { const bg = el.querySelector('.ro-bg'); if (k >= 1 && k <= n) { const src = 'icons/myst/station-' + k + '.svg'; if (bg.getAttribute('src') !== src) bg.src = src; bg.hidden = false; } else bg.hidden = true; }
+    { const bg = el.querySelector('.ro-bg'); if (k >= 1 && k <= n) { const src = 'icons/myst/station-' + k + '.svg'; if (bg.getAttribute('src') !== src) bg.src = src; bg.hidden = false; el.style.setProperty('--ro-img', 'url("' + src + '")'); } else { bg.hidden = true; el.style.setProperty('--ro-img', 'url("icons/vitrail.svg")'); } }   // fond de la carte = image de la station
     el.querySelector('.ro-n').innerHTML = k === 0 || k === n + 1 ? RO_CROSS : k;
     el.querySelector('.ro-sub').textContent = k === 0 ? 'Pour commencer' : k === n + 1 ? 'Pour finir' : 'station sur ' + n;
     const p = a => a.map(x => '<p class="ro-pr">' + esc(x) + '</p>').join(''), la = o.la;
@@ -7704,6 +7705,10 @@
       { sect:'messe', t:'Antienne et chant de sortie', p:'Sur la première carte de la messe, et dans la bulle de la messe du jour d’Aujourd’hui : choisissez l’antienne à la Vierge, puis le chant de sortie (catégorie, puis chant). Le PDF les imprime avec leurs partitions.', ic:'ok' },
       { sect:'accueil', t:'Credo et chants depuis Aujourd’hui', p:'Dans la bulle de la messe du jour, le petit bouton « Credo et chants de fin » permet de choisir le Credo, l’antienne et le chant de sortie.', ic:'ok' },
       { sect:'messe', t:'Après la messe', p:'La dernière carte propose l’action de grâces, vos prières, un chapelet, le Te Deum et vos intentions.', ic:'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-08w', steps: [
+      { sect:'prieres', sel:['#roBtn'], t:'Chapelet et chemin de croix', p:'En plein écran, le fond de la carte montre le vitrail du mystère médité, ou l’image de la station ; les cartes suivantes se devinent en dessous.', ic:'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];
