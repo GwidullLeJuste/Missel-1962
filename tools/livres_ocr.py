@@ -3,6 +3,7 @@
 
 Usage :
   python3 tools/livres_ocr.py td TOME4.txt TOME5.txt   # Traité de l'amour de Dieu (éd. d'Annecy, 1894)
+  python3 tools/livres_ocr.py pc TEXTE.txt   # Catéchisme de saint Pie X (Grand catéchisme, trad. de 1906)
   python3 tools/livres_ocr.py ab TEXTE.txt   # Caussade, L'Abandon à la Providence divine (éd. Ramière, Paris, Périsse, 1874)
 
 TEXTE.txt = le texte brut de l'ouvrage (https://archive.org/stream/<id>/<id>_djvu.txt, balise <pre>).
@@ -31,7 +32,7 @@ EXTRA = set('''cœur cœurs sœur sœurs œuvre œuvres œil vœu vœux œuvrer 
 reconnait reconnaitre aujourd jusqu lorsqu quoiqu quelqu puisqu presqu étais complétement piége piéges siége sécheresses amertumes désolations
 impuissances langueurs divinise sanctifie sanctifient suavement amoureusement fiat ibid etc quiétisme austérités adversités sublimité
 théotime theotime'''.split())
-FIX = {'sil': 's’il', 'Sil': 'S’il', 'poiu': 'pour', 'c3': 'ce', 'hiens': 'biens', 'civin': 'divin', 'congolations': 'consolations', 'Mêrre': 'Même', 'Sûüpport': 'Support', 'ordison': 'oraison', 'obseur': 'obscur', 'eneffet': 'en effet', '11 n’y': 'Il n’y', 'I]': 'Il', '1l': 'Il', 'jui': 'lui', 'Jui': 'Lui', 'done': 'donc', 'n0s': 'nos', 'v0s': 'vos', 'Zoxnne': 'bonne', 'Aïmez': 'Aimez', 'aïmez': 'aimez', 'Impos- Sible': 'Impossible',
+FIX = {'Ia': 'la', 'Ic': 'le', 'Ie': 'le', 'fa': 'la', 'peul': 'peut', 'fout': 'tout', 'grâcæ': 'grâce', 'Trinile': 'Trinité', 'Patrr': 'Pater', 'sil': 's’il', 'Sil': 'S’il', 'poiu': 'pour', 'c3': 'ce', 'hiens': 'biens', 'civin': 'divin', 'congolations': 'consolations', 'Mêrre': 'Même', 'Sûüpport': 'Support', 'ordison': 'oraison', 'obseur': 'obscur', 'eneffet': 'en effet', '11 n’y': 'Il n’y', 'I]': 'Il', '1l': 'Il', 'jui': 'lui', 'Jui': 'Lui', 'done': 'donc', 'n0s': 'nos', 'v0s': 'vos', 'Zoxnne': 'bonne', 'Aïmez': 'Aimez', 'aïmez': 'aimez', 'Impos- Sible': 'Impossible',
        'evænouir': 'évanouir', 'maïi- tres': 'maîtres', 'lé': 'le', 'ét': 'et', 'etles': 'et les', 'àme': 'âme', 'àmes': 'âmes', 'gràce': 'grâce',
        'trés': 'très', 'Trés': 'Très', 'méme': 'même', 'mémes': 'mêmes', 'étre': 'être', 'Étre': 'Être'}
 FW = set('et de le la les me se ne que est une un des du ses mes ces qui en il elle nous vous'.split())
@@ -102,6 +103,11 @@ def fixword(w):
     if w[0] in 'P' and len(w) > 3 and w[1] in 'aàâeéèêiîoôuûhœ':
         a = accents(w[1:])
         if a: return 'l’' + a.lower()
+    if len(w) >= 6 and w.islower():
+        c = SP.candidates(w)
+        if c and len(c) == 1:
+            c = next(iter(c))
+            if c != w and known(c): return c
     if len(w) >= 4 and w.islower():
         s = segment(w)
         if s and len(s) <= max(2, len(w) // 4) and all(len(p) > 1 for p in s) and (len(w) >= 10 or s[0] in FW or s[-1] in FW): return ' '.join(s)
@@ -511,8 +517,127 @@ def td_build(paths):
             'src': 'Saint François de Sales, Traitté de l’Amour de Dieu (texte de 1616), Œuvres, édition complète publiée par les Religieuses de la Visitation du premier monastère d’Annecy, tomes IV et V, 1894 — domaine public ; texte tiré des scans d’archive.org (lecture automatique corrigée, variantes et notes en marge retirées, à relire)', 'ch': ch}
 
 
+# ---------------------------------------------------------------- Catéchisme de saint Pie X (Grand catéchisme, traduction autorisée de 1906)
+PCSEC = re.compile(r'^[§$S5&]\s?\S{1,3}\.?\s*[—\-–]+\s*(.+)$')
+PC_PART = {'PREMIÈRE': 'I', 'DEUXIÈME': 'II', 'DEUXIEME': 'II', 'TROISIÈME': 'III', 'QUATRIÈME': 'IV', 'CINQUIÈME': 'V'}
+
+
+def pc_build(path):
+    L = open(path, encoding='utf-8').read().split('\n')
+    i0 = next(i for i, l in enumerate(L) if l.strip() == 'GRAND CATÉCHISME' and i > 3000)
+    i1 = next(i for i, l in enumerate(L) if l.strip() == 'INSTRUCTION' and i > i0)
+    B = blocks(L[i0 + 1:i1])
+    secs = []   # [partie, titre de partie, chapitre, titre du chapitre, §, titre du §, [paragraphes]]
+    part, ptit, chap, ctit, sec, stit = '0', 'Leçon préliminaire', '', '', '', ''
+    cur = []
+    nsec = 0
+
+    def flush():
+        nonlocal cur
+        if cur: secs.append((part, ptit, chap, ctit, sec, stit, cur))
+        cur = []
+
+    def numfix(ps):
+        """listes numérotées mal lues (« 20 Et en Jésus-Christ », « Go Est monté ») : renumérotées dans l'ordre."""
+        out, n = [], 0
+        for p in ps:
+            m = re.match(r'^(?:\d{1,3}[°o]?|[GgIlS]o|[0-9]+o)\s+(?=[A-ZÀ-Ýa-zà-ÿ«])', p)
+            if m and (n or re.match(r'^1', p)):
+                n += 1; out.append(str(n) + '° ' + p[m.end():]); continue
+            if m and not n and re.match(r'^1[°o]?\s', p):
+                n = 1; out.append('1° ' + p[m.end():]); continue
+            n = 0 if not m else n
+            out.append(p)
+        return out
+
+    k = 0
+    while k < len(B):
+        b = B[k]
+        m = re.match(r'^(PREMIÈRE|DEUXIÈME|DEUXIEME|TROISIÈME|QUATRIÈME|CINQUIÈME) PARTIE$', b)
+        if m:
+            flush(); part = PC_PART[m.group(1)]; chap = ''; ctit = ''; sec = ''; stit = ''; k += 1; t = []
+            while k < len(B) and not re.match(r'^CH?[IA]?TAPITRE|^CHAPITRE', B[k]) and len(B[k]) < 140 and not B[k].rstrip().endswith('?'): t.append(B[k]); k += 1
+            ptit = fixtext(' '.join(t)); continue
+        if re.match(r'^C[HI]?[IT]?APITRE\b', b):
+            flush(); k += 1; t = []
+            num = b.split(None, 1)[1].strip(' .') if ' ' in b else ''
+            num = {'E': 'II', 'IE': 'II', 'IH': 'III', 'HT': 'III', 'VIT': 'VII', 'IY': 'IV', 'I': 'I'}.get(num, num)
+            chap = 'I' if num.startswith('PREMIER') or num == 'UNIQUE' else num
+            if num == 'UNIQUE': chap = 'unique'
+            while k < len(B) and len(t) < 4 and len(B[k]) < 140 and not B[k].rstrip().endswith('?') and not PCSEC.match(B[k]):
+                mm = re.search(r'\s[§$S5&]\s?\S{1,3}\.?\s*[—\-–]+\s*[A-ZÉ]', B[k])
+                if mm: t.append(B[k][:mm.start()]); B[k] = B[k][mm.start() + 1:]; break
+                t.append(B[k]); k += 1
+            ctit = fixtext(' '.join(t)); ctit = cap(ctit) if ctit.upper() == ctit else ctit
+            sec = ''; stit = ''; nsec = 0; continue
+        m = PCSEC.match(b)
+        if m:
+            flush(); nsec += 1; sec = str(nsec); stit = cap(fixtext(m.group(1))); k += 1; continue
+        if b.upper() == b and len(b) < 80 and not b.endswith('?'):
+            k += 1; continue
+        cur.append(b); k += 1
+    flush()
+    # questions / réponses
+    ch = []
+    ROMP = {'0': 'Leçon préliminaire', 'I': 'Première partie', 'II': 'Deuxième partie', 'III': 'Troisième partie', 'IV': 'Quatrième partie', 'V': 'Cinquième partie'}
+    for (pa, pt, c, ct, se, st, ps) in secs:
+        ps = numfix([re.sub(r'(?<=[A-Za-zÀ-ÿ»)])\s?([?!:;])', '\u202f\\1', re.sub(r'\b([A-Z][a-z]?)- ', r'\1 ', fixtext(p))) for p in ps])
+        ps = [p for p in ps if len(re.sub(r'[^A-Za-zÀ-ÿ]', '', p)) > 3 and not re.match(r'^\(?Note du traducteur', p)]
+        ps2 = []
+        for p in ps:
+            p = re.sub(r'\?\s*[|!1l]\s*$', '?', p)
+            m = re.match(r'^(.{10,250}?\?)\s+([A-ZÀ-Ý].*)$', p)
+            if m and not re.search(r'[.!]\s', m.group(1)): ps2 += [m.group(1), m.group(2)]; continue
+            m = re.match(r'^(.*[.!»])\s+([A-ZÀ-Ý][^.!?]{8,250}\?)$', p)
+            if m and len(p) > 120: ps2 += [m.group(1), m.group(2)]; continue
+            ps2.append(p)
+        ps = ps2
+        items, qa = [], []
+        for p in ps:
+            if re.search(r'\?\s*»?$', p) and len(p) < 400:
+                if qa: items.append(qa)
+                qa = ['<b class="lv-q">' + p + '</b>']
+            else:
+                qa.append(p)
+        if qa: items.append(qa)
+        # lectures d'environ 3 500 signes, sans séparer une question de sa réponse
+        parts, curx, n = [], [], 0
+        for it in items:
+            curx += it; n += sum(len(plain(x)) for x in it)
+            if n >= 3500: parts.append(curx); curx, n = [], 0
+        if curx:
+            if parts and n < 1200: parts[-1] += curx
+            else: parts.append(curx)
+        if pa == '0' and ps and ps[0].startswith('De la Doctrine'): ct = ps[0].rstrip('.'); ps = ps[1:]
+        title = st or ct or pt
+        title = re.sub(r'\s*Combien y a-t-il.*$', '', title).strip(' .:')
+        for a, b in (('articls', 'article'), ('Da troisième', 'Du troisième'), ('Ds l’ : Ave Maria', 'De l’Ave Maria'), ('Dé ceux qui sont {iors de l’eglise', 'De ceux qui sont hors de l’Église'),
+                     ('enseionante et de', 'enseignante et de l’Église enseignée'), ('évèques', 'évêques'), ('générai', 'général'), ('skptième', 'septième'), ('cummandement', 'commandement'),
+                     ('le l’Église', 'de l’Église'), ('Naturie', 'Nature'), ('baptème', 'baptême'), ('Da ia Confirmation', 'De la Confirmation'), ('du sacre-', 'du sacrement'),
+                     ('Dr la', 'De la'), ('Dk l’essence', 'De l’essence'), ('Dela manière', 'De la manière'), ('Extrôme', 'Extrême'), ('pioux', 'pieux'), ('Du CREDO', 'Du Credo'),
+                     ('Du sixième et du neuvième', 'Du sixième et du neuvième commandement'), ('le père', 'le Père')):
+            title = title.replace(a, b)
+        if title.startswith('Ds l'): title = 'De l’Ave Maria'
+        if re.match(r'^_?\s*Des préceptes de l’Église', title): title = 'Des préceptes de l’Église en général'
+        title = re.sub(r'\s*\.\s*A\s*:?$', '', title)
+        ref = 'Grand catéchisme · ' + (ROMP[pa] if pa != '0' else 'Leçon préliminaire') + (' · chapitre ' + c if c and c != 'unique' else '') + (' · § ' + se if se else '')
+        for j, x in enumerate(parts):
+            ch.append({'p': ROMP[pa] + (' — ' + pt if pa != '0' and pt else ''), 't': title + (' (' + str(j + 1) + '/' + str(len(parts)) + ')' if len(parts) > 1 else ''), 'x': x,
+                       'r': ref + (' · ' + str(j + 1) + '/' + str(len(parts)) if len(parts) > 1 else '')})
+    # petites lectures regroupées avec la suivante du même chapitre
+    out = []
+    for c in ch:
+        if out and len(' '.join(out[-1]['x'])) < 1500 and out[-1]['r'].split(' · § ')[0] == c['r'].split(' · § ')[0] and ' · § ' in c['r']:
+            o = out[-1]; o['x'] = o['x'] + ['<h4>' + c['t'] + '</h4>'] + c['x']; o['r'] = o['r'] + ' et ' + c['r'].split(' · ')[-1]
+            continue
+        out.append(c)
+    if out and out[0]['x'][0].startswith('De la Doctrine'): out[0]['x'] = out[0]['x'][1:]
+    return {'t': 'Catéchisme de saint Pie X', 'a': 'Saint Pie X',
+            'src': 'Catéchisme de Rome ou Abrégé de la doctrine chrétienne prescrit par S. S. le Pape Pie X aux diocèses de la province de Rome (1905), Grand catéchisme, traduction française autorisée, Langres, Martin-Berret, et Paris, P. Lethielleux, 1906 — domaine public ; exemplaire de la Bibliothèque municipale de Lyon (Numelyo), texte tiré du scan d’archive.org (lecture automatique corrigée, à relire)', 'ch': out}
+
+
 if __name__ == '__main__':
     bid, src = sys.argv[1], sys.argv[2:]
-    o = ab_build(src[0]) if bid == 'ab' else td_build(src)
+    o = ab_build(src[0]) if bid == 'ab' else pc_build(src[0]) if bid == 'pc' else td_build(src)
     json.dump(o, open(os.path.join(ROOT, 'data', 'livres', bid + '.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
     print(o['t'], len(o['ch']), 'lectures', sum(len(' '.join(c['x'])) for c in o['ch']) // 1000, 'k caractères')

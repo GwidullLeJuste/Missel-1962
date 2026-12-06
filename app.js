@@ -3593,6 +3593,7 @@
     ['ag', 'Les Confessions', 'Saint Augustin', 274, '#6a4a2a', 'Lecture', 'Les Confessions'],
     ['ab', 'L’Abandon à la Providence divine', 'Le P. de Caussade', 125, '#3a5a6a', 'Lecture', 'L’Abandon'],
     ['td', 'Traité de l’amour de Dieu', 'Saint François de Sales', 203, '#7a3a4a', 'Lecture', 'Traité de l’amour de Dieu'],
+    ['pc', 'Catéchisme de saint Pie X', 'Saint Pie X', 88, '#8a6a2a', 'Leçon', 'Le Catéchisme'],
   ];
   const QZ = [
     { k: 'nom', type: 'text', t: 'Bienvenue', p: 'Quelques questions pour composer votre guide de prière. Tout reste sur votre téléphone.', q: 'Votre prénom (facultatif)', ph: 'Pour vous saluer' },
@@ -5136,15 +5137,19 @@
     const el = $('#catechese'); if (el && !el.hidden) cqShow();
   }
   window.cqVu = cqVu;
-  const cqPct = k => { if (k === 'gr') { const L = grDone(); return Math.round(100 * GR.filter(x => L.includes(x[0])).length / GR.length); }
+  const cqPct = k => { if (k === 'pc') { const o = lvGet('pc'); return Math.round(100 * Math.min((o.lu || []).length, 88) / 88); }
+    if (k === 'gr') { const L = grDone(); return Math.round(100 * GR.filter(x => L.includes(x[0])).length / GR.length); }
     const o = cqAll()[k]; return o && o.n ? Math.round(100 * Math.min(o.p.length, o.n) / o.n) : 0; };
   const CQ_IC = {
+    doc: '<path d="M12 3v18M7 8h10"/><path d="M5 21h14"/>',
     messe: '<path d="M7 3h10c0 5-2 8-5 8s-5-3-5-8z"/><path d="M12 11v7M8 21h8M10 18h4"/>',
     sac: '<path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/>',
     vie: '<path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5v13c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/>',
     chant: '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>' };
   // [clé de rubrique, titre, sous-titre, couleur, [[clé d'avancement, attribut, titre, description]]]
   const CQ = [
+    ['doc', 'La doctrine chrétienne', 'Le Catéchisme de saint Pie X, une leçon par jour', '#8a6a2a', [
+      ['pc', 'data-lv-open="pc"', 'Catéchisme de saint Pie X', 'Le Grand catéchisme en questions et réponses : le Credo, la prière, les commandements, les sacrements, les vertus']]],
     ['messe', 'La messe', 'Le déroulement, les mots, les ornements et les gestes', '#b3473b', [
       ['guide', 'data-cq="guide"', 'Découvrir la messe tridentine', 'Le guide pour débuter : déroulement, gestes, communion…'],
       ['lex', 'data-lex-open="1"', 'Lexique de la liturgie', 'Introït, chasuble, secrète, Quatre-Temps… les mots de la messe expliqués'],
@@ -5647,7 +5652,7 @@
     el.classList.remove('lv-list');
     let c; try { c = LVR.id === 'bi' ? await lvChapBi(LVR.k) : lvChap(LVR.id, D, LVR.k); } catch (e) { pg.innerHTML = '<p class="cf-lead">Le texte n’a pas pu être chargé. Vérifiez la connexion, puis réessayez.</p>'; return; }
     const k = LVR.k, today = k === lvToday(LVR.id), rd = o.d === iso(new Date()) && o.t === k;
-    const j0 = c.x.findIndex(x => !x.startsWith('<h4>')), drop = j0 >= 0 && /^[A-Za-zÀ-ÿ«]/.test(c.x[j0].replace(/<[^>]+>/g, ''));
+    const j0 = c.x.findIndex(x => !x.startsWith('<h4>')), drop = j0 >= 0 && !c.x[j0].startsWith('<b') && /^[A-Za-zÀ-ÿ«]/.test(c.x[j0].replace(/<[^>]+>/g, ''));
     const HL = vsHL(), body = c.x.map((x, j) => { if (x.startsWith('<h4>') || x.startsWith('<div')) return x; const key = 'l|' + LVR.id + '|' + k + '|' + j;
       return '<p class="lv-pa' + (j === j0 && drop ? ' lv-drop' : '') + '" data-pa="' + j + '"' + (HL[key] ? ' data-hl="' + HL[key] + '"' : '') + '>' + x + '</p>'; }).join('');
     pg.innerHTML = '<div class="lv-flow"><div class="lv-col">' +
@@ -7384,6 +7389,10 @@
     ] },
     { id: '2026-12-07n', steps: [
       { sect: 'accueil', t: 'Le Traité de l’amour de Dieu', p: 'Nouveau livre dans les Lectures de l’année : le Traité de l’amour de Dieu de saint François de Sales, dans son texte de 1616, en 203 lectures.', ic: 'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-07o', steps: [
+      { sect: 'accueil', t: 'Le Catéchisme de saint Pie X', p: 'Dans la Catéchèse, nouvelle rubrique « La doctrine chrétienne » : le Grand catéchisme de saint Pie X, en questions et réponses, une leçon courte par jour (traduction française de 1906). Il est aussi dans les Lectures de l’année.', ic: 'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
