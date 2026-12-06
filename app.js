@@ -210,6 +210,7 @@
       if ((m = /^V\.\s*(.*)/.exec(ln))) { out.push('<p><span class="vr">℣.</span>' + inline(m[1]) + '</p>'); continue; }
       if ((m = /^r\.\s*(.*)/.exec(ln))) { out.push('<p>' + inline(m[1]) + '</p>'); continue; }
       if ((m = /^R\.\s*(.*)/.exec(ln))) { out.push('<p><span class="vr">℟.</span>' + inline(m[1]) + '</p>'); continue; }
+      if ((m = /^(Le père|Tous|Un enfant)\s*:\s*(.*)/.exec(ln))) { out.push('<p class="fam-l"><span class="who-f">' + m[1] + '</span>' + inline(m[2]) + '</p>'); continue; }
       if ((m = /^([SMDOPC])\.\s+(.*)/.exec(ln))) { out.push('<p><span class="who">' + m[1] + '.</span>' + inline(m[2]) + '</p>'); continue; }
       if ((m = /^(Ant\.|Ps\.)\s*(.*)/.exec(ln))) { out.push('<p><span class="who">' + m[1] + '</span>' + inline(m[2]) + '</p>'); continue; }
       out.push('<p>' + inline(ln) + '</p>');
@@ -6161,7 +6162,7 @@
     const items = [];
     if (kind === 'prieres') {
       for (const g of data) for (const it of g.items)
-        items.push({ key: it.k, grp: g.sec, mom: g.mom || PR_MOM[g.sec] || 'maison', title: pick(it.t), sub: it.lt || '', now: Array.isArray(it.days) && it.days.includes(new Date().getDay()), text: flat(pick(it.tr)) + ' ' + flat(it.la), html: () => prayerHTML(it) });
+        items.push({ key: it.k, grp: g.sec, mom: g.mom || PR_MOM[g.sec] || 'maison', title: pick(it.t), sub: it.lt || '', now: (Array.isArray(it.days) && it.days.includes(new Date().getDay())) || (Array.isArray(it.hr) && new Date().getHours() >= it.hr[0] && new Date().getHours() <= it.hr[1]), text: flat(pick(it.tr)) + ' ' + flat(it.la), html: () => prayerHTML(it) });
       return items;
     }
     const now = chantSeasons(S.date || new Date());
@@ -6829,9 +6830,10 @@
       { t: 'Le bréviaire en plein écran', p: 'Dans le bréviaire, le bouton aux quatre petits coins (en haut à droite) cache la tête de page et la barre de l’heure : les cartes prennent tout l’écran. Le bouton rond, en bas à droite, les fait revenir. Votre choix est gardé.', ic: 'ok' },
       { sect: 'prieres', sel: ['.libfeat [data-cn-open]'], t: 'L’examen particulier', p: 'Dans « Mon carnet de prière », onglet Examen : la méthode de saint Ignace. Choisissez un seul défaut à combattre (ou une vertu), comptez vos chutes à midi et le soir, et voyez sur 14 jours si vous progressez. Tout reste dans votre téléphone.', ic: 'ok' },
       { sect: 'chants', sel: ['.libfeat [data-gr-open]'], t: 'Apprendre à lire le grégorien', p: 'En haut de la page Chants : six leçons courtes (la portée, les clés, les notes, les neumes, les signes) avec un petit exemple à écouter. Ensuite, vous suivrez sans peine les partitions de la messe.', ic: 'ok' },
-      { sect: 'prieres', t: 'Pour les prêtres et les vocations', p: 'Une nouvelle rubrique dans les Prières : pour les prêtres, pour le prêtre de votre paroisse, pour les séminaristes, pour les vocations, à Notre-Dame Reine du clergé, et pour un prêtre défunt. Le jeudi, jour du sacerdoce, elle est signalée « En ce moment » ; un rappel le jeudi soir peut être activé dans les réglages.', ic: 'ok' },
+      { sect: 'prieres', t: 'Pour les prêtres et les vocations', p: 'Une nouvelle rubrique dans les Prières : pour les prêtres, pour les vocations, « Priez le maître de la moisson », Notre-Dame Reine du clergé, et l’oraison du Missel pour un prêtre défunt. Le jeudi, jour du sacerdoce, elle est signalée « En ce moment » ; un rappel le jeudi soir peut être activé dans les réglages.', ic: 'ok' },
       { t: 'Grand texte', p: 'Dans les réglages, rubrique Affichage : « Grand texte » agrandit le texte de la messe, des prières et des cartes, le rend plus contrasté, et élargit les boutons. Pratique pour les yeux fatigués.', ic: 'ok' },
       { sect: 'prieres', t: 'La neuvaine du moment', p: 'En haut de la page Prières, dans « En ce moment », la neuvaine en cours apparaît à côté du chapelet du jour, avec le jour où vous en êtes. Touchez-la pour prier. Le vendredi, le chemin de croix y est aussi.', ic: 'ok' },
+      { sect: 'prieres', t: 'La prière du soir en famille', p: 'Une nouvelle rubrique dans les Prières, « Le soir en famille » : sept cartes à faire glisser (se rassembler, dire merci, demander pardon, Notre Père et Je vous salue, les intentions des enfants, confier la nuit, bénir les enfants), avec ce que dit le père et ce que tous répondent. Uniquement des prières traditionnelles. Le soir, elle apparaît dans « En ce moment ».', ic: 'ok' },
       { sect: 'accueil', sel: ['#catBtn'], t: 'Le lexique de la liturgie', p: 'Dans la Catéchèse : introït, secrète, chasuble, Quatre-Temps… près de cent mots de la messe expliqués simplement, avec une recherche. Dans la messe, les titres soulignés en pointillé s’expliquent d’un toucher.', ic: 'ok' },
       { sect: 'messe', t: 'Trouver une messe et l’agenda', p: 'Dans la Messe, les boutons pour trouver une messe près de vous et pour ouvrir l’agenda sont maintenant tout à gauche, en haut.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },

@@ -28,6 +28,10 @@
 - **Tout nouvel élément doit exister dans les 4 versions de l'app** (règle de Ludwig, à chaque ajout ou modification, quoi que ce soit) : **clair**, **sombre**, **style Verre (glass design)** et **style Classique**. Concrètement : couleurs uniquement par variables CSS (`--ink`, `--paper`, `--sheet`, `--line`, `--acc`…) redéfinies en sombre ; règles `body:not(.classic)` pour le verre (fond `--glass`, bord `--glass-edge`, reflet `--glass-hi`, flou `backdrop-filter`) et rendu plat en Classique ; les éléments venus d'ailleurs (cartes, images, iframes) adaptés aussi (ex. tuiles de carte inversées en sombre). Les captures (skill `captures-ecran`) montrent au moins clair + sombre, et verre + classique quand le style compte.
 - **Tout ce qui est utilisé doit être libre de droits pour une app vendue, sans demander de licence ni d'autorisation** (skill `.claude/skills/licences-libres/SKILL.md`). **Jamais de FSSPX** (lieux, carte, textes).
 
+## RÈGLE ABSOLUE : jamais de prière écrite par Claude (Ludwig, 6 déc. 2026)
+- « Tu ne crées pas de prière par toi-même, tu n'en écriras jamais. » Uniquement des prières traditionnelles existantes, avec une source (missel, rituel, bréviaire, Raccolta, saints…). Les consignes (rubriques « ! ») et les explications restent permises.
+- Retirées pour cette raison : « Pour le prêtre de ma paroisse », « Pour les séminaristes », la phrase ajoutée à « Reine du clergé » et à « Priez le maître de la moisson ».
+
 ## Pas d’emoji (demande de Ludwig, 5 déc. 2026)
 - **Aucun emoji iOS / Android dans l’application** (ni ✝️ 🙏 🔒 ⛪ ☀️ ♨️ ✉️ …) : Ludwig n’aime pas. Une croix = dessin SVG (comme dans l’annonce « Deo grátias », `.dg-cross svg`) ou le caractère ✠ ; pour les autres petits signes, seulement des symboles qui restent en texte (✠ ★ ☆ ✓ ✦ ✧ ✺ ✎ ❦ ♪). `html { font-variant-emoji: text }` en sécurité. Avant de pousser, vérifier qu’aucun caractère emoji n’a été ajouté.
 
@@ -446,3 +450,7 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
 ## Lexique de la liturgie (2026-12)
 - Dans la Catéchèse (bouton `data-lex-open`), page `#lexique` : `LEX = [terme, définition, autres noms]` (~95 mots), recherche (`lexNorm` sans accents), lettres, `<details>`.
 - Dans la messe : un MutationObserver sur `#view` appelle `lexMark` qui souligne en pointillé (`h3.lx-w`) les titres `.ph h3` connus (titres français, latins ou autres noms) ; un toucher ouvre la bulle `.lex-pop` (« Tout le lexique » / « Compris »). Pour ajouter un titre, ajouter un autre nom dans LEX.
+
+## Le soir en famille (2026-12)
+- Rubrique de `data/prieres.json` (source `tools/library_prayers3.py`, après « Matin, soir et repas ») : 7 cartes `fam-*`. Uniquement des prières traditionnelles (signe de croix, actes du soir, Pater/Ave/Gloria partagés, Requiem, Angele Dei, Sub tuum, bénédiction de complies) ; seules les consignes « ! » sont rédigées.
+- Lignes « Le père : » / « Tous : » / « Un enfant : » → `<p class="fam-l"><span class="who-f">` (rendu des prières). Champ `hr: [19, 23]` (gardé par `tools/prieres.py`) : l'élément est « En ce moment » entre ces heures.

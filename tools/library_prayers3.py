@@ -443,17 +443,50 @@ for _it in _PV:
 NEW_SECTIONS.append({'sec': 'Pour les prêtres et les vocations', 'mom': 'maison', 'items': _PV + [
  {'key': 'rogate', 't': {'fr': 'Priez le maître de la moisson', 'en': 'Pray the Lord of the harvest'}, 'la_t': 'Rogate ergo',
   'la': ['Messis quidem multa, operárii autem pauci. Rogáte ergo Dóminum messis, ut mittat operários in messem suam. (Matth. 9, 37-38)'],
-  'fr': ['La moisson est abondante, mais les ouvriers sont peu nombreux. Priez donc le maître de la moisson d’envoyer des ouvriers à sa moisson. (Matthieu 9, 37-38)',
-         'Seigneur, donnez-nous des prêtres, donnez-nous de saints prêtres, donnez-nous beaucoup de saints prêtres. Ainsi soit-il.']},
+  'fr': ['La moisson est abondante, mais les ouvriers sont peu nombreux. Priez donc le maître de la moisson d’envoyer des ouvriers à sa moisson. (Matthieu 9, 37-38)']},
  {'key': 'regina-cleri', 't': {'fr': 'À Notre-Dame, Reine du clergé', 'en': 'To Our Lady, Queen of the Clergy'}, 'la_t': 'Regina cleri',
   'la': ['Regína cleri, ora pro nobis.'],
-  'fr': ['Reine du clergé, priez pour nous.', 'Ô Marie, Mère du Prêtre éternel, gardez nos prêtres dans votre cœur maternel ; obtenez-leur la sainteté, la force et la persévérance, et faites naître dans nos familles de nombreuses et saintes vocations. Ainsi soit-il.']},
- {'key': 'cure', 't': {'fr': 'Pour le prêtre de ma paroisse', 'en': 'For my parish priest'},
-  'fr': ['Seigneur Jésus, Bon Pasteur, je vous confie le prêtre qui célèbre pour nous le saint Sacrifice. Donnez-lui la joie de son sacerdoce, gardez-le dans la pureté et la fidélité, soutenez-le dans ses fatigues et ses épreuves. Que sa messe soit sainte, sa parole fidèle, son confessionnal plein de votre miséricorde. Et donnez-lui la récompense promise aux bons serviteurs. Ainsi soit-il.']},
- {'key': 'seminaristes', 't': {'fr': 'Pour les séminaristes', 'en': 'For seminarians'},
-  'fr': ['Seigneur, vous qui avez appelé ces jeunes gens à vous suivre, achevez en eux ce que vous avez commencé. Donnez-leur l’amour de la prière, de l’étude et de votre sainte liturgie ; gardez-les du découragement et de l’esprit du monde ; et faites-en, par l’intercession de la Vierge Marie et de saint Joseph, des prêtres selon votre Cœur. Ainsi soit-il.']},
+  'fr': ['Reine du clergé, priez pour nous.']},
  {'key': 'pretre-defunt', 't': {'fr': 'Pour un prêtre défunt', 'en': 'For a deceased priest'}, 'la_t': 'Pro defuncto sacerdote',
   'la': ['Deus, qui inter apostólicos sacerdótes fámulum tuum N. sacerdotáli fecísti dignitáte vigére: præsta, quǽsumus; ut eórum quoque perpétuo aggregétur consórtio. Per Dóminum nostrum Jesum Christum, Fílium tuum: qui tecum vivit et regnat in unitáte Spíritus Sancti Deus, per ómnia sǽcula sæculórum. Amen.'],
   'fr': ['Oraison du Missel :', 'Ô Dieu, qui avez élevé votre serviteur N. à la dignité sacerdotale parmi les prêtres successeurs des Apôtres, faites, nous vous en prions, qu’il soit aussi pour toujours associé à leur compagnie. Par notre Seigneur Jésus-Christ, votre Fils, qui, étant Dieu, vit et règne avec vous, en l’unité du Saint-Esprit, dans tous les siècles des siècles. Ainsi soit-il.']},
 ]})
 ORDER.insert(ORDER.index('Pour l’Église et le Sacré-Cœur') + 1, 'Pour les prêtres et les vocations')
+
+# ---------------------------------------------------------------- Le soir en famille (demande de Ludwig, 6 déc. 2026)
+# Prière du soir en famille : UNIQUEMENT des prières traditionnelles (déjà dans l'app ou liturgiques) ; seules les consignes (« ! ») sont rédigées.
+_FAM = [
+ {'key': 'fam-ensemble', 'hr': [19, 23], 't': {'fr': 'La prière du soir en famille', 'en': 'Family evening prayer'}, 'fr': [
+  '!Le soir, toute la famille se réunit devant le coin prière : une croix, une image de la Vierge, une bougie. Le père, ou à défaut la mère, conduit la prière ; tous répondent. Glissez la carte pour passer à la suivante.',
+  'Le père : Au nom du Père, et du Fils, et du Saint-Esprit.', 'Tous : Ainsi soit-il.']},
+ {'key': 'fam-merci', 't': {'fr': 'Dire merci', 'en': 'Giving thanks'}, 'fr': [
+  '!Chacun, à tour de rôle, peut dire à voix haute un merci pour la journée : une joie, quelqu’un, un bienfait reçu.',
+  'Tous : Mon Dieu, je vous remercie de toutes les grâces que vous m’avez accordées aujourd’hui.']},
+ {'key': 'fam-pardon', 't': {'fr': 'Demander pardon', 'en': 'Asking forgiveness'}, 'fr': [
+  '!Un moment de silence. Chacun repense à sa journée : ai-je bien prié ? ai-je obéi ? ai-je été doux avec mes frères et sœurs ? ai-je dit la vérité ? ai-je bien travaillé ? Si l’on s’est disputé, c’est le moment de se demander pardon.',
+  'Tous : Mon Dieu, j’ai un très grand regret de vous avoir offensé, parce que vous êtes infiniment bon et que le péché vous déplaît. Je prends la ferme résolution, avec le secours de votre sainte grâce, de ne plus vous offenser et de faire pénitence.']},
+ {'key': 'fam-pater', 't': {'fr': 'Notre Père et Je vous salue', 'en': 'Our Father and Hail Mary'}, 'fr': [
+  '!Le père dit la première moitié, tous répondent la seconde.',
+  'Le père : Notre Père, qui êtes aux cieux, que votre nom soit sanctifié, que votre règne vienne, que votre volonté soit faite sur la terre comme au ciel.',
+  'Tous : Donnez-nous aujourd’hui notre pain de chaque jour. Pardonnez-nous nos offenses, comme nous pardonnons aussi à ceux qui nous ont offensés. Et ne nous laissez pas succomber à la tentation, mais délivrez-nous du mal. Ainsi soit-il.',
+  'Le père : Je vous salue, Marie, pleine de grâce, le Seigneur est avec vous ; vous êtes bénie entre toutes les femmes, et Jésus, le fruit de vos entrailles, est béni.',
+  'Tous : Sainte Marie, Mère de Dieu, priez pour nous, pauvres pécheurs, maintenant et à l’heure de notre mort. Ainsi soit-il.',
+  'Le père : Gloire au Père, au Fils, et au Saint-Esprit.',
+  'Tous : Comme il était au commencement, maintenant, et toujours, et dans les siècles des siècles. Ainsi soit-il.']},
+ {'key': 'fam-intentions', 't': {'fr': 'Les intentions des enfants', 'en': 'The children’s intentions'}, 'fr': [
+  '!Chaque enfant, à tour de rôle, confie à voix haute une intention : pour papa et maman, ses frères et sœurs, ses grands-parents, un ami, un malade… Les intentions du carnet de prière peuvent aussi être lues.',
+  '!Pour les défunts de la famille :',
+  'Le père : Donnez-leur, Seigneur, le repos éternel.', 'Tous : Et que la lumière sans déclin brille pour eux.',
+  'Le père : Qu’ils reposent en paix.', 'Tous : Ainsi soit-il.']},
+ {'key': 'fam-nuit', 't': {'fr': 'Confier la nuit', 'en': 'Entrusting the night'}, 'fr': [
+  '!À l’ange gardien :',
+  'Tous : Ange de Dieu, qui êtes mon gardien, et à qui j’ai été confié par la bonté divine, éclairez-moi, gardez-moi, dirigez-moi et gouvernez-moi. Ainsi soit-il.',
+  '!À la Vierge Marie :',
+  'Tous : Sous l’abri de votre miséricorde, nous nous réfugions, sainte Mère de Dieu. Ne méprisez pas nos prières quand nous sommes dans l’épreuve, mais de tous les dangers délivrez-nous toujours, Vierge glorieuse et bénie.']},
+ {'key': 'fam-benir', 't': {'fr': 'Bénir les enfants', 'en': 'Blessing the children'}, 'fr': [
+  '!La bénédiction de complies, à la fin de la prière du soir de l’Église :',
+  'Le père : Que le Seigneur tout-puissant nous accorde une nuit tranquille et une fin parfaite.', 'Tous : Ainsi soit-il.',
+  '!Puis le père, ou la mère, trace une petite croix avec le pouce sur le front de chaque enfant, en disant : « Au nom du Père, et du Fils, et du Saint-Esprit. » On peut finir en chantant ensemble le Salve Regina ou un cantique à la Vierge.']},
+]
+NEW_SECTIONS.append({'sec': 'Le soir en famille', 'mom': 'maison', 'items': _FAM})
+ORDER.insert(ORDER.index('Matin, soir et repas') + 1, 'Le soir en famille')

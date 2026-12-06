@@ -79,7 +79,7 @@ for sec in PRAYERS:
         if la:
             la = [l for l in la if not l.startswith('!')]
         lit = {'lit': {'la': litany(la) if la else [], 'fr': litany(tr.get('fr', []))}} if it['key'].startswith('lit-') else {}
-        items.append({'k': it['key'], 't': it['t'], 'lt': it.get('la_t', ''), 'la': la, 'tr': tr, **({'days': it['days']} if it.get('days') else {}), **({'vc': it['stations']} if it.get('stations') else {}), **lit})
+        items.append({'k': it['key'], 't': it['t'], 'lt': it.get('la_t', ''), 'la': la, 'tr': tr, **({'days': it['days']} if it.get('days') else {}), **({'hr': it['hr']} if it.get('hr') else {}), **({'vc': it['stations']} if it.get('stations') else {}), **lit})
     out.append({'sec': sec['sec'], 'mom': sec['mom'], 'items': items})
 json.dump(out, open(f'{OUT}/prieres.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('prieres.json :', sum(len(s['items']) for s in out), 'prières')
