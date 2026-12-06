@@ -2695,7 +2695,24 @@
       { transform: 'translateY(-14px) rotateY(' + (a0 + 70) + 'deg) rotateZ(-2deg) scale(1.1)', offset: .35 },
       { transform: 'translateY(-14px) rotateY(' + (a0 + 150) + 'deg) rotateZ(1deg) scale(1.1)', offset: .7 },
       { transform: 'translateZ(0) rotateY(' + a1 + 'deg) scale(1)' }], { duration: 720, easing: 'cubic-bezier(.35,.1,.25,1)' });
-    an.onfinish = () => { pin.style.transition = ''; c.classList.remove('pc-anim'); cardShine(c, 22, pin); }; an.oncancel = () => { pin.style.transition = ''; c.classList.remove('pc-anim'); };
+    // les faces : c'est nous qui montrons l'une ou l'autre au passage des 90° (Safari ignore parfois backface-visibility sur un texte qui défile → dos en miroir, Ludwig, 8 déc. 2026)
+    const oldF = c.querySelector(was ? '.pc-la' : '.pc-fr'), newF = c.querySelector(was ? '.pc-fr' : '.pc-la');
+    if (oldF && newF) { oldF.style.visibility = 'visible'; newF.style.visibility = 'hidden';
+      const tick = () => { if (!c.classList.contains('pc-anim')) return; const m = new DOMMatrixReadOnly(getComputedStyle(pin).transform), past = was ? m.m11 > 0 : m.m11 < 0;
+        if (past) { oldF.style.visibility = 'hidden'; newF.style.visibility = 'visible'; return; } requestAnimationFrame(tick); };
+      requestAnimationFrame(tick); }
+    // les boutons et le bas de la carte tournent avec elle : un quart de tour, puis ils reviennent de l'autre côté, à leur place (Ludwig, 8 déc. 2026)
+    const cr = c.getBoundingClientRect(), kids = [...c.children].filter(x => x !== pin && !x.classList.contains('pc-shine-w') && x.getClientRects().length);
+    kids.forEach(x => { const r = x.getBoundingClientRect(); x.style.transformOrigin = (cr.left + cr.width / 2 - r.left) + 'px ' + (cr.top + cr.height / 2 - r.top) + 'px';
+      x.animate([
+        { transform: 'translateZ(0) rotateY(0deg) scale(1)', offset: 0 },
+        { transform: 'translateY(-14px) rotateY(70deg) rotateZ(-2deg) scale(1.1)', offset: .35 },
+        { transform: 'translateY(-14px) rotateY(90deg) rotateZ(-1.2deg) scale(1.1)', offset: .4375 },
+        { transform: 'translateY(-14px) rotateY(-90deg) rotateZ(-1.2deg) scale(1.1)', offset: .4376 },
+        { transform: 'translateY(-14px) rotateY(-30deg) rotateZ(1deg) scale(1.1)', offset: .7 },
+        { transform: 'translateZ(0) rotateY(0deg) scale(1)', offset: 1 }], { duration: 720, easing: 'cubic-bezier(.35,.1,.25,1)' }).onfinish = () => { x.style.transformOrigin = ''; }; });
+    const done = () => { pin.style.transition = ''; c.classList.remove('pc-anim'); if (oldF) oldF.style.visibility = ''; if (newF) newF.style.visibility = ''; };
+    an.onfinish = () => { done(); cardShine(c, 22, pin); }; an.oncancel = done;
   }
   // reflet doré après le retournement : posé DANS la carte une fois retombée à plat, pour qu'il ne soit jamais décalé (Ludwig, 8 déc. 2026)
   function cardShine(card, r, ref) { if (!card.animate || document.body.classList.contains('eco')) return;
