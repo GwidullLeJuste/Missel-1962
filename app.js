@@ -2657,7 +2657,7 @@
   // retournement façon jeu de cartes : la carte se soulève, tourne en 3D avec un reflet doré, puis se repose
   function pcFlip(c) {
     const pin = c.querySelector('.pc-in'), was = c.classList.contains('flip'), a0 = was ? 180 : 0, a1 = was ? 360 : 180;
-    c.classList.toggle('flip'); const f = !was; { const k = +(store('missel-flip-n') || 0); if (k < 9) store('missel-flip-n', String(k + 1)); }
+    c.classList.toggle('flip'); const f = !was; { const t = c.querySelector(':scope > .cpl-tr .cpl-l'); if (t) t.textContent = f ? 'LA' : 'FR'; } { const k = +(store('missel-flip-n') || 0); if (k < 9) store('missel-flip-n', String(k + 1)); }
     c.querySelector('.pc-fr').setAttribute('aria-hidden', f); c.querySelector('.pc-la').setAttribute('aria-hidden', !f);
     if (!pin || !pin.animate || document.body.classList.contains('eco')) return;
     c.classList.add('pc-anim'); pin.style.transition = 'none';
@@ -2851,10 +2851,10 @@
     const sc = !!la.querySelector('.play, .poly, .mcph, .chant'), lb = sc ? 'Voir la partition' : 'Voir la traduction';
     const ic = sc ? '<path d="M3 6h18M3 10h18M3 14h18"/><path d="M9.5 17.5V5.5l8-1.5v12"/><ellipse cx="7.6" cy="17.6" rx="2" ry="1.6"/><ellipse cx="15.6" cy="16.1" rx="2" ry="1.6"/>'
       : '<path d="M3.5 5.5h9M8 3.5v2M10.5 5.5c-.8 3.6-3.4 6.6-7 8M5.8 8.6c1.3 2.2 3.3 3.9 5.6 4.9"/><path d="M12.5 20.5l4-9.5 4 9.5M14 17h5"/>';
-    c.classList.add('has-cpl'); c.insertAdjacentHTML('beforeend', '<button type="button" class="cpl' + (sc ? '' : ' cpl-tr') + '" data-cpl="1" aria-label="' + lb + '" title="' + lb + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + ic + '</svg></button>'); }); }
+    c.classList.add('has-cpl'); c.insertAdjacentHTML('beforeend', '<button type="button" class="cpl' + (sc ? '' : ' cpl-tr') + '" data-cpl="1" aria-label="' + lb + '" title="' + lb + '">' + (sc ? '<svg viewBox="0 0 24 24" aria-hidden="true">' + ic + '</svg>' : '<b class="cpl-l">' + (c.classList.contains('flip') ? 'LA' : 'FR') + '</b>') + '</button>'); }); }
   new MutationObserver(() => { cplScan(); cfsScan(); }).observe(document.body, { childList: true, subtree: true });
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button[data-cpl]'); if (!b) return; e.preventDefault(); e.stopPropagation();
-    const c = b.closest('.pcard'); if (c && !c.classList.contains('flip')) pcFlip(c); }, true);   // retourne seulement la carte côté partition (Ludwig, 8 déc. 2026)
+    const c = b.closest('.pcard'); if (c && (b.classList.contains('cpl-tr') || !c.classList.contains('flip'))) pcFlip(c); }, true);   // traduction : FR ⇄ LA dans les deux sens   // retourne seulement la carte côté partition (Ludwig, 8 déc. 2026)
   function pcFix(on) { document.body.classList.toggle('pc-fix', !!on); document.documentElement.classList.toggle('pc-lock', !!on); if (on) window.scrollTo(0, 0); }
   function chCard() {
     const sec = document.querySelector('#view > section.part'); if (!sec) return;
@@ -2967,7 +2967,7 @@
       el.innerHTML = '<div class="ro-head"><button class="ro-x" data-ro="close">‹ Retour</button><h2>Chapelet</h2><button class="ro-gear" data-ro="opts" aria-label="Options du chapelet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div>' +
         '<div class="ro-sets" role="group" aria-label="Mystères"></div>' +
         '<div class="ro-main"><div class="ro-stage"><img class="ro-bg" alt="" hidden>' + roSVG() + '<div class="ro-ctr"><b class="ro-n"></b><span class="ro-sub"></span></div></div>' +
-        '<div class="ro-side"><button class="ro-grip" data-ro="full" aria-label="Agrandir le texte en plein écran (ou glisser vers le haut)"><svg viewBox="0 0 22 14" aria-hidden="true"><path d="M3 11l8-7 8 7"/></svg><i></i></button><div class="ro-card"><button type="button" class="cfs ro-fx" data-ro="full" aria-label="Plein écran"><svg class="fx-in" viewBox="0 0 24 24" aria-hidden="true">' + CFS_IN + '</svg><svg class="fx-out" viewBox="0 0 24 24" aria-hidden="true">' + CFS_OUT + '</svg></button><div class="dk-foot ro-cfoot"><button class="dk-arr" data-roc="prev" aria-label="Grain précédent">‹</button><span class="dk-n"></span><button class="dk-arr" data-roc="next" aria-label="Grain suivant">›</button></div><button type="button" class="cpl cpl-tr ro-tr" data-ro="lang" aria-label="Voir la traduction (latin ou français)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5h9M8 3.5v2M10.5 5.5c-.8 3.6-3.4 6.6-7 8M5.8 8.6c1.3 2.2 3.3 3.9 5.6 4.9"/><path d="M12.5 20.5l4-9.5 4 9.5M14 17h5"/></svg></button><div class="ro-text" aria-live="polite"></div></div>' +
+        '<div class="ro-side"><button class="ro-grip" data-ro="full" aria-label="Agrandir le texte en plein écran (ou glisser vers le haut)"><svg viewBox="0 0 22 14" aria-hidden="true"><path d="M3 11l8-7 8 7"/></svg><i></i></button><div class="ro-card"><button type="button" class="cfs ro-fx" data-ro="full" aria-label="Plein écran"><svg class="fx-in" viewBox="0 0 24 24" aria-hidden="true">' + CFS_IN + '</svg><svg class="fx-out" viewBox="0 0 24 24" aria-hidden="true">' + CFS_OUT + '</svg></button><div class="dk-foot ro-cfoot"><button class="dk-arr" data-roc="prev" aria-label="Grain précédent">‹</button><span class="dk-n"></span><button class="dk-arr" data-roc="next" aria-label="Grain suivant">›</button></div><button type="button" class="cpl cpl-tr ro-tr" data-ro="lang" aria-label="Voir la traduction (latin ou français)"><b class="cpl-l">FR</b></button><div class="ro-text" aria-live="polite"></div></div>' +
         '<div class="ro-nav"><button class="btn" data-ro="prev" aria-label="Grain précédent">‹</button><button class="btn primary" data-ro="next">Grain suivant</button></div>' +
         '<p class="ro-hint">Touchez les grains pour avancer, ou faites-les tourner du doigt.</p></div></div>' +
         '<div class="ro-opts" hidden></div>';
@@ -3040,7 +3040,8 @@
   }
   const RO_ORD = ['Premier', 'Deuxième', 'Troisième', 'Quatrième', 'Cinquième'];
   // bulle latin / français en haut (demande de Ludwig) : FR = prières en français, LA = en latin
-  function roLangBtn(el, la) { const b = el.querySelector('.ro-lang'); if (!b) return; b.textContent = la ? 'LA' : 'FR'; b.classList.toggle('la', !!la);
+  function roLangBtn(el, la) { { const t = el.querySelector('.ro-tr .cpl-l'); if (t) t.textContent = la ? 'LA' : 'FR'; }   // bouton rond : la langue affichée (Ludwig, 8 déc. 2026)
+    const b = el.querySelector('.ro-lang'); if (!b) return; b.textContent = la ? 'LA' : 'FR'; b.classList.toggle('la', !!la);
     b.setAttribute('aria-label', 'Langue des prières : ' + (la ? 'latin (toucher pour le français)' : 'français (toucher pour le latin)')); }
   function roShow(first) {
     const el = $('#rosary'), o = roOpt(), st = RO.steps[RO.i], P = RO.d.pr, S0 = RO.d.sets[RO.set], L = o.la ? 1 : 0;
@@ -3300,7 +3301,7 @@
       el = document.createElement('section'); el.id = 'viacrucis'; el.className = 'rosary vx'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Chemin de croix');
       el.innerHTML = '<div class="ro-head"><button class="ro-x" data-vx="close">‹ Retour</button><h2>Chemin de croix</h2><button class="ro-gear" data-vx="opts" aria-label="Options du chemin de croix"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div>' +
         '<div class="ro-main"><div class="ro-stage"><img class="ro-bg" alt="" hidden>' + vxSVG() + '<div class="ro-ctr"><b class="ro-n"></b><span class="ro-sub"></span></div></div>' +
-        '<div class="ro-side"><button class="ro-grip" data-vx="full" aria-label="Agrandir le texte en plein écran (ou glisser vers le haut)"><svg viewBox="0 0 22 14" aria-hidden="true"><path d="M3 11l8-7 8 7"/></svg><i></i></button><div class="ro-card"><button type="button" class="cfs ro-fx" data-vx="full" aria-label="Plein écran"><svg class="fx-in" viewBox="0 0 24 24" aria-hidden="true">' + CFS_IN + '</svg><svg class="fx-out" viewBox="0 0 24 24" aria-hidden="true">' + CFS_OUT + '</svg></button><div class="dk-foot ro-cfoot"><button class="dk-arr" data-roc="prev" aria-label="Station précédente">‹</button><span class="dk-n"></span><button class="dk-arr" data-roc="next" aria-label="Station suivante">›</button></div><button type="button" class="cpl cpl-tr ro-tr" data-vx="lang" aria-label="Voir la traduction (latin ou français)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5h9M8 3.5v2M10.5 5.5c-.8 3.6-3.4 6.6-7 8M5.8 8.6c1.3 2.2 3.3 3.9 5.6 4.9"/><path d="M12.5 20.5l4-9.5 4 9.5M14 17h5"/></svg></button><div class="ro-text" aria-live="polite"></div></div>' +
+        '<div class="ro-side"><button class="ro-grip" data-vx="full" aria-label="Agrandir le texte en plein écran (ou glisser vers le haut)"><svg viewBox="0 0 22 14" aria-hidden="true"><path d="M3 11l8-7 8 7"/></svg><i></i></button><div class="ro-card"><button type="button" class="cfs ro-fx" data-vx="full" aria-label="Plein écran"><svg class="fx-in" viewBox="0 0 24 24" aria-hidden="true">' + CFS_IN + '</svg><svg class="fx-out" viewBox="0 0 24 24" aria-hidden="true">' + CFS_OUT + '</svg></button><div class="dk-foot ro-cfoot"><button class="dk-arr" data-roc="prev" aria-label="Station précédente">‹</button><span class="dk-n"></span><button class="dk-arr" data-roc="next" aria-label="Station suivante">›</button></div><button type="button" class="cpl cpl-tr ro-tr" data-vx="lang" aria-label="Voir la traduction (latin ou français)"><b class="cpl-l">FR</b></button><div class="ro-text" aria-live="polite"></div></div>' +
         '<div class="ro-nav"><button class="btn" data-vx="prev" aria-label="Station précédente">‹</button><button class="btn primary" data-vx="next">Station suivante ›</button></div>' +
         '<p class="ro-hint">Touchez le cercle pour avancer, ou faites-le tourner du doigt. Touchez le texte pour le retourner : latin ou français.</p></div></div><div class="ro-opts" hidden></div>';
       document.body.appendChild(el); vxBind(el);
@@ -7865,6 +7866,10 @@
     ] },
     { id: '2026-12-08z10', steps: [
       { t:'Style des cartes automatique', p:'Par défaut, les cartes suivent le style de l’application : fond uni en Normal, verre en Verre, clair ou sombre selon le thème. Dans les Réglages, vous pouvez aussi choisir Parchemin, Parchemin teinté du jour ou Chasuble du jour.', ic:'logo' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-08z11', steps: [
+      { sect:'prieres', t:'FR ou LA', p:'Sur les cartes des prières, du bréviaire, du chapelet et du chemin de croix, le bouton rond en haut à gauche montre la langue affichée : FR en français, LA en latin. Touchez-le pour passer de l’une à l’autre.', ic:'tap' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];
