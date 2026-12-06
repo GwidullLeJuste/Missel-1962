@@ -1051,6 +1051,7 @@
     let curHead = null;
     for (let i = 0; i < LA.length; i++) {
       let la = LA[i].filter(l => !/^!&\w+\s*$/.test(l) && !/^!\s*$/.test(l)), fr = (FR[i] || []).filter(l => !/^!&\w+\s*$/.test(l) && !/^!\s*$/.test(l));   // crochets internes (« !&AgnusHook ») jamais affichés
+      if (la.some(l => /^#\s*Orationes Leonis/.test(l))) continue;   // prières de Léon XIII retirées de la messe (Ludwig, 6 déc. 2026)
       let mark = null;
       const ci = la.slice(0, 3).findIndex(l => /^!\*\s*\S+/.test(l));
       if (ci >= 0) {
@@ -1629,12 +1630,14 @@
     const A = kyAll(); if (A.credo != null) { delete A.credo; store('missel-ky', JSON.stringify(A)); }
     const D = kyGet('missel-ky-jour'), k = kyIso(); if (D[k] && D[k].credo != null) { delete D[k].credo; if (!Object.keys(D[k]).length) delete D[k]; store('missel-ky-jour', JSON.stringify(D)); }
     if (S.ctx && S.day) S.ctx.kyriale = kyriale(S.day, S.ctx.m, S.ctx);
+    if (homeChx.cr) homeChx.cr.ky = false;
     msRedraw(onCard);   // choisi au dos de la carte Credo : on reste sur cette carte, côté partition
   });
   // ------------------------------------------------------------------ compléments de la messe (Ludwig, 8 déc. 2026)
   // après l'évangile : notes de sermon ; carte Credo : choix du Credo chanté (au dos, avec la partition) ;
   // après « Ite, missa est » : antienne à la Vierge et chant de sortie au choix, avec leurs partitions, puis l'action de grâces
   function msRedraw(flipped) {
+    if (S.sect !== 'messe') { homeChx(); return; }   // choix faits depuis la bulle d'Aujourd'hui
     const bx = document.querySelector('#view .mc-deck'), i = bx && bx._dk ? bx._dk.i : 0; if (bx) msDeck.keep = i;
     const y = window.scrollY; showView(); window.scrollTo(0, y);
     if (flipped) deckReflip(i);
@@ -1681,7 +1684,7 @@
     const P = finPick(kind); if (!P) return ''; const { it, nm, opts } = P;
     if (kind === 'sortie2' && !it) return '';
     // première carte : la ligne « 1er » (clé sortie2) est chantée d'abord, la ligne « 2e » (clé sortie, selon le temps) ensuite (Ludwig, 6 déc. 2026)
-    const has1 = kind === 'sortie' && !!(finPick('sortie2') || {}).it;
+    const has1 = false;   // un seul chant de sortie désormais (Ludwig, 6 déc. 2026)
     const title = kind === 'ant' ? 'Antienne à la Vierge' : has1 ? '2e chant de sortie' : 'Chant de sortie';
     const sel = '<label class="ms-pick fin-pk"><span>' + (kind === 'ant' ? 'Antienne chantée' : title) + '</span><select class="fin-sel" data-fin="' + kind + '" aria-label="Choisir : ' + title + '">' + opts + '</select></label>';
     let inner = '<p class="ms-xt-help">Aucun chant choisi : touchez le menu ci-dessus pour en choisir un.</p>';
@@ -1709,11 +1712,30 @@
   function finTwo(kind, label) { const F = finCats(kind); if (!F) return '';
     return '<div class="sr-two" data-fin-two="' + kind + '"><span class="sr-n">' + label + '</span><label class="pdfbtn srpick"><select class="fin-cat" data-fin="' + kind + '" aria-label="' + label + ' : catégorie">' + F.c + '</select></label>' +
       (F.it ? '<label class="pdfbtn srpick"><select class="fin-sel" data-fin="' + kind + '" aria-label="' + label + ' : chant">' + F.it + '</select></label>' : F.auto) + '</div>'; }
+  // bulle « messe du jour » d'Aujourd'hui : petit bouton qui déplie le choix du Credo, de l'antienne et du chant de sortie (Ludwig, 6 déc. 2026)
+  function homeChx() {
+    const box = document.querySelector('#view .hm-chx-in'); if (!box || S.sect !== 'accueil') return;
+    if (!msLib()) { if (msLib.p) msLib.p.then(homeChx); return; }
+    const td = new Date(), k = iso(td), cr = homeChx.cr && homeChx.cr.iso === k ? homeChx.cr : null;
+    if (!cr && !homeChx.busy && S.chants && S.chants.credo) { homeChx.busy = 1; const day = Calendar1962.computeDay(td);
+      buildMass(day, S.variant[k]).then(ctx => { ctx.kyriale = kyriale(day, ctx.m, ctx); homeChx.cr = { iso: k, on: !!ctx.credo && !ctx.requiem, ky: !!(ctx.kyriale && ctx.kyriale.credo), cur: ctx.kyriale && ctx.kyriale.credo ? ctx.kyriale.credo[0] : 0 }; homeChx.busy = 0; homeChx(); }).catch(() => { homeChx.busy = 0; }); }
+    const keep = S.date; S.date = td;
+    let h = '';
+    try {
+      if (cr && cr.on) { const cur = cr.ky ? cr.cur : +(store('missel-credo') || 749);
+        h += '<div class="sr-two"><span class="sr-n">Credo</span><label class="pdfbtn srpick"><select class="credo-sel" aria-label="Choisir le Credo chanté">' + S.chants.credo.map(([id, n]) => '<option value="' + id + '"' + (+cur === id ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select></label></div>'; }
+      h += finAnt() + finTwo('sortie', 'Sortie');
+    } finally { S.date = keep; }
+    box.innerHTML = '<div class="sortie-row">' + h + '</div>';
+  }
+  // antienne à la Vierge : un seul menu, pas de double liste (Ludwig, 6 déc. 2026)
+  function finAnt() { const P = finPick('ant', true); if (!P) return '';
+    return '<div class="sr-two sr-ant"><span class="sr-n">Antienne</span><label class="pdfbtn srpick"><select class="fin-sel" data-fin="ant" aria-label="Antienne à la Vierge">' + P.opts + '</select></label></div>'; }
   // première carte (bulle du jour) : les chants de sortie se choisissent dès le début (Ludwig, 8 déc. 2026)
   function sortieRow() {
     const di = $('#day .day-in'); if (!di) return; const old = di.querySelector('.sortie-row'); if (old) old.remove();
     if (!finPick('sortie', true)) return;
-    di.insertAdjacentHTML('beforeend', '<div class="sortie-row"><span class="sr-l">Chants de sortie</span>' + finTwo('sortie2', '1er') + finTwo('sortie', '2e') + '</div>');
+    di.insertAdjacentHTML('beforeend', '<div class="sortie-row"><span class="sr-l">Après la messe</span>' + finAnt() + finTwo('sortie', 'Sortie') + '</div>');
   }
   document.addEventListener('change', e => { const s = e.target.closest && e.target.closest('.fin-cat'); if (!s) return; const k = s.dataset.fin, F = finGet();
     if (s.value === 'auto' || s.value === 'none') { if (finCats.pend) delete finCats.pend[k]; F[k] = s.value; delete F[k + '_t']; store('missel-fin', JSON.stringify(F)); msRedraw(); return; }
@@ -1728,7 +1750,7 @@
     if (ch && S.chants && S.chants.credo) ch.insertAdjacentHTML('beforebegin', '<label class="ms-pick sc-side credo-pk"><span>Credo chanté</span><select class="credo-sel" aria-label="Choisir le Credo chanté">' +
       S.chants.credo.map(([id, n]) => '<option value="' + id + '"' + (+ch.dataset.id === id ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select></label>');
     if (ctx.requiem) return;
-    if (msLib()) { v.insertAdjacentHTML('beforeend', finHTML('ant') + finHTML('sortie2') + finHTML('sortie')); sortieRow(); }
+    if (msLib()) { v.insertAdjacentHTML('beforeend', finHTML('ant') + finHTML('sortie')); sortieRow(); }
   }
   function prefName(k) {
     return ({ Communis: 'commune', Trinitate: 'de la Trinité', Adv_: 'de l’Avent', Nat: 'de Noël', Epi: 'de l’Épiphanie', Quad: 'du Carême', Quad5: 'de la Croix', Pasch: 'de Pâques', Asc: 'de l’Ascension', Spiritu: 'du Saint-Esprit', Maria: 'de la Vierge', Joseph: 'de saint Joseph', Apostolis: 'des Apôtres', Defunctorum: 'des défunts', Sacramento: 'du Saint-Sacrement', Cord: 'du Sacré-Cœur', Regis: 'du Christ-Roi', Sanctis: 'des saints', Dedicatio: 'de la Dédicace', Baptista: 'de saint Jean-Baptiste', Chrismatis: 'du saint chrême' })[k] || k;
@@ -1920,6 +1942,9 @@
       off.innerHTML = html;
       document.body.appendChild(off);
       if (S.mode === 'texte') { const keep = S.mode; S.mode = 'chant'; off.innerHTML = ctx.special ? html : ((sec(ctx.m, 'Prelude') ? '<section class="part"><div class="ph"><h3>' + T('before') + '</h3></div>' + pair(sec(ctx.m, 'Prelude').la, sec(ctx.m, 'Prelude').fr) + '</section>' : '') + ordoHTML(ctx, day)); S.mode = keep; }
+      // antienne à la Vierge et chant de sortie choisis, avec leurs partitions (Ludwig, 6 déc. 2026)
+      if (!ctx.special && !ctx.requiem) { if (!msLib() && msLib.p) await msLib.p.catch(() => {});
+        if (S.libData) { const km = S.mode; S.mode = 'chant'; try { off.insertAdjacentHTML('beforeend', finHTML('ant') + finHTML('sortie')); } finally { S.mode = km; } off.querySelectorAll('.ms-fin .ms-pick, .ms-fin .ms-xt-help').forEach(x => x.remove()); } }
       // chant d'abord : remettre latin et traduction côte à côte
       off.querySelectorAll('section').forEach(secEl => {
         const tr = secEl.querySelector(':scope > .trans'), det = secEl.querySelector(':scope > details.more');
@@ -2641,7 +2666,7 @@
     document.addEventListener('touchstart', e => {
       if (e.touches.length > 1 && g) { g.c.style.transition = ''; g.c.style.transform = ''; if (g.box) deckLay(g.box); g = null; return; }   // deuxième doigt : pincement, pas de glisser
       const T = e.touches.length === 1 && target(e.target);
-      if (!T || e.target.closest('button, a, input, select, textarea, label, audio')) { g = null; return; }
+      if (!T || e.target.closest('button, a, input, select, label, audio') || (e.target.closest('textarea') && !e.target.closest('.serm-ta'))) { g = null; return; }   // zone du sermon : on peut glisser d'une carte à l'autre (Ludwig, 6 déc. 2026)
       const t = e.touches[0]; g = Object.assign(T, { x: t.clientX, y: t.clientY, t: performance.now(), dx: 0, mode: null });
     }, { passive: true });
     document.addEventListener('touchmove', e => {
@@ -2695,7 +2720,8 @@
       (dayTitle(r) !== r.title ? '<p class="hm-s"><i>' + esc(r.title) + '</i></p>' : '') +
       '<div class="cal-sel-m"><span class="chip"><i class="dot"></i>' + COLOR_NAME[r.color] + '</span><span class="chip">' + classLbl(r.classe) + '</span></div>') +
       '<div class="hm-gorow"><button class="btn primary hm-go" data-home="messe">Voir la messe du jour</button>' +
-      '<button class="hm-pdf" id="hmPdf" aria-label="PDF de la messe du jour (télécharger, partager, imprimer)" title="PDF de la messe du jour"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h7l3 3v11H3zM9 2v3h3M5 8h6M5 10.5h6M5 13h4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>' + '</div>' + moisHTML(td) + '</section>';
+      '<button class="hm-pdf" id="hmPdf" aria-label="PDF de la messe du jour (télécharger, partager, imprimer)" title="PDF de la messe du jour"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h7l3 3v11H3zM9 2v3h3M5 8h6M5 10.5h6M5 13h4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>' + '</div>' +
+      '<details class="hm-chx"><summary><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 12V4l12-2v8M2 12a2 2 0 1 0 0 .1M14 10a2 2 0 1 0 0 .1" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>Credo et chants de fin</summary><div class="hm-chx-in"></div></details>' + moisHTML(td) + '</section>';
     h += '<div class="hm-cn-slot"></div><div class="hm-st-slot"></div>';
     { const ob = obligations(r); if (ob.length) h += '<section class="part hm-ob"><p class="hm-k">Aujourd’hui, l’Église demande</p><ul class="hm-obl">' +
         ob.map(([k, s]) => '<li><b>' + esc(k) + '</b><span>' + esc(s) + '</span></li>').join('') + '</ul><div class="hm-row"><button data-rg-open="1">Les règles</button></div></section>'; }
@@ -2718,6 +2744,7 @@
     $('#view').innerHTML = h; afterView(); setHeadH();
     lcRefs(td).then(R => { const a = document.querySelector('.hm-lc-ep'), b = document.querySelector('.hm-lc-ev');
       if (a) a.textContent = R.ep || 'Voir la messe du jour'; if (b) b.textContent = R.ev || 'Voir la messe du jour'; }).catch(() => {});
+    homeChx();
     cnHome(td).then(x => { const sl = document.querySelector('.hm-cn-slot'); if (sl) sl.outerHTML = x; }).catch(() => {});
     stGet(td).then(x => { const sl = document.querySelector('.hm-st-slot'); if (!sl || !x) return;
       sl.outerHTML = '<section class="part hm-st" style="--c: var(--lit-' + r.color + ')"><p class="hm-k">' + (x.saint ? 'La vie du saint' : 'L’histoire de la fête') + '</p><p class="hm-t">' + esc(x.t) + '</p>' +
@@ -3535,6 +3562,10 @@
   // programme du jour : combien sont faits
   function dnToday() { const P = profil(); if (!P) return null; const it = qzPlan(P); if (!it.length) return null;
     const k = new Set(dnAll()[iso(new Date())] || []); const n = it.filter(x => k.has(dnKey(x))).length; return { n, t: it.length }; }
+  // petit « Deo gratias » qui monte de la bougie, avec la couronne gagnée (Ludwig, 6 déc. 2026)
+  function deoPop(b) { const r = b.getBoundingClientRect(), t = document.createElement('div'); t.className = 'deo-pop'; t.setAttribute('aria-hidden', 'true');
+    t.innerHTML = '<b>Deo gratias</b><span><svg viewBox="0 0 24 16"><path d="M2 14h20L20 4l-5 5-3-7-3 7-5-5z"/></svg>+ 1</span>'; t.style.left = (r.left + r.width / 2) + 'px'; t.style.top = r.top + 'px';
+    document.body.appendChild(t); setTimeout(() => t.remove(), document.body.classList.contains('eco') ? 1600 : 2000); }
   function dnToggle(key, d = new Date()) {
     const A = dnAll(), k = iso(d), before = dnStats(A);
     const l = new Set(A[k] || []); const on = !l.has(key); on ? l.add(key) : l.delete(key);
@@ -3544,7 +3575,7 @@
     store(DN_K, JSON.stringify(A));
     document.querySelectorAll('[data-done="' + key.replace(/"/g, '\\"') + '"]').forEach(b => { if ((b.dataset.doneD || iso(new Date())) !== k) return;
       b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', b.getAttribute('aria-label').replace(/ : (fait|à faire)$/, on ? ' : fait' : ' : à faire'));
-      if (on) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); } const li = b.closest('li'); if (li) li.classList.toggle('dn-on', on); });
+      if (on) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); if (b.classList.contains('pr-candle')) deoPop(b); } const li = b.closest('li'); if (li) li.classList.toggle('dn-on', on); });
     if (on && navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
     if (on) dnAfter(before); else { dnBarUpd(); if ($('#trophees') && !$('#trophees').hidden) dnShow(); }
   }
@@ -6231,12 +6262,16 @@
   // Les cartes sont empilées comme un jeu : on voit le bord des suivantes ; « suivante » (glisser vers la gauche, flèche ›)
   // jette la carte du dessus sur le côté et tire la suivante du paquet ; « précédente » la reprend de la défausse.
   // Glisser de côté retourne toujours la carte (français / latin). À l'ouverture, les cartes sont distribuées.
+  // flèches ‹ › et « Ensuite » sur chaque carte ; refait quand des cartes s'ajoutent (la messe arrive par paquets : sinon la 4e carte affichait « Fin de la messe »)
+  function deckFeet(box) { const cards = [...box.querySelectorAll('.dk-stack > .pcard')]; cards.forEach(c => { const o = c.querySelector(':scope > .dk-cfoot'); if (o) o.remove(); });
+    if (!box.classList.contains('mc-meas')) { const ms = box.classList.contains('mc-deck'); box.classList.add('dk-cf'); cards.forEach((c, j) => { const nx = cards[j + 1];
+      c.insertAdjacentHTML('beforeend', '<div class="dk-foot dk-cfoot"><button class="dk-arr" data-dk="prev" aria-label="Carte précédente"' + (j === 0 ? ' disabled' : '') + '>‹</button><span class="dk-n">' + esc(!ms ? (j + 1) + ' / ' + cards.length : nx ? 'Ensuite : ' + (nx.dataset.toc || '') : 'Fin de la messe') + '</span><button class="dk-arr" data-dk="next" aria-label="Carte suivante"' + (nx ? '' : ' disabled') + '>›</button></div>'); }); }
+  }
   function deckBuild(box, html, i0) {
     box.classList.add('deck'); box.innerHTML = '<div class="dk-stack">' + html + '</div><div class="dk-foot"><button class="dk-arr" data-dk="prev" aria-label="Carte précédente">‹</button><span class="dk-n"></span><button class="dk-arr" data-dk="next" aria-label="Carte suivante">›</button></div>';
     box._dk = { i: i0 || 0 }; const cards = [...box.querySelectorAll('.dk-stack > .pcard')], calm = document.body.classList.contains('eco');
     // messe : les flèches et « Ensuite : … » sont sur chaque carte et la suivent quand elle bouge (Ludwig, 6 déc. 2026)
-    if (!box.classList.contains('mc-meas')) { const ms = box.classList.contains('mc-deck'); box.classList.add('dk-cf'); cards.forEach((c, j) => { const nx = cards[j + 1];
-      c.insertAdjacentHTML('beforeend', '<div class="dk-foot dk-cfoot"><button class="dk-arr" data-dk="prev" aria-label="Carte précédente"' + (j === 0 ? ' disabled' : '') + '>‹</button><span class="dk-n">' + esc(!ms ? (j + 1) + ' / ' + cards.length : nx ? 'Ensuite : ' + (nx.dataset.toc || '') : 'Fin de la messe') + '</span><button class="dk-arr" data-dk="next" aria-label="Carte suivante"' + (nx ? '' : ' disabled') + '>›</button></div>'); }); }
+    deckFeet(box);
     cards.forEach((c, j) => { c.classList.add('dk-card'); if (!calm) { c.style.transition = 'none'; c.style.transform = 'translate(30px, 70vh) rotate(' + (8 + j * 3) + 'deg)'; c.style.opacity = '0'; } });
     if (calm) return deckLay(box);
     void box.offsetWidth; requestAnimationFrame(() => { cards.forEach((c, j) => { c.style.transition = ''; c.style.transitionDelay = Math.min(j, 4) * 70 + 'ms'; }); deckLay(box);
@@ -6265,7 +6300,7 @@
     if (cur && box.classList.contains('mc-deck')) { const a = document.querySelector('#toc [data-r="' + cur.id + '"]'); document.querySelectorAll('#toc .cur, #tocSide .cur').forEach(x => x.classList.remove('cur')); if (a) { a.classList.add('cur'); $('#ddLbl').textContent = a.textContent; const sa = document.querySelector('#tocSide [data-r="' + cur.id + '"]'); if (sa) sa.classList.add('cur'); } }
   }
   const deckGo = (box, d) => { if (!box || !box._dk) return; if (box.classList.contains('mc-deck')) { const k = +(store('missel-dk-n') || 0); if (k < 9) store('missel-dk-n', String(k + 1)); } const n = box.querySelectorAll('.dk-stack > .dk-card').length, i = box._dk.i + d; if (i < 0 || i >= n) return deckLay(box); box._dk.i = i; deckLay(box); };
-  document.addEventListener('click', e => { const b = e.target.closest('[data-ms-pr]'); if (!b) return; const c = b.dataset.msPr; setSect('prieres'); setTimeout(() => setLibCat(c), 80); });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-ms-pr]'); if (!b) return; const c = b.dataset.msPr; setSect('prieres'); if (c !== '*') setTimeout(() => setLibCat(c), 80); else setTimeout(() => setLibCat(''), 80); });
   document.addEventListener('click', e => { const b = e.target.closest('[data-dk]'); if (b) deckGo(b.closest('.deck'), b.dataset.dk === 'next' ? 1 : -1); });
   (() => { let g = null;
     document.addEventListener('keydown', e => { const box = document.querySelector('.spage.open .deck') || document.querySelector('#view .mc-deck'); if (!box) return; if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown') deckGo(box, 1); else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') deckGo(box, -1); });
@@ -6310,10 +6345,13 @@
     { const di = $('#day .day-in'); if (di && di.querySelector('.day-title')) G.unshift({ t: '', a: '', toc: 'Le jour', day: true, n: [di.cloneNode(true)], sc: [] }); }
     // dernière carte : après la messe, l'action de grâces ; et la préparation à la communion (Ludwig, 7 déc. 2026)
     { const el = document.createElement('section'); el.className = 'part mc-sec mc-after';
+      // propositions revues (Ludwig, 6 déc. 2026) : action de grâces, mes prières, un chapelet, Te Deum, mon carnet ; plus les prières de Léon XIII
       el.innerHTML = '<p class="mc-after-t">La messe est finie : prenez quelques minutes pour remercier Dieu.</p><div class="mc-after-b">' +
-        '<button type="button" class="btn" data-ms-pr="Après la communion">Action de grâces</button>' +
+        '<button type="button" class="btn primary" data-ms-pr="Après la communion">Action de grâces</button>' +
+        '<button type="button" class="btn" data-ms-pr="*">Mes prières</button>' +
+        '<button type="button" class="btn" data-ro-open="1">Un chapelet</button>' +
         '<button type="button" class="btn" data-ms-pr="Action de grâces">Te Deum et Magnificat</button>' +
-        '<button type="button" class="btn" data-ms-pr="Prières après la messe basse">Prières après la messe basse</button>' +
+        '<button type="button" class="btn" data-cn-open="1">Mes intentions</button>' +
         '<button type="button" class="btn" data-ms-pr="Avant la communion">Se préparer à la communion</button></div>' +
         '<p class="mc-after-n">Jeûne eucharistique : ne rien manger ni boire (sauf l’eau et les remèdes) une heure avant la communion. La discipline de 1957 demandait trois heures.</p>';
       G.push({ t: 'Après la messe', a: '', toc: 'Après la messe', n: [el], sc: [] }); }
@@ -6340,7 +6378,7 @@
       if (!waiting.length) return;
       if (!built) { deckBuild(box, waiting.map(([g, gi]) => cardHTML(g, gi)).join('')); box.querySelectorAll('.dk-card').forEach((c, i) => fill(c, waiting[i][0])); built = true; }
       else { const st = box.querySelector('.dk-stack'), tmp = document.createElement('div'); tmp.innerHTML = waiting.map(([g, gi]) => cardHTML(g, gi)).join('');
-        [...tmp.children].forEach((c, i) => { c.classList.add('dk-card'); c.style.opacity = '0'; st.appendChild(c); fill(c, waiting[i][0]); }); deckLay(box); }
+        [...tmp.children].forEach((c, i) => { c.classList.add('dk-card'); c.style.opacity = '0'; st.appendChild(c); fill(c, waiting[i][0]); }); deckFeet(box); deckLay(box); }
       waiting = [];
     };
     for (let gi = 0; gi < G.length; gi++) {
@@ -6792,6 +6830,12 @@
           // flèches ‹ › sur la carte pour passer à la prière (au chant) d'à côté, comme à la messe (Ludwig, 6 déc. 2026)
           { const L = (isCh ? S.chSib : S.prSib) || [], k = L.indexOf(sel.key), all = S.libItems && S.libItems[kind] || [], nx = all.find(x => x.key === L[k + 1]), pc = document.querySelector('#view .pcard');
             if (pc && L.length > 1 && k >= 0) { pc.classList.add('has-pcfoot'); pc.insertAdjacentHTML('beforeend', '<div class="dk-foot pc-foot"><button class="dk-arr" data-prgo="-1" aria-label="' + (isCh ? 'Chant précédent' : 'Prière précédente') + '"' + (k === 0 ? ' disabled' : '') + '>‹</button><span class="dk-n">' + (nx ? 'Ensuite : ' + esc(nx.title) : (k + 1) + ' / ' + L.length) + '</span><button class="dk-arr" data-prgo="1" aria-label="' + (isCh ? 'Chant suivant' : 'Prière suivante') + '"' + (nx ? '' : ' disabled') + '>›</button></div>'); } } }
+        // bougie « J'ai prié » sur la carte de prière : on l'allume, « Deo gratias », une couronne (Ludwig, 6 déc. 2026)
+        { const pc = document.querySelector('#view .pcard'); if (fx && pc && S.sect === 'prieres' && sel && sel.key) { const dk = 'prieres|' + sel.key, on = dnHas(dk);
+          if (!pc.querySelector(':scope > .pc-foot')) { pc.classList.add('has-pcfoot'); pc.insertAdjacentHTML('beforeend', '<div class="dk-foot pc-foot"><span class="dk-n"></span></div>'); }
+          const f = pc.querySelector(':scope > .pc-foot'), nx = f.querySelector('[data-prgo="1"]'); pc.classList.add('has-candle');
+          const cb = '<button type="button" class="pr-candle' + (on ? ' on' : '') + '" data-done="' + esc(dk) + '" aria-pressed="' + on + '" aria-label="J’ai prié' + (on ? ' : fait' : ' : à faire') + '"><svg viewBox="0 0 20 28" aria-hidden="true"><path class="cd-fl" d="M10 1.5c2.6 3 3.6 5.2 3.6 7a3.6 3.6 0 0 1-7.2 0c0-1.8 1-4 3.6-7z"/><path class="cd-wk" d="M10 10.5v3"/><rect class="cd-bd" x="5.5" y="13.5" width="9" height="13" rx="1.6"/></svg><span class="cd-off">J’ai prié</span><span class="cd-on">Deo gratias</span></button>';
+          if (nx) nx.insertAdjacentHTML('beforebegin', cb); else f.insertAdjacentHTML('beforeend', cb); } }
         if (!fx) pcFull(false); }
       // indulgence de la prière, en bas du recto (ou de la page)
       { const key = S.libSel.prieres; if (S.sect === 'prieres' && key && IND[key]) { const fr = document.querySelector('#view .pcard .pc-fr'), hint = fr && fr.querySelector('.pc-hint');
@@ -7653,6 +7697,13 @@
     ] },
     { id: '2026-12-08u', steps: [
       { sect:'prieres', t:'Neuvaines : jours et plein écran', p:'Sur la carte d’une neuvaine, les flèches en bas passent d’un jour à l’autre, avec l’intention de chaque jour. Le bouton en haut à droite met la carte en plein écran.', ic:'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-08v', steps: [
+      { sect:'prieres', t:'La bougie « J’ai prié »', p:'En bas de chaque carte de prière, touchez la bougie quand vous avez prié : elle s’allume, « Deo gratias », et vous gagnez une couronne.', ic:'ok' },
+      { sect:'messe', t:'Antienne et chant de sortie', p:'Sur la première carte de la messe, et dans la bulle de la messe du jour d’Aujourd’hui : choisissez l’antienne à la Vierge, puis le chant de sortie (catégorie, puis chant). Le PDF les imprime avec leurs partitions.', ic:'ok' },
+      { sect:'accueil', t:'Credo et chants depuis Aujourd’hui', p:'Dans la bulle de la messe du jour, le petit bouton « Credo et chants de fin » permet de choisir le Credo, l’antienne et le chant de sortie.', ic:'ok' },
+      { sect:'messe', t:'Après la messe', p:'La dernière carte propose l’action de grâces, vos prières, un chapelet, le Te Deum et vos intentions.', ic:'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];

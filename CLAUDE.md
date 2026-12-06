@@ -541,3 +541,12 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
 - Chants de sortie (1re carte) : deux menus, catégorie (`.fin-cat`) puis chant (`.fin-sel`) — `finCats`/`finTwo`.
 - Catéchèse → « La vie chrétienne » → **Les commandements** (`cmdOpen`, `#commandements`, onglets De Dieu / De l’Église) : textes du Catéchisme de saint Pie X + forme rimée traditionnelle + Exode 20 (Crampon) ; « Lire l’explication » ouvre le catéchisme au chapitre (lvOpen('pc', k), #livre z-index 75).
 - Chapelet / chemin de croix : plus de glissement vertical pour la carte (glisser = changer de prière, carte ou non) ; bouton `.ro-fx` (plein écran / quitter) en haut à droite ; poignée cachée (Ludwig, 6 déc. 2026).
+
+## Messe : fin de messe et bougie (6 déc. 2026)
+- Un seul chant de sortie : `finAnt()` (antienne, menu simple) + `finTwo('sortie')` (double menu). `sortie2` n'est plus affiché.
+- Bulle d'Aujourd'hui : `<details class="hm-chx">` rempli par `homeChx()` (Credo si la messe du jour en a, antienne, sortie). `msRedraw` hors Messe appelle `homeChx`.
+- PDF : `exportPDF` ajoute `finHTML('ant') + finHTML('sortie')` avec partitions.
+- Prières de Léon XIII retirées de la messe (bloc `# Orationes Leonis` sauté dans `ordoHTML`).
+- `deckFeet(box)` refait les pieds de carte quand la messe arrive par paquets (sinon « Fin de la messe » à la 4e carte).
+- Zone du sermon : le glisser de carte marche dessus (`.serm-ta` exclu du blocage textarea).
+- Bougie « J'ai prié » `.pr-candle` (clé `prieres|<clé>` dans missel-done, compte au programme du jour) + `deoPop()`.
