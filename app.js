@@ -1024,11 +1024,11 @@
   ];
 
   function ordoHTML(ctx, day) {
-    const LA = P().la.ordo, FR = P().fr.ordo;
+    const LA = P().la.ordo, FR = P().fr.ordo; ordoHTML.ag = false;
     let html = '';
     let curHead = null;
     for (let i = 0; i < LA.length; i++) {
-      let la = LA[i].slice(), fr = (FR[i] || []).slice();
+      let la = LA[i].filter(l => !/^!&\w+\s*$/.test(l) && !/^!\s*$/.test(l)), fr = (FR[i] || []).filter(l => !/^!&\w+\s*$/.test(l) && !/^!\s*$/.test(l));   // crochets internes (« !&AgnusHook ») jamais affichés
       let mark = null;
       const ci = la.slice(0, 3).findIndex(l => /^!\*\s*\S+/.test(l));
       if (ci >= 0) {
@@ -1041,7 +1041,10 @@
       }
       let sl = segments(la), sf = segments(fr);
       const PROPER = /^(introitus|collect|lectio|graduale|evangelium|offertorium|secreta|prefatio|communio|postcommunio)$/;
-      if (sl.some(s => s.t === 'hook' && PROPER.test(s.name))) { sl = sl.filter(s => s.t !== 'head'); sf = sf.filter(s => s.t !== 'head'); }
+      const hasProper = sl.some(s => s.t === 'hook' && PROPER.test(s.name));
+      if (hasProper) { sl = sl.filter(s => s.t !== 'head'); sf = sf.filter(s => s.t !== 'head'); }
+      // « Dominus vobiscum » (et Munda cor…) dits juste avant une partie propre : au début de sa carte, pas à la fin de la précédente (Ludwig, 8 déc. 2026)
+      const into = h => h.replace(/(<div class="ph">[\s\S]*?<\/div>)/, '$1' + part);
       const aligned = sl.length === sf.length && sl.every((s, k) => s.t === sf[k].t);
       let part = '';
       const flushText = (a, b) => { if (a.length || b.length) part += pair(a, b); };
@@ -1051,8 +1054,10 @@
             if (part) { html += wrapOrdo(curHead, part); part = ''; }
             curHead = { la: s.text, fr: sf[k].text };
           } else if (s.t === 'hook') {
+            const h0 = PROPER.test(s.name) ? hookHTML(ctx, day, s.name) : '';
+            if (part && hasProper && /^<section/.test(h0)) { html += into(h0); part = ''; curHead = null; return; }
             if (part) { html += wrapOrdo(curHead, part); part = ''; curHead = null; }
-            const h = hookHTML(ctx, day, s.name);
+            const h = h0 || hookHTML(ctx, day, s.name);
             if (/^<section/.test(h)) { html += h; curHead = null; }
             else part += h;
           } else flushText(s.lines, sf[k].lines);
@@ -1071,7 +1076,8 @@
           flushText(chunk, same ? B.out[k] : (k === 0 ? B.out.flat() : []));
           if (k < A.hooks.length) {
             const h = hookHTML(ctx, day, A.hooks[k]);
-            if (/^<section/.test(h)) { if (part) { html += wrapOrdo(curHead, part); part = ''; curHead = null; } html += h; }
+            if (/^<section/.test(h) && part && hasProper && PROPER.test(A.hooks[k])) { html += into(h); part = ''; curHead = null; }
+            else if (/^<section/.test(h)) { if (part) { html += wrapOrdo(curHead, part); part = ''; curHead = null; } html += h; }
             else part += h;
           }
         });
@@ -1087,6 +1093,12 @@
           if (id) part += chantBlock(id, oc.label, false);
         }
       }
+      // Sanctus et Agnus Dei : chacun sa carte ; après l'Agnus, les prières avant la communion (Ludwig, 8 déc. 2026)
+      if (part && !curHead) {
+        if (/Sanctus, Sanctus, Sanctus/.test(laTxt)) curHead = { la: 'Sanctus', fr: 'Sanctus' };
+        else if (/Agnus Dei, qui tollis/.test(laTxt)) { curHead = { la: 'Agnus Dei', fr: 'Agnus Dei' }; ordoHTML.ag = true; }
+        else if (ordoHTML.ag) { curHead = { la: 'Ante Communionem', fr: 'Prières avant la communion' }; ordoHTML.ag = false; }
+      } else if (curHead) ordoHTML.ag = false;
       if (part) {
         const gs = ORD_GESTES.filter(([re, k]) => re.test(laTxt) && !(ctx.requiem && (k === 'agnus' || k === 'blessing'))).map(([, k]) => k);
         if (gs.length) part = geste(...gs) + part;
@@ -7669,6 +7681,10 @@
     { id: '2026-12-07v', steps: [
       { sect: 'accueil', sel: ['#catBtn'], t: 'La Somme théologique de saint Thomas', p: 'Nouveau livre dans les Lectures de l’année et dans la Catéchèse (La doctrine chrétienne) : un article par jour, la question posée et la réponse de saint Thomas, sans les objections. Traduction de l’abbé Drioux (1851).' },
       { t: 'Catéchisme relu', p: 'Des phrases abîmées par la lecture des vieux scans ont été corrigées dans le Catéchisme de saint Pie X et dans ses quiz.', ic: 'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-07w', steps: [
+      { sect: 'messe', t: 'Le déroulement de la messe revu', p: 'Dans « Messe entière », le Sanctus et l’Agnus Dei ont maintenant chacun leur carte, suivie des prières avant la communion. Chaque « Dominus vobiscum » est à sa place, au début de la Collecte, de l’Évangile, de l’Offertoire, de la Préface et de la Postcommunion.', ic: 'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];
