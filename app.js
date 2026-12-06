@@ -68,7 +68,7 @@
   function prayer(lang, key) { return ((P()[lang].prayers[key]) || (P().la.prayers[key]) || []).slice(); }
 
   function inline(t) {
-    let s = esc(t);
+    let s = esc(t.replace(/\/:\s*\(?([^:]+?)\)?\s*:\//g, '($1)'));
     s = s.replace(/\(([^()]{2,})\)/g, '<span class="rub">($1)</span>');
     s = s.replace(/\s\+\+?\s/g, ' <span class="cross">✠</span> ').replace(/(\S)\s\+\s?/g, '$1 <span class="cross">✠</span> ').replace(/\+(?=\w)/g, '<span class="cross">✠</span>');
     s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
@@ -5087,48 +5087,111 @@
       for (const x of w) { const t = line ? line + ' ' + x : x; if (ctx.measureText(t).width > maxW && line) { out.push(line); line = x; } else line = t; }
       out.push(line); }
     return out; }
-  async function imgMake(title, text, ref) {
-    const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
+  // l'image a la forme d'une carte de prière (demande de Ludwig, 8 déc. 2026) : fond de la carte, double filet doré, motif en haut et en bas,
+  // titre souligné de points, indications en rouge (balisées ⟨…⟩ dans le texte). Texte long : plusieurs images (1/3, 2/3…), jamais coupé.
+  const ORN = ['M60 4c-10 10-26 12-40 6c-10-4-20 2-18 10c2 7 12 6 12 0', 'M60 4c10 10 26 12 40 6c10-4 20 2 18 10c-2 7-12 6-12 0', 'M60 4v14M54 11h12'];
+  function imgOrn(ctx, cx, y, w, flip) { const k = w / 120; ctx.save(); ctx.translate(cx, y); if (flip) ctx.scale(1, -1); ctx.scale(k, k); ctx.translate(-60, 0);
+    ctx.strokeStyle = '#b08a3e'; ctx.fillStyle = '#b08a3e'; ctx.lineWidth = 1.5; ctx.lineCap = 'round'; ORN.forEach(d => ctx.stroke(new Path2D(d)));
+    ctx.beginPath(); ctx.arc(60, 24, 3, 0, 7); ctx.fill(); ctx.restore(); }
+  function imgLines(ctx, text, maxW, fs) {
+    const F = r => (r ? 'italic 400 ' + Math.round(fs * .86) : '400 ' + fs) + 'px "EB Garamond", serif', out = [];
+    let pn = 0;
+    for (const para of text.split('\n')) { pn++;
+      if (!para.trim()) { if (out.length && out[out.length - 1] !== null) out.push(null); continue; }
+      const tok = []; let rub = false;
+      para.split(/([⟨⟩])/).forEach(x => { if (x === '⟨') rub = true; else if (x === '⟩') rub = false; else x.split(/\s+/).filter(Boolean).forEach(w => tok.push({ w, rub })); });
+      let line = [], lw = 0;
+      for (const t of tok) { ctx.font = F(t.rub); const tw = ctx.measureText(t.w).width, sp = line.length ? ctx.measureText(' ').width : 0;
+        if (line.length && lw + sp + tw > maxW) { out.push({ t: line, w: lw, pn }); line = []; lw = 0; }
+        t.x = lw + (line.length ? sp : 0); t.f = F(t.rub); line.push(t); lw = t.x + tw; }
+      if (line.length) out.push({ t: line, w: lw, pn });
+    }
+    while (out.length && out[out.length - 1] === null) out.pop();
+    return out;
+  }
+  async function imgMake(title, text, ref, all) {
+    const W = 1080, H = 1350;
     try { await document.fonts.ready; await Promise.all(['400 40px "EB Garamond"', 'italic 400 40px "EB Garamond"', '700 40px "Alegreya Sans SC"'].map(f => document.fonts.load(f))); } catch (e) {}
-    const cs = getComputedStyle(document.body), acc = cs.getPropertyValue('--acc').trim() || '#6a3d9a';
-    // fond : dégradé + vitrail
-    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2b1d3f'); g.addColorStop(1, '#120c1c'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    const cs = getComputedStyle(document.body), V = (n, d) => cs.getPropertyValue(n).trim() || d;
+    const acc = V('--acc', '#6a3d9a'), sheet = V('--sheet', '#fdfaf4'), ink = V('--ink', '#2a2230'), rubC = V('--rubric', '#b0201f'), soft = V('--ink-soft', '#6b5f73');
     if (!IMG_V) IMG_V = await imgLoad('icons/vitrail.svg');
-    if (IMG_V) { const r = Math.max(W / IMG_V.width, H / IMG_V.height); ctx.globalAlpha = .85; ctx.drawImage(IMG_V, (W - IMG_V.width * r) / 2, 0, IMG_V.width * r, IMG_V.height * r); ctx.globalAlpha = 1; }
-    // carte
-    const X = 90, Y = 150, CW = W - 180, CH = H - 300;
-    ctx.fillStyle = 'rgba(253,250,244,.94)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(X, Y, CW, CH, 36) : ctx.rect(X, Y, CW, CH); ctx.fill();
-    const PX = X + 70, PW = CW - 140; let y = Y + 110;
-    ctx.textAlign = 'center'; ctx.fillStyle = acc; ctx.font = '700 46px "Alegreya Sans SC", sans-serif';
-    for (const l of imgWrap(ctx, title, PW).slice(0, 2)) { ctx.fillText(l, W / 2, y); y += 56; }
-    ctx.fillStyle = '#b08a3e'; ctx.fillRect(W / 2 - 60, y - 14, 120, 3); y += 50;
-    // texte : la plus grande taille qui tient
-    const room = Y + CH - 150 - y; let fs = 52, L;
-    for (; fs >= 26; fs -= 2) { ctx.font = '400 ' + fs + 'px "EB Garamond", serif'; L = imgWrap(ctx, text, PW); if (L.length * fs * 1.38 <= room) break; }
-    const lh = fs * 1.38, maxL = Math.floor(room / lh); if (L.length > maxL) { L = L.slice(0, maxL); L[maxL - 1] = L[maxL - 1].replace(/\s*\S*$/, '') + ' …'; }
-    ctx.fillStyle = '#2a2230'; y += (room - L.length * lh) / 2 + fs * .8;
-    for (const l of L) { ctx.fillText(l, W / 2, y); y += lh; }
-    if (ref) { ctx.font = 'italic 400 38px "EB Garamond", serif'; ctx.fillStyle = '#6b5f73'; ctx.fillText(ref, W / 2, Y + CH - 80); }
-    ctx.font = '700 34px "Alegreya Sans SC", sans-serif'; ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = 14; ctx.fillStyle = '#fff'; ctx.fillText('Missale Fidelium', W / 2, H - 70); ctx.shadowBlur = 0;
-    return new Promise(ok => cv.toBlob(ok, 'image/png'));
+    const X = 64, Y = 70, CW = W - 128, CH = H - 180, PX = X + 80, PW = CW - 160;
+    const mk = document.createElement('canvas').getContext('2d');
+    // titre (2 lignes au plus) puis zone du texte
+    mk.font = '700 50px "Alegreya Sans SC", sans-serif'; mk.letterSpacing = '3px'; const TL = imgWrap(mk, title, PW).slice(0, 2); mk.letterSpacing = '0px';
+    const top = Y + 150 + TL.length * 60 + 50, bottom = Y + CH - 140 - (ref ? 60 : 0), room = bottom - top;
+    let fs = 46, L, lh;
+    for (; fs >= 34; fs -= 2) { L = imgLines(mk, text, PW, fs); lh = fs * 1.4; if (L.reduce((h, l) => h + (l ? lh : lh * .5), 0) <= room) break; }
+    if (fs < 34) { fs = 34; lh = fs * 1.4; L = imgLines(mk, text, PW, fs); }
+    // découpe en pages
+    const pages = []; let cur = [], h = 0;
+    const hOf = A => A.reduce((x, l) => x + (l ? lh : lh * .5), 0);
+    for (const l of L) { const lh2 = l ? lh : lh * .5;
+      if (h + lh2 > room && cur.length) { if (!l) { pages.push(cur); cur = []; h = 0; continue; }
+        // on ne coupe pas un paragraphe : ses premières lignes passent aussi à l'image suivante
+        const k = cur.findIndex(x => x && x.pn === l.pn), rest = k > 0 ? cur.splice(k) : [];
+        pages.push(cur); cur = rest; h = hOf(cur); }
+      cur.push(l); h += lh2; }
+    if (cur.length) pages.push(cur);
+    const blobs = [];
+    for (let pi = 0; pi < pages.length; pi++) {
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2b1d3f'); g.addColorStop(1, '#120c1c'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      if (IMG_V) { const r = Math.max(W / IMG_V.width, H / IMG_V.height); ctx.globalAlpha = .85; ctx.drawImage(IMG_V, (W - IMG_V.width * r) / 2, 0, IMG_V.width * r, IMG_V.height * r); ctx.globalAlpha = 1; }
+      // la carte : fond de la carte de l'app (vitrail très pâle derrière le texte), ombre
+      const rr = (x, y, w, hh, r) => { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, hh, r) : ctx.rect(x, y, w, hh); };
+      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 14; ctx.fillStyle = sheet; rr(X, Y, CW, CH, 44); ctx.fill(); ctx.restore();
+      ctx.save(); rr(X, Y, CW, CH, 44); ctx.clip(); if (IMG_V) { const r = Math.max(CW / IMG_V.width, CH / IMG_V.height); ctx.globalAlpha = .07; ctx.drawImage(IMG_V, X + (CW - IMG_V.width * r) / 2, Y + (CH - IMG_V.height * r) * .3, IMG_V.width * r, IMG_V.height * r); ctx.globalAlpha = 1; } ctx.restore();
+      // double filet doré
+      ctx.strokeStyle = '#b08a3e'; ctx.lineWidth = 5; rr(X + 2.5, Y + 2.5, CW - 5, CH - 5, 42); ctx.stroke();
+      ctx.globalAlpha = .7; ctx.lineWidth = 2.5; rr(X + 16, Y + 16, CW - 32, CH - 32, 30); ctx.stroke(); ctx.globalAlpha = 1;
+      // motifs en haut et en bas
+      ctx.fillStyle = sheet; ctx.fillRect(W / 2 - 170, Y + 8, 340, 18); ctx.fillRect(W / 2 - 170, Y + CH - 26, 340, 18);
+      imgOrn(ctx, W / 2, Y + 14, 300, false); imgOrn(ctx, W / 2, Y + CH - 14, 300, true);
+      // titre souligné de points
+      let y = Y + 150; ctx.textAlign = 'center'; ctx.fillStyle = acc; ctx.font = '700 50px "Alegreya Sans SC", sans-serif'; ctx.letterSpacing = '3px';
+      let tw = 0; for (const l of TL) { ctx.fillText(l, W / 2, y); tw = Math.max(tw, ctx.measureText(l).width); y += 60; }
+      ctx.letterSpacing = '0px'; ctx.fillStyle = '#b08a3e'; for (let x = W / 2 - tw / 2; x < W / 2 + tw / 2; x += 11) { ctx.beginPath(); ctx.arc(x, y - 38, 2.4, 0, 7); ctx.fill(); }
+      // texte, centré verticalement s'il tient sur une seule image
+      const P = pages[pi], hP = P.reduce((hh, l) => hh + (l ? lh : lh * .5), 0); y = top + (pages.length === 1 ? (room - hP) / 2 : 0) + fs * .8;
+      ctx.textAlign = 'left';
+      for (const l of P) { if (!l) { y += lh * .5; continue; } const x0 = W / 2 - l.w / 2;
+        for (const t of l.t) { ctx.font = t.f; ctx.fillStyle = t.rub ? rubC : ink; ctx.fillText(t.w, x0 + t.x, y); } y += lh; }
+      ctx.textAlign = 'center';
+      if (ref) { ctx.font = 'italic 400 38px "EB Garamond", serif'; ctx.fillStyle = soft; ctx.fillText(ref, W / 2, Y + CH - (pages.length > 1 ? 140 : 110)); }
+      if (pages.length > 1) { ctx.font = '700 30px "Alegreya Sans SC", sans-serif'; ctx.fillStyle = soft; ctx.fillText((pi + 1) + ' / ' + pages.length, W / 2, Y + CH - 96); }
+      ctx.font = '700 36px "Alegreya Sans SC", sans-serif'; ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = 14; ctx.fillStyle = '#fff'; ctx.fillText('Missale Fidelium', W / 2, H - 42); ctx.shadowBlur = 0;
+      blobs.push(await new Promise(ok => cv.toBlob(ok, 'image/png')));
+    }
+    return all ? blobs : blobs[0];
   }
   async function imgShare(title, text, ref) {
     toast('Image en préparation…');
-    const blob = await imgMake(title, text, ref); if (!blob) { toast('L’image n’a pas pu être créée.'); return; }
-    const fname = 'Missale-Fidelium-' + Date.now() + '.png';
+    const blobs = (await imgMake(title, text, ref, true)).filter(Boolean); if (!blobs.length) { toast('L’image n’a pas pu être créée.'); return; }
+    const base = 'Missale-Fidelium-' + Date.now(), names = blobs.map((b, i) => base + (blobs.length > 1 ? '-' + (i + 1) : '') + '.png');
     const C = window.Capacitor && window.Capacitor.Plugins, Fs = C && C.Filesystem, Sh = C && C.Share;
-    if (Fs && Sh) { try { const b64 = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.readAsDataURL(blob); });
-      const w = await Fs.writeFile({ path: fname, data: b64, directory: 'CACHE' }); await Sh.share({ title, url: w.uri, dialogTitle: 'Partager l’image' }); return; } catch (e) { if (/cancel/i.test(String(e && e.message))) return; } }
-    const file = typeof File === 'function' ? new File([blob], fname, { type: 'image/png' }) : null;
-    if (file && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
-    const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = fname; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 120000);
-    toast('Image enregistrée dans vos Téléchargements.');
+    if (Fs && Sh) { try { const files = [];
+      for (let i = 0; i < blobs.length; i++) { const b64 = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.readAsDataURL(blobs[i]); });
+        files.push((await Fs.writeFile({ path: names[i], data: b64, directory: 'CACHE' })).uri); }
+      await Sh.share(files.length > 1 ? { title, files, dialogTitle: 'Partager les images' } : { title, url: files[0], dialogTitle: 'Partager l’image' }); return; } catch (e) { if (/cancel/i.test(String(e && e.message))) return; } }
+    const files = typeof File === 'function' ? blobs.map((b, i) => new File([b], names[i], { type: 'image/png' })) : null;
+    if (files && navigator.canShare && navigator.canShare({ files })) { try { await navigator.share({ files, title }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    blobs.forEach((b, i) => setTimeout(() => { const url = URL.createObjectURL(b), a = document.createElement('a'); a.href = url; a.download = names[i]; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 120000); }, i * 400));
+    toast(blobs.length > 1 ? blobs.length + ' images enregistrées dans vos Téléchargements.' : 'Image enregistrée dans vos Téléchargements.');
   }
   window.imgMake = imgMake;
   // prière : le texte affiché (français, ou latin selon la langue choisie)
   document.addEventListener('click', e => { const b = e.target.closest('[data-img-share="prayer"]'); if (!b) return; e.preventDefault();
     const sec = b.closest('.pc-face') || b.closest('section'), t = sec.querySelector('h3').textContent.trim(), body = sec.querySelector('.prv') || sec.querySelector('.prl');
-    const txt = body.innerText.replace(/\n{3,}/g, '\n\n').trim(); imgShare(t, txt, ''); });
+    imgShare(t, imgText(body), ''); });
+  // texte d'une prière pour l'image : un paragraphe par ligne, indications en rouge entre ⟨ ⟩
+  function imgText(body) {
+    const ps = body.querySelectorAll('p, .sep'); if (!ps.length) return body.innerText.replace(/\n{3,}/g, '\n\n').trim();
+    return [...ps].map(p => { if (p.classList.contains('sep')) return '';
+      const c = p.cloneNode(true); c.querySelectorAll('button, .cross + .cross').forEach(x => x.remove()); c.querySelectorAll('.lit-r').forEach(x => x.prepend(' '));
+      c.querySelectorAll('.rub').forEach(x => { x.textContent = '⟨' + x.textContent.replace(/^\((.*)\)$/, '$1') + '⟩'; });
+      return (p.classList.contains('rub') ? '⟨' + c.textContent.replace(/[⟨⟩]/g, '') + '⟩' : c.textContent).replace(/\s+/g, ' ').trim(); }).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
   // ------------------------------------------------------------------ versets et passages : surligner, enregistrer, partager (demande de Ludwig, 5 déc. 2026)
   // Toucher un verset (Bible) ou un paragraphe (autres livres) le choisit et ouvre une fiche au même style que les couronnes
   // (pas de barre en bas : Ludwig ne l'aimait pas). Surlignages : missel-surligne {clé: couleur} ; passages : missel-passages.
@@ -7739,6 +7802,11 @@
     ] },
     { id: '2026-12-07z', steps: [
       { sect: 'messe', sel: ['main #credoPick'], t: 'Choisir le Credo', p: 'En haut de la messe, à côté du bouton PDF, un menu choisit le Credo chanté (Credo I à VI) quand la messe en a un. Le choix vaut pour toutes les messes.', ic: 'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-08a', steps: [
+      { sect: 'prieres', t: 'Partager une carte de prière', p: 'Le bouton « Partager en image » d’une prière donne maintenant la carte elle-même : cadre doré, motifs en haut et en bas, indications en rouge. Une longue prière n’est plus coupée : elle est partagée en plusieurs images (1/3, 2/3…).', ic: 'ok' },
+      { t: 'Indications corrigées', p: 'Dans le Te Deum et d’autres prières, les indications comme « On s’incline » s’affichent en rouge, sans signes bizarres autour.', ic: 'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];

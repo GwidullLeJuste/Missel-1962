@@ -506,3 +506,4 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
 
 - Messe entière : hook `Communio_Populi` = carte « Communion des fidèles » (Ecce Agnus Dei + 3 Domine non sum dignus, geste `nonsum`), coupée à « Ecce Agnus » ; le paragraphe suivant reçoit le titre « Ablutions » (`ordoHTML.ab`).
 - Menu Credo en haut de la messe (`credoPick`, à côté du PDF, seulement si `ctx.credo`) : enregistre `missel-credo`, efface un Credo choisi dans « Changer », synchronise #optCredo. La carte « Le jour » est une copie de #day : `credoSync` met l'attribut selected.
+- Partage en image (`imgMake(title, text, ref, all)`) : dessin de carte de prière (double filet doré, motifs ORN, titre pointillé, couleurs du thème), rubriques balisées ⟨…⟩ (`imgText`), pages multiples coupées entre paragraphes, partage de plusieurs fichiers. `inline()` convertit les marques `/:(…):/` en rubrique.
