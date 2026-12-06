@@ -60,12 +60,6 @@ self.addEventListener('fetch', e => {
     if (/\/voix\/index\.json$/.test(url.pathname)) e.respondWith(fetch(req).catch(() => caches.match(req)));
     return;
   }
-  // liste des lieux de messe : petite et mise à jour souvent → réseau d'abord, sinon la copie gardée
-  if (/\/data\/lieux\.json$/.test(url.pathname)) {
-    e.respondWith(fetch(new Request(req, { cache: 'no-cache' })).then(r => { if (r && r.ok) { const cp = r.clone(); caches.open(DATA).then(c => c.put(req, cp)); } return r; })
-      .catch(() => caches.match(req)));
-    return;
-  }
   // le reste : la copie gardée d'abord, sinon le réseau (et on garde la réponse)
   e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {
     if (r && r.ok) { const cp = r.clone(); caches.open(isData(req.url) ? DATA : VERSION).then(c => c.put(req, cp)); }

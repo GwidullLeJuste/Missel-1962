@@ -4,10 +4,12 @@
 # à relire avec un recueil paroissial ; on n'a gardé que des textes bien connus.
 
 CANTIQUES = [
- {'key': 'venezmessie', 'season': 'adv', 't': 'Venez, divin Messie', 'when': 'Avent', 'src': 'Abbé Simon-Joseph Pellegrin, XVIIIe siècle',
+ {'key': 'venezmessie', 'season': 'adv', 'poly': ['venez-melodie'], 't': 'Venez, divin Messie', 'when': 'Avent', 'src': 'Abbé Simon-Joseph Pellegrin, XVIIIe siècle',
   'r': ['Venez, divin Messie,', 'Sauver nos jours infortunés ;', 'Venez, source de vie,', 'Venez, venez, venez !'],
   'c': [['Ah ! descendez, hâtez vos pas,', 'Sauvez les hommes du trépas,', 'Secourez-nous, ne tardez pas.', 'Dans une peine extrême', 'Gémissent nos cœurs affligés :', 'Venez, Bonté suprême,', 'Venez, venez, venez !'],
-        ['Ah ! désarmez votre courroux ;', 'Nous soupirons à vos genoux ;', 'Seigneur, nous n’espérons qu’en vous.', 'Pour nous livrer la guerre,', 'Tous les enfers sont déchaînés ;', 'Descendez sur la terre,', 'Venez, venez, venez !']]},
+        ['Ah ! désarmez votre courroux ;', 'Nous soupirons à vos genoux ;', 'Seigneur, nous n’espérons qu’en vous.', 'Pour nous livrer la guerre,', 'Tous les enfers sont déchaînés ;', 'Descendez sur la terre,', 'Venez, venez, venez !'],
+        ['Que nos soupirs soient entendus ;', 'Les biens que nous avons perdus', 'Ne nous seront-ils pas rendus ?', 'Voyez couler nos larmes ;', 'Grand Dieu, si vous nous pardonnez,', 'Nous n’aurons plus d’alarmes :', 'Venez, venez, venez !'],
+        ['Si vous venez en ces bas lieux,', 'Nous vous verrons victorieux', 'Fermer l’enfer, ouvrir les cieux.', 'Nous l’espérons sans cesse :', 'Les cieux nous furent destinés ;', 'Tenez votre promesse :', 'Venez, venez, venez !']]},
  {'key': 'anges', 'season': 'nat', 't': 'Les anges dans nos campagnes', 'when': 'Noël', 'src': 'Noël traditionnel, XVIIIe siècle',
   'r': ['Gloria in excelsis Deo !', 'Gloria in excelsis Deo !'],
   'c': [['Les anges dans nos campagnes', 'Ont entonné l’hymne des cieux,', 'Et l’écho de nos montagnes', 'Redit ce chant mélodieux :'],

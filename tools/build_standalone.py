@@ -75,7 +75,7 @@ open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8').write(page)
 data = sorted(os.listdir(os.path.join(ROOT, 'data')))
 core = ['./', 'index.html', 'app.js?v=' + ver, 'calendar.js?v=' + ver, 'exsurge.min.js?v=' + ver, 'calendar.js', 'manifest.webmanifest',
         'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-64.png']
-core += ['data/' + f for f in data if re.match(r'^(calendar|chants|chants_lib|prieres|poly|lieux|chapelet)\.json$|^(m|g|o|t)_|^poly_', f)]
+core += ['data/' + f for f in data if re.match(r'^(calendar|chants|chants_lib|prieres|poly|chapelet)\.json$|^(m|g|o|t)_|^poly_', f)]
 core += ['fonts/' + f for f in sorted(os.listdir(os.path.join(ROOT, 'fonts')))]
 core += ['pdf/' + f for f in sorted(os.listdir(os.path.join(ROOT, 'pdf')))]
 core += ['icons/maskable-512.png', 'icons/vitrail.svg', 'confidentialite.html', 'montre.html']
@@ -84,7 +84,6 @@ core += ['icons/alt/' + i for i in sorted(os.listdir(os.path.join(ROOT, 'icons',
 core += ['icons/myst/' + i for i in sorted(os.listdir(os.path.join(ROOT, 'icons', 'myst')))]  # vitraux des mystères et des stations, aussi hors ligne  # aperçus des icônes au choix (réglages), aussi hors ligne
 # essais des voix de synthèse (dans l'application ; les voix elles-mêmes se téléchargent à la demande, Réglages › Voix)
 if os.path.isdir(os.path.join(ROOT, 'voix', 'essai')): core += ['voix/essai/' + f for f in sorted(os.listdir(os.path.join(ROOT, 'voix', 'essai'))) if f.endswith('.mp3')]
-core += ['lib/leaflet.js', 'lib/leaflet.css', 'lib/maplibre-gl.js', 'lib/maplibre-gl.css', 'lib/ign-epure.json']
 vfiles = {}
 for f in data:
     m = re.match(r'^v_([a-z]+)_', f)
@@ -93,17 +92,17 @@ for f in data:
 pdf = ['pdf/' + f for f in sorted(os.listdir(os.path.join(ROOT, 'pdf')))]
 # « Tout télécharger » (Réglages) : la liste de tous les fichiers de données, y compris le bréviaire, la Bible et les livres (Ludwig, 7 déc. 2026)
 tout = []
-for d in ('data', 'fonts', 'pdf', 'lib'):
+for d in ('data', 'fonts', 'pdf'):
     for base, _, files in os.walk(os.path.join(ROOT, d)):
         for f in sorted(files):
             fp = os.path.join(base, f); rel = os.path.relpath(fp, ROOT).replace(os.sep, '/')
             tout.append([rel, os.path.getsize(fp)])
 json.dump(sorted(tout), open(os.path.join(ROOT, 'tout.json'), 'w'), separators=(',', ':'))
 sw = open(os.path.join(ROOT, 'tools', 'sw.template.js'), encoding='utf-8').read()
-heavy = [u for u in core if u.startswith(('data/', 'fonts/', 'pdf/', 'lib/'))]  # grosses bibliothèques de la carte : gardées d'une version à l'autre
+heavy = [u for u in core if u.startswith(('data/', 'fonts/', 'pdf/'))]  # gros fichiers : gardés d'une version à l'autre
 light = [u for u in core if u not in heavy]
 dh = hashlib.sha1()
-for d in ('data', 'fonts', 'pdf', 'lib'):
+for d in ('data', 'fonts', 'pdf'):
     for f in sorted(os.listdir(os.path.join(ROOT, d))):
         if not os.path.isfile(os.path.join(ROOT, d, f)): continue  # data/office/ : liturgie des heures, gardée au fil des consultations
         dh.update(f.encode()); dh.update(open(os.path.join(ROOT, d, f), 'rb').read())
