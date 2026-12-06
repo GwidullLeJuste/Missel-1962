@@ -1321,7 +1321,6 @@ body.ms-deck[data-sect="messe"] .mc-deck .dk-card .pc-face { touch-action: pan-y
 .mc-deck { margin: 4px 0 0; position: relative; } .mc-deck .dk-stack { margin-top: 0; }
 /* flèches de la messe en cartes, dans les coins du bas de la carte (Ludwig, 8 déc. 2026) : on comprend qu'il faut glisser */
 .mc-deck .dk-foot { position: absolute; left: 0; right: 0; bottom: 14px; z-index: 40; padding: 0 16px; justify-content: space-between; pointer-events: none; }
-.mc-deck .dk-foot .dk-n { display: none; }
 .mc-deck .dk-arr { pointer-events: auto; width: 42px; height: 42px; display: grid; place-items: center; font-size: 26px; padding: 0 0 3px; color: #b08a3e; border: 1.5px solid color-mix(in srgb, #b08a3e 70%, transparent);
   background: color-mix(in srgb, var(--sheet) 88%, transparent); box-shadow: 0 2px 8px rgba(0,0,0,.18); transition: opacity .3s, transform .2s; }
 .mc-deck .dk-arr:active { transform: scale(.9); }
@@ -1395,6 +1394,32 @@ body.eco .dk-stack > .dk-card { transition: none; }
 #view .pcard .pc-face { min-height: var(--pc-h, 70vh); display: flex; flex-direction: column; } #view .pcard .pc-face .prv, #view .pcard .pc-face .prl { flex: 1; }
 /* mode église : sombre + luminosité réduite (voile noir qui laisse passer les touchers) */
 html.eglise-mode body::after { content: ''; position: fixed; inset: 0; background: rgba(0,0,0,.32); pointer-events: none; z-index: 2147483000; }
+/* compléments de la messe (Ludwig, 8 déc. 2026) : sermon, choix du Credo, antienne à la Vierge, chant de sortie */
+.ms-xt-help { font-size: .9em; color: var(--ink-soft); margin: 4px 0 12px; }
+.ms-pick { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 14px; }
+.ms-pick > span { font-family: var(--caps); font-size: 13px; letter-spacing: .04em; color: var(--ink-soft); }
+.ms-pick select { min-height: 44px; width: 100%; border: 1px solid var(--acc); border-radius: 12px; background: var(--sheet); color: var(--ink); font: inherit; font-size: 16px; padding: 8px 12px; }
+.ms-pick.credo-pk { margin: 2px 0 12px; }
+.serm-ta { width: 100%; box-sizing: border-box; min-height: 150px; resize: vertical; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); font: inherit; font-size: 16px; line-height: 1.5; padding: 10px 12px; }
+.serm-ta:focus { outline: 2px solid var(--acc); outline-offset: 1px; }
+.serm-ok { min-height: 1.2em; margin: 4px 2px 0; font-size: .85em; color: var(--acc); text-align: right; }
+.serm-ok.on { animation: sermOk .5s ease-out; } @keyframes sermOk { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.serm-o { margin: 10px 0; } .serm-o b { font-family: var(--caps); font-weight: normal; font-size: .9em; color: var(--acc); } .serm-o p { margin: 4px 0 0; white-space: normal; }
+.fin-body .libwhen { display: none; }
+/* première carte : petit mode d'emploi, toujours visible (les gens ne lisent pas le tutoriel) */
+.dk-guide { white-space: normal; box-sizing: border-box; max-width: 100%; margin: 16px 0 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--sheet) 82%, transparent); text-align: left; }
+.dkg-t { margin: 0 0 8px; font-family: var(--caps); font-size: 13px; letter-spacing: .05em; color: var(--acc); text-align: center; }
+.dkg-g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.dkg-r { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; font-size: 12.5px; line-height: 1.3; color: var(--ink); white-space: normal; overflow-wrap: anywhere; }
+.dkg-r b { font-weight: 600; }
+.dkg-i { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--gold); display: grid; place-items: center; color: var(--gold); }
+.dkg-i svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-height: 700px) { .dk-guide { margin-top: 8px; padding: 8px 10px; } .dkg-r { font-size: 12px; } .dkg-t { margin-bottom: 6px; } }
+@media (max-height: 720px) { .mc-day .pc-fr { padding-top: 14px !important; } .mc-day .day-in { padding: 2px 2px; gap: 5px; } .mc-day .day-title { font-size: 25px; } .mc-day .dk-guide { margin-top: 4px; padding: 6px 8px; } .mc-day .dkg-t { display: none; } .mc-day .dkg-i { width: 26px; height: 26px; } .mc-day .dkg-r { gap: 4px; } }
+/* cartes à partition : l'indication du dos est une étiquette bien visible */
+.pcard.pc-two .pc-hint { display: table; margin-left: auto; margin-right: auto; padding: 5px 12px; border: 1px solid color-mix(in srgb, var(--gold) 60%, transparent); border-radius: 999px; color: var(--ink); }
+/* en bas des cartes de la messe : ce qui vient ensuite */
+.mc-deck .dk-foot .dk-n { display: block; flex: 1; min-width: 0; padding: 0 10px; font-size: 12.5px; letter-spacing: .03em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
 .mc-after-t { font-size: 1.05em; text-align: center; margin: 6px 0 14px; } .mc-after-b { display: grid; gap: 10px; } .mc-after-b .btn { min-height: 44px; width: 100%; } .mc-after-n { font-size: .85em; color: var(--ink-soft); margin-top: 16px; }
 .libstar { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--sheet); color: var(--ink-soft); display: inline-grid; place-items: center; cursor: pointer; float: right; }
 .libstar svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; } .libstar.on { color: #b08a3e; } .libstar.on svg { fill: currentColor; }
@@ -2698,9 +2723,9 @@ html.gros .mc-day :is(.mc-body, .day-in, .day-date) { white-space: normal; } htm
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=a037692da3"></script>
-<script src="./calendar.js?v=a037692da3"></script>
-<script src="./app.js?v=a037692da3"></script>
+<script src="./exsurge.min.js?v=8ad52477bc"></script>
+<script src="./calendar.js?v=8ad52477bc"></script>
+<script src="./app.js?v=8ad52477bc"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

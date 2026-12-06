@@ -1535,6 +1535,7 @@
     if (v !== 'avenir' && !ctx.special) body = kyChip(ctx.kyriale).replace('class="kychip"', 'class="kychip kychip-top"') + body;
     Player.stop();
     $('#view').innerHTML = body;
+    if (S.sect === 'messe' && v === 'messe' && !ctx.special) msExtras(ctx);
     const deck = S.sect === 'messe' && v !== 'avenir' && msCards() && cardsOK();
     document.body.classList.toggle('ms-deck', deck); msFullSync(deck, v); if (S.sect === 'messe' && !$('#msBarBtn')) { const b = document.createElement('button'); b.id = 'msBarBtn'; b.className = 'ib'; b.setAttribute('aria-label', 'Quitter le plein écran'); b.title = 'Quitter le plein écran'; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
       b.addEventListener('click', () => msFullSet(false)); document.body.appendChild(b); } { const sb = $('#chScBtn'); if (sb) { sb.disabled = deck; sb.title = deck ? 'Partitions : au dos de chaque carte' : 'Partitions'; } } document.documentElement.classList.toggle('ms-lock', deck && S.sect === 'messe');
@@ -1593,17 +1594,75 @@
       '<select id="credoPick" aria-label="Choisir le Credo chanté">' + S.chants.credo.map(([id, n]) => '<option value="' + id + '"' + (+cur === id ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select></label>';
   }
   // la carte « Le jour » est une copie : on met aussi l'attribut selected pour qu'elle garde le choix
-  const credoSync = v => document.querySelectorAll('#credoPick option').forEach(o => { o.toggleAttribute('selected', o.value === String(v)); if (o.value === String(v)) o.parentNode.value = o.value; });
+  const credoSync = v => document.querySelectorAll('#credoPick option, .credo-sel option').forEach(o => { o.toggleAttribute('selected', o.value === String(v)); if (o.value === String(v)) o.parentNode.value = o.value; });
   document.addEventListener('change', e => {
-    if (e.target.id !== 'credoPick') return;
+    if (e.target.id !== 'credoPick' && !e.target.classList.contains('credo-sel')) return;
+    const onCard = e.target.classList.contains('credo-sel');
     const v = e.target.value; store('missel-credo', v); if ($('#optCredo')) $('#optCredo').value = v;
     credoSync(v);
     // le choix vaut pour toutes les messes : on enlève un Credo choisi avant dans « Changer »
     const A = kyAll(); if (A.credo != null) { delete A.credo; store('missel-ky', JSON.stringify(A)); }
     const D = kyGet('missel-ky-jour'), k = kyIso(); if (D[k] && D[k].credo != null) { delete D[k].credo; if (!Object.keys(D[k]).length) delete D[k]; store('missel-ky-jour', JSON.stringify(D)); }
     if (S.ctx && S.day) S.ctx.kyriale = kyriale(S.day, S.ctx.m, S.ctx);
-    const y = window.scrollY; showView(); window.scrollTo(0, y);
+    msRedraw(onCard);   // choisi au dos de la carte Credo : on reste sur cette carte, côté partition
   });
+  // ------------------------------------------------------------------ compléments de la messe (Ludwig, 8 déc. 2026)
+  // après l'évangile : notes de sermon ; carte Credo : choix du Credo chanté (au dos, avec la partition) ;
+  // après « Ite, missa est » : antienne à la Vierge et chant de sortie au choix, avec leurs partitions, puis l'action de grâces
+  function msRedraw(flipped) {
+    const bx = document.querySelector('#view .mc-deck'), i = bx && bx._dk ? bx._dk.i : 0; if (bx) msDeck.keep = i;
+    const y = window.scrollY; showView(); window.scrollTo(0, y);
+    if (flipped && S.deckP) S.deckP.then(() => { const c = document.querySelectorAll('#view .mc-deck .dk-stack > .dk-card')[i];
+      if (c && c.classList.contains('pc-two') && !c.classList.contains('flip')) { c.classList.add('flip'); c.querySelector('.pc-fr').setAttribute('aria-hidden', 'true'); c.querySelector('.pc-la').setAttribute('aria-hidden', 'false'); } });
+  }
+  function msLib() {
+    if (S.libData) return S.libData;
+    if (!msLib.p) msLib.p = Promise.all([S.chantLib || (S.chantLib = getJSON('data/chants_lib.json')), S.polyData || getJSON('data/poly.json').catch(() => ({}))])
+      .then(([lib, poly]) => { S.libData = lib; if (!S.polyData) S.polyData = poly; if (S.sect === 'messe' && S.view === 'messe' && !document.querySelector('#view .ms-fin')) msRedraw(); })
+      .catch(() => { msLib.p = null; });
+    return null;
+  }
+  const sermAll = () => { try { return JSON.parse(store('missel-sermons') || '{}') || {}; } catch (e) { return {}; } };
+  const dateFr = d => { const x = fromIso(d); return x ? x.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : d; };
+  function sermHTML() {
+    const A = sermAll(), k = kyIso(), cur = A[k] ? A[k].t : '', old = Object.keys(A).filter(d => d !== k && A[d] && A[d].t).sort().reverse().slice(0, 8);
+    return '<section class="part ms-xt ms-serm" data-toc="Sermon"><div class="ph"><h3>Sermon</h3><span class="alt">Mes notes</span></div>' +
+      '<p class="ms-xt-help">Après l’évangile, le prêtre prêche souvent. Notez ici ce que vous voulez retenir : c’est enregistré tout seul, sur votre téléphone.</p>' +
+      '<textarea class="serm-ta" rows="6" placeholder="Une idée, une phrase, une résolution…" aria-label="Mes notes du sermon">' + esc(cur) + '</textarea><p class="serm-ok" aria-live="polite"></p>' +
+      (old.length ? '<details class="more serm-old"><summary>Mes notes des messes précédentes</summary>' + old.map(d => '<div class="serm-o"><b>' + esc(dateFr(d)) + (A[d].n ? ' · ' + esc(A[d].n) : '') + '</b><p>' + esc(A[d].t).replace(/\n/g, '<br>') + '</p></div>').join('') + '</details>' : '') + '</section>';
+  }
+  document.addEventListener('input', e => { const ta = e.target.closest && e.target.closest('.serm-ta'); if (!ta) return; clearTimeout(sermHTML.t);
+    sermHTML.t = setTimeout(() => { const A = sermAll(), k = kyIso(), v = ta.value.trim(), dt = document.querySelector('#day .day-title');
+      if (v) A[k] = { t: ta.value, n: dt ? dt.textContent.trim() : '' }; else delete A[k];
+      store('missel-sermons', JSON.stringify(A)); const ok = ta.parentNode.querySelector('.serm-ok'); if (ok) { ok.textContent = v ? 'Enregistré' : ''; ok.classList.remove('on'); void ok.offsetWidth; ok.classList.add('on'); } }, 450); });
+  const finGet = () => { try { return JSON.parse(store('missel-fin') || '{}') || {}; } catch (e) { return {}; } };
+  function finHTML(kind) {
+    const lib = S.libData; if (!lib) return '';
+    const all = lib.flatMap(g => g.items.map(it => Object.assign({ grp: g.sec }, it))), seas = chantSeasons(S.date || new Date()), nm = x => x.kind === 'greg' ? x.lt : x.t;
+    const autoKey = kind === 'ant' ? (seas.has('alma') ? 'alma' : seas.has('avereg') ? 'avereg' : seas.has('regina') ? 'reginacaeli' : 'salve')
+      : ((all.find(x => x.kind === 'cant' && x.season && seas.has(x.season)) || all.find(x => x.season && seas.has(x.season) && !/Vierge/.test(x.grp)) || {}).k || '');
+    const v = finGet()[kind] || 'auto', key = v === 'auto' ? autoKey : v === 'none' ? '' : v, it = all.find(x => x.k === key), au = all.find(x => x.k === autoKey);
+    const groups = kind === 'ant' ? lib.filter(g => /Vierge/.test(g.sec)) : lib, title = kind === 'ant' ? 'Antienne à la Vierge' : 'Chant de sortie';
+    const sel = '<label class="ms-pick fin-pk"><span>' + (kind === 'ant' ? 'Antienne chantée' : 'Chant de sortie') + '</span><select class="fin-sel" data-fin="' + kind + '" aria-label="Choisir : ' + title + '">' +
+      '<option value="auto"' + (v === 'auto' ? ' selected' : '') + '>Selon le temps' + (au ? ' : ' + esc(nm(au)) : ' (aucun)') + '</option>' +
+      groups.map(g => '<optgroup label="' + esc(g.sec) + '">' + g.items.map(x => '<option value="' + x.k + '"' + (v === x.k ? ' selected' : '') + '>' + esc(nm(x)) + '</option>').join('') + '</optgroup>').join('') +
+      '<option value="none"' + (v === 'none' ? ' selected' : '') + '>Aucun</option></select></label>';
+    let inner = '<p class="ms-xt-help">Aucun chant choisi : touchez le menu ci-dessus pour en choisir un.</p>';
+    if (it) { const tmp = document.createElement('div'); tmp.innerHTML = it.kind === 'greg' ? gregHTML(it) : cantHTML(it); const sc = tmp.firstElementChild, ph = sc && sc.querySelector('.ph'); if (ph) ph.remove();
+      inner = sc ? '<div class="fin-body">' + sc.innerHTML + '</div>' : ''; }
+    return '<section class="part ms-xt ms-fin" data-toc="' + title + '"><div class="ph"><h3>' + title + '</h3>' + (it ? '<span class="alt">' + esc(nm(it)) + '</span>' : '') + '</div>' +
+      '<p class="ms-xt-help">' + (kind === 'ant' ? 'Après la messe, on chante souvent l’antienne à la Vierge du temps liturgique.' : 'Puis un chant de sortie, pendant que le prêtre regagne la sacristie.') + '</p>' + sel + inner + '</section>';
+  }
+  document.addEventListener('change', e => { const s = e.target.closest && e.target.closest('.fin-sel'); if (!s) return; const F = finGet(); F[s.dataset.fin] = s.value; store('missel-fin', JSON.stringify(F)); msRedraw(); });
+  function msExtras(ctx) {
+    const v = $('#view'), secs = [...v.querySelectorAll(':scope > section.part')]; if (!secs.length) return;
+    const gos = secs.find(x => x.dataset.toc === T('gospel')); if (gos) gos.insertAdjacentHTML('afterend', sermHTML());
+    const ch = v.querySelector('.chant[data-label="Credo"]');
+    if (ch && S.chants && S.chants.credo) ch.insertAdjacentHTML('beforebegin', '<label class="ms-pick sc-side credo-pk"><span>Credo chanté</span><select class="credo-sel" aria-label="Choisir le Credo chanté">' +
+      S.chants.credo.map(([id, n]) => '<option value="' + id + '"' + (+ch.dataset.id === id ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select></label>');
+    if (ctx.requiem) return;
+    if (msLib()) v.insertAdjacentHTML('beforeend', finHTML('ant') + finHTML('sortie'));
+  }
   function prefName(k) {
     return ({ Communis: 'commune', Trinitate: 'de la Trinité', Adv_: 'de l’Avent', Nat: 'de Noël', Epi: 'de l’Épiphanie', Quad: 'du Carême', Quad5: 'de la Croix', Pasch: 'de Pâques', Asc: 'de l’Ascension', Spiritu: 'du Saint-Esprit', Maria: 'de la Vierge', Joseph: 'de saint Joseph', Apostolis: 'des Apôtres', Defunctorum: 'des défunts', Sacramento: 'du Saint-Sacrement', Cord: 'du Sacré-Cœur', Regis: 'du Christ-Roi', Sanctis: 'des saints', Dedicatio: 'de la Dédicace', Baptista: 'de saint Jean-Baptiste', Chrismatis: 'du saint chrême' })[k] || k;
   }
@@ -2470,17 +2529,17 @@
   document.addEventListener('click', e => { const b = e.target.closest('[data-pr-go]'); if (b) prGo(+b.dataset.prGo); });
   addEventListener('resize', () => { clearTimeout(pcDeal.t); pcDeal.t = setTimeout(() => pcDeal(false), 150); });
   // messe en cartes : toucher le bas de la carte (dernier quart) = carte suivante, au lieu de viser une petite zone (Ludwig, 7 déc. 2026 ; Réglages › Messe)
-  document.addEventListener('click', e => { if (store('missel-msbas') === '0') return; const c = e.target.closest('#view .mc-deck .dk-card.dk-cur'); if (!c || e.target.closest('button, a, input, select, label, audio, summary')) return;
+  document.addEventListener('click', e => { if (store('missel-msbas') === '0') return; const c = e.target.closest('#view .mc-deck .dk-card.dk-cur'); if (!c || e.target.closest('button, a, input, select, textarea, label, audio, summary, details')) return;
     const r = c.getBoundingClientRect(); if (e.clientY < r.bottom - r.height / 4) return;
     e.stopPropagation(); deckGo(c.closest('.deck'), 1); }, true);
   // retourner la carte (sauf en touchant un bouton, un lien, ou en sélectionnant du texte)
-  document.addEventListener('click', e => { const c = e.target.closest('.pcard.pc-two'); if (!c || e.target.closest('button, a, input, select, label, audio')) return;
+  document.addEventListener('click', e => { const c = e.target.closest('.pcard.pc-two'); if (!c || e.target.closest('button, a, input, select, textarea, label, audio')) return;
     const sel = window.getSelection && String(window.getSelection()); if (sel && sel.length > 2) return;
     pcFlip(c); });
   // retournement façon jeu de cartes : la carte se soulève, tourne en 3D avec un reflet doré, puis se repose
   function pcFlip(c) {
     const pin = c.querySelector('.pc-in'), was = c.classList.contains('flip'), a0 = was ? 180 : 0, a1 = was ? 360 : 180;
-    c.classList.toggle('flip'); const f = !was;
+    c.classList.toggle('flip'); const f = !was; { const k = +(store('missel-flip-n') || 0); if (k < 9) store('missel-flip-n', String(k + 1)); }
     c.querySelector('.pc-fr').setAttribute('aria-hidden', f); c.querySelector('.pc-la').setAttribute('aria-hidden', !f);
     if (!pin || !pin.animate || document.body.classList.contains('eco')) return;
     c.classList.add('pc-anim'); pin.style.transition = 'none';
@@ -2502,7 +2561,7 @@
     document.addEventListener('touchstart', e => {
       if (e.touches.length > 1 && g) { g.c.style.transition = ''; g.c.style.transform = ''; if (g.box) deckLay(g.box); g = null; return; }   // deuxième doigt : pincement, pas de glisser
       const T = e.touches.length === 1 && target(e.target);
-      if (!T || e.target.closest('button, a, input, select, label, audio')) { g = null; return; }
+      if (!T || e.target.closest('button, a, input, select, textarea, label, audio')) { g = null; return; }
       const t = e.touches[0]; g = Object.assign(T, { x: t.clientX, y: t.clientY, t: performance.now(), dx: 0, mode: null });
     }, { passive: true });
     document.addEventListener('touchmove', e => {
@@ -6002,15 +6061,19 @@
       if (r < 0 || r > 3) c.style.opacity = '0';
       // seules les cartes autour de celle qu'on lit restent affichées (200 cartes superposées faisaient planter Safari sur iPhone)
       c.style.display = r < -1 || r > 3 ? 'none' : ''; });
-    box.querySelector('.dk-n').textContent = n ? (st.i + 1) + ' / ' + n : '';
+    { const nx = cards[st.i + 1], dn = box.querySelector('.dk-n');
+      // messe : en bas, ce qui vient ensuite (on sait toujours où l'on va, Ludwig, 8 déc. 2026)
+      if (box.classList.contains('mc-deck')) dn.textContent = nx ? 'Ensuite : ' + (nx.dataset.toc || '') : n ? 'Fin de la messe' : '';
+      else dn.textContent = n ? (st.i + 1) + ' / ' + n : ''; }
     if (box._ofk) store('missel-ofpos', JSON.stringify({ k: box._ofk, i: st.i, t: Date.now() }));
     box.querySelector('[data-dk="prev"]').disabled = st.i === 0; box.querySelector('[data-dk="next"]').disabled = st.i >= n - 1;
     const cur = cards[st.i]; if (cur) cur.querySelectorAll('.pc-face').forEach(f => { f.scrollTop = 0; });
-    box.classList.toggle('dk-start', st.i < 2);   // la flèche › bouge un peu sur les premières cartes
+    box.classList.toggle('dk-start', st.i < 2);
+    if (cur && cur.classList.contains('pc-two') && box.classList.contains('mc-deck')) flipShow(cur);   // la flèche › bouge un peu sur les premières cartes
     if (box.classList.contains('mc-deck') && n && st.i >= n - 1) S.msEnd = true;   // bout de la messe atteint
     if (cur && box.classList.contains('mc-deck')) { const a = document.querySelector('#toc [data-r="' + cur.id + '"]'); document.querySelectorAll('#toc .cur, #tocSide .cur').forEach(x => x.classList.remove('cur')); if (a) { a.classList.add('cur'); $('#ddLbl').textContent = a.textContent; const sa = document.querySelector('#tocSide [data-r="' + cur.id + '"]'); if (sa) sa.classList.add('cur'); } }
   }
-  const deckGo = (box, d) => { if (!box || !box._dk) return; const n = box.querySelectorAll('.dk-stack > .dk-card').length, i = box._dk.i + d; if (i < 0 || i >= n) return deckLay(box); box._dk.i = i; deckLay(box); };
+  const deckGo = (box, d) => { if (!box || !box._dk) return; if (box.classList.contains('mc-deck')) { const k = +(store('missel-dk-n') || 0); if (k < 9) store('missel-dk-n', String(k + 1)); } const n = box.querySelectorAll('.dk-stack > .dk-card').length, i = box._dk.i + d; if (i < 0 || i >= n) return deckLay(box); box._dk.i = i; deckLay(box); };
   document.addEventListener('click', e => { const b = e.target.closest('[data-ms-pr]'); if (!b) return; const c = b.dataset.msPr; setSect('prieres'); setTimeout(() => setLibCat(c), 80); });
   document.addEventListener('click', e => { const b = e.target.closest('[data-dk]'); if (b) deckGo(b.closest('.deck'), b.dataset.dk === 'next' ? 1 : -1); });
   (() => { let g = null;
@@ -6027,7 +6090,8 @@
   function mcOn() { return mcPref() && cardsOK(); }
   const cardsSync = () => document.body.classList.toggle('nocards', !mcOn());
   cardsSync();
-  addEventListener('resize', () => { clearTimeout(cardsSync.t); cardsSync.t = setTimeout(() => { const was = !document.body.classList.contains('nocards'), now = mcOn(); cardsSync();
+  addEventListener('resize', () => { clearTimeout(cardsSync.t); cardsSync.t = setTimeout(() => { if (document.activeElement && document.activeElement.matches('#view textarea, #view input, #view select')) return;   // clavier ouvert (notes de sermon) : on ne refait pas les cartes
+    const was = !document.body.classList.contains('nocards'), now = mcOn(); cardsSync();
     const msWas = document.body.classList.contains('ms-deck'), msNow = msCards() && cardsOK() && S.sect === 'messe' && S.view !== 'avenir';
     if (msWas !== msNow || (msNow && Math.abs((msFit.h || 0) - innerHeight) > 40)) { const bx = document.querySelector('#view .mc-deck'); msDeck.keep = msWas && msNow && bx && bx._dk ? bx._dk.i : 0; showView(); }
     if (was !== now) { if (S.sect === 'prieres' && S.libSel.prieres) showLib('prieres'); if ($('#office') && !$('#office').hidden) ofShow(); } }, 250); });
@@ -6049,7 +6113,7 @@
     const G = [];
     secs.forEach(p => { const h = p.querySelector('.ph h3'), t = h ? h.textContent.trim() : '', alt = p.querySelector('.ph .alt'), ph = p.querySelector('.ph'); if (ph) ph.remove();
       if (t || !G.length) G.push({ t: t || 'La messe', a: alt ? alt.textContent.trim() : '', toc: p.dataset.toc || t, n: [p] }); else G[G.length - 1].n.push(p); });
-    G.forEach(g => { g.sc = g.n.flatMap(p => [...p.querySelectorAll('.chant')]); g.sc.forEach(c => c.remove());
+    G.forEach(g => { g.sc = g.n.flatMap(p => [...p.querySelectorAll('.chant, .sc-side')]); g.sc.forEach(c => c.remove());
       g.n.forEach(p => { p.classList.add('mc-sec'); p.removeAttribute('data-toc'); p.removeAttribute('id'); p.querySelectorAll('details').forEach(d => { d.open = true; }); p.remove(); }); });
     // première carte = la bulle du jour (nom de la messe, date, couleur, classe…), comme en haut de la page (demande de Ludwig, 7 déc. 2026)
     { const di = $('#day .day-in'); if (di && di.querySelector('.day-title')) G.unshift({ t: '', a: '', toc: 'Le jour', day: true, n: [di.cloneNode(true)], sc: [] }); }
@@ -6073,8 +6137,11 @@
     const fit = g => { face.querySelector('.ph h3').textContent = g.t; g.n.forEach(p => body.appendChild(p)); let z = 1;
       g.scroll = over();   // taille du texte normale ; trop long : il défile dans la carte (demande de Ludwig)
       g.z = z; const f = document.createDocumentFragment(); g.n.forEach(p => f.appendChild(p)); g.f = f; body.style.zoom = 1; };
-    const cardHTML = (g, gi) => g.day ? '<section class="pcard mc-card mc-day' + (g.scroll ? ' mc-scroll' : '') + '" id="r' + gi + '" data-toc="Le jour"><div class="pc-in"><div class="pc-face pc-fr"><div class="day-band" aria-hidden="true"></div><div class="mc-body"></div><p class="pc-hint">Glissez la carte vers la gauche pour commencer</p></div></div></section>' : '<section class="pcard mc-card' + (g.sc.length ? ' pc-two' : '') + (g.scroll ? ' mc-scroll' : '') + '" id="r' + gi + '" data-toc="' + esc(g.toc) + '"><div class="pc-in"><div class="pc-face pc-fr">' + head(g.t, g.a) + '<div class="mc-body"' + (g.z < 1 ? ' style="zoom:' + g.z.toFixed(3) + '"' : '') + '></div>' +
-      (g.sc.length ? hint('Touchez pour la partition') + '</div><div class="pc-face pc-la" aria-hidden="true">' + head(g.t, g.a) + '<div class="mc-body mc-sc"></div>' + hint('Touchez pour le texte') : '') + '</div></div></section>';
+    const cardHTML = (g, gi) => g.day ? '<section class="pcard mc-card mc-day' + (g.scroll ? ' mc-scroll' : '') + '" id="r' + gi + '" data-toc="Le jour"><div class="pc-in"><div class="pc-face pc-fr"><div class="day-band" aria-hidden="true"></div><div class="mc-body"></div>' + '<div class="dk-guide" role="note" aria-label="Comment utiliser les cartes"><p class="dkg-t">Comment suivre la messe</p><div class="dkg-g">' +
+      '<div class="dkg-r"><span class="dkg-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/><path d="M21 12H9"/></svg></span><span><b>Glissez</b> la carte : partie suivante</span></div>' +
+      '<div class="dkg-r"><span class="dkg-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span><span><b>Touchez</b> la carte : la partition au dos</span></div>' +
+      '<div class="dkg-r"><span class="dkg-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><span><b>Le menu</b> en haut : aller à une partie</span></div></div></div>' + '</div></div></section>' : '<section class="pcard mc-card' + (g.sc.length ? ' pc-two' : '') + (g.scroll ? ' mc-scroll' : '') + '" id="r' + gi + '" data-toc="' + esc(g.toc) + '"><div class="pc-in"><div class="pc-face pc-fr">' + head(g.t, g.a) + '<div class="mc-body"' + (g.z < 1 ? ' style="zoom:' + g.z.toFixed(3) + '"' : '') + '></div>' +
+      (g.sc.length ? hint('Touchez la carte : la partition est au dos') + '</div><div class="pc-face pc-la" aria-hidden="true">' + head(g.t, g.a) + '<div class="mc-body mc-sc"></div>' + hint('Touchez la carte : retour au texte') : '') + '</div></div></section>';
     const fill = (card, g) => { card.querySelector('.pc-fr .mc-body').appendChild(g.f); if (g.sc.length) { const b = card.querySelector('.pc-la .mc-body'); g.sc.forEach(c => b.appendChild(c)); } };
     let built = false, waiting = [];
     const flush = () => {
@@ -6092,6 +6159,28 @@
     flush(); meas.remove();
     const k = msDeck.keep; msDeck.keep = 0; if (k > 0 && box._dk) { box._dk.i = Math.min(k, box.querySelectorAll('.dk-stack > .dk-card').length - 1); deckLay(box); }   // on tourne le téléphone : on reste sur la même partie
     afterView();   // sommaire complet (menu des parties) une fois toutes les cartes prêtes
+    dkShow(box);
+  }
+  // prières et chants en cartes : même petit geste de retournement, la première fois
+  new MutationObserver(() => { if (S.sect === 'messe') return; const c = document.querySelector('#view .pcard.pc-two'); if (c) flipShow(c); }).observe(document.querySelector('#view'), { childList: true });
+  // montrer sans tutoriel (Ludwig, 8 déc. 2026 : les gens ne lisent pas le tutoriel) :
+  // tant qu'on n'a jamais changé de carte, la première carte se décale toute seule vers la gauche puis revient, pour montrer qu'on la glisse ;
+  // tant qu'on n'a jamais retourné de carte, la première carte à partition se soulève un peu, comme pour se retourner
+  function dkShow(box) {
+    { const d = box && box.querySelector('.mc-day .pc-fr'); if (d && d.scrollHeight > d.clientHeight + 1) d.closest('.mc-day').classList.add('mc-scroll'); }   // petit écran : la première carte défile
+    if (document.body.classList.contains('eco') || !box || !box.isConnected) return;
+    clearTimeout(dkShow.t); dkShow.t = setTimeout(() => {
+      if (!box.isConnected || +(store('missel-dk-n') || 0) >= 3 || box._dk.i !== 0) return;
+      const c = box.querySelector('.dk-card.dk-cur'); if (!c || !c.animate || c.style.transition === 'none') return;
+      c.animate([{ transform: 'none' }, { transform: 'translateX(-34%) rotate(-5deg)', offset: .45 }, { transform: 'translateX(-34%) rotate(-5deg)', offset: .6 }, { transform: 'none' }], { duration: 1500, easing: 'cubic-bezier(.4,.1,.3,1)' });
+    }, 1800);
+  }
+  function flipShow(c) {
+    if (!c || flipShow.done || +(store('missel-flip-n') || 0) > 0 || document.body.classList.contains('eco')) return;
+    const pin = c.querySelector('.pc-in'); if (!pin || !pin.animate) return; flipShow.done = true;
+    setTimeout(() => { if (!c.isConnected || c.classList.contains('flip')) return;
+      pin.animate([{ transform: 'none' }, { transform: 'translateY(-8px) rotateY(32deg) scale(1.03)', offset: .4 }, { transform: 'translateY(-8px) rotateY(32deg) scale(1.03)', offset: .55 }, { transform: 'none' }], { duration: 1100, easing: 'cubic-bezier(.4,.1,.3,1)' });
+      const h = c.querySelector('.pc-fr .pc-hint'); if (h && h.animate) h.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 700, delay: 1100, iterations: 2 }); }, 900);
   }
   function msFit() { const box = document.querySelector('#view .mc-deck'); if (!box) return;
     // ce qui est en bas de l'écran : la barre des onglets (téléphone droit) ou toute la bulle du haut (téléphone couché)
@@ -7217,6 +7306,13 @@
     { id: '2026-12-08d', steps: [
       { sect:'messe', sel:['#view'], t:'Toujours la messe entière', p:'La messe s’affiche maintenant toujours en entier : l’ordinaire et le propre du jour, du début à la fin. Le choix « Propre / Messe entière » a été retiré.', ic:'ok' },
       { sect:'chants', sel:['#view'], t:'Venez, divin Messie : la partition', p:'Le cantique de l’Avent « Venez, divin Messie » a maintenant sa partition (mélodie seule) que l’on peut écouter, et deux couplets de plus.', ic:'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-08e', steps: [
+      { sect:'messe', sel:['#view'], t:'Les cartes s’expliquent toutes seules', p:'La première carte de la messe montre comment faire : glisser pour avancer, toucher pour voir la partition. En bas de chaque carte, vous voyez ce qui vient ensuite.', ic:'ok' },
+      { sect:'messe', sel:['#view'], t:'Le sermon', p:'Après l’évangile, une carte « Sermon » permet de noter ce que vous voulez retenir. Vos notes restent sur votre téléphone, avec celles des messes précédentes.', ic:'ok' },
+      { sect:'messe', sel:['#view'], t:'Le Credo au choix', p:'Au dos de la carte Credo, à côté de la partition, choisissez le Credo que l’on chante.', ic:'ok' },
+      { sect:'messe', sel:['#view'], t:'Antienne et chant de sortie', p:'Après la messe, deux cartes : l’antienne à la Vierge (celle du temps, ou une autre au choix) et un chant de sortie, avec leurs partitions. Puis l’action de grâces.', ic:'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];
