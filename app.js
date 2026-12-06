@@ -4904,6 +4904,7 @@
         '<button class="wide" data-rt-open="1"><b>Sacrements et bénédictions</b><span>Baptême, confirmation, mariage, malades, funérailles, bénir sa maison</span></button>' +
         '<button class="wide" data-cf-open="1"><b>La confession</b><span>Examen de conscience et déroulement de la confession</span></button>' +
         '<button class="wide" data-rg-open="1"><b>Les règles de l’Église</b><span>La messe du dimanche, les fêtes d’obligation, le jeûne et l’abstinence</span></button>' +
+        '<button class="wide" data-orn-open="1"><b>Ornements et gestes du prêtre</b><span>Les vêtements, les couleurs, les vases sacrés et le sens des gestes de la messe</span></button>' +
         '<button class="wide" data-lex-open="1"><b>Lexique de la liturgie</b><span>Introït, chasuble, secrète, Quatre-Temps… les mots de la messe expliqués</span></button>' +
         '</div></div></div>';
       document.body.appendChild(el);
@@ -5050,6 +5051,79 @@
   function lexClose() { const el = $('#lexique'); if (!el || el.hidden) return; el.classList.remove('open'); if ($('#settings').hidden && !document.querySelector('.spage.open')) document.documentElement.classList.remove('noscroll');
     setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); }
   window.lexOpen = lexOpen;
+  // ------------------------------------------------------------------ Ornements et gestes du prêtre (demande de Ludwig, 6 déc. 2026) : dans la Catéchèse.
+  // Des explications seulement (aucune prière) : vêtements dans l'ordre où le prêtre les met, couleurs, vases et linges, gestes de la messe.
+  // OR = [titre de rubrique, intro, [[nom, explication, couleur facultative]]]
+  const OR = [
+    ['Les vêtements du prêtre', 'Le prêtre les met à la sacristie, dans cet ordre, en disant pour chacun une courte prière du Missel. Chaque vêtement rappelle une vertu.', [
+      ['La soutane', 'La robe noire que le prêtre porte tous les jours. Pour la messe, il met les ornements par-dessus.'],
+      ['L’amict', 'Un linge blanc posé sur les épaules et noué autour de la poitrine. Il signifie le « casque du salut », qui garde des mauvaises pensées.'],
+      ['L’aube', 'La longue tunique blanche qui descend jusqu’aux pieds. Elle rappelle la pureté de l’âme, lavée dans le sang de l’Agneau.'],
+      ['Le cordon', 'La ceinture qui serre l’aube à la taille. Il signifie la chasteté.'],
+      ['Le manipule', 'Une petite bande d’étoffe attachée à l’avant-bras gauche, portée seulement pour la messe. Il rappelle le travail, la peine et les larmes, et la récompense promise à ceux qui sèment dans les larmes.'],
+      ['L’étole', 'Une longue bande d’étoffe passée au cou. À la messe, le prêtre la croise sur la poitrine. C’est le signe du pouvoir sacré du prêtre ; le diacre la porte en écharpe, sur l’épaule gauche.'],
+      ['La chasuble', 'Le grand vêtement du dessus, à la couleur du jour, souvent marqué d’une croix. Elle signifie la charité et le joug du Christ, « doux et léger ».'],
+      ['Et aussi', 'Le diacre porte la dalmatique et le sous-diacre la tunique, deux vêtements à manches courtes. La chape, grand manteau ouvert devant, sert aux processions, aux vêpres, à l’aspersion et au salut du Saint-Sacrement. Le surplis, blanc et court, est porté au chœur. La barrette, bonnet carré à cornes, se porte pour aller à l’autel et quand le prêtre est assis.'],
+    ]],
+    ['Les couleurs', 'La couleur de la chasuble, de l’étole, du manipule et du voile de calice change avec le temps et la fête. Le drap d’or peut remplacer le blanc, le rouge et le vert.', [
+      ['Le blanc', 'La joie, la pureté et la gloire : temps de Noël et temps pascal, fêtes du Seigneur, de la Vierge, des anges, des saints qui ne sont pas martyrs.', '#f3efe2'],
+      ['Le rouge', 'Le feu de l’Esprit-Saint et le sang versé : Pentecôte, fêtes de la Croix et du Précieux Sang, apôtres et martyrs.', '#a3262a'],
+      ['Le vert', 'L’espérance et la vie qui grandit : les dimanches après l’Épiphanie et après la Pentecôte.', '#2f6b3a'],
+      ['Le violet', 'La pénitence et l’attente : Avent, Septuagésime, Carême, Quatre-Temps, vigiles, Rogations.', '#5b2c6f'],
+      ['Le rose', 'Une joie au milieu de la pénitence, deux fois par an : le 3e dimanche de l’Avent (Gaudete) et le 4e dimanche de Carême (Lætare).', '#d58fa8'],
+      ['Le noir', 'Le deuil : le Vendredi saint et les messes des morts.', '#1c1c1c'],
+    ]],
+    ['Les vases et les linges sacrés', 'Ce qui touche le Corps et le Sang du Christ est fait de matières nobles et traité avec un grand respect.', [
+      ['Le calice', 'La coupe, en or ou en argent doré à l’intérieur, où le vin devient le Sang du Christ.'],
+      ['La patène', 'La petite assiette d’or où l’on pose la grande hostie. Elle sert aussi à recueillir les parcelles.'],
+      ['Le ciboire', 'Le vase avec un couvercle, qui contient les hosties pour la communion des fidèles ; on le garde au tabernacle.'],
+      ['L’ostensoir', 'Le soleil d’or où l’on expose l’hostie consacrée pour l’adoration et le salut du Saint-Sacrement.'],
+      ['Le corporal', 'Le linge carré déplié sur l’autel, où reposent l’hostie et le calice. Il est rangé, plié, dans la bourse.'],
+      ['Le purificatoire', 'Le linge qui sert à essuyer le calice et les doigts du prêtre.'],
+      ['La pale', 'Le petit carré rigide, couvert de lin, posé sur le calice pour que rien n’y tombe.'],
+      ['Le voile et la bourse', 'Le voile, à la couleur du jour, couvre le calice avant l’offertoire et après la communion ; la bourse, posée dessus, contient le corporal.'],
+      ['Les burettes et le manuterge', 'Les burettes contiennent le vin et l’eau ; le manuterge est la petite serviette avec laquelle le prêtre s’essuie les doigts au lavabo.'],
+    ]],
+    ['Les gestes du prêtre à la messe', 'À la messe traditionnelle, chaque geste est réglé par les rubriques du Missel : il dit quelque chose de ce qui se passe.', [
+      ['Tourné vers l’autel', 'Le prêtre et les fidèles regardent du même côté, vers la croix et le tabernacle, souvent vers l’orient où se lève le soleil, image du Christ qui reviendra. Le prêtre conduit son peuple vers Dieu.'],
+      ['Le baiser de l’autel', 'Le prêtre baise souvent l’autel, en particulier avant de se tourner vers les fidèles pour dire « Dominus vobiscum ». L’autel représente le Christ, et il contient des reliques de martyrs.'],
+      ['Les mains jointes et les mains étendues', 'Mains jointes quand il marche et pour beaucoup de prières ; mains étendues et élevées pour les oraisons, la préface et le Canon : c’est l’ancienne attitude de la prière, celle des premiers chrétiens.'],
+      ['Dominus vobiscum', 'Tourné vers les fidèles, le prêtre ouvre puis rejoint les mains : il souhaite que le Seigneur soit avec eux. Les servants répondent pour tous : « Et cum spiritu tuo ».'],
+      ['Le missel qui change de côté', 'L’épître se lit à droite (côté de l’épître), l’évangile à gauche (côté de l’évangile). Le servant transporte le missel à gauche pour l’évangile ; il le rapporte à droite après la communion, pour l’antienne de communion.'],
+      ['Se frapper la poitrine', 'Signe d’humilité : au Confiteor (« mea culpa »), au « Nobis quoque peccatoribus » du Canon, à l’Agnus Dei et au « Domine, non sum dignus ».'],
+      ['Les mains au-dessus du pain et du vin', 'Au « Hanc igitur », juste avant la consécration, le prêtre étend les mains au-dessus des offrandes, comme les prêtres de l’Ancien Testament au-dessus de la victime : le Christ va s’offrir pour nous.'],
+      ['Les signes de croix sur les offrandes', 'Pendant le Canon, le prêtre trace de nombreux signes de croix sur l’hostie et le calice : le sacrifice de la messe est le même que celui de la Croix.'],
+      ['La consécration et l’élévation', 'Penché sur l’autel, le prêtre dit à voix basse les paroles du Christ. Il fait la génuflexion, élève l’hostie pour qu’on l’adore, refait la génuflexion ; de même pour le calice. La clochette sonne.'],
+      ['Le pouce et l’index joints', 'Après la consécration, le prêtre garde le pouce et l’index joints jusqu’aux ablutions, parce qu’ils ont touché le Corps du Christ : aucune parcelle ne doit se perdre.'],
+      ['La voix basse', 'Le Canon est dit à voix basse : c’est le silence du sacrifice, comme au Calvaire. Seuls quelques mots sont dits à voix haute, comme « Nobis quoque peccatoribus » et la fin, « Per omnia sæcula sæculorum ».'],
+      ['La bénédiction et le dernier évangile', 'Après l’Ite missa est, le prêtre bénit les fidèles (pas aux messes des morts), puis lit au côté de l’évangile le début de l’évangile de saint Jean, en faisant la génuflexion à « Et Verbum caro factum est ».'],
+    ]],
+  ];
+  function orOpen() {
+    let el = $('#ornements');
+    if (!el) {
+      el = document.createElement('section'); el.id = 'ornements'; el.className = 'spage cf orn'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Ornements et gestes du prêtre'); el.hidden = true;
+      el.innerHTML = '<div class="spage-head"><button class="spage-back" data-orn-x="1" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2>Ornements et gestes</h2></div>' +
+        '<div class="spage-body"><div class="sheet-in cf-in"><p class="cf-lead">Ce que porte le prêtre, ce que signifient les couleurs, les vases sacrés, et le sens des gestes de la messe.</p>' +
+        '<div class="orn-tabs" role="tablist">' + OR.map((s, i) => '<button role="tab" data-orn-t="' + i + '">' + ['Vêtements', 'Couleurs', 'Vases sacrés', 'Gestes'][i] + '</button>').join('') + '</div><div class="orn-l"></div></div></div>';
+      document.body.appendChild(el);
+      el.addEventListener('click', e => { if (e.target.closest('[data-orn-x]')) { orClose(); return; } const t = e.target.closest('[data-orn-t]'); if (t) orShow(+t.dataset.ornT); });
+      document.addEventListener('keydown', e => { if (!el.hidden && e.key === 'Escape') orClose(); });
+    }
+    orShow(0);
+    el.hidden = false; void el.offsetWidth; el.classList.add('open'); document.documentElement.classList.add('noscroll');
+  }
+  function orShow(i) {
+    const el = $('#ornements'), [t, intro, L] = OR[i];
+    el.querySelectorAll('[data-orn-t]').forEach(b => b.setAttribute('aria-selected', +b.dataset.ornT === i));
+    el.querySelector('.orn-l').innerHTML = '<h3 class="cf-h">' + esc(t) + '</h3><p class="cf-lead">' + esc(intro) + '</p>' +
+      L.map(([n, x, c], j) => '<div class="orn-e" style="--i:' + j + '">' + (c ? '<span class="orn-c" style="--c:' + c + '" aria-hidden="true"></span>' : '<span class="orn-n" aria-hidden="true">' + (j + 1) + '</span>') + '<div><b>' + esc(n) + '</b><p>' + esc(x) + '</p></div></div>').join('');
+    el.querySelector('.spage-body').scrollTop = 0;
+  }
+  function orClose() { const el = $('#ornements'); if (!el || el.hidden) return; el.classList.remove('open'); if ($('#settings').hidden && !document.querySelector('.spage.open')) document.documentElement.classList.remove('noscroll');
+    setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); }
+  window.orOpen = orOpen;
+  document.addEventListener('click', e => { if (e.target.closest('[data-orn-open]')) { e.preventDefault(); orOpen(); } });
   // dans la messe : souligner les titres connus, et une bulle avec la définition quand on les touche
   function lexMark(root) { (root || document).querySelectorAll('#view .ph h3:not([data-lx]), #view .pc-face .ph h3:not([data-lx])').forEach(h => {
     const i = lexFind(h.textContent); h.dataset.lx = i; if (i >= 0) h.classList.add('lx-w'); }); }
@@ -6834,6 +6908,7 @@
       { t: 'Grand texte', p: 'Dans les réglages, rubrique Affichage : « Grand texte » agrandit le texte de la messe, des prières et des cartes, le rend plus contrasté, et élargit les boutons. Pratique pour les yeux fatigués.', ic: 'ok' },
       { sect: 'prieres', t: 'La neuvaine du moment', p: 'En haut de la page Prières, dans « En ce moment », la neuvaine en cours apparaît à côté du chapelet du jour, avec le jour où vous en êtes. Touchez-la pour prier. Le vendredi, le chemin de croix y est aussi.', ic: 'ok' },
       { sect: 'prieres', t: 'La prière du soir en famille', p: 'Une nouvelle rubrique dans les Prières, « Le soir en famille » : sept cartes à faire glisser (se rassembler, dire merci, demander pardon, Notre Père et Je vous salue, les intentions des enfants, confier la nuit, bénir les enfants), avec ce que dit le père et ce que tous répondent. Uniquement des prières traditionnelles. Le soir, elle apparaît dans « En ce moment ».', ic: 'ok' },
+      { sect: 'accueil', sel: ['#catBtn'], t: 'Ornements et gestes du prêtre', p: 'Dans la Catéchèse : les vêtements du prêtre dans l’ordre où il les met, ce que disent les couleurs, les vases et linges sacrés, et le sens des gestes de la messe (mains étendues, baiser de l’autel, pouce et index joints…).', ic: 'ok' },
       { sect: 'accueil', sel: ['#catBtn'], t: 'Le lexique de la liturgie', p: 'Dans la Catéchèse : introït, secrète, chasuble, Quatre-Temps… près de cent mots de la messe expliqués simplement, avec une recherche. Dans la messe, les titres soulignés en pointillé s’expliquent d’un toucher.', ic: 'ok' },
       { sect: 'messe', t: 'Trouver une messe et l’agenda', p: 'Dans la Messe, les boutons pour trouver une messe près de vous et pour ouvrir l’agenda sont maintenant tout à gauche, en haut.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },

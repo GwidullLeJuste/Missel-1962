@@ -454,3 +454,6 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
 ## Le soir en famille (2026-12)
 - Rubrique de `data/prieres.json` (source `tools/library_prayers3.py`, après « Matin, soir et repas ») : 7 cartes `fam-*`. Uniquement des prières traditionnelles (signe de croix, actes du soir, Pater/Ave/Gloria partagés, Requiem, Angele Dei, Sub tuum, bénédiction de complies) ; seules les consignes « ! » sont rédigées.
 - Lignes « Le père : » / « Tous : » / « Un enfant : » → `<p class="fam-l"><span class="who-f">` (rendu des prières). Champ `hr: [19, 23]` (gardé par `tools/prieres.py`) : l'élément est « En ce moment » entre ces heures.
+
+## Ornements et gestes du prêtre (2026-12)
+- Dans la Catéchèse (`data-orn-open`), page `#ornements`, `OR = [titre, intro, [[nom, explication, couleur]]]` en 4 onglets (Vêtements dans l'ordre où le prêtre les met, Couleurs avec pastille, Vases sacrés, Gestes). Explications seulement, aucune prière (les prières d'habillement du Missel ne sont pas reprises).
