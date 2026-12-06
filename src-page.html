@@ -57,14 +57,14 @@ button, select, input { font: inherit; color: inherit; }
 body[data-sect="accueil"] .top .bar #catBtn { margin-left: auto; }
 .top .bar .ib.flat + .ib.flat { margin-left: 6px; }
 .top .bar #chScBtn + #msCdBtn { margin-left: 6px; } .top .bar #chScBtn:disabled { opacity: .35; }
-body:not([data-sect="messe"]) .top .bar #msCdBtn, body[data-sect="messe"][data-view="avenir"] .top .bar #msCdBtn, body:not([data-sect="accueil"]) .top .bar #gear { display: none !important; }
+body:not([data-sect="messe"]) .top .bar #msCdBtn, body[data-sect="messe"][data-view="avenir"] .top .bar #msCdBtn { display: none !important; }   /* réglages : sur toutes les pages, tout à droite (Ludwig, 8 déc. 2026) */
 @media (orientation: portrait) and (min-width: 761px), (orientation: portrait) and (max-height: 559px), (orientation: landscape) and (min-height: 501px), (orientation: landscape) and (max-width: 559px) { .top .bar #msCdBtn { display: none !important; } }
-body[data-sect="messe"]:not([data-view="avenir"]) .top .bar #chScBtn { margin-left: auto; }
+body[data-sect="messe"]:not([data-view="avenir"]) .top .bar #chScBtn { margin-left: 0; }
 /* Messe : le titre « Messe » tout à gauche, puis « Trouver une messe » (localisation) et l'agenda (demande de Ludwig, 7 déc. 2026) */
-body[data-sect="messe"] .top .bar .secttl { order: -2; margin-right: 0; padding-left: 0; }
-body[data-sect="messe"] .top .bar #calBtn { order: -1; margin-left: 0 !important; }
-body[data-sect="messe"] .top .bar #calBtn { margin-left: 8px !important; }
-body[data-sect="messe"] .top .bar #calBtn { margin-left: 6px !important; margin-right: auto; }
+body[data-sect="messe"] .top .bar .secttl { order: -2; margin-right: auto; padding-left: 0; }
+/* calendrier de la Messe à droite, juste avant les réglages (Ludwig, 8 déc. 2026) */
+body[data-sect="messe"] .top .bar #calBtn { margin-left: 6px !important; }
+.top .bar #gear { margin-left: 6px; }
 /* barre du haut (demande de Ludwig) : carte et calendrier seulement dans Messe ; chapelet et chemin de croix dans Prières ; traductions dans Chants ; réglages partout */
 body:not([data-sect="messe"]) .top .bar #calBtn, body:not([data-sect="accueil"]) .top .bar #catBtn, body:not([data-sect="prieres"]) .top .bar :is(#roBtn, #lxBtn, #vcBtn), body:not([data-sect="chants"]) .top .bar #chTrBtn, body:not(:is([data-sect="chants"], [data-sect="messe"])) .top .bar #chScBtn, body[data-sect="messe"][data-view="avenir"] .top .bar #chScBtn { display: none !important; }
 /* interrupteurs (traductions, partitions) : transparents = non, couleur liturgique du jour = oui */

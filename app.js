@@ -7465,7 +7465,12 @@
       { sect:'chants', sel:['#ddBtn'], t:'Votre partition en photo', p:'Dans Chants › Mes cantiques, « Ajouter un cantique » permet maintenant de prendre la partition en photo (une photo par page). Elle s’affiche au dos de la carte du cantique, et la loupe l’agrandit. La photo reste dans votre téléphone.', ic:'ok' },
       { sect:'messe', sel:['#view .dk-cur > .cfs', '#day > .cfs'], t:'Plein écran sur la carte', p:'Le bouton pour agrandir ou rétrécir est maintenant sur la carte, en haut à droite : à la messe, dans les prières, les chants et le bréviaire.', ic:'ok' },
       { sect:'messe', sel:['#view .dk-cur .cpl', '#view .cpl'], t:'La partition d’un geste', p:'Quand une carte a une partition, un bouton violet avec une note apparaît en haut à gauche : la carte se retourne du côté de la partition.', ic:'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-08i', steps: [
       { sect:'messe', sel:['#view .mc-deck'], t:'Des partitions plus grandes', p:'Au dos des cartes, les partitions sont plus grandes. Pincez la partition avec deux doigts pour l’agrandir ou la réduire, comme pour le texte : elle se redessine à la nouvelle taille, et ce réglage est gardé.', ic:'ok' },
+      { sect:'messe', sel:['#view .dk-cur > .cpl', '#view .cpl'], t:'Voir la partition d’un geste', p:'Le bouton avec une note, en haut à gauche de la carte, la retourne du côté de la partition. Le bouton d’agrandissement, en haut à droite, est posé sur chaque carte et part avec elle.', ic:'ok' },
+      { sect:'messe', sel:['#gear'], t:'Les réglages sur chaque page', p:'Le bouton des réglages est revenu tout en haut à droite, sur toutes les pages : Aujourd’hui, Prières, Messe et Chants. Dans la Messe, le calendrier est juste à côté.', ic:'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];
