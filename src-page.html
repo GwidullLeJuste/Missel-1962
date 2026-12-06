@@ -578,14 +578,16 @@ html, body { overflow-x: clip; }
 .tabs { position: fixed; z-index: 24; left: 50%; transform: translateX(-50%); bottom: calc(var(--pl-h, 0px) + max(14px, env(safe-area-inset-bottom, 0px))); width: min(calc(100% - 24px), 460px); margin: 0 !important; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 6px; border-radius: 999px; background: color-mix(in srgb, var(--sheet) 86%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); border: 1px solid var(--line); box-shadow: 0 10px 34px rgba(0,0,0,.16), 0 2px 6px rgba(0,0,0,.06); transition: bottom .2s; }
 .tabs { transition: bottom .35s var(--spring), transform .4s var(--spring), opacity .25s; }
 .tabs.hide { transform: translate(-50%, calc(100% + 40px)); opacity: 0; pointer-events: none; }
-/* flèche au-dessus de la barre des onglets : vers le bas = cacher la barre ; barre cachée : la flèche descend tout en bas et pointe vers le haut */
-.tab-grip { position: fixed; z-index: 25; left: 50%; width: 56px; height: 40px; margin-left: -28px; padding: 0; border: 0; background: none; color: var(--ink-soft); display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent;
-  bottom: calc(var(--pl-h, 0px) + max(14px, env(safe-area-inset-bottom, 0px)) + var(--tabs-h, 64px) - 4px); transition: bottom .4s var(--spring), opacity .25s; opacity: .75; }
-.tab-grip[hidden] { display: none; }
+/* flèche au-dessus de la barre du bas (paysage) : vers le bas = cacher la barre ; barre cachée : la flèche descend tout en bas et pointe vers le haut */
+.tab-grip { position: fixed; z-index: 25; left: 50%; width: 56px; height: 40px; margin-left: -28px; padding: 0; border: 0; background: none; color: var(--ink-soft); display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: none;
+  bottom: var(--grip-b, 120px); transition: bottom .4s var(--spring), opacity .25s; opacity: .8; }
+.tab-grip[hidden], .bar-catch[hidden] { display: none; }
 .tab-grip svg { width: 30px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .4s var(--spring); filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--paper) 90%, transparent)); }
-body.tabs-off .tabs { transform: translate(-50%, calc(100% + 40px)); opacity: 0; pointer-events: none; }
-body.tabs-off .tab-grip { bottom: calc(var(--pl-h, 0px) + max(2px, env(safe-area-inset-bottom, 0px))); }
-body.tabs-off .tab-grip svg { transform: rotate(180deg); }
+.bar-catch { position: fixed; z-index: 24; left: 0; right: 0; bottom: 0; height: calc(30px + env(safe-area-inset-bottom, 0px)); touch-action: none; }
+body.bar-off:not(.bar-tabs) .top { transform: translateY(calc(100% + 24px + env(safe-area-inset-bottom, 0px))) !important; pointer-events: none; }
+body.bar-off.bar-tabs .tabs { transform: translate(-50%, calc(100% + 40px)); opacity: 0; pointer-events: none; }
+body.bar-off .tab-grip { bottom: max(0px, env(safe-area-inset-bottom, 0px)); }
+body.bar-off .tab-grip svg { transform: rotate(180deg); }
 body.ms-full .tab-grip, body:has(.spage.open) .tab-grip, body.ro-open .tab-grip, body.cal-open .tab-grip { display: none; }
 body.eco .tab-grip, body.eco .tab-grip svg { transition: none; }
 @media (prefers-reduced-motion: reduce) { .tabs { transition: none; } }
@@ -1604,7 +1606,12 @@ body.classic .ro-sets button { border-radius: 8px; }
 .ro-n { font-size: 44px; font-family: var(--serif, inherit); color: var(--acc); line-height: 1; }
 .ro-sub { font-family: var(--caps); font-size: 13px; letter-spacing: .04em; color: var(--ink-soft); }
 .ro-side { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; position: relative; }
-.ro-tr { pointer-events: auto; top: 2px; left: 4px; } .rosary.ro-full .ro-tr { top: 14px; left: 14px; } .rosary.ro-night .ro-tr { background: #c0645a; border-color: #c0645a; }
+.ro-tr { pointer-events: auto; top: 2px; left: 4px; } .rosary.ro-full .ro-tr { top: 14px; left: 14px; }
+.ro-cfoot { display: none; } .rosary.ro-full .ro-nav { display: none; }
+.rosary.ro-full .ro-card > .ro-cfoot { position: absolute; left: 0; right: 0; bottom: 18px; z-index: 6; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+.rosary.ro-full .ro-cfoot .dk-arr { pointer-events: auto; width: 44px; height: 44px; display: grid; place-items: center; font-size: 26px; padding: 0 0 3px; border-radius: 50%; cursor: pointer; color: var(--acc); border: 1.5px solid color-mix(in srgb, var(--acc) 70%, transparent); background: color-mix(in srgb, var(--sheet) 88%, transparent); box-shadow: 0 2px 8px rgba(0,0,0,.18); transition: opacity .3s, transform .2s; }
+.rosary.ro-full .ro-cfoot .dk-arr:active { transform: scale(.9); } .rosary.ro-full .ro-cfoot .dk-arr:disabled { opacity: 0; pointer-events: none; }
+.rosary.ro-full .ro-text { padding-bottom: 64px; } .rosary.ro-night .ro-tr { background: #c0645a; border-color: #c0645a; }
 .ro-text { overflow-y: auto; max-height: 42vh; padding: 2px 4px; touch-action: pan-y; }
 .ro-k { margin: 0; font-family: var(--caps); font-size: 12px; letter-spacing: .05em; color: var(--ink-soft); text-align: center; }
 .ro-t { margin: 2px 0 6px; text-align: center; font-size: 21px; font-family: var(--serif, inherit); }
@@ -1694,6 +1701,10 @@ body.eco .ro-rot { transition: none; }
 .ro-grip { display: flex; justify-content: center; align-items: center; width: 100%; height: 22px; padding: 0; margin: 0 0 -4px; border: 0; background: transparent; cursor: pointer; touch-action: none; position: relative; z-index: 2; }
 .ro-grip i { display: block; width: 44px; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 30%, transparent); transition: width .3s var(--spring); }
 .rosary.ro-full .ro-grip i { width: 30px; }
+/* petite flèche sur la poignée : vers le haut = agrandir la carte en glissant, vers le bas = la réduire (Ludwig, 6 déc. 2026) */
+.ro-grip { height: 34px; flex-direction: column; gap: 2px; z-index: 5 !important; } .ro-grip svg { width: 22px; height: 14px; fill: none; stroke: var(--acc); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .4s var(--spring); }
+.rosary.ro-full .ro-grip svg { transform: rotate(180deg); } .rosary.ro-full .ro-grip { order: 0; }
+.rosary:not(.ro-full) .ro-fx { display: none !important; } .rosary.ro-full .ro-card > .ro-fx { display: grid; top: 14px; right: 14px; z-index: 7; }
 .ro-text { transition: margin-top .45s var(--spring); }
 .rosary.ro-full .ro-stage { visibility: hidden; }
 .rosary.ro-full .ro-sets { display: none; }
