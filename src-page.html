@@ -118,7 +118,7 @@ button:active:not(:disabled) { transform: scale(.94); transition-duration: .08s;
 .spage[hidden] { display: none; }
 #catechese, #lectures, #lxpage { z-index: 59; }   /* « Lectures du jour » (#lectures) et « Lectures de l'année » (#lxpage) : deux pages distinctes */
 #bible { z-index: 61; }
-.spage { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background: var(--paper); transform: translateX(100%); transition: transform .45s var(--spring); will-change: transform; }
+.spage { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background: var(--paper); transform: translateY(-105%); transition: transform .45s var(--spring); will-change: transform; }
 .spage.open { transform: none; }
 .spage-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: max(10px, env(safe-area-inset-top, 0px)) 12px 10px; border-bottom: 1px solid var(--line); }
 .spage-head h2 { margin: 0; font-family: var(--caps); font-size: 19px; letter-spacing: .04em; font-weight: 700; grid-column: 2; }
@@ -253,7 +253,7 @@ body:not(.classic) .home .hm-row :is(a, button) { background: var(--glass); bord
 html body dialog.mcdlg.dlg-page { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; border-radius: 0; padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); box-shadow: none; overflow-y: auto; overscroll-behavior: contain; }
 dialog.dlg-page[open] { animation: dlgIn .45s var(--spring) both; }
 dialog.dlg-page.out { animation: dlgOut .3s ease-in both; }
-@keyframes dlgIn { from { transform: translateX(100%); } } @keyframes dlgOut { to { transform: translateX(100%); } }
+@keyframes dlgIn { from { transform: translateY(-100%); } } @keyframes dlgOut { to { transform: translateY(-100%); } }
 body.eco dialog.dlg-page[open], body.eco dialog.dlg-page.out { animation: none; }
 .dlg-page .dlg-head { position: sticky; top: 0; z-index: 3; background: var(--paper); }
 .dlg-page .dlg-head h2 { text-align: center; }

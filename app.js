@@ -7499,6 +7499,10 @@
       { sect:'prieres', sel:['#ddBtn'], t:'Retourner une prière d’un geste', p:'Sur les cartes de prière, le bouton en haut à gauche (l’icône de traduction) retourne la carte vers l’autre langue, comme le bouton partition des chants.', ic:'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
+    { id: '2026-12-08l', steps: [
+      { sect:'accueil', sel:['#gear'], t:'Les pages descendent d’en haut', p:'Le bréviaire, les réglages, les lectures, les livres et les pages pour créer un cantique ou proposer une messe s’ouvrent maintenant en descendant du haut de l’écran. Sur les petits téléphones, les boutons du haut sont aussi un peu plus grands.', ic:'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
   ];
   const NEWS_ID = NEWS.length ? NEWS[NEWS.length - 1].id : '';
   const Tour = { i: 0, el: null, steps: TOUR };
