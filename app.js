@@ -7836,25 +7836,25 @@
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
     { id: '2026-12-08z4', steps: [
-      { sect:'messe', t:'Des cartes aux couleurs du jour', p:'Le fond des cartes rappelle la chasuble du prêtre, dans la couleur liturgique du jour : blanc, rouge, vert, violet, rose ou noir. Pour la messe, le bréviaire, les neuvaines, les prières et les chants.', ic:'messe' },
-      { sect:'prieres', t:'Chapelet et chemin de croix', p:'Chaque carte montre l’image du mystère ou de la station, dès la première prière.', ic:'prieres' },
+      { sect:'messe', t:'Des cartes aux couleurs du jour', p:'Le fond des cartes rappelle la chasuble du prêtre, dans la couleur liturgique du jour : blanc, rouge, vert, violet, rose ou noir. Pour la messe, le bréviaire, les neuvaines, les prières et les chants.', ic:'logo' },
+      { sect:'prieres', t:'Chapelet et chemin de croix', p:'Chaque carte montre l’image du mystère ou de la station, dès la première prière.', ic:'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
     { id: '2026-12-08z5', steps: [
-      { sect:'prieres', t:'La carte se retourne', p:'Au chapelet et au chemin de croix en grand, touchez le milieu de la carte ou le bouton de traduction : toute la carte se retourne pour passer du français au latin, comme à la messe.', ic:'prieres' },
+      { sect:'prieres', t:'La carte se retourne', p:'Au chapelet et au chemin de croix en grand, touchez le milieu de la carte ou le bouton de traduction : toute la carte se retourne pour passer du français au latin, comme à la messe.', ic:'tap' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
     { id: '2026-12-08z6', steps: [
-      { sect:'prieres', t:'Le style des cartes', p:'Dans les Réglages, choisissez le fond des cartes : Parchemin (crème en clair, gris en sombre), Chasuble (le tissu de la chasuble du jour) ou Teinté (le parchemin prend la couleur liturgique du jour, avec un voile pour bien lire).', ic:'prieres' },
+      { sect:'prieres', t:'Le style des cartes', p:'Dans les Réglages, choisissez le fond des cartes : Parchemin (crème en clair, gris en sombre), Chasuble (le tissu de la chasuble du jour) ou Teinté (le parchemin prend la couleur liturgique du jour, avec un voile pour bien lire).', ic:'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
     { id: '2026-12-08z7', steps: [
-      { sect:'prieres', t:'Des cartes en verre', p:'Dans les Réglages, Style des cartes : Verre donne une vitre floutée, claire en mode clair et foncée en mode sombre. Verre teinté du jour la colore de la couleur liturgique du jour.', ic:'prieres' },
+      { sect:'prieres', t:'Des cartes en verre', p:'Dans les Réglages, Style des cartes : Verre donne une vitre floutée, claire en mode clair et foncée en mode sombre. Verre teinté du jour la colore de la couleur liturgique du jour.', ic:'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
     { id: '2026-12-08z8', steps: [
-      { sect:'accueil', t:'Bulles plus simples', p:'Les bulles et les fenêtres n’ont plus de vitrail : un fond uni en style Classique, du verre en style Verre, en clair comme en sombre.', ic:'accueil' },
-      { sect:'prieres', t:'Cartes neutres', p:'Nouveau choix dans Style des cartes : Neutre, un fond uni clair ou foncé.', ic:'prieres' },
+      { sect:'accueil', t:'Bulles plus simples', p:'Les bulles et les fenêtres n’ont plus de vitrail : un fond uni en style Classique, du verre en style Verre, en clair comme en sombre.', ic:'logo' },
+      { sect:'prieres', t:'Cartes neutres', p:'Nouveau choix dans Style des cartes : Neutre, un fond uni clair ou foncé.', ic:'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];
