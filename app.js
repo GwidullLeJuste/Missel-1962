@@ -898,25 +898,35 @@
       case 'lectio':
         return block(T('epistle'), 'Lectio', g('Lectio', 'la'), g('Lectio', 'fr'), '', fbTag('Lectio'));
       case 'graduale': {
-        let la, fr, ch = '', title = T('gradual'), alt = 'Graduale';
+        // une carte par chant (Ludwig, 8 déc. 2026) : Graduel, puis Alléluia (ou Trait), puis Séquence
+        const AL2 = /\s*(All[eé]l[uú][ij]a,\s*all[eé]l[uú][ij]a)\s*[,.]?\s*$/i;
+        const lines = t => String(t || '').split('\n');
+        // coupe un texte au « Alléluia, alléluia » qui finit le verset du graduel : [graduel, alléluia] ; sinon [texte, '']
+        const cutAl = t => { const L = lines(t), i = L.findIndex(l => AL2.test(l)); if (i < 0) return [L.join('\n'), ''];
+          const m = L[i].match(AL2), a = L.slice(0, i + 1); a[i] = L[i].replace(AL2, '');
+          return [a.join('\n'), [m[1].charAt(0).toUpperCase() + m[1].slice(1) + '.'].concat(L.slice(i + 1)).join('\n')]; };
+        // coupe au repère « Tractus » / « Trait » : [avant, trait]
+        const cutTr = t => { const L = lines(t), i = L.findIndex(l => /^!?\s*(Tractus|Trait)\b/i.test(l)); return i < 0 ? [L.join('\n'), ''] : [L.slice(0, i).join('\n'), L.slice(i + 1).join('\n')]; };
+        let h = '';
         const useF = ctx.ferial && sec(m, 'GradualeF') && !paschal;
         if (paschal && sec(m, 'GradualeP')) {
-          la = g('GradualeP', 'la'); fr = g('GradualeP', 'fr'); title = T('alleluia'); alt = 'Allelúja';
-          ch = chantBlock(cm.alP || cm.al, T('alleluia'));
+          h = block(T('alleluia'), 'Allelúja', g('GradualeP', 'la'), g('GradualeP', 'fr'), chantBlock(cm.alP || cm.al, T('alleluia')), fbTag('Graduale'));
         } else if (useF) {
-          la = g('GradualeF', 'la'); fr = g('GradualeF', 'fr');
-          ch = chantBlock(cm.gr, T('gradual'));
+          h = block(T('gradual'), 'Graduale', g('GradualeF', 'la'), g('GradualeF', 'fr'), chantBlock(cm.gr, T('gradual')), fbTag('Graduale'));
         } else if (ctx.lent && sec(m, 'Tractus')) {
-          const cut = t => { const ls = t.split('\n'); const i = ls.findIndex(l => /all[eé]l[uú][ij]a,\s*all[eé]l[uú][ij]a/i.test(l)); return (i >= 0 ? ls.slice(0, i + 1).map((l, j) => j === i ? l.replace(/\s*All[eé]l[uú][ij]a,\s*all[eé]l[uú][ij]a\.?/i, '') : l) : ls).join('\n'); };
-          la = cut(g('Graduale', 'la')) + '\n!Tractus\n' + g('Tractus', 'la');
-          fr = cut(g('Graduale', 'fr')) + '\n!' + T('tract') + '\n' + g('Tractus', 'fr');
-          ch = chantBlock(cm.gr, T('gradual')) + chantBlock(cm.tr, T('tract'));
-          title = T('gt');
+          const GL = cutAl(cutTr(g('Graduale', 'la'))[0])[0], GF = cutAl(cutTr(g('Graduale', 'fr'))[0])[0];
+          h = block(T('gradual'), 'Graduale', GL, GF, chantBlock(cm.gr, T('gradual')), fbTag('Graduale')) +
+            block(T('tract'), 'Tractus', g('Tractus', 'la'), g('Tractus', 'fr'), chantBlock(cm.tr, T('tract')));
         } else {
-          la = g('Graduale', 'la'); fr = g('Graduale', 'fr');
-          ch = chantBlock(cm.gr, T('gradual')) + chantBlock(cm.al, T('alleluia')) + (cm.tr && /Tractus/.test(la) ? chantBlock(cm.tr, T('tract')) : '');
+          const [la0, trL] = cutTr(g('Graduale', 'la')), [fr0, trF] = cutTr(g('Graduale', 'fr'));
+          const [grL, alL] = cutAl(la0), [grF, alF] = cutAl(fr0);
+          const hasTx = t => lines(t).some(l => l.trim() && !/^!/.test(l));
+          // temps pascal : pas de graduel, seulement le grand alléluia (deux versets) → une seule carte Alléluia
+          if (!hasTx(grL)) h = block(T('alleluia'), 'Allelúja', la0, fr0, chantBlock(cm.gr, T('alleluia')) + chantBlock(cm.al, T('alleluia')), fbTag('Graduale'));
+          else { h = block(T('gradual'), 'Graduale', grL, grF, chantBlock(cm.gr, T('gradual')), fbTag('Graduale'));
+            if (alL) h += block(T('alleluia'), 'Allelúja', alL, alF || alL, chantBlock(cm.al, T('alleluia'))); }
+          if (trL) h += block(T('tract'), 'Tractus', trL, trF || trL, cm.tr ? chantBlock(cm.tr, T('tract')) : '');
         }
-        let h = block(title, alt, la, fr, ch, fbTag('Graduale'));
         if (sec(m, 'Sequentia')) h += block(T('sequence'), 'Sequentia', g('Sequentia', 'la'), g('Sequentia', 'fr'), chantBlock(cm.seq, T('sequence')));
         return h;
       }
@@ -7912,6 +7922,10 @@
     { id: '2026-12-08z14', steps: [
       { sect:'messe', t:'Chaque titre s’explique', p:'Tous les titres des cartes de la messe sont soulignés de petits points : touchez-les pour savoir ce que c’est et ce qui se passe à ce moment de la messe.', ic:'tap' },
       { sect:'messe', t:'Introït, Graduel, Offertoire, Communion', p:'Sous la partition, chaque ligne latine a maintenant sa traduction en gris juste dessous, comme pour le reste de la messe.', ic:'logo' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-08z15', steps: [
+      { sect:'messe', t:'Une carte par chant', p:'Le Graduel, l’Alléluia (ou le Trait en Carême) et la Séquence ont chacun leur carte, avec leur partition.', ic:'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];
