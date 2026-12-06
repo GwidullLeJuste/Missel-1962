@@ -535,3 +535,6 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
 - Prières/Chants : catégories seulement dans le menu déroulant (`libDD`, `[data-lib-dd]`), plus de boutons de catégories.
 
 - Chapelet / chemin de croix : plus de bouton « FR/LA » dans l'en-tête ; bouton traduction `.cpl.cpl-tr.ro-tr` (data-ro/data-vx="lang") en haut à gauche du texte / de la carte (Ludwig, 6 déc. 2026). Chapelet, chemin de croix, calendrier : `slideIn`/`slideOut` (descente du haut).
+- Barre des onglets (téléphone droit) : glisser vers le bas = cachée (`body.tabs-off`, `missel-tabs-off`), flèche `#tabGrip` au-dessus (vers le bas / vers le haut quand cachée) ; msFit compte la flèche (Ludwig, 6 déc. 2026).
+- Messe en cartes : flèches + « Ensuite » sur CHAQUE carte (`.dk-cfoot`, box `.dk-cf` cache le pied commun). Prières/chants en carte : `.pc-foot` avec `data-prgo` → `prGo(±1)` (Ludwig, 6 déc. 2026).
+- Chants de sortie (1re carte) : deux menus, catégorie (`.fin-cat`) puis chant (`.fin-sel`) — `finCats`/`finTwo`.

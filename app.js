@@ -2583,6 +2583,7 @@
       { duration: 650, delay: j * 90, easing: 'cubic-bezier(.25,.8,.25,1)', fill: 'backwards' }));
   }
   // passer à la prière suivante / précédente : la carte est jetée de côté (ou repart dans le paquet), la suivante sort du paquet
+  document.addEventListener('click', e => { const b = e.target.closest('[data-prgo]'); if (b && !b.disabled) prGo(+b.dataset.prgo); });
   function prGo(d) {
     const kd = S.sect === 'chants' ? 'chants' : 'prieres', L = (kd === 'chants' ? S.chSib : S.prSib) || [], k = L.indexOf(S.libSel[kd]), j = k + d; if (k < 0 || j < 0 || j >= L.length) return;
     const c = document.querySelector('#view .pcard'), go = () => { S.prDir = d; S.libSel[kd] = L[j]; window.scrollTo(0, 0); showLib(kd); };
@@ -6149,6 +6150,9 @@
   function deckBuild(box, html, i0) {
     box.classList.add('deck'); box.innerHTML = '<div class="dk-stack">' + html + '</div><div class="dk-foot"><button class="dk-arr" data-dk="prev" aria-label="Carte précédente">‹</button><span class="dk-n"></span><button class="dk-arr" data-dk="next" aria-label="Carte suivante">›</button></div>';
     box._dk = { i: i0 || 0 }; const cards = [...box.querySelectorAll('.dk-stack > .pcard')], calm = document.body.classList.contains('eco');
+    // messe : les flèches et « Ensuite : … » sont sur chaque carte et la suivent quand elle bouge (Ludwig, 6 déc. 2026)
+    if (box.classList.contains('mc-deck')) { box.classList.add('dk-cf'); cards.forEach((c, j) => { const nx = cards[j + 1];
+      c.insertAdjacentHTML('beforeend', '<div class="dk-foot dk-cfoot"><button class="dk-arr" data-dk="prev" aria-label="Carte précédente"' + (j === 0 ? ' disabled' : '') + '>‹</button><span class="dk-n">' + esc(nx ? 'Ensuite : ' + (nx.dataset.toc || '') : 'Fin de la messe') + '</span><button class="dk-arr" data-dk="next" aria-label="Carte suivante"' + (nx ? '' : ' disabled') + '>›</button></div>'); }); }
     cards.forEach((c, j) => { c.classList.add('dk-card'); if (!calm) { c.style.transition = 'none'; c.style.transform = 'translate(30px, 70vh) rotate(' + (8 + j * 3) + 'deg)'; c.style.opacity = '0'; } });
     if (calm) return deckLay(box);
     void box.offsetWidth; requestAnimationFrame(() => { cards.forEach((c, j) => { c.style.transition = ''; c.style.transitionDelay = Math.min(j, 4) * 70 + 'ms'; }); deckLay(box);
@@ -6162,12 +6166,12 @@
       if (r < 0 || r > 3) c.style.opacity = '0';
       // seules les cartes autour de celle qu'on lit restent affichées (200 cartes superposées faisaient planter Safari sur iPhone)
       c.style.display = r < -1 || r > 3 ? 'none' : ''; });
-    { const nx = cards[st.i + 1], dn = box.querySelector('.dk-n');
+    { const nx = cards[st.i + 1], dn = box.querySelector(':scope > .dk-foot .dk-n');
       // messe : en bas, ce qui vient ensuite (on sait toujours où l'on va, Ludwig, 8 déc. 2026)
       if (box.classList.contains('mc-deck')) dn.textContent = nx ? 'Ensuite : ' + (nx.dataset.toc || '') : n ? 'Fin de la messe' : '';
       else dn.textContent = n ? (st.i + 1) + ' / ' + n : ''; }
     if (box._ofk) store('missel-ofpos', JSON.stringify({ k: box._ofk, i: st.i, t: Date.now() }));
-    box.querySelector('[data-dk="prev"]').disabled = st.i === 0; box.querySelector('[data-dk="next"]').disabled = st.i >= n - 1;
+    box.querySelector(':scope > .dk-foot [data-dk="prev"]').disabled = st.i === 0; box.querySelector(':scope > .dk-foot [data-dk="next"]').disabled = st.i >= n - 1;
     const cur = cards[st.i]; if (cur) cur.querySelectorAll('.pc-face').forEach(f => { f.scrollTop = 0; });
     box.classList.toggle('dk-start', st.i < 2);
     if (cur && cur.classList.contains('pc-two') && box.classList.contains('mc-deck')) flipShow(cur);   // la flèche › bouge un peu sur les premières cartes
@@ -6284,9 +6288,10 @@
       pin.animate([{ transform: 'none' }, { transform: 'translateY(-8px) rotateY(32deg) scale(1.03)', offset: .4 }, { transform: 'translateY(-8px) rotateY(32deg) scale(1.03)', offset: .55 }, { transform: 'none' }], { duration: 1100, easing: 'cubic-bezier(.4,.1,.3,1)' });
       const h = c.querySelector('.pc-fr .pc-hint'); if (h && h.animate) h.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 700, delay: 1100, iterations: 2 }); }, 900);
   }
+  window.msFitNow = () => msFit();
   function msFit() { const box = document.querySelector('#view .mc-deck'); if (!box) return;
     // ce qui est en bas de l'écran : la barre des onglets (téléphone droit) ou toute la bulle du haut (téléphone couché)
-    const low = Math.max(0, ...['.tabs', '.top'].map(s => { const e = document.querySelector(s); if (!e || getComputedStyle(e).display === 'none') return 0; const r = e.getBoundingClientRect(); return r.height && r.top > innerHeight / 2 ? innerHeight - r.top : 0; }));
+    const low = Math.max(0, ...['.tabs', '.top', '.tab-grip'].map(s => { const e = document.querySelector(s); if (!e || getComputedStyle(e).display === 'none') return 0; const r = e.getBoundingClientRect(); return r.height && r.top > innerHeight / 2 ? innerHeight - r.top : 0; }));
     msFit.h = innerHeight; if (document.body.classList.contains('ms-full')) { box.style.height = ''; return; }   // plein écran : taille donnée par le CSS
     // pliant posé en chevalet : la carte s'arrête au-dessus de la barre posée sur le pli, jamais dans le pli
     let lim = innerHeight - low; if (Fold.mode === 'tabletop') { const top = box.getBoundingClientRect().top + window.scrollY; lim = Math.min(lim, parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--seg-top-h')) || lim, ...['.tabs', '.top'].map(sel => { const e = document.querySelector(sel); if (!e || getComputedStyle(e).display === 'none') return Infinity; const r = e.getBoundingClientRect(); return r.height && r.top > top + 80 ? r.top : Infinity; })) - 14; }
@@ -6695,7 +6700,10 @@
           hd.innerHTML = '<button class="spage-back" data-lib-back="1" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2></h2>';
           hd.querySelector('h2').textContent = bk.textContent.replace(/^‹\s*/, ''); bk.replaceWith(hd);
           // plein écran de la carte (Ludwig, 7 déc. 2026), comme le bréviaire et la neuvaine : bouton aux quatre coins, bouton rond pour revenir
-          cfsAdd(document.querySelector('#view .pcard'), 'pc'); }
+          cfsAdd(document.querySelector('#view .pcard'), 'pc');
+          // flèches ‹ › sur la carte pour passer à la prière (au chant) d'à côté, comme à la messe (Ludwig, 6 déc. 2026)
+          { const L = (isCh ? S.chSib : S.prSib) || [], k = L.indexOf(sel.key), all = S.libItems && S.libItems[kind] || [], nx = all.find(x => x.key === L[k + 1]), pc = document.querySelector('#view .pcard');
+            if (pc && L.length > 1 && k >= 0) { pc.classList.add('has-pcfoot'); pc.insertAdjacentHTML('beforeend', '<div class="dk-foot pc-foot"><button class="dk-arr" data-prgo="-1" aria-label="' + (isCh ? 'Chant précédent' : 'Prière précédente') + '"' + (k === 0 ? ' disabled' : '') + '>‹</button><span class="dk-n">' + (nx ? 'Ensuite : ' + esc(nx.title) : (k + 1) + ' / ' + L.length) + '</span><button class="dk-arr" data-prgo="1" aria-label="' + (isCh ? 'Chant suivant' : 'Prière suivante') + '"' + (nx ? '' : ' disabled') + '>›</button></div>'); } } }
         if (!fx) pcFull(false); }
       // indulgence de la prière, en bas du recto (ou de la page)
       { const key = S.libSel.prieres; if (S.sect === 'prieres' && key && IND[key]) { const fr = document.querySelector('#view .pcard .pc-fr'), hint = fr && fr.querySelector('.pc-hint');
@@ -7536,6 +7544,12 @@
       { sect:'messe', sel:['#view .sortie-row', '#day'], t:'Chants de sortie : deux menus', p:'Sur la première carte de la messe, choisissez d’abord une catégorie (cantiques, à la Vierge, au Saint-Sacrement…), puis le chant de cette catégorie. La carte du sermon offre aussi plus de place pour écrire.', ic:'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
+    { id: '2026-12-08q', steps: [
+      { sect:'messe', sel:['#tabGrip', '.tabs'], t:'Cacher la barre du bas', p:'Glissez la barre des onglets vers le bas pour la cacher et gagner de la place. La petite flèche au-dessus le rappelle ; une fois la barre cachée, elle pointe vers le haut : glissez vers le haut (ou touchez-la) pour la faire revenir.', ic:'ok' },
+      { sect:'messe', sel:['#view .dk-cur .dk-cfoot', '#view .mc-deck'], t:'Les flèches suivent la carte', p:'À la messe, les flèches ‹ › et « Ensuite » sont attachées à chaque carte : elles bougent avec elle quand vous la faites glisser.', ic:'ok' },
+      { sect:'prieres', sel:['#ddBtn'], t:'Flèches sur les prières et les chants', p:'Sur une carte de prière ou de chant, les flèches ‹ › en bas passent à la prière (ou au chant) d’à côté dans la même rubrique, comme en glissant.', ic:'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
   ];
   const NEWS_ID = NEWS.length ? NEWS[NEWS.length - 1].id : '';
   const Tour = { i: 0, el: null, steps: TOUR };
@@ -8079,4 +8093,30 @@
   new MutationObserver(() => requestAnimationFrame(side)).observe(document.body, { attributes: true, attributeFilter: ['data-sect', 'data-view'] });
   addEventListener('resize', () => setTimeout(() => { apply(); side(); }, 150));
   if (mq.addEventListener) mq.addEventListener('change', apply); else mq.addListener(apply);
+})();
+// barre des onglets (téléphone droit) : glisser vers le bas pour la cacher, vers le haut pour la remettre ;
+// une petite flèche au-dessus le montre (vers le bas : cacher ; vers le haut : réafficher) (Ludwig, 6 déc. 2026)
+(function tabsSlide() {
+  const nav = document.querySelector('.tabs'); if (!nav) return;
+  const g = document.createElement('button'); g.type = 'button'; g.id = 'tabGrip'; g.className = 'tab-grip';
+  g.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 5 6-5"/></svg>'; document.body.appendChild(g);
+  let off = false; try { off = localStorage.getItem('missel-tabs-off') === '1'; } catch (e) {}
+  const bottom = () => !nav.closest('.top') && getComputedStyle(nav).position === 'fixed';
+  const sync = () => { const ok = bottom(); if (ok && nav.offsetHeight) document.documentElement.style.setProperty('--tabs-h', nav.offsetHeight + 'px'); document.body.classList.toggle('tabs-off', ok && off); g.hidden = !ok;
+    g.setAttribute('aria-label', off ? 'Réafficher la barre des onglets' : 'Cacher la barre des onglets'); };
+  const set = v => { if (v === off) return; off = v; try { localStorage.setItem('missel-tabs-off', v ? '1' : '0'); } catch (e) {} sync();
+    setTimeout(() => { if (window.msFitNow) msFitNow(); }, 420); };
+  g.addEventListener('click', () => set(!off));
+  // glissement : sur la barre (vers le bas) ou sur la flèche (dans les deux sens)
+  let y0 = null, x0 = 0;
+  const st = e => { const t = e.touches ? e.touches[0] : e; y0 = t.clientY; x0 = t.clientX; };
+  const mv = e => { if (y0 == null) return; const t = e.touches ? e.touches[0] : e, dy = t.clientY - y0, dx = t.clientX - x0; if (Math.abs(dx) > Math.abs(dy)) return;
+    if (dy > 28 && !off) { y0 = null; set(true); } else if (dy < -24 && off) { y0 = null; set(false); } };
+  const en = () => { y0 = null; };
+  for (const el of [nav, g]) { el.addEventListener('touchstart', st, { passive: true }); el.addEventListener('touchmove', mv, { passive: true }); el.addEventListener('touchend', en); }
+  // tout en bas de l'écran, quand la barre est cachée : glisser vers le haut la fait revenir
+  document.addEventListener('touchstart', e => { if (!off || !bottom()) return; const t = e.touches[0]; if (t.clientY > innerHeight - 40) st(e); }, { passive: true });
+  document.addEventListener('touchmove', e => { if (off && y0 != null) mv(e); }, { passive: true });
+  addEventListener('resize', () => requestAnimationFrame(sync)); new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  sync(); setTimeout(() => { if (window.msFitNow) msFitNow(); }, 600);
 })();

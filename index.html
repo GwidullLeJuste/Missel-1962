@@ -588,6 +588,16 @@ html, body { overflow-x: clip; }
 .tabs { position: fixed; z-index: 24; left: 50%; transform: translateX(-50%); bottom: calc(var(--pl-h, 0px) + max(14px, env(safe-area-inset-bottom, 0px))); width: min(calc(100% - 24px), 460px); margin: 0 !important; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 6px; border-radius: 999px; background: color-mix(in srgb, var(--sheet) 86%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); border: 1px solid var(--line); box-shadow: 0 10px 34px rgba(0,0,0,.16), 0 2px 6px rgba(0,0,0,.06); transition: bottom .2s; }
 .tabs { transition: bottom .35s var(--spring), transform .4s var(--spring), opacity .25s; }
 .tabs.hide { transform: translate(-50%, calc(100% + 40px)); opacity: 0; pointer-events: none; }
+/* flèche au-dessus de la barre des onglets : vers le bas = cacher la barre ; barre cachée : la flèche descend tout en bas et pointe vers le haut */
+.tab-grip { position: fixed; z-index: 25; left: 50%; width: 56px; height: 40px; margin-left: -28px; padding: 0; border: 0; background: none; color: var(--ink-soft); display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  bottom: calc(var(--pl-h, 0px) + max(14px, env(safe-area-inset-bottom, 0px)) + var(--tabs-h, 64px) - 4px); transition: bottom .4s var(--spring), opacity .25s; opacity: .75; }
+.tab-grip[hidden] { display: none; }
+.tab-grip svg { width: 30px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .4s var(--spring); filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--paper) 90%, transparent)); }
+body.tabs-off .tabs { transform: translate(-50%, calc(100% + 40px)); opacity: 0; pointer-events: none; }
+body.tabs-off .tab-grip { bottom: calc(var(--pl-h, 0px) + max(2px, env(safe-area-inset-bottom, 0px))); }
+body.tabs-off .tab-grip svg { transform: rotate(180deg); }
+body.ms-full .tab-grip, body:has(.spage.open) .tab-grip, body.ro-open .tab-grip, body.cal-open .tab-grip { display: none; }
+body.eco .tab-grip, body.eco .tab-grip svg { transition: none; }
 @media (prefers-reduced-motion: reduce) { .tabs { transition: none; } }
 /* tous les formats sauf le téléphone en portrait (paysage, petits écrans des clapets fermés, tablettes et pliants ouverts) : la barre des onglets entre dans la bulle du haut, entre le titre et les boutons (icônes seules ; app.js la déplace : placeTabs) */
 @media (orientation: landscape) and (min-width: 560px), (max-height: 480px) and (max-width: 559px), (min-width: 700px) {
@@ -1376,6 +1386,14 @@ body.ms-deck[data-sect="messe"] main.gut { padding-top: 4px !important; } body.m
 .mc-deck.dk-start .dk-arr[data-dk="next"] { animation: dkNudge 1.6s ease-in-out .8s 4; }
 @keyframes dkNudge { 0%, 60%, 100% { transform: translateX(0); } 20% { transform: translateX(7px); } 40% { transform: translateX(-2px); } }
 .mc-deck.mc-meas .dk-foot { display: none; }
+.mc-deck.dk-cf > .dk-foot { display: none; } .mc-deck .dk-card > .dk-cfoot { display: flex; align-items: center; }
+.mc-deck .dk-card:not(.dk-cur) > .dk-cfoot { pointer-events: none; } .mc-deck .dk-card:not(.dk-cur) > .dk-cfoot .dk-arr { pointer-events: none; }
+/* prières et chants en carte : mêmes flèches, attachées à la carte */
+#view .pcard > .pc-foot { position: absolute; left: 0; right: 0; bottom: 24px; z-index: 7; padding: 0 26px; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+#view .pcard > .pc-foot .dk-arr { pointer-events: auto; width: 42px; height: 42px; display: grid; place-items: center; font-size: 26px; padding: 0 0 3px; border-radius: 50%; cursor: pointer; color: var(--acc); border: 1.5px solid color-mix(in srgb, var(--acc) 70%, transparent); background: color-mix(in srgb, var(--sheet) 88%, transparent); box-shadow: 0 2px 8px rgba(0,0,0,.18); transition: opacity .3s, transform .2s; animation: bubbleGrow .4s var(--spring) backwards; }
+#view .pcard > .pc-foot .dk-arr:active { transform: scale(.9); } #view .pcard > .pc-foot .dk-arr:disabled { opacity: 0; pointer-events: none; }
+#view .pcard > .pc-foot .dk-n { flex: 1; min-width: 0; padding: 0 10px; text-align: center; font-family: var(--caps); font-size: 12.5px; letter-spacing: .03em; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#view .pcard.has-pcfoot .pc-face { padding-bottom: 70px !important; } #view .pcard.flip > .pc-foot { z-index: 7; } body.eco #view .pcard > .pc-foot .dk-arr { animation: none; }
 html body #view .mc-deck:not(.mc-meas) .dk-stack > .dk-card:not(.pc-anim) .pc-face { padding-bottom: 62px !important; -webkit-mask-image: linear-gradient(transparent 0, transparent 36px, #000 50px, #000 calc(100% - 62px), transparent calc(100% - 50px)) !important; mask-image: linear-gradient(transparent 0, transparent 36px, #000 50px, #000 calc(100% - 62px), transparent calc(100% - 50px)) !important; }
 .mc-deck .dk-stack > .dk-card.mc-scroll .pc-fr { overflow-y: auto !important; touch-action: pan-y; }
 .mc-deck .dk-stack > .dk-card .pc-face { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 16px 16px 10px; min-height: 0 !important; height: 100%; }
@@ -2828,9 +2846,9 @@ html.gros .mc-day :is(.mc-body, .day-in, .day-date) { white-space: normal; } htm
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=ba6d9f3ba5"></script>
-<script src="./calendar.js?v=ba6d9f3ba5"></script>
-<script src="./app.js?v=ba6d9f3ba5"></script>
+<script src="./exsurge.min.js?v=02b6475d9a"></script>
+<script src="./calendar.js?v=02b6475d9a"></script>
+<script src="./app.js?v=02b6475d9a"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
