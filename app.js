@@ -2794,6 +2794,7 @@
     // messe terminée (dernière carte, ou bas de la page) : en y revenant, cartes, sans plein écran, à la première carte (Ludwig, 7 déc. 2026)
     // en quittant une page, les cartes reviennent à leur taille de base : pas de plein écran en revenant (Ludwig, 7 déc. 2026)
     if (!same && S.sect === 'messe') store('missel-msplein', '0');
+    if (!same) document.body.classList.remove('pc-full');
     if (!same && S.sect === 'messe' && S.msEnd) { S.msEnd = false; msReset(); S.pos.messe = 0; S.anchor.messe = null; S.ui.messe = null; }
     S.sect = s;
     document.body.dataset.sect = s; if (s !== 'messe') document.documentElement.classList.remove('ms-lock'); if (s !== 'messe') { document.body.classList.remove('ms-deck'); msWake(); } egliseMode(); pcFix(false);
@@ -3097,6 +3098,13 @@
   // les chants en cartes (demande de Ludwig, 7 déc. 2026), comme les prières : recto = le texte (latin + traduction, ou refrain + couplets),
   // verso = la partition (toucher la carte la retourne) ; glisser à gauche / à droite = chant suivant / précédent de la même catégorie
   // carte fixe (prières, chants) : la page ne défile plus, seul le texte de la carte défile
+  function pcFull(on) { const was = document.body.classList.contains('pc-full'); document.body.classList.toggle('pc-full', !!on);
+    const b = document.querySelector('#view .pc-fsbtn'); if (b) b.setAttribute('aria-pressed', String(!!on));
+    if (was === !!on) return; pcDeal(false);
+    const c = document.querySelector('#view .pcard'); if (c && c.animate && !document.body.classList.contains('eco'))
+      c.animate(on ? [{ transform: 'scale(.94)', opacity: .6 }, { transform: 'none', opacity: 1 }] : [{ transform: 'scale(1.03)', opacity: .6 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.3,.7,.2,1)' }); }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-pc-fs]'); if (!b) return; e.preventDefault(); e.stopPropagation(); pcFull(b.dataset.pcFs === '1'); }, true);
+  window.pcFull = pcFull;
   function pcFix(on) { document.body.classList.toggle('pc-fix', !!on); document.documentElement.classList.toggle('pc-lock', !!on); if (on) window.scrollTo(0, 0); }
   function chCard() {
     const sec = document.querySelector('#view > section.part'); if (!sec) return;
@@ -6697,7 +6705,11 @@
         // en-tête au style du bréviaire : « ‹ Retour » à gauche, la rubrique au milieu
         const bk = document.querySelector('#view > .libback'); if (fx && bk) { const hd = document.createElement('div'); hd.className = 'spage-head pc-head';
           hd.innerHTML = '<button class="spage-back" data-lib-back="1" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2></h2>';
-          hd.querySelector('h2').textContent = bk.textContent.replace(/^‹\s*/, ''); bk.replaceWith(hd); } }
+          hd.querySelector('h2').textContent = bk.textContent.replace(/^‹\s*/, ''); bk.replaceWith(hd);
+          // plein écran de la carte (Ludwig, 7 déc. 2026), comme le bréviaire et la neuvaine : bouton aux quatre coins, bouton rond pour revenir
+          hd.insertAdjacentHTML('beforeend', '<div class="pc-tools"><button type="button" class="ib flat tog pc-fsbtn" data-pc-fs="1" aria-label="Plein écran" title="Plein écran" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>');
+          $('#view').insertAdjacentHTML('beforeend', '<button type="button" class="ib pc-fsback" data-pc-fs="0" aria-label="Quitter le plein écran" title="Quitter le plein écran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>'); }
+        if (!fx) pcFull(false); }
       // indulgence de la prière, en bas du recto (ou de la page)
       { const key = S.libSel.prieres; if (S.sect === 'prieres' && key && IND[key]) { const fr = document.querySelector('#view .pcard .pc-fr'), hint = fr && fr.querySelector('.pc-hint');
           if (hint) hint.insertAdjacentHTML('beforebegin', indHTML(key)); else if (fr) fr.insertAdjacentHTML('beforeend', indHTML(key)); else { const sec = document.querySelector('#view section'); if (sec) sec.insertAdjacentHTML('beforeend', indHTML(key)); } } }
@@ -6705,7 +6717,7 @@
       { const kd = S.sect, key = S.libSel[kd]; if (key && (kd === 'prieres' || kd === 'chants')) { const on = libFav(kd).includes(key), st = document.createElement('button');
           st.type = 'button'; st.className = 'libstar' + (on ? ' on' : ''); st.dataset.libFav = key; st.setAttribute('aria-pressed', String(on)); st.setAttribute('aria-label', on ? 'Retirer des favoris' : 'Ajouter aux favoris');
           st.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>';
-          const hd = document.querySelector('#view .pc-head'), bk = document.querySelector('#view > .libback'); if (hd) hd.appendChild(st); else if (bk) bk.after(st); } }
+          const hd = document.querySelector('#view .pc-head .pc-tools') || document.querySelector('#view .pc-head'), bk = document.querySelector('#view > .libback'); if (hd) hd.prepend(st); else if (bk) bk.after(st); } }
       afterView();
       setHeadH();
       pcDeal(S.prDir === 'down' ? 'down' : S.prDir ? 'dk' : true); S.prDir = 0;
@@ -7341,6 +7353,10 @@
     ] },
     { id: '2026-12-07g', steps: [
       { sect: 'prieres', t: 'La neuvaine en plein écran', p: 'Dans une neuvaine, le bouton aux quatre petits coins, en haut à droite, met la neuvaine en plein écran ; le bouton rond en bas à droite la remet à sa taille de base.', ic: 'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-07h', steps: [
+      { sect: 'chants', t: 'Prières et chants en plein écran', p: 'Quand une prière ou un chant est ouvert en carte, le bouton aux quatre petits coins, en haut à droite à côté de l’étoile, met la carte en plein écran. Le bouton rond en bas à droite la remet à sa taille de base, comme pour la messe, le bréviaire et la neuvaine. En changeant de page, la carte revient toujours à sa taille de base.', ic: 'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];

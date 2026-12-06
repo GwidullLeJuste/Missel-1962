@@ -2309,6 +2309,18 @@ html.fold-tabletop::after { content: ''; position: fixed; left: 0; right: 0; top
   .fold-book .top .vrow { order: 3; margin: 0 10px 6px; flex: none; }
 }
 
+/* prières et chants en plein écran (Ludwig, 7 déc. 2026) */
+.pc-head .pc-tools { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 2px; }
+.pc-head .pc-tools .libstar { grid-column: auto; }
+.pc-fsbtn { width: 44px; height: 44px; min-width: 44px; padding: 0; display: grid; place-items: center; }
+:is(.pc-fsbtn, .pc-fsback) svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pc-fsback { display: none; }
+body.pc-fix.pc-full .pc-head { display: none; }
+body.pc-fix.pc-full #view { padding-top: max(10px, env(safe-area-inset-top, 0px)); }
+body.pc-fix.pc-full .pc-fsback { display: grid; place-items: center; position: fixed; z-index: 60; width: 44px; height: 44px; padding: 0; border-radius: 50%;
+  bottom: calc(max(6px, env(safe-area-inset-bottom, 0px)) + 4px); right: calc(max(10px, env(safe-area-inset-right, 0px)) + 8px);
+  background: color-mix(in srgb, var(--sheet) 86%, transparent); border: 1px solid var(--line); color: var(--ink); box-shadow: 0 4px 14px rgba(0,0,0,.14); animation: bubbleGrow .4s var(--spring) both; }
+body.eco .pc-fsback { animation: none; }
 /* neuvaine en plein écran (Ludwig, 7 déc. 2026), comme le bréviaire */
 #neuv .nv-fsbtn { justify-self: end; grid-column: 3; grid-row: 1; width: 44px; height: 44px; min-width: 44px; padding: 0; display: grid; place-items: center; } #neuv .nv-fsbtn[hidden] { display: none; }
 #neuv :is(.nv-fsbtn, .nv-fsback) svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
