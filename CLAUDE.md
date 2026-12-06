@@ -539,3 +539,5 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
 - Chapelet / chemin de croix : poignée avec flèche (haut = agrandir, bas = réduire), bouton `.cfs.ro-fx` en haut à droite en plein écran, flèches `.ro-cfoot` (data-roc) sur la carte.
 - Messe en cartes : flèches + « Ensuite » sur CHAQUE carte (`.dk-cfoot`, box `.dk-cf` cache le pied commun). Prières/chants en carte : `.pc-foot` avec `data-prgo` → `prGo(±1)` (Ludwig, 6 déc. 2026).
 - Chants de sortie (1re carte) : deux menus, catégorie (`.fin-cat`) puis chant (`.fin-sel`) — `finCats`/`finTwo`.
+- Catéchèse → « La vie chrétienne » → **Les commandements** (`cmdOpen`, `#commandements`, onglets De Dieu / De l’Église) : textes du Catéchisme de saint Pie X + forme rimée traditionnelle + Exode 20 (Crampon) ; « Lire l’explication » ouvre le catéchisme au chapitre (lvOpen('pc', k), #livre z-index 75).
+- Chapelet / chemin de croix : plus de glissement vertical pour la carte (glisser = changer de prière, carte ou non) ; bouton `.ro-fx` (plein écran / quitter) en haut à droite ; poignée cachée (Ludwig, 6 déc. 2026).

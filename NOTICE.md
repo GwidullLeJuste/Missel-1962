@@ -76,3 +76,8 @@ Avant une publication sur les stores, il est prudent de prévenir les responsabl
 
 - Prières, chants, bréviaire et lectures sur toute la hauteur de l’écran, style du bréviaire. Dans la Messe, « Trouver une messe » et l’agenda tout à gauche de la barre du haut.
 - Sons de cloche des notifications (`sons/*.wav`) : synthétisés pour l’application (`tools/cloches.py`), aucun enregistrement extérieur.
+
+## Les commandements (Catéchèse)
+- Formules des commandements de Dieu et des préceptes de l'Église : Catéchisme de saint Pie X, traduction française de 1906 (déjà présent : data/livres/pc.json) — domaine public.
+- Forme rimée (« Un seul Dieu tu adoreras… », « Les fêtes tu sanctifieras… ») : forme traditionnelle des anciens catéchismes diocésains français (XVIe–XIXe s.) — domaine public.
+- Exode 20, 1-17 : Bible Crampon (1923), déjà présente (data/bible/01.json) — domaine public.

@@ -1704,7 +1704,9 @@ body.eco .ro-rot { transition: none; }
 /* petite flèche sur la poignée : vers le haut = agrandir la carte en glissant, vers le bas = la réduire (Ludwig, 6 déc. 2026) */
 .ro-grip { height: 34px; flex-direction: column; gap: 2px; z-index: 5 !important; } .ro-grip svg { width: 22px; height: 14px; fill: none; stroke: var(--acc); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .4s var(--spring); }
 .rosary.ro-full .ro-grip svg { transform: rotate(180deg); } .rosary.ro-full .ro-grip { order: 0; }
-.rosary:not(.ro-full) .ro-fx { display: none !important; } .rosary.ro-full .ro-card > .ro-fx { display: grid; top: 14px; right: 14px; z-index: 7; }
+.rosary .ro-card > .ro-fx { display: grid; top: 2px; right: 4px; z-index: 7; pointer-events: auto; } .rosary.ro-full .ro-card > .ro-fx { top: 14px; right: 14px; }
+.ro-fx .fx-out, .rosary.ro-full .ro-fx .fx-in { display: none; } .rosary.ro-full .ro-fx .fx-out { display: block; }
+.rosary .ro-grip { display: none !important; }
 .ro-text { transition: margin-top .45s var(--spring); }
 .rosary.ro-full .ro-stage { visibility: hidden; }
 .rosary.ro-full .ro-sets { display: none; }
@@ -2414,6 +2416,8 @@ body.eco .ex-bar i { transition: none; }
 .orn-e b { display: block; font-family: var(--caps); letter-spacing: .03em; color: var(--frame); margin: 2px 0 3px; }
 .orn-e p { margin: 0; line-height: 1.5; }
 .orn-n { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--frame); color: var(--frame); font-family: var(--caps); font-size: 14px; }
+.cmd .cmd-r { font-style: italic; color: var(--ink-soft); margin: 4px 0 0; } .cmd-lv { display: inline-flex; align-items: center; min-height: 40px; margin: 4px 0 0; padding: 0; border: 0; background: none; color: var(--acc); font: inherit; font-size: .9em; cursor: pointer; }
+.cmd-ex { margin: 14px 0; } .cmd-bib p { margin: 6px 0; } .cmd-bib sup { color: var(--acc); font-size: .7em; } .cmd-src { font-size: .82em; color: var(--ink-soft); margin: 16px 0 8px; }
 .orn-c { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--c); border: 1.5px solid color-mix(in srgb, var(--frame) 70%, transparent); box-shadow: inset 0 0 0 2px rgba(255,255,255,.12); }
 /* Lexique de la liturgie */
 .lex-s { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 14px; margin: 4px 0 14px; border: 1px solid var(--line); border-radius: 23px; background: var(--sheet); }

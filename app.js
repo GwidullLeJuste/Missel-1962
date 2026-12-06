@@ -2894,7 +2894,7 @@
       el.innerHTML = '<div class="ro-head"><button class="ro-x" data-ro="close">‹ Retour</button><h2>Chapelet</h2><button class="ro-gear" data-ro="opts" aria-label="Options du chapelet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div>' +
         '<div class="ro-sets" role="group" aria-label="Mystères"></div>' +
         '<div class="ro-main"><div class="ro-stage"><img class="ro-bg" alt="" hidden>' + roSVG() + '<div class="ro-ctr"><b class="ro-n"></b><span class="ro-sub"></span></div></div>' +
-        '<div class="ro-side"><button class="ro-grip" data-ro="full" aria-label="Agrandir le texte en plein écran (ou glisser vers le haut)"><svg viewBox="0 0 22 14" aria-hidden="true"><path d="M3 11l8-7 8 7"/></svg><i></i></button><div class="ro-card"><button type="button" class="cfs ro-fx" data-ro="full" aria-label="Quitter le plein écran"><svg viewBox="0 0 24 24" aria-hidden="true">' + CFS_OUT + '</svg></button><div class="dk-foot ro-cfoot"><button class="dk-arr" data-roc="prev" aria-label="Grain précédent">‹</button><span class="dk-n"></span><button class="dk-arr" data-roc="next" aria-label="Grain suivant">›</button></div><button type="button" class="cpl cpl-tr ro-tr" data-ro="lang" aria-label="Voir la traduction (latin ou français)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5h9M8 3.5v2M10.5 5.5c-.8 3.6-3.4 6.6-7 8M5.8 8.6c1.3 2.2 3.3 3.9 5.6 4.9"/><path d="M12.5 20.5l4-9.5 4 9.5M14 17h5"/></svg></button><div class="ro-text" aria-live="polite"></div></div>' +
+        '<div class="ro-side"><button class="ro-grip" data-ro="full" aria-label="Agrandir le texte en plein écran (ou glisser vers le haut)"><svg viewBox="0 0 22 14" aria-hidden="true"><path d="M3 11l8-7 8 7"/></svg><i></i></button><div class="ro-card"><button type="button" class="cfs ro-fx" data-ro="full" aria-label="Plein écran"><svg class="fx-in" viewBox="0 0 24 24" aria-hidden="true">' + CFS_IN + '</svg><svg class="fx-out" viewBox="0 0 24 24" aria-hidden="true">' + CFS_OUT + '</svg></button><div class="dk-foot ro-cfoot"><button class="dk-arr" data-roc="prev" aria-label="Grain précédent">‹</button><span class="dk-n"></span><button class="dk-arr" data-roc="next" aria-label="Grain suivant">›</button></div><button type="button" class="cpl cpl-tr ro-tr" data-ro="lang" aria-label="Voir la traduction (latin ou français)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5h9M8 3.5v2M10.5 5.5c-.8 3.6-3.4 6.6-7 8M5.8 8.6c1.3 2.2 3.3 3.9 5.6 4.9"/><path d="M12.5 20.5l4-9.5 4 9.5M14 17h5"/></svg></button><div class="ro-text" aria-live="polite"></div></div>' +
         '<div class="ro-nav"><button class="btn" data-ro="prev" aria-label="Grain précédent">‹</button><button class="btn primary" data-ro="next">Grain suivant</button></div>' +
         '<p class="ro-hint">Touchez les grains pour avancer, ou faites-les tourner du doigt.</p></div></div>' +
         '<div class="ro-opts" hidden></div>';
@@ -3083,15 +3083,13 @@
     const side = el.querySelector('.ro-side'), tx = el.querySelector('.ro-text'); let t0 = null;
     side.addEventListener('touchstart', e => { if (e.target.closest('.ro-nav')) return; const t = e.touches[0]; t0 = { y: t.clientY, x: t.clientX, s: tx.scrollTop }; }, { passive: true });
     // carte agrandie (6 déc. 2026, mêmes gestes que toutes les cartes) : glisser à gauche = grain suivant, à droite = précédent ; toucher = retourner
-    side.addEventListener('touchmove', e => { if (!t0 || !el.classList.contains('ro-full')) return; const t = e.touches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y;
+    // glisser = seulement changer de prière (Ludwig, 6 déc. 2026) ; le plein écran a son bouton
+    side.addEventListener('touchmove', e => { if (!t0) return; const t = e.touches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y;
       if (!t0.h) { if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.3) t0.h = 1; else return; }
       if (e.cancelable) e.preventDefault(); tx.style.transition = 'none'; tx.style.transform = 'translateX(' + dx + 'px) rotate(' + dx * .035 + 'deg)'; }, { passive: false });
     side.addEventListener('touchend', e => { if (!t0) return; const t = e.changedTouches[0], dy = t.clientY - t0.y, dx = t.clientX - t0.x, full = el.classList.contains('ro-full');
       if (t0.h) { t0 = null; if (Math.abs(dx) > 60) { tx.style.transition = ''; tx.style.transform = ''; go(dx < 0 ? 1 : -1); } else { tx.style.transition = 'transform .3s'; tx.style.transform = ''; setTimeout(() => { tx.style.transition = ''; }, 320); } return; }
-      if (Math.abs(dy) > 45 && Math.abs(dy) > Math.abs(dx) * 1.3) {
-        if (dy < 0 && !full) roFull(el, true);
-        else if (dy > 0 && full && t0.s <= 2) { roFull(el, false); RO.fullBefore = null; }
-      } t0 = null; }, { passive: true });
+      t0 = null; }, { passive: true });
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-salve-chant]'); if (!b) return;
     store('missel-salve-chant', store('missel-salve-chant') === '1' ? '0' : '1'); roShow(); });
@@ -3167,7 +3165,7 @@
       el = document.createElement('section'); el.id = 'viacrucis'; el.className = 'rosary vx'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Chemin de croix');
       el.innerHTML = '<div class="ro-head"><button class="ro-x" data-vx="close">‹ Retour</button><h2>Chemin de croix</h2><button class="ro-gear" data-vx="opts" aria-label="Options du chemin de croix"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div>' +
         '<div class="ro-main"><div class="ro-stage"><img class="ro-bg" alt="" hidden>' + vxSVG() + '<div class="ro-ctr"><b class="ro-n"></b><span class="ro-sub"></span></div></div>' +
-        '<div class="ro-side"><button class="ro-grip" data-vx="full" aria-label="Agrandir le texte en plein écran (ou glisser vers le haut)"><svg viewBox="0 0 22 14" aria-hidden="true"><path d="M3 11l8-7 8 7"/></svg><i></i></button><div class="ro-card"><button type="button" class="cfs ro-fx" data-vx="full" aria-label="Quitter le plein écran"><svg viewBox="0 0 24 24" aria-hidden="true">' + CFS_OUT + '</svg></button><div class="dk-foot ro-cfoot"><button class="dk-arr" data-roc="prev" aria-label="Station précédente">‹</button><span class="dk-n"></span><button class="dk-arr" data-roc="next" aria-label="Station suivante">›</button></div><button type="button" class="cpl cpl-tr ro-tr" data-vx="lang" aria-label="Voir la traduction (latin ou français)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5h9M8 3.5v2M10.5 5.5c-.8 3.6-3.4 6.6-7 8M5.8 8.6c1.3 2.2 3.3 3.9 5.6 4.9"/><path d="M12.5 20.5l4-9.5 4 9.5M14 17h5"/></svg></button><div class="ro-text" aria-live="polite"></div></div>' +
+        '<div class="ro-side"><button class="ro-grip" data-vx="full" aria-label="Agrandir le texte en plein écran (ou glisser vers le haut)"><svg viewBox="0 0 22 14" aria-hidden="true"><path d="M3 11l8-7 8 7"/></svg><i></i></button><div class="ro-card"><button type="button" class="cfs ro-fx" data-vx="full" aria-label="Plein écran"><svg class="fx-in" viewBox="0 0 24 24" aria-hidden="true">' + CFS_IN + '</svg><svg class="fx-out" viewBox="0 0 24 24" aria-hidden="true">' + CFS_OUT + '</svg></button><div class="dk-foot ro-cfoot"><button class="dk-arr" data-roc="prev" aria-label="Station précédente">‹</button><span class="dk-n"></span><button class="dk-arr" data-roc="next" aria-label="Station suivante">›</button></div><button type="button" class="cpl cpl-tr ro-tr" data-vx="lang" aria-label="Voir la traduction (latin ou français)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5h9M8 3.5v2M10.5 5.5c-.8 3.6-3.4 6.6-7 8M5.8 8.6c1.3 2.2 3.3 3.9 5.6 4.9"/><path d="M12.5 20.5l4-9.5 4 9.5M14 17h5"/></svg></button><div class="ro-text" aria-live="polite"></div></div>' +
         '<div class="ro-nav"><button class="btn" data-vx="prev" aria-label="Station précédente">‹</button><button class="btn primary" data-vx="next">Station suivante ›</button></div>' +
         '<p class="ro-hint">Touchez le cercle pour avancer, ou faites-le tourner du doigt. Touchez le texte pour le retourner : latin ou français.</p></div></div><div class="ro-opts" hidden></div>';
       document.body.appendChild(el); vxBind(el);
@@ -5052,6 +5050,7 @@
       ['cf', 'data-cf-open="1"', 'La confession', 'Examen de conscience et déroulement de la confession'],
       ['qz-sac', 'data-cqz="sac"', 'Petit quiz', 'Quelques questions pour vérifier ce que vous avez compris, et gagner des couronnes']]],
     ['vie', 'La vie chrétienne', 'Ce que l’Église demande à tous les catholiques', '#2f9a72', [
+      ['cmd', 'data-cmd-open="1"', 'Les commandements', 'Les dix commandements de Dieu et les commandements de l’Église'],
       ['rg', 'data-rg-open="1"', 'Les règles de l’Église', 'La messe du dimanche, les fêtes d’obligation, le jeûne et l’abstinence'],
       ['qz-vie', 'data-cqz="vie"', 'Petit quiz', 'Quelques questions pour vérifier ce que vous avez compris, et gagner des couronnes']]],
     ['chant', 'Le chant grégorien', 'Apprendre à lire les partitions de la messe', '#7a4fb0', [
@@ -5365,6 +5364,66 @@
   function lexClose() { const el = $('#lexique'); if (!el || el.hidden) return; el.classList.remove('open'); if ($('#settings').hidden && !document.querySelector('.spage.open')) document.documentElement.classList.remove('noscroll');
     setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); }
   window.lexOpen = lexOpen;
+  // ------------------------------------------------------------------ Les commandements (demande de Ludwig, 6 déc. 2026) : dans la Catéchèse, « La vie chrétienne ».
+  // Aucun texte n'est écrit par nous : formules du Catéchisme de saint Pie X (trad. 1906, déjà dans l'appli, data/livres/pc.json),
+  // forme rimée traditionnelle des anciens catéchismes français (domaine public), et Exode 20, 1-17 dans la Bible Crampon (data/bible/01.json).
+  // [formule du Catéchisme de saint Pie X, forme rimée traditionnelle, chapitre du catéchisme à ouvrir]
+  const CMD_D = [
+    ['Tu n’auras pas d’autre Dieu en ma présence.', 'Un seul Dieu tu adoreras, et aimeras parfaitement.', 33],
+    ['Tu n’emploieras pas en vain le nom de Dieu.', 'Dieu en vain tu ne jureras, ni autre chose pareillement.', 35],
+    ['Rappelle-toi de sanctifier les fêtes.', 'Les dimanches tu garderas, en servant Dieu dévotement.', 36],
+    ['Honore ton père et ta mère.', 'Tes père et mère honoreras, afin de vivre longuement.', 37],
+    ['Tu ne tueras pas.', 'Homicide point ne seras, de fait ni volontairement.', 38],
+    ['Tu ne feras pas d’impureté.', 'Luxurieux point ne seras, de corps ni de consentement.', 39],
+    ['Tu ne voleras pas.', 'Le bien d’autrui tu ne prendras, ni retiendras à ton escient.', 40],
+    ['Tu ne diras pas de faux témoignage.', 'Faux témoignage ne diras, ni mentiras aucunement.', 41],
+    ['Tu ne désireras pas la femme d’autrui.', 'L’œuvre de chair ne désireras qu’en mariage seulement.', 39],
+    ['Tu ne désireras pas le bien d’autrui.', 'Biens d’autrui ne convoiteras, pour les avoir injustement.', 42]];
+  const CMD_E = [
+    ['Entendre la messe tous les dimanches et les autres fêtes commandées.', 44],
+    ['Jeûner pendant le Carême, aux Quatre-Temps et pour les Vigiles commandées ; ne pas manger de viande les jours défendus.', 45],
+    ['Se confesser au moins une fois l’an et communier à Pâques, chacun dans sa paroisse.', 45],
+    ['Payer les dîmes dues à l’Église, selon les usages.', 43],
+    ['Ne pas célébrer de mariages en temps prohibé, c’est-à-dire du premier dimanche de l’Avent à l’Épiphanie et du premier jour de Carême à l’octave de Pâques.', 46]];
+  const CMD_ER = ['Les fêtes tu sanctifieras, qui te sont de commandement.', 'Les dimanches messe ouïras, et les fêtes pareillement.', 'Tous tes péchés confesseras, à tout le moins une fois l’an.',
+    'Ton Créateur tu recevras, au moins à Pâques humblement.', 'Quatre-Temps, Vigiles jeûneras, et le Carême entièrement.', 'Vendredi chair ne mangeras, ni le samedi mêmement.'];
+  function cmdOpen() {
+    let el = $('#commandements');
+    if (!el) {
+      el = document.createElement('section'); el.id = 'commandements'; el.className = 'spage cf orn cmd'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Les commandements'); el.hidden = true;
+      el.innerHTML = '<div class="spage-head"><button class="spage-back" data-cmd-x="1" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2>Les commandements</h2></div>' +
+        '<div class="spage-body"><div class="sheet-in cf-in"><div class="orn-tabs" role="tablist"><button role="tab" data-cmd-t="0">De Dieu</button><button role="tab" data-cmd-t="1">De l’Église</button></div><div class="orn-l"></div></div></div>';
+      document.body.appendChild(el);
+      el.addEventListener('click', e => { if (e.target.closest('[data-cmd-x]')) { cmdClose(); return; } const t = e.target.closest('[data-cmd-t]'); if (t) cmdShow(+t.dataset.cmdT);
+        const r = e.target.closest('[data-cmd-lv]'); if (r) { lvOpen('pc', +r.dataset.cmdLv); const lv = $('#livre'); if (lv) lv.style.zIndex = '75'; } });
+      document.addEventListener('keydown', e => { if (!el.hidden && e.key === 'Escape') cmdClose(); });
+    }
+    cmdShow(0); el.hidden = false; void el.offsetWidth; el.classList.add('open'); document.documentElement.classList.add('noscroll');
+  }
+  const cmdRead = k => '<button class="cmd-lv" data-cmd-lv="' + k + '">Lire l’explication du catéchisme ›</button>';
+  function cmdShow(i) {
+    const el = $('#commandements'), L = el.querySelector('.orn-l'); el.querySelectorAll('[data-cmd-t]').forEach(b => b.setAttribute('aria-selected', +b.dataset.cmdT === i)); cqVu('cmd', i, 2);
+    if (i === 0) {
+      L.innerHTML = '<h3 class="cf-h">Les dix commandements de Dieu</h3><p class="cf-lead">« Je suis le Seigneur ton Dieu. » En italique, la forme rimée des anciens catéchismes, pour les apprendre par cœur.</p>' +
+        CMD_D.map(([a, b, k], j) => '<div class="orn-e" style="--i:' + j + '"><span class="orn-n" aria-hidden="true">' + (j + 1) + '</span><div><b>' + esc(a) + '</b><p class="cmd-r">' + esc(b) + '</p>' + cmdRead(k) + '</div></div>').join('') +
+        '<details class="more cmd-ex"><summary>Le texte de la Bible : Exode 20, 1-17</summary><div class="cmd-bib">…</div></details>' +
+        '<p class="cmd-src">Sources : Catéchisme de saint Pie X (traduction française de 1906) ; forme rimée des anciens catéchismes français ; Bible Crampon (1923).</p>';
+      const d = L.querySelector('.cmd-ex'); d.addEventListener('toggle', () => { if (!d.open || d.dataset.ok) return; d.dataset.ok = '1';
+        getJSON('data/bible/01.json').then(b => { const v = (b.c[19] || []).slice(0, 17); d.querySelector('.cmd-bib').innerHTML = v.map((x, j) => '<p><sup>' + (j + 1) + '</sup> ' + x + '</p>').join(''); })
+          .catch(() => { d.querySelector('.cmd-bib').textContent = 'Texte indisponible hors connexion pour le moment.'; }); });
+    } else {
+      L.innerHTML = '<h3 class="cf-h">Les commandements de l’Église</h3><p class="cf-lead">Selon le Catéchisme de saint Pie X, les préceptes de l’Église sont au nombre de cinq.</p>' +
+        CMD_E.map(([a, k], j) => '<div class="orn-e" style="--i:' + j + '"><span class="orn-n" aria-hidden="true">' + (j + 1) + '</span><div><b>' + esc(a) + '</b>' + cmdRead(k) + '</div></div>').join('') +
+        '<h3 class="cf-h">La forme rimée des anciens catéchismes</h3>' +
+        CMD_ER.map((a, j) => '<div class="orn-e" style="--i:' + (j + 5) + '"><span class="orn-n" aria-hidden="true">' + (j + 1) + '</span><div><p class="cmd-r">' + esc(a) + '</p></div></div>').join('') +
+        '<p class="cmd-src">Les règles d’aujourd’hui (messe du dimanche, jeûne et abstinence) sont détaillées dans « Les règles de l’Église ». Sources : Catéchisme de saint Pie X (traduction française de 1906) ; anciens catéchismes français.</p>';
+    }
+    el.querySelector('.spage-body').scrollTop = 0;
+  }
+  function cmdClose() { const el = $('#commandements'); if (!el || el.hidden) return; el.classList.remove('open'); if ($('#settings').hidden && !document.querySelector('.spage.open')) document.documentElement.classList.remove('noscroll');
+    setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); }
+  window.cmdOpen = cmdOpen;
+  document.addEventListener('click', e => { if (e.target.closest('[data-cmd-open]')) { e.preventDefault(); cmdOpen(); } });
   // ------------------------------------------------------------------ Ornements et gestes du prêtre (demande de Ludwig, 6 déc. 2026) : dans la Catéchèse.
   // Des explications seulement (aucune prière) : vêtements dans l'ordre où le prêtre les met, couleurs, vases et linges, gestes de la messe.
   // OR = [titre de rubrique, intro, [[nom, explication, couleur facultative]]]
@@ -7560,6 +7619,14 @@
       { sect:'messe', sel:['#tabGrip', '.tabs'], t:'Cacher la barre du bas', p:'Glissez la barre du bas vers le bas pour la cacher : la carte s’agrandit. La petite flèche au-dessus le rappelle ; une fois la barre cachée, elle pointe vers le haut : glissez vers le haut tout en bas de l’écran (ou touchez la flèche) pour la faire revenir.', ic:'ok' },
       { sect:'messe', sel:['#view .sortie-row', '#day'], t:'Chants du temps', p:'Avec « Selon le temps », un second menu propose tous les chants qui conviennent en ce moment.', ic:'ok' },
       { sect:'prieres', sel:['#roBtn'], t:'Chapelet en carte', p:'Dans le chapelet et le chemin de croix, une petite flèche montre qu’on peut agrandir la carte en glissant vers le haut. En plein écran, le bouton en haut à droite (ou glisser vers le bas) la réduit, et les flèches ‹ › sont sur la carte.', ic:'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-08s', steps: [
+      { sect:'accueil', sel:['#catBtn'], t:'Les commandements', p:'Dans la Catéchèse, rubrique « La vie chrétienne » : les dix commandements de Dieu et les commandements de l’Église, selon le Catéchisme de saint Pie X, avec la forme rimée des anciens catéchismes et le texte de l’Exode.', ic:'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-08t', steps: [
+      { sect:'prieres', sel:['#roBtn'], t:'Chapelet : bouton plein écran', p:'Dans le chapelet et le chemin de croix, le bouton en haut à droite affiche la prière en grande carte, et la réduit. Glisser le doigt sur le texte, à gauche ou à droite, passe simplement à la prière suivante ou précédente.', ic:'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];
