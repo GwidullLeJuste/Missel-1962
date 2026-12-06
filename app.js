@@ -4266,6 +4266,7 @@
       '<button class="btn primary cf-done" data-cf="done">Ma confession est faite</button><p class="cf-priv">Enregistre la date d’aujourd’hui comme dernière confession et efface votre liste (la pénitence reste notée jusqu’à ce que vous l’effaciez).</p>';
   }
   function cfShow() {
+    cqVu('cf', CF.i, CF_STEPS.length);
     const el = $('#confess'); if (!el) return;
     el.querySelectorAll('.cf-tabs button').forEach((b, i) => b.setAttribute('aria-pressed', i === CF.i));
     el.querySelector('.cf-in').innerHTML = cfStep(CF.i);
@@ -4561,7 +4562,7 @@
     el.hidden = false; void el.offsetWidth; el.classList.add('open'); document.documentElement.classList.add('noscroll');
     setTimeout(() => el.querySelectorAll('.gr-in .chant').forEach(b => renderScore(b)), 80);
   }
-  function grClose() { const el = $('#gregorien'); if (!el || el.hidden) return; if (Player.box && el.contains(Player.box)) Player.stop(); el.classList.remove('open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll');
+  function grClose() { const el = $('#gregorien'); if (!el || el.hidden) return; { const c = $('#catechese'); if (c && !c.hidden) cqShow(); } if (Player.box && el.contains(Player.box)) Player.stop(); el.classList.remove('open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll');
     setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); }
   window.grOpen = grOpen;
   document.addEventListener('click', e => { if (e.target.closest('[data-gr-open]')) { e.preventDefault(); grOpen(); } });
@@ -4871,6 +4872,7 @@
   }
   // ------------------------------------------------------------------ « Les règles » : jeûne, abstinence, fêtes d'obligation (même droit que obligations())
   function rgOpen() {
+    cqVu('rg', 0, 1);
     let el = $('#regles');
     if (!el) {
       el = document.createElement('section'); el.id = 'regles'; el.className = 'spage cf of rg'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Les règles'); el.hidden = true;
@@ -4894,23 +4896,59 @@
     setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); }
   window.rgOpen = rgOpen;
   // Catéchèse (demande de Ludwig) : petit bouton livre à côté des réglages, en haut de la page Aujourd'hui (#catBtn) ; ni dans Messe, ni en carte en bas — comprendre la messe, les sacrements, les règles de l'Église
+  // Rubriques repliables comme les réglages (demande de Ludwig, 6 déc. 2026), avec l'avancement de chaque partie.
+  // missel-cq = { clé: { p: [parties vues], n: nombre de parties } } ; le grégorien lit missel-greg.
+  const cqAll = () => { try { return JSON.parse(store('missel-cq') || '{}') || {}; } catch (e) { return {}; } };
+  function cqVu(k, part, n) {
+    const A = cqAll(), o = A[k] || { p: [] }; o.n = n; if (!o.p.includes(part)) o.p.push(part); A[k] = o; store('missel-cq', JSON.stringify(A));
+    const el = $('#catechese'); if (el && !el.hidden) cqShow();
+  }
+  window.cqVu = cqVu;
+  const cqPct = k => { if (k === 'gr') { let L = []; try { L = JSON.parse(store('missel-greg') || '[]'); } catch (e) {} return Math.round(100 * Math.min(L.length, GR.length) / GR.length); }
+    const o = cqAll()[k]; return o && o.n ? Math.round(100 * Math.min(o.p.length, o.n) / o.n) : 0; };
+  const CQ_IC = {
+    messe: '<path d="M7 3h10c0 5-2 8-5 8s-5-3-5-8z"/><path d="M12 11v7M8 21h8M10 18h4"/>',
+    sac: '<path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/>',
+    vie: '<path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5v13c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/>',
+    chant: '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>' };
+  // [clé de rubrique, titre, sous-titre, couleur, [[clé d'avancement, attribut, titre, description]]]
+  const CQ = [
+    ['messe', 'La messe', 'Le déroulement, les mots, les ornements et les gestes', '#b3473b', [
+      ['guide', 'data-cq="guide"', 'Découvrir la messe tridentine', 'Le guide pour débuter : déroulement, gestes, communion…'],
+      ['lex', 'data-lex-open="1"', 'Lexique de la liturgie', 'Introït, chasuble, secrète, Quatre-Temps… les mots de la messe expliqués'],
+      ['orn', 'data-orn-open="1"', 'Ornements et gestes du prêtre', 'Les vêtements, les couleurs, les vases sacrés et le sens des gestes de la messe']]],
+    ['sac', 'Les sacrements', 'Les sacrements, les bénédictions et la confession', '#3d7be0', [
+      ['rt', 'data-rt-open="1"', 'Sacrements et bénédictions', 'Baptême, confirmation, mariage, malades, funérailles, bénir sa maison'],
+      ['cf', 'data-cf-open="1"', 'La confession', 'Examen de conscience et déroulement de la confession']]],
+    ['vie', 'La vie chrétienne', 'Ce que l’Église demande à tous les catholiques', '#2f9a72', [
+      ['rg', 'data-rg-open="1"', 'Les règles de l’Église', 'La messe du dimanche, les fêtes d’obligation, le jeûne et l’abstinence']]],
+    ['chant', 'Le chant grégorien', 'Apprendre à lire les partitions de la messe', '#7a4fb0', [
+      ['gr', 'data-gr-open="1"', 'Apprendre à lire le grégorien', 'Des leçons courtes, chacune avec un exemple à écouter']]],
+  ];
+  const cqBar = p => '<span class="cq-pg" aria-hidden="true"><i style="width:' + p + '%"></i></span>';
+  function cqShow() {
+    const el = $('#catechese'); if (!el) return; const box = el.querySelector('.cq-in');
+    const open = new Set([...box.querySelectorAll('details[open]')].map(d => d.dataset.cqg));
+    const all = CQ.flatMap(g => g[4].map(x => cqPct(x[0]))), tot = Math.round(all.reduce((a, b) => a + b, 0) / all.length);
+    box.innerHTML = '<p class="cf-lead">Pour comprendre ce que l’on vit : la messe, les sacrements et ce que l’Église demande.</p>' +
+      '<div class="cq-tot"><span><b>Mon avancement</b><em>' + tot + ' %</em></span>' + cqBar(tot) + '</div>' +
+      CQ.map(([g, t, sub, col, L], gi) => { const ps = L.map(x => cqPct(x[0])), gp = Math.round(ps.reduce((a, b) => a + b, 0) / ps.length);
+        return '<details class="sgrp cq-g" data-cqg="' + g + '" style="--gc:' + col + ';--i:' + gi + '"' + (open.has(g) ? ' open' : '') + '><summary><i class="sgrp-ic"><svg viewBox="0 0 24 24" aria-hidden="true">' + CQ_IC[g] + '</svg></i>' +
+          '<span class="sgrp-t">' + esc(t) + '<small>' + (gp >= 100 ? 'Terminé' : gp ? gp + ' % parcouru' : esc(sub)) + '</small>' + cqBar(gp) + '</span><svg class="sgrp-chev" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2l8 8-8 8"/></svg></summary>' +
+          '<div class="sgrp-in libfeat cq-list">' + L.map(([k, at, bt, d], j) => { const p = ps[j];
+            return '<button class="wide cq-it' + (p >= 100 ? ' cq-ok' : '') + '" ' + at + '><b>' + esc(bt) + (p >= 100 ? '<span class="cq-done" aria-label="terminé">✓</span>' : '') + '</b><span>' + esc(d) + '</span><span class="cq-row">' + cqBar(p) + '<em>' + (p >= 100 ? 'Terminé' : p ? p + ' %' : 'Pas commencé') + '</em></span></button>'; }).join('') + '</div></details>'; }).join('');
+  }
   function cqOpen() {
     let el = $('#catechese');
     if (!el) {
       el = document.createElement('section'); el.id = 'catechese'; el.className = 'spage cf cq'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Catéchèse'); el.hidden = true;
       el.innerHTML = '<div class="spage-head"><button class="spage-back" data-cq="close" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2>Catéchèse</h2></div>' +
-        '<div class="spage-body"><div class="sheet-in cf-in"><p class="cf-lead">Pour comprendre ce que l’on vit : la messe, les sacrements et ce que l’Église demande.</p><div class="libfeat cq-list">' +
-        '<button class="wide" data-cq="guide"><b>Découvrir la messe tridentine</b><span>Le guide pour débuter : déroulement, gestes, communion…</span></button>' +
-        '<button class="wide" data-rt-open="1"><b>Sacrements et bénédictions</b><span>Baptême, confirmation, mariage, malades, funérailles, bénir sa maison</span></button>' +
-        '<button class="wide" data-cf-open="1"><b>La confession</b><span>Examen de conscience et déroulement de la confession</span></button>' +
-        '<button class="wide" data-rg-open="1"><b>Les règles de l’Église</b><span>La messe du dimanche, les fêtes d’obligation, le jeûne et l’abstinence</span></button>' +
-        '<button class="wide" data-orn-open="1"><b>Ornements et gestes du prêtre</b><span>Les vêtements, les couleurs, les vases sacrés et le sens des gestes de la messe</span></button>' +
-        '<button class="wide" data-lex-open="1"><b>Lexique de la liturgie</b><span>Introït, chasuble, secrète, Quatre-Temps… les mots de la messe expliqués</span></button>' +
-        '</div></div></div>';
+        '<div class="spage-body"><div class="sheet-in cf-in cq-in"></div></div>';
       document.body.appendChild(el);
-      el.addEventListener('click', e => { const b = e.target.closest('[data-cq]'); if (!b) return; if (b.dataset.cq === 'guide') openGuide(false); else cqClose(); });
+      el.addEventListener('click', e => { const b = e.target.closest('[data-cq]'); if (!b) return; if (b.dataset.cq === 'guide') { cqVu('guide', 0, 1); openGuide(false); } else cqClose(); });
       document.addEventListener('keydown', e => { if (!el.hidden && e.key === 'Escape' && !document.querySelector('.spage.open:not(#catechese)')) cqClose(); });
     }
+    cqShow();
     el.querySelector('.spage-body').scrollTop = 0;
     el.hidden = false; void el.offsetWidth; el.classList.add('open'); document.documentElement.classList.add('noscroll');
   }
@@ -5041,6 +5079,7 @@
       document.body.appendChild(el);
       el.addEventListener('click', e => { if (e.target.closest('[data-lex-x]')) lexClose(); });
       el.addEventListener('input', e => { if (e.target.dataset.lexQ) lexShow(e.target.value); });
+      el.addEventListener('toggle', e => { const d = e.target; if (d.classList && d.classList.contains('lex-e') && d.open) cqVu('lex', +d.dataset.lex, LEX.length); }, true);
       document.addEventListener('keydown', e => { if (!el.hidden && e.key === 'Escape') lexClose(); });
     }
     el.querySelector('[data-lex-q]').value = ''; lexShow('');
@@ -5115,7 +5154,7 @@
   }
   function orShow(i) {
     const el = $('#ornements'), [t, intro, L] = OR[i];
-    el.querySelectorAll('[data-orn-t]').forEach(b => b.setAttribute('aria-selected', +b.dataset.ornT === i));
+    el.querySelectorAll('[data-orn-t]').forEach(b => b.setAttribute('aria-selected', +b.dataset.ornT === i)); cqVu('orn', i, OR.length);
     el.querySelector('.orn-l').innerHTML = '<h3 class="cf-h">' + esc(t) + '</h3><p class="cf-lead">' + esc(intro) + '</p>' +
       L.map(([n, x, c], j) => '<div class="orn-e" style="--i:' + j + '">' + (c ? '<span class="orn-c" style="--c:' + c + '" aria-hidden="true"></span>' : '<span class="orn-n" aria-hidden="true">' + (j + 1) + '</span>') + '<div><b>' + esc(n) + '</b><p>' + esc(x) + '</p></div></div>').join('');
     el.querySelector('.spage-body').scrollTop = 0;
@@ -5406,7 +5445,7 @@
   async function rtShow() {
     const el = $('#rituel'), box = el.querySelector('.cf-in'), bar = el.querySelector('.of-bar'); let D;
     try { D = await rtLoad(); } catch (e) { box.innerHTML = '<p class="cf-lead">Le texte n’a pas pu être chargé. Vérifiez la connexion, puis réessayez.</p>'; return; }
-    const r = RT.k && D.rites.find(x => x.k === RT.k); bar.hidden = !r;
+    const r = RT.k && D.rites.find(x => x.k === RT.k); bar.hidden = !r; if (r) cqVu('rt', r.k, D.rites.length);
     if (!r) {
       box.innerHTML = '<p class="cf-lead">Le déroulement des sacrements et des bénédictions selon le Rituel romain, avec les paroles du prêtre en latin et en français : pour suivre, et pour savoir quoi préparer.</p><div class="libfeat rt-l">' +
         D.rites.map(x => '<button class="wide" data-rt-k="' + x.k + '"><b>' + esc(x.t) + '</b><span>' + esc(x.s) + '</span></button>').join('') +
@@ -6908,6 +6947,7 @@
       { t: 'Grand texte', p: 'Dans les réglages, rubrique Affichage : « Grand texte » agrandit le texte de la messe, des prières et des cartes, le rend plus contrasté, et élargit les boutons. Pratique pour les yeux fatigués.', ic: 'ok' },
       { sect: 'prieres', t: 'La neuvaine du moment', p: 'En haut de la page Prières, dans « En ce moment », la neuvaine en cours apparaît à côté du chapelet du jour, avec le jour où vous en êtes. Touchez-la pour prier. Le vendredi, le chemin de croix y est aussi.', ic: 'ok' },
       { sect: 'prieres', t: 'La prière du soir en famille', p: 'Une nouvelle rubrique dans les Prières, « Le soir en famille » : sept cartes à faire glisser (se rassembler, dire merci, demander pardon, Notre Père et Je vous salue, les intentions des enfants, confier la nuit, bénir les enfants), avec ce que dit le père et ce que tous répondent. Uniquement des prières traditionnelles. Le soir, elle apparaît dans « En ce moment ».', ic: 'ok' },
+      { sect: 'accueil', sel: ['#catBtn'], t: 'La Catéchèse en rubriques', p: 'La Catéchèse est rangée en rubriques, comme les réglages : la messe, les sacrements, la vie chrétienne, le chant grégorien. Chaque partie montre où vous en êtes, et « Mon avancement » en haut fait le total.', ic: 'ok' },
       { sect: 'accueil', sel: ['#catBtn'], t: 'Ornements et gestes du prêtre', p: 'Dans la Catéchèse : les vêtements du prêtre dans l’ordre où il les met, ce que disent les couleurs, les vases et linges sacrés, et le sens des gestes de la messe (mains étendues, baiser de l’autel, pouce et index joints…).', ic: 'ok' },
       { sect: 'accueil', sel: ['#catBtn'], t: 'Le lexique de la liturgie', p: 'Dans la Catéchèse : introït, secrète, chasuble, Quatre-Temps… près de cent mots de la messe expliqués simplement, avec une recherche. Dans la messe, les titres soulignés en pointillé s’expliquent d’un toucher.', ic: 'ok' },
       { sect: 'messe', t: 'Trouver une messe et l’agenda', p: 'Dans la Messe, les boutons pour trouver une messe près de vous et pour ouvrir l’agenda sont maintenant tout à gauche, en haut.', ic: 'logo' },

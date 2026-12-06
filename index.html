@@ -2330,6 +2330,21 @@ body.eco .ex-bar i { transition: none; }
 
 /* leçons de grégorien */
 .fam-l .who-f { display: block; font-family: var(--caps); font-size: .78em; letter-spacing: .06em; color: #b08a3e; margin-bottom: 1px; }
+/* Catéchèse en rubriques, avec l'avancement */
+.cq-in { display: grid; gap: 12px; }
+.cq-in > .cf-lead { margin: 0; }
+.cq-g { animation: riseIn .4s var(--spring) both; animation-delay: calc(var(--i, 0) * 60ms); }
+.cq-g .sgrp-ic { background: var(--gc); }
+.cq-g .sgrp-t .cq-pg { margin-top: 5px; }
+.cq-g .sgrp-in { gap: 10px; }
+.cq-pg { display: block; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 12%, transparent); overflow: hidden; }
+.cq-pg i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #b08a3e, #e0bf6a); transition: width .6s var(--spring); }
+.cq-tot { display: grid; gap: 6px; padding: 12px 14px; border-radius: 16px; border: 1px solid color-mix(in srgb, #b08a3e 45%, var(--line)); background: var(--sheet); animation: riseIn .35s var(--spring) both; }
+.cq-tot > span { display: flex; justify-content: space-between; align-items: baseline; } .cq-tot b { font-family: var(--caps); letter-spacing: .04em; font-weight: 600; } .cq-tot em { font-style: normal; color: #b08a3e; font-weight: 600; }
+.cq-tot .cq-pg { height: 8px; }
+.cq-it .cq-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; } .cq-it .cq-row .cq-pg { flex: 1; }
+.cq-it .cq-row em { font-style: normal; font-size: 13px; color: var(--ink-soft); white-space: nowrap; }
+.cq-done { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-left: 8px; border-radius: 50%; background: #b08a3e; color: #fff; font-size: 12px; vertical-align: 2px; animation: bubbleGrow .4s var(--pop) both; }
 /* Ornements et gestes */
 .orn-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px; margin: 4px 0 6px; }
 .orn-tabs button { min-height: 42px; padding: 0 14px; border-radius: 21px; border: 1px solid var(--line); background: var(--sheet); color: var(--ink); font: inherit; font-family: var(--caps); font-size: 14px; letter-spacing: .03em; transition: background .25s, color .25s, border-color .25s; }
@@ -2771,9 +2786,9 @@ html.gros .mc-day :is(.mc-body, .day-in, .day-date) { white-space: normal; } htm
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=7f8d00b4d9"></script>
-<script src="./calendar.js?v=7f8d00b4d9"></script>
-<script src="./app.js?v=7f8d00b4d9"></script>
+<script src="./exsurge.min.js?v=9a99652cae"></script>
+<script src="./calendar.js?v=9a99652cae"></script>
+<script src="./app.js?v=9a99652cae"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

@@ -457,3 +457,7 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
 
 ## Ornements et gestes du prêtre (2026-12)
 - Dans la Catéchèse (`data-orn-open`), page `#ornements`, `OR = [titre, intro, [[nom, explication, couleur]]]` en 4 onglets (Vêtements dans l'ordre où le prêtre les met, Couleurs avec pastille, Vases sacrés, Gestes). Explications seulement, aucune prière (les prières d'habillement du Missel ne sont pas reprises).
+
+## Catéchèse en rubriques avec avancement (2026-12)
+- `cqOpen()` / `cqShow()` : rubriques repliables `details.sgrp.cq-g` (comme les réglages) d'après `CQ = [clé, titre, sous-titre, couleur, [[clé d'avancement, attribut d'ouverture, titre, description]]]` ; « Mon avancement » = moyenne des parties. Rubriques : La messe (guide, lexique, ornements), Les sacrements (rituel, confession), La vie chrétienne (règles), Le chant grégorien (leçons).
+- Avancement dans `missel-cq` {clé: {p: [parties vues], n}} via `cqVu(clé, partie, n)` : lexique = mots ouverts, ornements = onglets, rituel = rites ouverts, confession = étapes, règles et guide = ouverts ; grégorien = `missel-greg`. Les futurs quiz pourront compléter cet avancement.
