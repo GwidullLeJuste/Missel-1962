@@ -6762,8 +6762,7 @@
       for (const x of items) if (!cats.includes(x.grp)) cats.push(x.grp);
       if (isCh && !cats.includes('Mes cantiques')) cats.unshift('Mes cantiques');
       const catBtn = (c, ci) => '<button class="libcat" style="--i:' + (ci + 2) + '" data-lib-cat="' + esc(c) + '"><span>' + esc(c) + ' <b>' + items.filter(x => x.grp === c).length + '</b></span></button>';
-      if (isCh) { const gk = gxToday(), gd = gxDoneToday(); h += '<div class="libfeat"><button data-gr-open="1" class="wide"><b>Apprendre à lire le grégorien</b><span>' + GR.length + ' leçons, de la première note à la messe chantée, avec des exercices pour l’œil, l’oreille et la voix</span></button>' +
-        '<button data-gr-open="jour" class="wide' + (gd ? ' gx-dd' : '') + '"><b>L’exercice du jour' + (gd ? ' · fait' : '') + '</b><span>' + esc(GX[gk].t) + ' : ' + esc(GX[gk].s) + '</span></button></div>'; }
+      if (isCh) { h += '<div class="libfeat"><button data-gr-open="1" class="wide"><b>Apprendre à lire le grégorien</b><span>' + GR.length + ' leçons, de la première note à la messe chantée, avec des exercices pour l’œil, l’oreille et la voix</span></button></div>'; }  // l'exercice du jour est dans « Apprendre à lire le grégorien », plus sur l'accueil des Chants (Ludwig, 7 déc. 2026)
       if (isCh) h += '<h2 class="libgrp">Catégories</h2><div class="libcats">' + cats.map(catBtn).join('') + '</div>';
       else {
         // en tête : la journée de prière ; le chapelet et le chemin de croix sont en haut de l'écran (bulles) — demande de Ludwig.
@@ -7336,7 +7335,7 @@
     { id: '2026-12-07e', steps: [
       { sect: 'prieres', list: true, sel: '#lxBtn', t: 'Sainte Thérèse : Histoire d’une âme', p: 'Un nouveau livre dans les Lectures de l’année (l’icône du livre, en haut des Prières) : l’Histoire d’une âme de sainte Thérèse de l’Enfant-Jésus, édition de 1912. Le récit de sa vie en lectures d’un quart d’heure, puis ses conseils, ses prières, ses lettres et ses poésies.', ic: 'ok' },
       { sect: 'chants', sel: ['.libfeat [data-gr-open]'], t: 'Le grégorien en 24 leçons', p: 'Le cours de grégorien (en haut de la page Chants) compte maintenant 24 leçons, pensées pour quelqu’un qui n’a jamais lu de musique : la portée, les clés, le nom des notes, les neumes, le rythme, les modes, la psalmodie, le latin chanté. Chaque leçon montre un vrai chant et se termine par « J’ai compris ».', ic: 'ok' },
-      { sect: 'chants', sel: ['.libfeat [data-gr-open="jour"]', '.libfeat [data-gr-open]'], t: 'Les exercices et l’exercice du jour', p: 'Des exercices pour lire (nommer les notes, reconnaître les neumes), pour l’oreille (plus haut ou plus bas, les intervalles) et pour la voix : l’application écoute votre voix et vous dit si vous chantez juste. Rien n’est enregistré ni envoyé. Chaque jour, un nouvel exercice vous attend, même quand les leçons sont finies.', ic: 'ok' },
+      { sect: 'chants', sel: ['.libfeat [data-gr-open]'], t: 'Les exercices et l’exercice du jour', p: 'Des exercices pour lire (nommer les notes, reconnaître les neumes), pour l’oreille (plus haut ou plus bas, les intervalles) et pour la voix : l’application écoute votre voix et vous dit si vous chantez juste. Rien n’est enregistré ni envoyé. Chaque jour, un nouvel exercice vous attend dans « Apprendre à lire le grégorien », même quand les leçons sont finies.', ic: 'ok' },
       { sect: 'accueil', sel: ['#catBtn'], t: 'Les petits quiz de la Catéchèse', p: 'Dans chaque rubrique de la Catéchèse (la messe, les sacrements, la vie chrétienne), un petit quiz pour vérifier ce que vous avez compris. Après chaque réponse, une courte explication, puis « J’ai compris ». Chaque bonne réponse trouvée pour la première fois donne un point pour vos couronnes, et trois nouvelles couronnes sont à gagner.', ic: 'ok' },
       { sect: 'accueil', sel: ['#catBtn'], t: 'La Catéchèse en rubriques', p: 'La Catéchèse est rangée en rubriques, comme les réglages : la messe, les sacrements, la vie chrétienne, le chant grégorien. Chaque partie montre où vous en êtes, et « Mon avancement » en haut fait le total.', ic: 'ok' },
       { sect: 'accueil', sel: ['#catBtn'], t: 'Le lexique de la liturgie', p: 'Dans la Catéchèse : introït, secrète, chasuble, Quatre-Temps… près de cent mots de la messe expliqués simplement, avec une recherche. Dans la messe, les titres soulignés en pointillé s’expliquent d’un toucher.', ic: 'ok' },
@@ -7366,6 +7365,10 @@
     ] },
     { id: '2026-12-07j', steps: [
       { sect: 'prieres', t: 'Le cadre doré du chapelet et du chemin de croix', p: 'Agrandies, les cartes du chapelet et du chemin de croix ont le même cadre que les autres cartes, avec les motifs dorés en haut et en bas ; le texte défile à l’intérieur et s’efface avant les motifs.', ic: 'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-07k', steps: [
+      { sect: 'chants', sel: ['.libfeat [data-gr-open]'], t: 'L’exercice du jour', p: 'L’exercice de grégorien du jour se trouve maintenant dans « Apprendre à lire le grégorien », en haut de la page des leçons.', ic: 'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
