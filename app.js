@@ -2638,7 +2638,7 @@
   document.addEventListener('click', e => { const b = e.target.closest('[data-prgo]'); if (b && !b.disabled) prGo(+b.dataset.prgo); });
   function prGo(d) {
     const kd = S.sect === 'chants' ? 'chants' : 'prieres', L = (kd === 'chants' ? S.chSib : S.prSib) || [], k = L.indexOf(S.libSel[kd]), j = k + d; if (k < 0 || j < 0 || j >= L.length) return;
-    const c = document.querySelector('#view .pcard'), go = () => { S.prDir = d; S.libSel[kd] = L[j]; window.scrollTo(0, 0); showLib(kd); };
+    const c = document.querySelector('#view .pcard:not(.pc-peek)'), go = () => { S.prDir = d; S.libSel[kd] = L[j]; window.scrollTo(0, 0); showLib(kd); };
     if (!c || document.body.classList.contains('eco') || !c.animate) return go();
     const cur = getComputedStyle(c).transform, to = d > 0 ? 'translate(-118%, -30px) rotate(-13deg)' : 'translate(118%, -30px) rotate(13deg)';
     { const pk = document.querySelector('#view .pc-peek') || pcPeek(c, d); if (pk && pk.animate) pk.animate([{ transform: pk.style.transform || 'translateY(9px) scale(.965)' }, { transform: 'none' }], { duration: 360, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards' }); }   // la carte d'à côté, dessous, monte à sa place
@@ -2826,7 +2826,7 @@
   function pcFull(on) { const was = document.body.classList.contains('pc-full'); document.body.classList.toggle('pc-full', !!on);
     const b = document.querySelector('#view .pc-fsbtn'); if (b) b.setAttribute('aria-pressed', String(!!on));
     cfsSync(); if (was === !!on) return; pcDeal(false);
-    const c = document.querySelector('#view .pcard'); if (c && c.animate && !document.body.classList.contains('eco'))
+    const c = document.querySelector('#view .pcard:not(.pc-peek)'); if (c && c.animate && !document.body.classList.contains('eco'))
       c.animate(on ? [{ transform: 'scale(.94)', opacity: .6 }, { transform: 'none', opacity: 1 }] : [{ transform: 'scale(1.03)', opacity: .6 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.3,.7,.2,1)' }); }
   document.addEventListener('click', e => { const b = e.target.closest('[data-pc-fs]'); if (!b) return; e.preventDefault(); e.stopPropagation(); pcFull(b.dataset.pcFs === '1'); }, true);
   window.pcFull = pcFull;
