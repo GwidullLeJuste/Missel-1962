@@ -243,6 +243,23 @@
     const c1 = Object.assign({}, ctx, { lang: 'la', dropInline: hasV && S.lang !== 'la' }), c2 = Object.assign({}, ctx, { lang: 'fr' });
     // phrase par phrase : quand le latin et la traduction ont le même découpage, chaque verset latin
     // est suivi de sa traduction (téléphone) ou aligné en face (deux colonnes)
+    // indications en rouge sur toute la largeur, puis le latin et sa traduction en face, morceau par morceau (Ludwig, 8 déc. 2026)
+    if (hasV) {
+      const LA = la.slice(), FR = fr.slice(), nR = LA.filter(l => /^§RV§/.test(l)).length;
+      if (S.lang === 'both' && nR && nR === FR.filter(l => /^§RM§/.test(l)).length) {
+        const cut = (ls, re) => { const out = [{ r: null, t: [] }]; ls.forEach(l => { if (re.test(l)) out.push({ r: l, t: [] }); else out[out.length - 1].t.push(l); }); return out; };
+        const CA = cut(LA, /^§RV§/), CF = cut(FR, /^§RM§/);
+        let h = '';
+        CA.forEach((ch, k) => {
+          if (ch.r) h += '<div class="il-rub">' + fmt([ch.r.replace(/^§RV§/, '')], c2) + '</div>';
+          const A = textUnits(ch.t), F = textUnits(CF[k].t);
+          if (!A.length && !F.length) return;
+          if (A.length > 1 && A.length === F.length) h += A.map((u, i) => '<div class="il"><div class="la">' + fmt(u, c1) + '</div><div class="fr" lang="' + vlAttr() + '">' + fmt(F[i], c2) + '</div></div>').join('');
+          else h += '<div class="il"><div class="la">' + fmt(ch.t, c1) + '</div><div class="fr" lang="' + vlAttr() + '">' + fmt(CF[k].t.length ? CF[k].t : ch.t, c2) + '</div></div>';
+        });
+        return '<div class="pair ilv">' + h + '</div>';
+      }
+    }
     if (hasV) {
       const A = textUnits(la), F = textUnits(fr);
       if (A.length > 1 && A.length === F.length)
@@ -7685,6 +7702,10 @@
     ] },
     { id: '2026-12-07w', steps: [
       { sect: 'messe', t: 'Le déroulement de la messe revu', p: 'Dans « Messe entière », le Sanctus et l’Agnus Dei ont maintenant chacun leur carte, suivie des prières avant la communion. Chaque « Dominus vobiscum » est à sa place, au début de la Collecte, de l’Évangile, de l’Offertoire, de la Préface et de la Postcommunion.', ic: 'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-07x', steps: [
+      { sect: 'messe', t: 'La messe en paysage', p: 'Téléphone couché : les indications en rouge sont au-dessus, sur toute la largeur, et chaque phrase latine a sa traduction juste en face, en gris clair et en italique, comme en portrait.', ic: 'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];
