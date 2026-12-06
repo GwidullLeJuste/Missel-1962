@@ -1520,6 +1520,7 @@
     rs.setProperty('--lit', 'var(--lit-' + c + ')');
     rs.setProperty('--acc', 'var(--acc-' + c + ', var(--lit-' + c + '))');
     rs.setProperty('--acc-soft', 'var(--soft-' + c + ')');
+    requestAnimationFrame(() => ornSync());   // motifs des cartes à la couleur du jour
   }
   function showView() {
     // toujours la messe entière : le choix « Propre / Messe entière » a été retiré (Ludwig, 8 déc. 2026)
@@ -1586,7 +1587,7 @@
     const titleLa = m.title || day.title;
     const titleV = vTitle(day, m);
     let h = '<div class="day-date">' + cap(FR_DATE.format(S.date)) + (iso(S.date) === iso(new Date()) ? ' · aujourd’hui' : '') + '</div>' +
-      (titleV && titleV !== titleLa ? '<h1 class="day-title" lang="' + vlAttr() + '">' + esc(titleV) + '</h1><p class="day-la">' + esc(titleLa) + '</p>' : '<h1 class="day-title">' + esc(titleLa) + '</h1>') +
+      (titleV && titleV !== titleLa ? '<h1 class="day-title' + ((titleV || '').length > 34 ? ' long' : '') + '" lang="' + vlAttr() + '">' + esc(titleV) + '</h1><p class="day-la">' + esc(titleLa) + '</p>' : '<h1 class="day-title' + (titleLa.length > 34 ? ' long' : '') + '">' + esc(titleLa) + '</h1>') +
       '<div class="chips"><span class="chip"><i class="dot"></i>' + COLOR_NAME[day.color] + '</span><span class="chip">' + classLbl(day.classe) + '</span>' +
       (ctx.gloria ? '<span class="chip">Gloria</span>' : '') + (ctx.credo ? '<span class="chip">Credo</span>' : '') +
       '<span class="chip">Préface ' + esc(prefName(ctx.pref)) + '</span></div>';
@@ -1603,7 +1604,7 @@
   }
   function credoJour() { try { return JSON.parse(store('missel-credo-jour') || '{}') || {}; } catch (e) { return {}; } }
   function credoTg(ctx) {
-    if (ctx.credoRub || ctx.requiem) return '';
+    if (ctx.credoRub || ctx.requiem || ctx.special || /Quad6-[3-6]/.test(ctx.rel || '')) return '';   // pas au Triduum ni le mercredi saint
     const on = !!ctx.credo;
     return '<button class="pdfbtn credo-tg" data-credo-tg aria-pressed="' + on + '" title="Le Credo n’est pas prévu par les rubriques ce jour-là ; vous pouvez l’ajouter si votre prêtre le dit">' +
       '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="' + (on ? 'M3 8h10' : 'M8 3v10M3 8h10') + '" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>' + (on ? 'Retirer le Credo' : 'Ajouter le Credo') + '</span></button>';
@@ -2748,9 +2749,22 @@
   // bouton plein écran posé sur chaque carte du paquet (messe, bréviaire) : il part avec la carte quand on glisse (Ludwig, 8 déc. 2026)
   function cfsScan() { document.querySelectorAll('.mc-deck:not(.mc-meas) .dk-stack > .pcard:not([data-cfs-ok]), #office .of-in.deck .dk-stack > .pcard:not([data-cfs-ok])').forEach(c => { c.dataset.cfsOk = '1'; cfsAdd(c, c.closest('#office') ? 'of' : 'ms'); }); }
   // raccourci en haut à gauche de la carte (Ludwig, 8 déc. 2026) : retourne la carte et joue la partition ; seulement si le dos a une partition à jouer
+  // motifs dorés des cartes (volutes en haut et en bas) recolorés à la couleur liturgique du jour (Ludwig, 8 déc. 2026)
+  const ORNC = ["data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%2030%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23b08a3e%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M60%204c-10%2010-26%2012-40%206c-10-4-20%202-18%2010c2%207%2012%206%2012%200%22/%3E%3Cpath%20d%3D%22M60%204c10%2010%2026%2012%2040%206c10-4%2020%202%2018%2010c-2%207-12%206-12%200%22/%3E%3Cpath%20d%3D%22M60%204v14M54%2011h12%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2224%22%20r%3D%223%22%20fill%3D%22%23b08a3e%22/%3E%3C/svg%3E", "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%2030%22%3E%3Cg%20transform%3D%22translate%280%2030%29%20scale%281%20-1%29%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23b08a3e%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M60%204c-10%2010-26%2012-40%206c-10-4-20%202-18%2010c2%207%2012%206%2012%200%22/%3E%3Cpath%20d%3D%22M60%204c10%2010%2026%2012%2040%206c10-4%2020%202%2018%2010c-2%207-12%206-12%200%22/%3E%3Cpath%20d%3D%22M60%204v14M54%2011h12%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2224%22%20r%3D%223%22%20fill%3D%22%23b08a3e%22/%3E%3C/g%3E%3C/svg%3E"];
+  function ornSync() { const t = document.createElement('i'); t.style.cssText = 'position:absolute;visibility:hidden;color:var(--frame)'; document.body.appendChild(t); const c = getComputedStyle(t).color; t.remove();
+    if (!c || c === ornSync.c) return; ornSync.c = c; const e = encodeURIComponent(c), R = document.documentElement.style;
+    R.setProperty('--orn-t', 'url("' + ORNC[0].split('%23b08a3e').join(e) + '")'); R.setProperty('--orn-b', 'url("' + ORNC[1].split('%23b08a3e').join(e) + '")'); }
+  new MutationObserver(() => requestAnimationFrame(ornSync)).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme', 'data-color'] });
+  new MutationObserver(() => requestAnimationFrame(ornSync)).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => requestAnimationFrame(ornSync)); } catch (e) {}
+  requestAnimationFrame(ornSync);
   function cplScan() { document.querySelectorAll('.pcard.pc-two:not([data-cpl-ok])').forEach(c => { c.dataset.cplOk = '1';
-    const fr = c.querySelector(':scope > .pc-in > .pc-fr'), la = c.querySelector(':scope > .pc-in > .pc-la'); if (!fr || !la || !la.querySelector('.play') || c.closest('.mc-meas')) return;
-    c.classList.add('has-cpl'); c.insertAdjacentHTML('beforeend', '<button type="button" class="cpl" data-cpl="1" aria-label="Voir la partition" title="Voir la partition"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 10h18M3 14h18"/><path d="M9.5 17.5V5.5l8-1.5v12"/><ellipse cx="7.6" cy="17.6" rx="2" ry="1.6"/><ellipse cx="15.6" cy="16.1" rx="2" ry="1.6"/></svg></button>'); }); }
+    const fr = c.querySelector(':scope > .pc-in > .pc-fr'), la = c.querySelector(':scope > .pc-in > .pc-la'); if (!fr || !la || c.closest('.mc-meas')) return;
+    // partition au dos : icône partition ; sinon (prières, bréviaire) : icône traduction (Ludwig, 8 déc. 2026). Même bouton : il retourne la carte.
+    const sc = !!la.querySelector('.play, .poly, .mcph, .chant'), lb = sc ? 'Voir la partition' : 'Voir la traduction';
+    const ic = sc ? '<path d="M3 6h18M3 10h18M3 14h18"/><path d="M9.5 17.5V5.5l8-1.5v12"/><ellipse cx="7.6" cy="17.6" rx="2" ry="1.6"/><ellipse cx="15.6" cy="16.1" rx="2" ry="1.6"/>'
+      : '<path d="M3.5 5.5h9M8 3.5v2M10.5 5.5c-.8 3.6-3.4 6.6-7 8M5.8 8.6c1.3 2.2 3.3 3.9 5.6 4.9"/><path d="M12.5 20.5l4-9.5 4 9.5M14 17h5"/>';
+    c.classList.add('has-cpl'); c.insertAdjacentHTML('beforeend', '<button type="button" class="cpl' + (sc ? '' : ' cpl-tr') + '" data-cpl="1" aria-label="' + lb + '" title="' + lb + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + ic + '</svg></button>'); }); }
   new MutationObserver(() => { cplScan(); cfsScan(); }).observe(document.body, { childList: true, subtree: true });
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button[data-cpl]'); if (!b) return; e.preventDefault(); e.stopPropagation();
     const c = b.closest('.pcard'); if (c && !c.classList.contains('flip')) pcFlip(c); }, true);   // retourne seulement la carte côté partition (Ludwig, 8 déc. 2026)
@@ -7478,6 +7492,11 @@
     { id: '2026-12-08j', steps: [
       { sect:'accueil', sel:['#lxBtn'], t:'Les lectures de l’année sur Aujourd’hui', p:'Le petit livre des lectures (la Bible en un an, l’Imitation, les livres) est maintenant en haut de la page Aujourd’hui. Dans Chants, le bouton des traductions a quitté la barre du haut : le réglage reste dans les Réglages.', ic:'ok' },
       { sect:'chants', sel:['#ddBtn'], t:'Créer un cantique : une vraie page', p:'Créer un cantique, proposer une messe ou signaler une faute s’ouvre maintenant sur une page entière, comme le bréviaire, avec « ‹ Retour » en haut à gauche.', ic:'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-08k', steps: [
+      { sect:'messe', sel:['#view .dk-cur', '#view .mc-deck'], t:'Les cartes à la couleur du jour', p:'Le cadre, les motifs et les boutons de toutes les cartes (messe, prières, chants, bréviaire) prennent la couleur liturgique du jour : violet, blanc et or, rouge, vert, rose ou noir.', ic:'ok' },
+      { sect:'prieres', sel:['#ddBtn'], t:'Retourner une prière d’un geste', p:'Sur les cartes de prière, le bouton en haut à gauche (l’icône de traduction) retourne la carte vers l’autre langue, comme le bouton partition des chants.', ic:'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];
