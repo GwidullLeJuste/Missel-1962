@@ -1520,7 +1520,6 @@
     rs.setProperty('--lit', 'var(--lit-' + c + ')');
     rs.setProperty('--acc', 'var(--acc-' + c + ', var(--lit-' + c + '))');
     rs.setProperty('--acc-soft', 'var(--soft-' + c + ')');
-    requestAnimationFrame(() => ornSync());   // motifs des cartes à la couleur du jour
   }
   function showView() {
     // toujours la messe entière : le choix « Propre / Messe entière » a été retiré (Ludwig, 8 déc. 2026)
@@ -2750,14 +2749,7 @@
   function cfsScan() { document.querySelectorAll('.mc-deck:not(.mc-meas) .dk-stack > .pcard:not([data-cfs-ok]), #office .of-in.deck .dk-stack > .pcard:not([data-cfs-ok])').forEach(c => { c.dataset.cfsOk = '1'; cfsAdd(c, c.closest('#office') ? 'of' : 'ms'); }); }
   // raccourci en haut à gauche de la carte (Ludwig, 8 déc. 2026) : retourne la carte et joue la partition ; seulement si le dos a une partition à jouer
   // motifs dorés des cartes (volutes en haut et en bas) recolorés à la couleur liturgique du jour (Ludwig, 8 déc. 2026)
-  const ORNC = ["data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%2030%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23b08a3e%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M60%204c-10%2010-26%2012-40%206c-10-4-20%202-18%2010c2%207%2012%206%2012%200%22/%3E%3Cpath%20d%3D%22M60%204c10%2010%2026%2012%2040%206c10-4%2020%202%2018%2010c-2%207-12%206-12%200%22/%3E%3Cpath%20d%3D%22M60%204v14M54%2011h12%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2224%22%20r%3D%223%22%20fill%3D%22%23b08a3e%22/%3E%3C/svg%3E", "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%2030%22%3E%3Cg%20transform%3D%22translate%280%2030%29%20scale%281%20-1%29%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23b08a3e%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M60%204c-10%2010-26%2012-40%206c-10-4-20%202-18%2010c2%207%2012%206%2012%200%22/%3E%3Cpath%20d%3D%22M60%204c10%2010%2026%2012%2040%206c10-4%2020%202%2018%2010c-2%207-12%206-12%200%22/%3E%3Cpath%20d%3D%22M60%204v14M54%2011h12%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2224%22%20r%3D%223%22%20fill%3D%22%23b08a3e%22/%3E%3C/g%3E%3C/svg%3E"];
-  function ornSync() { const t = document.createElement('i'); t.style.cssText = 'position:absolute;visibility:hidden;color:var(--frame)'; document.body.appendChild(t); const c = getComputedStyle(t).color; t.remove();
-    if (!c || c === ornSync.c) return; ornSync.c = c; const e = encodeURIComponent(c), R = document.documentElement.style;
-    R.setProperty('--orn-t', 'url("' + ORNC[0].split('%23b08a3e').join(e) + '")'); R.setProperty('--orn-b', 'url("' + ORNC[1].split('%23b08a3e').join(e) + '")'); }
-  new MutationObserver(() => requestAnimationFrame(ornSync)).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme', 'data-color'] });
-  new MutationObserver(() => requestAnimationFrame(ornSync)).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-  try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => requestAnimationFrame(ornSync)); } catch (e) {}
-  requestAnimationFrame(ornSync);
+  // motifs (ornements) des cartes : toujours dorés ; seuls le cadre et les boutons prennent la couleur du jour (Ludwig, 6 déc. 2026)
   function cplScan() { document.querySelectorAll('.pcard.pc-two:not([data-cpl-ok])').forEach(c => { c.dataset.cplOk = '1';
     const fr = c.querySelector(':scope > .pc-in > .pc-fr'), la = c.querySelector(':scope > .pc-in > .pc-la'); if (!fr || !la || c.closest('.mc-meas')) return;
     // partition au dos : icône partition ; sinon (prières, bréviaire) : icône traduction (Ludwig, 8 déc. 2026). Même bouton : il retourne la carte.
@@ -7514,6 +7506,11 @@
       { sect:'prieres', sel:['#roBtn'], t:'Le chapelet descend d’en haut', p:'Le chapelet et le chemin de croix s’ouvrent eux aussi en descendant du haut de l’écran, et remontent quand on touche « Retour ».', ic:'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
+    { id: '2026-12-08n', steps: [
+      { sect:'messe', sel:['#calBtn'], t:'Le calendrier descend d’en haut', p:'Le calendrier s’ouvre lui aussi en descendant du haut de l’écran, et remonte quand on le referme.', ic:'ok' },
+      { sect:'messe', sel:['#view .dk-cur', '#view .mc-deck'], t:'Les motifs restent dorés', p:'Sur toutes les cartes, les petits motifs du haut et du bas restent dorés. Le cadre et les boutons, eux, gardent la couleur liturgique du jour.', ic:'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
   ];
   const NEWS_ID = NEWS.length ? NEWS[NEWS.length - 1].id : '';
   const Tour = { i: 0, el: null, steps: TOUR };
@@ -7882,14 +7879,14 @@
     if (!el) { el = document.createElement('section'); el.id = 'calpg'; el.className = 'rosary calpg'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Calendrier'); el.hidden = true;
       el.innerHTML = '<div class="ro-head"><button class="ro-x" data-cal-x="1" aria-label="Retour à la messe">‹ Retour</button><h2>Calendrier</h2><span class="ro-sp" aria-hidden="true"></span></div><div class="cal-in"></div>';
       document.body.appendChild(el); el.addEventListener('click', e => { if (e.target.closest('[data-cal-x]')) calClose(); }); }
-    calShow(); el.scrollTop = 0; el.hidden = false; document.documentElement.classList.add('noscroll'); document.body.classList.add('cal-open'); openFrom(el);
+    calShow(); el.scrollTop = 0; el.hidden = false; document.documentElement.classList.add('noscroll'); document.body.classList.add('cal-open'); slideIn(el);
     $('#calBtn').setAttribute('aria-pressed', 'true');
   }
   function calShow() { const el = $('#calpg'); if (!el) return; el.querySelector('.cal-in').innerHTML = upcomingHTML(); }
   function calClose(quiet) { const el = $('#calpg'); if (!el || el.hidden) return; $('#calBtn').setAttribute('aria-pressed', 'false');
     const done = () => { el.hidden = true; el.classList.remove('cal-out'); document.body.classList.remove('cal-open'); if ($('#settings').hidden && !document.body.classList.contains('ro-open')) document.documentElement.classList.remove('noscroll'); };
     if (quiet || document.body.classList.contains('eco') || !el.animate) return done();
-    el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(24px) scale(.98)' }], { duration: 260, easing: 'ease-in' }).onfinish = done; }
+    const an = el.animate([{ transform: 'none' }, { transform: 'translateY(-105%)' }], { duration: 300, easing: 'ease-in', fill: 'forwards' }); an.onfinish = () => { done(); an.cancel(); }; }
   $('#calBtn').onclick = () => calOpen();
   $('#setBack').onclick = () => closeSettings();
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#settings').hidden && !document.querySelector('dialog[open]')) closeSettings(); });
