@@ -2329,6 +2329,24 @@ body.eco #office .of-fsback { animation: none; }
 body.eco .ex-bar i { transition: none; }
 
 /* leçons de grégorien */
+/* Lexique de la liturgie */
+.lex-s { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 14px; margin: 4px 0 14px; border: 1px solid var(--line); border-radius: 23px; background: var(--sheet); }
+.lex-s svg { width: 20px; height: 20px; fill: none; stroke: var(--ink-soft); stroke-width: 2; flex: none; }
+.lex-s input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 17px; color: var(--ink); outline: none; }
+.lex-ab { margin: 18px 0 6px; font-family: var(--caps); font-size: 15px; color: #b08a3e; letter-spacing: .08em; animation: riseIn .3s var(--spring) both; }
+.lex-e { border: 1px solid color-mix(in srgb, #b08a3e 35%, var(--line)); border-radius: 14px; margin: 0 0 8px; background: var(--sheet); animation: riseIn .35s var(--spring) both; animation-delay: calc(var(--i, 0) * 25ms); }
+.lex-e summary { list-style: none; cursor: pointer; min-height: 44px; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; padding: 11px 14px; font-weight: 600; }
+.lex-e summary::-webkit-details-marker { display: none; }
+.lex-e summary small { font-weight: 400; font-style: italic; color: var(--ink-soft); font-size: .88em; }
+.lex-e p { margin: 0; padding: 0 14px 12px; line-height: 1.5; animation: riseIn .3s var(--spring) both; }
+.lex-e[open] { border-color: color-mix(in srgb, #b08a3e 70%, var(--line)); }
+h3.lx-w { text-decoration: underline dotted color-mix(in srgb, #b08a3e 70%, transparent); text-decoration-thickness: 1.5px; text-underline-offset: 4px; cursor: help; }
+.lex-pop { position: fixed; z-index: 90; padding: 14px 16px 10px; border-radius: 16px; background: var(--sheet); color: var(--ink); border: 1px solid color-mix(in srgb, #b08a3e 60%, var(--line)); box-shadow: 0 14px 40px rgba(0,0,0,.3); opacity: 0; transform: translateY(6px) scale(.97); transform-origin: top left; transition: opacity .22s, transform .3s var(--spring); }
+.lex-pop.on { opacity: 1; transform: none; }
+.lex-pop p { margin: 0 0 8px; line-height: 1.45; } .lex-pop .lex-pt { font-family: var(--caps); letter-spacing: .04em; color: #b08a3e; }
+.lex-pb { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; } .lex-pb .btn { min-height: 40px; }
+/* vers des poèmes dans les livres */
+.lv-pa:has(br) { font-style: italic; padding-left: 1.2em; text-indent: 0; }
 .gr-l { border: 1px solid color-mix(in srgb, #b08a3e 45%, var(--line)); border-radius: 18px; padding: 14px 16px 12px; margin: 0 0 16px; background: var(--sheet); animation: riseIn .45s var(--spring) both; animation-delay: calc(var(--i, 0) * 50ms); }
 .gr-l .cf-h { margin-top: 0; } .gr-n { margin: 0; font-family: var(--caps); font-size: 13px; letter-spacing: .05em; color: var(--ink-soft); }
 .gr-l.gr-done .gr-n::after { content: ' · comprise'; color: var(--acc); }
@@ -2743,9 +2761,9 @@ html.gros .mc-day :is(.mc-body, .day-in, .day-date) { white-space: normal; } htm
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=57b3249bba"></script>
-<script src="./calendar.js?v=57b3249bba"></script>
-<script src="./app.js?v=57b3249bba"></script>
+<script src="./exsurge.min.js?v=6252573634"></script>
+<script src="./calendar.js?v=6252573634"></script>
+<script src="./app.js?v=6252573634"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

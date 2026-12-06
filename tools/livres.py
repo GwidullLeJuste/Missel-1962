@@ -126,6 +126,91 @@ def cs_build(raw):
     return {'t': 'Le Combat spirituel', 'a': 'Laurent Scupoli', 'src': 'Laurent Scupoli, Le Combat spirituel, traduction du P. Jean Brignon (Luxembourg, 1703, domaine public), d’après Wikisource', 'ch': ch}
 
 
+# ---------------------------------------------------------------- Histoire d'une âme (sainte Thérèse de l'Enfant-Jésus, édition de 1912)
+# Cache : un dossier de pages Wikisource, au format de l'API « parse » (JSON) ou de l'API REST (HTML).
+# Le récit (12 chapitres) est coupé en lectures d'environ 6 000 signes, aux limites des paragraphes ;
+# puis Conseils et souvenirs, les prières, les lettres (coupées de même) et les poésies (une par lecture).
+TH = 'Histoire d’une âme'
+TH_ROM = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII']
+
+
+def th_raw(d, t):
+    q = urllib.parse.quote(t, safe='')
+    if os.path.exists(os.path.join(d, q + '.json')):
+        return json.load(open(os.path.join(d, q + '.json')))['parse']['text']
+    s = open(os.path.join(d, q + '.html')).read()
+    return s[s.find('<body'):]
+
+
+def th_paras(s):
+    """paragraphes du texte (les vers gardent leurs retours à la ligne) ; renvois, numéros de page, notes et images retirés."""
+    s = re.sub(r'<!--.*?-->', '', s, flags=re.S)
+    s = re.sub(r"\sdata-mw='[^']*'", '', s); s = re.sub(r'\sdata-mw="[^"]*"', '', s)
+    s = re.sub(r'<(style|script|figure)[^>]*>.*?</\1>', '', s, flags=re.S)
+    s = re.sub(r'<ol class="[^"]*references[^"]*".*?</ol>', '', s, flags=re.S)
+    s = re.sub(r'<sup[^>]*class="[^"]*reference[^"]*"[^>]*>.*?</sup>', '', s, flags=re.S)
+    s = re.sub(r'<span class="pagenum[^"]*"[^>]*>.*?</span>', '', s, flags=re.S)
+    s = re.sub(r'<div class="(?:headertemplate|footertemplate)[^"]*".*?</div>\s*</div>', '', s, flags=re.S)
+    # vers : <br> dans les blocs « poem » → marqueur gardé par clean()
+    s = re.sub(r'(<div[^>]*class="poem"[^>]*>)(.*?)(</div>)', lambda m: m.group(1) + re.sub(r'<br\b[^>]*>\s*', '\x01', m.group(2)) + m.group(3), s, flags=re.S)
+    out = []
+    for m in re.finditer(r'<(p|h[2-5])\b[^>]*>(.*?)</\1>', s, re.S):
+        x = clean(m.group(2).replace('\ufeff', '')).replace('\x01', '<br>').replace('<br> ', '<br>')
+        x = re.sub(r'^(?:<br>\s*)+|(?:\s*<br>)+$', '', x).strip()
+        if not plain(x).strip() or re.fullmatch(r'[_*\s.—–-]+', plain(x)): continue
+        out.append(('h' if m.group(1) != 'p' else 'p', x))
+    return out
+
+
+def th_cut(paras, size=6000):
+    parts, cur, n = [], [], 0
+    for x in paras:
+        cur.append(x); n += len(plain(x))
+        if n >= size: parts.append(cur); cur, n = [], 0
+    if cur:
+        if parts and n < size / 3: parts[-1] += cur
+        else: parts.append(cur)
+    return parts
+
+
+def th_build(d):
+    ch = []
+    def add(p, t, x, r=''):
+        ch.append({'p': p, 't': t, 'x': x, 'r': r})
+    # le récit
+    for i in range(12):
+        P = th_paras(th_raw(d, TH + '/1/' + str(i + 1)))
+        hs = [k for k, (h, _) in enumerate(P) if h == 'h' and plain(_).strip().upper().startswith('CHAPITRE')]
+        k0 = hs[0] if hs else 0
+        head = plain(P[k0][1]) if hs else ''
+        sub = re.sub(r'^\s*CHAPITRE\s+\S+\s*', '', head).strip()
+        body = [x if h == 'p' else '<h4>' + plain(x) + '</h4>' for h, x in P[k0 + 1:]]
+        cuts = th_cut(body)
+        for j, c in enumerate(cuts):
+            add('Histoire d’une âme', 'Chapitre ' + TH_ROM[i] + (' (' + str(j + 1) + '/' + str(len(cuts)) + ')' if len(cuts) > 1 else ''), c,
+                'Chapitre ' + TH_ROM[i] + ' · ' + sub.rstrip('.') if sub else '')
+    # conseils, prières, lettres, poésies
+    for sec, part, rng, size in (('2', 'Conseils et prières', range(1, 9), 6000), ('3', 'Lettres', range(1, 8), 6000)):
+        for i in rng:
+            P = th_paras(th_raw(d, TH + '/' + sec + '/' + str(i)))
+            hs = [k for k, (h, _) in enumerate(P) if h == 'h']
+            t = cap(P[hs[0]][1]) if hs else ''
+            body = [x if h == 'p' else '<h4>' + plain(x) + '</h4>' for h, x in P[(hs[0] + 1 if hs else 0):]]
+            cuts = th_cut(body, size)
+            for j, c in enumerate(cuts):
+                add(part, t + (' (' + str(j + 1) + '/' + str(len(cuts)) + ')' if len(cuts) > 1 else ''), c)
+    for a, n in ((1, 21), (2, 9), (3, 15)):
+        for i in range(1, n + 1):
+            P = th_paras(th_raw(d, TH + '/4/' + str(a) + '/' + str(i)))
+            hs = [k for k, (h, _) in enumerate(P) if h == 'h']
+            t = cap(P[hs[0]][1]) if hs else ''
+            add('Poésies', t, [x if h == 'p' else '<h4>' + plain(x) + '</h4>' for h, x in P[(hs[0] + 1 if hs else 0):]])
+    for c in ch:
+        if not c['r']: del c['r']
+    return {'t': 'Histoire d’une âme', 'a': 'Sainte Thérèse de l’Enfant-Jésus',
+            'src': 'Sainte Thérèse de l’Enfant-Jésus et de la Sainte Face, Histoire d’une âme écrite par elle-même, Carmel de Lisieux, édition de 1912 — domaine public (transcription fr.wikisource.org ; notes de l’éditeur retirées)', 'ch': ch}
+
+
 BOOKS = {'vd': (vd_pages, vd_build), 'cs': (cs_pages, cs_build)}
 
 
@@ -144,4 +229,7 @@ def build(bid, cache):
 
 
 if __name__ == '__main__':
+    if sys.argv[1] == 'th':  # python3 tools/livres.py th DOSSIER_CACHE
+        o = th_build(sys.argv[2]); json.dump(o, open(os.path.join(ROOT, 'data', 'livres', 'th.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+        print(o['t'], len(o['ch']), 'lectures', sum(len(' '.join(c['x'])) for c in o['ch']) // 1000, 'k caractères'); sys.exit()
     {'fetch': fetch, 'build': build}[sys.argv[1]](sys.argv[2], sys.argv[3])

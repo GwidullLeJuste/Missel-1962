@@ -4903,6 +4903,7 @@
         '<button class="wide" data-rt-open="1"><b>Sacrements et bénédictions</b><span>Baptême, confirmation, mariage, malades, funérailles, bénir sa maison</span></button>' +
         '<button class="wide" data-cf-open="1"><b>La confession</b><span>Examen de conscience et déroulement de la confession</span></button>' +
         '<button class="wide" data-rg-open="1"><b>Les règles de l’Église</b><span>La messe du dimanche, les fêtes d’obligation, le jeûne et l’abstinence</span></button>' +
+        '<button class="wide" data-lex-open="1"><b>Lexique de la liturgie</b><span>Introït, chasuble, secrète, Quatre-Temps… les mots de la messe expliqués</span></button>' +
         '</div></div></div>';
       document.body.appendChild(el);
       el.addEventListener('click', e => { const b = e.target.closest('[data-cq]'); if (!b) return; if (b.dataset.cq === 'guide') openGuide(false); else cqClose(); });
@@ -4914,6 +4915,162 @@
   function cqClose() { const el = $('#catechese'); if (!el || el.hidden) return; el.classList.remove('open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll');
     setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); }
   window.cqOpen = cqOpen;
+  // ------------------------------------------------------------------ Lexique de la liturgie (demande de Ludwig, 6 déc. 2026) : dans la Catéchèse ;
+  // les titres de la messe qui sont dans le lexique sont soulignés en pointillé : les toucher affiche la définition.
+  // LEX = [terme, définition, autres noms (titres de la messe, latin)]
+  const LEX = [
+    ['Absoute', 'Prières dites après la messe des funérailles, autour du cercueil : le prêtre l’asperge d’eau bénite et l’encense, puis on chante le Libera me.', ['Libera me']],
+    ['Acolyte', 'Servant qui porte les cierges, présente les burettes et aide le prêtre à l’autel. C’était aussi le dernier des ordres mineurs.', []],
+    ['Agnus Dei', '« Agneau de Dieu » : prière dite trois fois avant la communion, en se frappant la poitrine. Aux messes des morts, on demande le repos éternel au lieu de « prenez pitié de nous ».', []],
+    ['Alléluia', 'Mot hébreu qui veut dire « louez Dieu ». Chant joyeux avant l’évangile, avec un verset. Il disparaît de la Septuagésime à Pâques, remplacé par le Trait.', ['Alleluia']],
+    ['Amict', 'Linge blanc que le prêtre pose d’abord sur ses épaules et autour du cou. Il signifie le « casque du salut » qui garde des tentations.', []],
+    ['Antienne', 'Courte phrase chantée avant et après un psaume, qui en donne le sens pour la fête. L’introït, l’offertoire et la communion sont des antiennes.', []],
+    ['Aspersion', 'Avant la grand-messe du dimanche, le prêtre bénit les fidèles avec l’eau bénite en chantant l’Asperges me (au temps pascal : Vidi aquam). Elle rappelle le baptême.', ['Asperges me', 'Vidi aquam']],
+    ['Aube', 'Longue tunique blanche portée sous la chasuble. Elle rappelle la pureté du baptême.', []],
+    ['Autel', 'La table de pierre où le sacrifice de la messe est offert. Il contient des reliques de martyrs. Le prêtre le baise souvent, car il représente le Christ.', []],
+    ['Avent', 'Les quatre semaines avant Noël : on se prépare à la venue du Seigneur. Couleur violette ; le Gloria n’est pas dit le dimanche.', []],
+    ['Benedicamus Domino', '« Bénissons le Seigneur » : remplace l’Ite missa est quand une autre cérémonie suit aussitôt la messe, une procession par exemple.', []],
+    ['Bréviaire', 'Le livre de l’office divin, que les prêtres prient chaque jour : matines, laudes, prime, tierce, sexte, none, vêpres et complies.', ['Office divin']],
+    ['Burettes', 'Deux petits vases de verre qui contiennent le vin et l’eau de la messe.', []],
+    ['Calice', 'Coupe sacrée, en or ou en argent doré à l’intérieur, où le vin devient le Sang du Christ à la consécration.', []],
+    ['Canon', 'La grande prière, dite à voix basse, de la fin du Sanctus jusqu’au Pater. C’est le cœur de la messe : la consécration y a lieu. Il ne change presque jamais.', ['Canon de la messe', 'Canon Missae']],
+    ['Carême', 'Les quarante jours de pénitence du mercredi des Cendres à Pâques. Couleur violette ; ni Gloria ni Alléluia.', []],
+    ['Célébrant', 'Le prêtre qui dit la messe.', []],
+    ['Chape', 'Grand manteau de cérémonie, ouvert devant, porté aux processions, à l’aspersion, aux vêpres et aux bénédictions.', []],
+    ['Chasuble', 'Le vêtement du dessus, à la couleur du jour, que le prêtre porte pour dire la messe. Elle signifie la charité et le joug léger du Christ.', []],
+    ['Chœur', 'La partie de l’église autour de l’autel, réservée au clergé et aux servants. C’est aussi le groupe des chanteurs.', []],
+    ['Ciboire', 'Vase sacré avec un couvercle, qui contient les hosties pour la communion des fidèles et qu’on garde au tabernacle.', []],
+    ['Classe', 'Le rang d’un jour liturgique : Ire classe (les plus grandes fêtes), IIe classe, IIIe classe, et IVe classe (simple mémoire).', []],
+    ['Collecte', 'La première oraison de la messe, dite après le Gloria. Elle « rassemble » la prière de tous et donne le sens de la fête.', ['Oraison', 'Oratio']],
+    ['Commémoraison', 'Oraison d’un autre saint ou d’un autre jour, ajoutée après celle du jour quand deux fêtes tombent ensemble.', ['Commemoratio']],
+    ['Communion', 'Recevoir le Corps du Christ. C’est aussi l’antienne chantée pendant ou après la communion des fidèles.', ['Communio', 'Communion des fidèles']],
+    ['Confiteor', '« Je confesse » : la confession des péchés au début de la messe, faite par le prêtre puis par les servants au nom des fidèles. On la redit avant la communion des fidèles.', []],
+    ['Consécration', 'Le moment où le prêtre dit les paroles du Christ sur le pain et le vin, qui deviennent le Corps et le Sang de Jésus. On se met à genoux.', []],
+    ['Corporal', 'Linge carré, plié en neuf, étendu sur l’autel : on y pose l’hostie et le calice.', []],
+    ['Crédence', 'Petite table à côté de l’autel où l’on pose les burettes, le plateau et le voile huméral.', []],
+    ['Credo', '« Je crois » : le symbole de Nicée, dit après l’évangile les dimanches et aux grandes fêtes. On se met à genoux à « Et incarnatus est ».', []],
+    ['Dalmatique', 'Vêtement à manches du diacre, à la couleur du jour. Celui du sous-diacre s’appelle la tunique.', ['Tunique']],
+    ['Dernier évangile', 'Le début de l’évangile de saint Jean (« Au commencement était le Verbe »), lu à la fin de la messe. On fait la génuflexion à « Et Verbum caro factum est ».', ['Dernier Évangile', 'Initium sancti Evangelii']],
+    ['Diacre', 'Ministre ordonné qui chante l’évangile et aide le prêtre à la messe solennelle.', []],
+    ['Dominus vobiscum', '« Le Seigneur soit avec vous. » On répond : « Et cum spiritu tuo » (« Et avec votre esprit »).', []],
+    ['Doxologie', 'Formule de louange à la Trinité, comme le Gloria Patri, ou la fin du Canon : « Per ipsum, et cum ipso, et in ipso ».', ['Gloria Patri']],
+    ['Élévation', 'Après la consécration, le prêtre élève l’hostie puis le calice pour qu’on les adore. On regarde et on dit « Mon Seigneur et mon Dieu ».', []],
+    ['Encens', 'Résine qu’on brûle dans l’encensoir. Sa fumée qui monte est l’image de la prière qui monte vers Dieu.', ['Encensement', 'Encensoir', 'Thuriféraire']],
+    ['Épître', 'La lecture tirée des lettres des Apôtres (ou d’un autre livre de la Bible), lue avant le graduel, du côté de l’épître (à droite quand on regarde l’autel).', ['Epistola', 'Leçon', 'Lectio']],
+    ['Étole', 'Longue bande d’étoffe portée au cou par le prêtre (croisée sur la poitrine à la messe) et en écharpe par le diacre. Signe du pouvoir sacré.', []],
+    ['Évangile', 'La lecture de la vie et des paroles de Jésus. On l’écoute debout ; on fait trois petits signes de croix (front, bouche, cœur) au début.', ['Evangelium']],
+    ['Férie', 'Jour de semaine sans fête de saint : on reprend la messe du dimanche précédent ou celle du temps.', []],
+    ['Génuflexion', 'Fléchir le genou droit jusqu’à terre devant le Saint-Sacrement. Devant l’autel sans le Saint-Sacrement, on s’incline.', []],
+    ['Gloria', '« Gloire à Dieu au plus haut des cieux » : hymne des anges à Noël, dit aux dimanches (sauf Avent et Carême) et aux fêtes.', ['Gloria in excelsis']],
+    ['Graduel', 'Chant entre l’épître et l’évangile. Son nom vient des marches (gradus) de l’ambon où on le chantait. C’est aussi le livre des chants de la messe.', ['Graduale', 'Graduel et Trait']],
+    ['Grand-messe', 'Messe chantée : le prêtre chante certaines parties et la schola ou les fidèles chantent le reste. Si diacre et sous-diacre y sont, c’est une messe solennelle.', ['Messe chantée', 'Missa cantata', 'Messe solennelle']],
+    ['Hostie', 'Le pain sans levain, rond et mince, qui devient le Corps du Christ. Le mot veut dire « victime offerte ».', []],
+    ['Introït', 'Le chant d’entrée de la messe : une antienne, un verset de psaume et le Gloria Patri. Ses premiers mots donnent souvent son nom au dimanche (Gaudete, Lætare…).', ['Introitus']],
+    ['Ite missa est', '« Allez, c’est l’envoi » : le renvoi à la fin de la messe. On répond « Deo gratias ». C’est de là que vient le mot « messe ».', []],
+    ['Kyrie', '« Seigneur, ayez pitié » : neuf invocations en grec (trois Kyrie, trois Christe, trois Kyrie), dites après l’introït.', ['Kyrie eleison']],
+    ['Kyriale', 'Le recueil des chants de l’ordinaire (Kyrie, Gloria, Credo, Sanctus, Agnus) : dix-huit messes et des chants au choix, selon les fêtes.', []],
+    ['Lavabo', 'Le prêtre se lave le bout des doigts après l’offertoire, en disant le psaume « Lavabo inter innocentes » : signe de la pureté du cœur.', []],
+    ['Manipule', 'Petite bande d’étoffe portée au bras gauche par le prêtre à la messe. Il rappelait le mouchoir qui essuie les larmes et la sueur du travail.', []],
+    ['Mémento', 'Deux prières du Canon : pour les vivants avant la consécration, pour les défunts après. Le prêtre s’arrête pour prier pour ceux qu’il veut recommander.', ['Memento']],
+    ['Messe basse', 'Messe lue, sans chant, avec un ou deux servants. Certaines prières sont dites à voix haute, d’autres à voix basse.', ['Missa lecta']],
+    ['Messe des catéchumènes', 'La première partie de la messe, jusqu’au Credo : prières, lectures et instruction. Autrefois, ceux qui se préparaient au baptême la suivaient, puis sortaient.', []],
+    ['Messe des fidèles', 'La deuxième partie de la messe, de l’offertoire à la fin : le sacrifice et la communion.', []],
+    ['Missel', 'Le livre qui contient toutes les prières et lectures de la messe pour chaque jour de l’année.', []],
+    ['Nappe d’autel', 'Les trois nappes de lin blanc qui couvrent l’autel.', []],
+    ['Nef', 'La grande partie de l’église où se tiennent les fidèles.', []],
+    ['Octave', 'Les huit jours qui prolongent une grande fête : en 1962, il reste les octaves de Noël, de Pâques et de la Pentecôte.', []],
+    ['Offertoire', 'Le moment où le prêtre offre le pain et le vin, et l’antienne chantée à ce moment. Commence alors la messe des fidèles.', ['Offertorium']],
+    ['Orate fratres', '« Priez, mes frères, pour que mon sacrifice et le vôtre soit agréé de Dieu. » On répond par le Suscipiat.', ['Suscipiat']],
+    ['Ordinaire', 'Les parties de la messe qui ne changent pas (ou presque) : prières au bas de l’autel, Kyrie, Gloria, Credo, Canon… Le contraire du Propre.', ['Ordinaire de la messe', 'Ordo Missae']],
+    ['Ordo', 'Le calendrier qui dit, pour chaque jour, quelle messe et quel office dire, avec leur couleur.', []],
+    ['Ostensoir', 'Pièce d’orfèvrerie en forme de soleil où l’on expose l’hostie consacrée à l’adoration, pour le salut du Saint-Sacrement.', []],
+    ['Pale', 'Petit carton carré couvert de lin qu’on pose sur le calice.', []],
+    ['Pater', 'Le Notre Père, chanté ou dit par le prêtre après le Canon. Les fidèles répondent la dernière demande : « Sed libera nos a malo ».', ['Pater noster', 'Notre Père']],
+    ['Patène', 'Petite assiette d’or où l’on pose la grande hostie.', []],
+    ['Postcommunion', 'L’oraison dite après la communion, pour demander les fruits du sacrement.', ['Postcommunio']],
+    ['Préface', 'Le chant d’action de grâces qui précède le Canon, de « Sursum corda » (« Élevons nos cœurs ») au Sanctus. Elle change selon le temps et la fête.', ['Præfatio', 'Sursum corda']],
+    ['Prières au bas de l’autel', 'Le début de la messe : le psaume Judica me et le Confiteor, dits par le prêtre et les servants au pied des marches.', ['Judica me']],
+    ['Prières après la messe', 'Après la messe basse : trois Ave Maria, le Salve Regina, une oraison et l’invocation à saint Michel, demandées par Léon XIII.', ['Prières léonines']],
+    ['Propre', 'Les parties de la messe qui changent chaque jour : introït, oraisons, lectures, graduel, offertoire, communion…', ['Propre du jour', 'Propre du temps', 'Propre des saints']],
+    ['Purificatoire', 'Linge blanc avec lequel le prêtre essuie le calice et ses doigts.', []],
+    ['Quatre-Temps', 'Trois jours de jeûne et de prière (mercredi, vendredi, samedi) au début de chaque saison, pour sanctifier l’année et prier pour les vocations.', []],
+    ['Requiem', 'La messe des morts, en noir, qui commence par « Requiem æternam » (« Donnez-leur le repos éternel »).', []],
+    ['Rogations', 'Les jours de prière (25 avril et les trois jours avant l’Ascension) pour demander la bénédiction de Dieu sur les récoltes, avec les litanies des saints.', []],
+    ['Rubrique', 'Les règles écrites en rouge (ruber) dans le missel, qui disent quoi faire.', []],
+    ['Sanctuaire', 'La partie de l’église où se trouve l’autel, séparée de la nef par le banc de communion.', ['Banc de communion']],
+    ['Sanctus', '« Saint, saint, saint » : le chant des anges, à la fin de la préface. La clochette sonne.', ['Benedictus']],
+    ['Schola', 'Le petit chœur de chanteurs qui chante le grégorien.', []],
+    ['Secrète', 'L’oraison dite à voix basse à la fin de l’offertoire, sur les dons offerts.', ['Secreta']],
+    ['Séquence', 'Long chant poétique après l’alléluia à Pâques (Victimæ paschali), à la Pentecôte (Veni Sancte Spiritus), à la Fête-Dieu (Lauda Sion), aux Sept Douleurs (Stabat Mater) et aux messes des morts (Dies iræ).', ['Sequentia']],
+    ['Septuagésime', 'Les trois dimanches avant le Carême (Septuagésime, Sexagésime, Quinquagésime) : on quitte l’Alléluia et on se prépare à la pénitence. Couleur violette.', []],
+    ['Servant de messe', 'Celui qui répond au prêtre au nom des fidèles et l’aide à l’autel.', []],
+    ['Sous-diacre', 'Ministre qui chante l’épître et sert le diacre à la messe solennelle.', []],
+    ['Surplis', 'Vêtement blanc et léger, plus court que l’aube, porté par les clercs et les servants au chœur.', []],
+    ['Tabernacle', 'Petite armoire fermée à clé, sur l’autel, où l’on garde le Saint-Sacrement. La lampe rouge allumée à côté signale la présence de Jésus.', []],
+    ['Temps après la Pentecôte', 'La longue saison qui va de la Pentecôte à l’Avent (jusqu’à 24 dimanches). Couleur verte : l’espérance et la croissance de l’Église.', ['Temps après l’Épiphanie']],
+    ['Temps de la Passion', 'Les deux dernières semaines du Carême. Les croix et les statues sont voilées de violet ; on omet le psaume Judica me au début de la messe et le Gloria Patri à l’introït et au Lavabo.', []],
+    ['Temps pascal', 'De Pâques à la Pentecôte : cinquante jours de joie. Couleur blanche, Alléluia partout, Regina Cæli au lieu de l’Angélus.', []],
+    ['Trait', 'Chant grave, fait de versets de psaume, qui remplace l’Alléluia de la Septuagésime à Pâques et aux messes des morts.', ['Tractus']],
+    ['Vêpres', 'La prière du soir de l’office divin, souvent chantée le dimanche dans les paroisses, avec le Magnificat.', []],
+    ['Vigile', 'Le jour qui précède une grande fête, avec sa messe propre ; autrefois jour de jeûne.', []],
+    ['Voile de calice', 'Le voile, à la couleur du jour, qui couvre le calice avant l’offertoire et après la communion. On pose la bourse dessus.', ['Bourse']],
+    ['Voile huméral', 'Long voile posé sur les épaules pour tenir l’ostensoir à la bénédiction, ou la patène par le sous-diacre.', []],
+  ];
+  const lexNorm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/æ/g, 'ae').replace(/œ/g, 'oe').replace(/[’']/g, ' ').replace(/[^a-z ]/g, '').replace(/\s+/g, ' ').trim();
+  const LEX_MAP = new Map(); LEX.forEach((e, i) => [e[0]].concat(e[2]).forEach(n => { const k = lexNorm(n); if (!LEX_MAP.has(k)) LEX_MAP.set(k, i); }));
+  const lexFind = s => { const k = lexNorm(s); return LEX_MAP.has(k) ? LEX_MAP.get(k) : -1; };
+  function lexShow(q) {
+    const el = $('#lexique'); if (!el) return; const n = lexNorm(q), box = el.querySelector('.lex-l');
+    const L = LEX.map((e, i) => [e, i]).filter(([e]) => !n || lexNorm(e[0] + ' ' + e[2].join(' ') + ' ' + e[1]).includes(n));
+    if (n) { const nm = e => lexNorm(e[0] + ' ' + e[2].join(' ')).includes(n) ? 0 : 1; L.sort((x, y) => nm(x[0]) - nm(y[0])); }
+    let h = '', letter = '', j = 0;
+    L.forEach(([e, i]) => { const l = lexNorm(e[0]).charAt(0).toUpperCase();
+      if (l !== letter && !n) { h += '<h3 class="lex-ab">' + l + '</h3>'; letter = l; }
+      h += '<details class="lex-e" style="--i:' + Math.min(j++, 12) + '" data-lex="' + i + '"><summary>' + esc(e[0]) + (e[2].length ? '<small>' + esc(e[2].slice(0, 2).join(', ')) + '</small>' : '') + '</summary><p>' + esc(e[1]) + '</p></details>'; });
+    box.innerHTML = h || '<p class="cf-lead">Aucun mot trouvé.</p>';
+  }
+  function lexOpen(i) {
+    let el = $('#lexique');
+    if (!el) {
+      el = document.createElement('section'); el.id = 'lexique'; el.className = 'spage cf lex'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Lexique de la liturgie'); el.hidden = true;
+      el.innerHTML = '<div class="spage-head"><button class="spage-back" data-lex-x="1" aria-label="Retour"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2>Lexique</h2></div>' +
+        '<div class="spage-body"><div class="sheet-in cf-in"><p class="cf-lead">Les mots de la messe et de la liturgie, simplement expliqués. Dans la messe, les titres soulignés en pointillé s’expliquent aussi d’un toucher.</p>' +
+        '<label class="lex-s"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" placeholder="Chercher un mot…" aria-label="Chercher un mot" data-lex-q="1"></label><div class="lex-l"></div></div></div>';
+      document.body.appendChild(el);
+      el.addEventListener('click', e => { if (e.target.closest('[data-lex-x]')) lexClose(); });
+      el.addEventListener('input', e => { if (e.target.dataset.lexQ) lexShow(e.target.value); });
+      document.addEventListener('keydown', e => { if (!el.hidden && e.key === 'Escape') lexClose(); });
+    }
+    el.querySelector('[data-lex-q]').value = ''; lexShow('');
+    el.querySelector('.spage-body').scrollTop = 0;
+    el.hidden = false; void el.offsetWidth; el.classList.add('open'); document.documentElement.classList.add('noscroll');
+    if (i != null && i >= 0) setTimeout(() => { const d = el.querySelector('[data-lex="' + i + '"]'); if (d) { d.open = true; d.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }, 320);
+  }
+  function lexClose() { const el = $('#lexique'); if (!el || el.hidden) return; el.classList.remove('open'); if ($('#settings').hidden && !document.querySelector('.spage.open')) document.documentElement.classList.remove('noscroll');
+    setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); }
+  window.lexOpen = lexOpen;
+  // dans la messe : souligner les titres connus, et une bulle avec la définition quand on les touche
+  function lexMark(root) { (root || document).querySelectorAll('#view .ph h3:not([data-lx]), #view .pc-face .ph h3:not([data-lx])').forEach(h => {
+    const i = lexFind(h.textContent); h.dataset.lx = i; if (i >= 0) h.classList.add('lx-w'); }); }
+  function lexPop(i, at) {
+    document.querySelectorAll('.lex-pop').forEach(p => p.remove()); const e = LEX[i];
+    const p = document.createElement('div'); p.className = 'lex-pop'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', e[0]);
+    p.innerHTML = '<p class="lex-pt">' + esc(e[0]) + '</p><p>' + esc(e[1]) + '</p><div class="lex-pb"><button class="btn" data-lex-more="' + i + '">Tout le lexique</button><button class="btn primary" data-lex-ok="1">Compris</button></div>';
+    document.body.appendChild(p);
+    const r = at.getBoundingClientRect(), w = Math.min(340, innerWidth - 32), left = Math.max(16, Math.min(innerWidth - w - 16, r.left));
+    p.style.width = w + 'px'; p.style.left = left + 'px';
+    const below = r.bottom + 10, h = p.offsetHeight; p.style.top = (below + h < innerHeight - 90 ? below : Math.max(16, r.top - h - 10)) + 'px';
+    requestAnimationFrame(() => p.classList.add('on'));
+  }
+  const lexPopClose = () => document.querySelectorAll('.lex-pop').forEach(p => { p.classList.remove('on'); setTimeout(() => p.remove(), 250); });
+  document.addEventListener('click', e => {
+    const m = e.target.closest('[data-lex-more]'); if (m) { lexPopClose(); lexOpen(+m.dataset.lexMore); return; }
+    if (e.target.closest('[data-lex-ok]')) { lexPopClose(); return; }
+    if (e.target.closest('[data-lex-open]')) { e.preventDefault(); lexOpen(); return; }
+    const h = e.target.closest('h3.lx-w'); if (h) { e.stopPropagation(); lexPop(+h.dataset.lx, h); return; }
+    if (!e.target.closest('.lex-pop')) lexPopClose();
+  }, true);
+  { const v = $('#view'); if (v) new MutationObserver(() => lexMark(v)).observe(v, { childList: true, subtree: true }); }
   // ------------------------------------------------------------------ Lectures de l'année (demande de Ludwig, 5 déc. 2026)
   // « C » : une bibliothèque (couvertures de couleur, où l'on en est, ce qu'il reste à lire aujourd'hui) ;
   // « A » : chaque chapitre comme une page de livre ancien (parchemin, ruban, lettrine, sceau « J'ai lu »),
@@ -6674,7 +6831,8 @@
       { sect: 'chants', sel: ['.libfeat [data-gr-open]'], t: 'Apprendre à lire le grégorien', p: 'En haut de la page Chants : six leçons courtes (la portée, les clés, les notes, les neumes, les signes) avec un petit exemple à écouter. Ensuite, vous suivrez sans peine les partitions de la messe.', ic: 'ok' },
       { sect: 'prieres', t: 'Pour les prêtres et les vocations', p: 'Une nouvelle rubrique dans les Prières : pour les prêtres, pour le prêtre de votre paroisse, pour les séminaristes, pour les vocations, à Notre-Dame Reine du clergé, et pour un prêtre défunt. Le jeudi, jour du sacerdoce, elle est signalée « En ce moment » ; un rappel le jeudi soir peut être activé dans les réglages.', ic: 'ok' },
       { t: 'Grand texte', p: 'Dans les réglages, rubrique Affichage : « Grand texte » agrandit le texte de la messe, des prières et des cartes, le rend plus contrasté, et élargit les boutons. Pratique pour les yeux fatigués.', ic: 'ok' },
-      { sect: 'prieres', t: 'La neuvaine du moment', p: 'En haut de la page Prières, dans « En ce moment », la neuvaine en cours apparaît à côté du chapelet du jour, avec le jour où vous en êtes. Touchez-la pour prier.', ic: 'ok' },
+      { sect: 'prieres', t: 'La neuvaine du moment', p: 'En haut de la page Prières, dans « En ce moment », la neuvaine en cours apparaît à côté du chapelet du jour, avec le jour où vous en êtes. Touchez-la pour prier. Le vendredi, le chemin de croix y est aussi.', ic: 'ok' },
+      { sect: 'accueil', sel: ['#catBtn'], t: 'Le lexique de la liturgie', p: 'Dans la Catéchèse : introït, secrète, chasuble, Quatre-Temps… près de cent mots de la messe expliqués simplement, avec une recherche. Dans la messe, les titres soulignés en pointillé s’expliquent d’un toucher.', ic: 'ok' },
       { sect: 'messe', t: 'Trouver une messe et l’agenda', p: 'Dans la Messe, les boutons pour trouver une messe près de vous et pour ouvrir l’agenda sont maintenant tout à gauche, en haut.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },

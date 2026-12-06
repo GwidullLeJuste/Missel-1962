@@ -442,3 +442,7 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
 ## Prières « En ce moment » (2026-12)
 - À côté du chapelet du jour : bouton de la neuvaine en cours (`nvActive()` puis `nvMoment()`, sans doublon, `data-nv-open`), et le vendredi « Le chemin de croix » (`data-vc-open`).
 - L'option « neuvaine sur l'écran d'accueil » est supprimée (`nvHome = () => false`), y compris dans le guide.
+
+## Lexique de la liturgie (2026-12)
+- Dans la Catéchèse (bouton `data-lex-open`), page `#lexique` : `LEX = [terme, définition, autres noms]` (~95 mots), recherche (`lexNorm` sans accents), lettres, `<details>`.
+- Dans la messe : un MutationObserver sur `#view` appelle `lexMark` qui souligne en pointillé (`h3.lx-w`) les titres `.ph h3` connus (titres français, latins ou autres noms) ; un toucher ouvre la bulle `.lex-pop` (« Tout le lexique » / « Compris »). Pour ajouter un titre, ajouter un autre nom dans LEX.
