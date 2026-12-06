@@ -435,3 +435,10 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
     - Réglages : `exaggeration=0.4, cfg_weight=0.5, temperature=0.7`. Ajouter un silence de 0,5 s après le titre et de 0,25 s entre les phrases.
     - Nécessaire : le correctif `perth.PerthImplicitWatermarker = DummyWatermarker`.
     - Écartés : Kyutai et les autres voix Chatterbox.
+
+## Grand texte (2026-12)
+- Case `#optGros` (Affichage), clé `missel-gros`, classe `html.gros` : zoom 1.2 sur #view (hors cartes), 1.15 dans les feuilles, ×1.25 dans les cartes (`--pcz`), encre plus contrastée, boutons 48px. La carte du jour (`.mc-day`) passe en `white-space: normal` en grand texte.
+
+## Prières « En ce moment » (2026-12)
+- À côté du chapelet du jour : bouton de la neuvaine en cours (`nvActive()` puis `nvMoment()`, sans doublon, `data-nv-open`), et le vendredi « Le chemin de croix » (`data-vc-open`).
+- L'option « neuvaine sur l'écran d'accueil » est supprimée (`nvHome = () => false`), y compris dans le guide.

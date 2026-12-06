@@ -3578,7 +3578,7 @@
   const QZ = [
     { k: 'nom', type: 'text', t: 'Bienvenue', p: 'Quelques questions pour composer votre guide de prière. Tout reste sur votre téléphone.', q: 'Votre prénom (facultatif)', ph: 'Pour vous saluer' },
     { k: 'niveau', type: 'one', t: 'Vous et la messe traditionnelle', o: [['decouvre', 'Je la découvre'], ['parfois', 'J’y vais de temps en temps'], ['habitue', 'J’y vais régulièrement']] },
-    { k: 'buts', type: 'many', t: 'Que souhaitez-vous ?', p: 'Plusieurs choix possibles.', o: [['messe', 'Suivre la messe'], ['comprendre', 'Mieux comprendre la liturgie'], ['quotidien', 'Prier chaque jour'], ['chapelet', 'Dire le chapelet'], ['chants', 'Apprendre les chants'], ['croix', 'Le chemin de croix en Carême'], ['neuvaine', 'La neuvaine du moment sur l’accueil']] },
+    { k: 'buts', type: 'many', t: 'Que souhaitez-vous ?', p: 'Plusieurs choix possibles.', o: [['messe', 'Suivre la messe'], ['comprendre', 'Mieux comprendre la liturgie'], ['quotidien', 'Prier chaque jour'], ['chapelet', 'Dire le chapelet'], ['chants', 'Apprendre les chants'], ['croix', 'Le chemin de croix en Carême']] },
     { k: 'livres', type: 'many', t: 'Quel livre lire ?', p: 'Un chapitre par jour, avec un rappel le soir si ce n’est pas fait. Quand un livre est fini, on vous propose le suivant. Aucun si vous ne le souhaitez pas.', o: LV.map(B => [B[0], B[1] + ' (' + B[2] + ')']) },
     { k: 'moments', type: 'many', t: 'Quand priez-vous ?', p: 'Nous vous proposerons les prières du moment.', o: [['matin', 'Le matin'], ['soir', 'Le soir'], ['repas', 'Aux repas']] },
     { k: 'angelus', type: 'many', t: 'L’Angélus', p: 'On le dit traditionnellement trois fois par jour. Lesquels voulez-vous dire ? Les trois, un seul ou aucun.', o: [['matin', 'Le matin (vers 7 h)'], ['midi', 'À midi'], ['soir', 'Le soir (vers 19 h)']] },
@@ -5354,7 +5354,8 @@
   // neuvaines dont la période est en cours aujourd'hui : [[neuvaine, jour]]
   const nvMoment = (d = new Date()) => NV_LIST.map(n => { const s = nvNext(n, d); return [n, s ? nvDay({ d0: iso(s) }, d) : 0]; }).filter(([, j]) => j >= 1 && j <= 9);
   // « Afficher la neuvaine du moment sur l'accueil » : un souhait de « Mon guide de prière » (profil.buts) ; sans guide, gardé à part
-  const nvHome = () => { const P = profil(); return P ? (P.buts || []).includes('neuvaine') : store('missel-neuv-home') === '1'; };
+  // option « Afficher la neuvaine du moment sur l'accueil » retirée (Ludwig, 6 déc. 2026) : la neuvaine du moment est dans Prières, « En ce moment »
+  const nvHome = () => false;
   function nvHomeSet(on) {
     const P = profil(); if (!P) { store('missel-neuv-home', on ? '1' : '0'); return; }
     P.buts = (P.buts || []).filter(x => x !== 'neuvaine'); if (on) P.buts.push('neuvaine'); store('missel-profil', JSON.stringify(P));
@@ -5370,8 +5371,7 @@
     let h = '';
     if (mom.length || act.length) h += '<h3 class="cf-h">En ce moment</h3><ul class="nv-l">' +
       mom.map(([n, j]) => '<li class="nv-now"><button class="qz-go" data-nv="' + n.k + '"><em class="nv-tag">Neuvaine du moment</em><b>' + esc(n.t) + '</b><span>Aujourd’hui : jour ' + j + ' sur 9 · avant ' + esc(n.f) + '</span></button></li>').join('') +
-      act.map(([n, x, j]) => '<li class="nv-now"><button class="qz-go" data-nv="' + n.k + '"><em class="nv-tag">Commencée</em><b>' + esc(n.t) + '</b><span>Jour ' + j + ' sur 9' + ((x.done || []).includes(j) ? ' · fait aujourd’hui ✓' : ' · à prier aujourd’hui') + '</span></button></li>').join('') + '</ul>' +
-      '<label class="nv-home"><input type="checkbox" data-nv-home' + (nvHome() ? ' checked' : '') + '><span>Afficher la neuvaine du moment sur l’accueil</span></label>';
+      act.map(([n, x, j]) => '<li class="nv-now"><button class="qz-go" data-nv="' + n.k + '"><em class="nv-tag">Commencée</em><b>' + esc(n.t) + '</b><span>Jour ' + j + ' sur 9' + ((x.done || []).includes(j) ? ' · fait aujourd’hui ✓' : ' · à prier aujourd’hui') + '</span></button></li>').join('') + '</ul>';
     h += intro;
     const rest = NV_LIST.filter(n => !act.some(a => a[0] === n.k) && !mom.some(m => m[0] === n)).map(n => [n, nvNext(n, now)]).sort((a, b) => (a[1] || 9e15) - (b[1] || 9e15));
     h += '<h3 class="cf-h">Les neuvaines</h3><ul class="nv-l">' + rest.map(([n, s]) => { const e = s && new Date(s.getFullYear(), s.getMonth(), s.getDate() + 8);
@@ -5383,7 +5383,7 @@
     let h = '<h3 class="cf-h">' + esc(n.t) + '</h3>' + (n.f ? '<p class="cf-lead">Pour préparer la fête : ' + esc(n.f) + '.</p>' : '');
     if (!on) {
       const inP = s && (new Date() - s) / 864e5 >= 0;
-      if (nvMoment().some(([m]) => m === n)) h += '<label class="nv-home"><input type="checkbox" data-nv-home' + (nvHome() ? ' checked' : '') + '><span>Afficher la neuvaine du moment sur l’accueil</span></label>';
+
       h += '<p class="cf-lead">' + (s ? (inP ? 'Elle a commencé le ' + nvFmt(s) + ' : vous pouvez la prendre en route, ou la faire en entier à partir d’aujourd’hui.' : 'Elle commence le ' + nvFmt(s) + ' ; vous pouvez aussi la faire dès aujourd’hui.') : 'Confiez à Notre-Dame une intention, pendant neuf jours.') + '</p><div class="nv-act">' +
         (s && inP ? '<button class="btn primary" data-nv-start="' + iso(s) + '">Suivre la neuvaine (jour ' + (nvDay({ d0: iso(s) })) + ')</button>' : '') +
         '<button class="btn' + (s && inP ? '' : ' primary') + '" data-nv-start="' + iso(new Date()) + '">Commencer aujourd’hui</button></div>';
@@ -6091,7 +6091,14 @@
         (list.length ? rows(list) : '<p class="libempty">Aucun cantique ajouté pour l’instant.</p>');
     } else {
       const now = items.filter(x => x.now);
-      if (now.length) h += '<h2 class="libgrp">En ce moment</h2><div class="libnow">' + now.map((x, n) => '<button style="--i:' + n + '" data-lib-open="' + esc(x.key) + '">' + esc(x.title) + '</button>').join('') + '</div>';
+      // la neuvaine du moment, à côté du chapelet du moment (Ludwig, 6 déc. 2026) : celle qu'on a commencée, sinon celle dont c'est la période
+      let nvB = '';
+      if (!isCh) { try { const act = nvActive(), seen = new Set();
+        act.forEach(([n, , j]) => { seen.add(n.k); nvB += '<button style="--i:' + (now.length + seen.size) + '" data-nv-open="' + n.k + '">' + esc(n.t) + ' · jour ' + j + '</button>'; });
+        nvMoment().forEach(([n, j]) => { if (seen.has(n.k)) return; seen.add(n.k); nvB += '<button style="--i:' + (now.length + seen.size) + '" data-nv-open="' + n.k + '">' + esc(n.t) + ' · jour ' + j + '</button>'; }); } catch (e) {} }
+      // le vendredi, jour de la Passion : le chemin de croix aussi (Ludwig, 6 déc. 2026)
+      if (!isCh && new Date().getDay() === 5) nvB += '<button style="--i:' + (now.length + 6) + '" data-vc-open="1">Le chemin de croix</button>';
+      if (now.length || nvB) h += '<h2 class="libgrp">En ce moment</h2><div class="libnow">' + now.map((x, n) => '<button style="--i:' + n + '" data-lib-open="' + esc(x.key) + '">' + esc(x.title) + '</button>').join('') + nvB + '</div>';
       { const fv = libFav(S.sect).map(k => items.find(x => x.key === k)).filter(Boolean);
         if (fv.length) h += '<h2 class="libgrp">Mes favoris</h2><div class="libnow libfavs">' + fv.map((x, n) => '<button style="--i:' + n + '" data-lib-open="' + esc(x.key) + '">' + esc(x.title) + '</button>').join('') + '</div>'; }
       const cats = [];
@@ -6666,6 +6673,8 @@
       { sect: 'prieres', sel: ['.libfeat [data-cn-open]'], t: 'L’examen particulier', p: 'Dans « Mon carnet de prière », onglet Examen : la méthode de saint Ignace. Choisissez un seul défaut à combattre (ou une vertu), comptez vos chutes à midi et le soir, et voyez sur 14 jours si vous progressez. Tout reste dans votre téléphone.', ic: 'ok' },
       { sect: 'chants', sel: ['.libfeat [data-gr-open]'], t: 'Apprendre à lire le grégorien', p: 'En haut de la page Chants : six leçons courtes (la portée, les clés, les notes, les neumes, les signes) avec un petit exemple à écouter. Ensuite, vous suivrez sans peine les partitions de la messe.', ic: 'ok' },
       { sect: 'prieres', t: 'Pour les prêtres et les vocations', p: 'Une nouvelle rubrique dans les Prières : pour les prêtres, pour le prêtre de votre paroisse, pour les séminaristes, pour les vocations, à Notre-Dame Reine du clergé, et pour un prêtre défunt. Le jeudi, jour du sacerdoce, elle est signalée « En ce moment » ; un rappel le jeudi soir peut être activé dans les réglages.', ic: 'ok' },
+      { t: 'Grand texte', p: 'Dans les réglages, rubrique Affichage : « Grand texte » agrandit le texte de la messe, des prières et des cartes, le rend plus contrasté, et élargit les boutons. Pratique pour les yeux fatigués.', ic: 'ok' },
+      { sect: 'prieres', t: 'La neuvaine du moment', p: 'En haut de la page Prières, dans « En ce moment », la neuvaine en cours apparaît à côté du chapelet du jour, avec le jour où vous en êtes. Touchez-la pour prier.', ic: 'ok' },
       { sect: 'messe', t: 'Trouver une messe et l’agenda', p: 'Dans la Messe, les boutons pour trouver une messe près de vous et pour ouvrir l’agenda sont maintenant tout à gauche, en haut.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
@@ -6943,6 +6952,12 @@
     if (!bad) toast('Tout est téléchargé.'); });
   document.addEventListener('click', e => { const b = e.target.closest('[data-calset]'); if (!b) return; store('missel-cal', b.dataset.calset); calSetSync();
     if (S.sect === 'accueil') showAccueil(); else if (S.sect === 'messe') { if (S.day) render(); } });
+  // grand texte (demande de Ludwig, 6 déc. 2026) : missel-gros = '1'
+  const grosSync = () => { const on = store('missel-gros') === '1'; document.documentElement.classList.toggle('gros', on); const c = $('#optGros'); if (c) c.checked = on; };
+  grosSync();
+  document.addEventListener('change', e => { if (e.target.id !== 'optGros') return; store('missel-gros', e.target.checked ? '1' : '0'); grosSync();
+    const v = $('#view'); if (v && v.animate && !document.body.classList.contains('eco')) v.animate([{ opacity: .3, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.3,.7,.2,1)' });
+    if (S.sect === 'messe') setTimeout(() => { const bx = document.querySelector('#view .mc-deck'); if (bx && bx._dk) deckLay(bx); document.querySelectorAll('.chant').forEach(b => { if (b._score) layoutScore(b, true); }); }, 60); });
   function calSetSync() { const v = calModern() ? 'moderne' : '1962'; document.querySelectorAll('[data-calset]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.calset === v))); }
   function openSettings() {
     calSetSync();
