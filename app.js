@@ -6025,10 +6025,8 @@
           '<button data-nv-open="1" class="wide"><b>Neuvaines</b><span>Neuf jours de prière avant les grandes fêtes, avec un rappel chaque jour</span></button>' +
           // un seul bouton « Bréviaire » (demande de Ludwig) : l'office du jour et le Petit Office de la Vierge, au choix en haut de la page
           '<button data-office-open="1" class="wide"><b>Bréviaire</b><span>La liturgie des heures du jour et le Petit Office de la Sainte Vierge, en latin et en français</span></button>' +
-          // un seul bouton pour les lectures de chaque jour (demande de Ludwig) : la Bible en un an, l'Imitation…
-          '<button data-lx-open="1" class="wide"><b>Lectures de l’année</b><span>Chaque jour une page : la Bible en un an, l’Imitation de Jésus-Christ</span></button>' +
-          // « Se confesser » en bas ; les sacrements sont partis dans la page « Catéchèse » (page Messe, demande de Ludwig)
-          '<button data-cf-open="1" class="wide"><b>Se confesser</b><span>Examen de conscience et déroulement de la confession</span></button></div>';
+          // « Lectures de l'année » : bouton livre en haut, à côté du chapelet ; « Se confesser » : dans la Catéchèse (demande de Ludwig, 6 déc. 2026)
+          '</div>';
         // trois grands moments : pendant la messe, après la messe, chez soi (choix de Ludwig)
         const MOM = [['messe', 'Pendant la messe', 'Préparation, avant et après la communion, chapelet'], ['apres', 'Après la messe', 'Action de grâces'], ['maison', 'Chez soi et hors de la messe', 'Matin, soir, Vierge Marie, litanies…']];
         let ci = 0;
@@ -6406,12 +6404,12 @@
     ] },
     { id: '2026-12-03i', steps: [
       { t: 'Nouveautés', p: 'Deux nouveautés dans la page Prières : un guide pour se confesser (examen de conscience, contrition, déroulement au confessionnal) et la liturgie des heures, le bréviaire du jour en latin et en français.', ic: 'logo' },
-      { sect: 'prieres', list: true, sel: ['.libfeat [data-cf-open]'], g: 'tap', a: 'À vous : touchez « Se confesser ».', t: 'Se confesser', p: 'Cinq étapes : se préparer, l’examen de conscience (cochez ce que vous avez à dire : ça reste dans votre téléphone et s’efface après la confession), la contrition, ce que l’on dit au confessionnal, et après.' },
+      { sect: 'accueil', sel: '#catBtn', g: 'tap', a: 'À vous : touchez « Catéchèse », en haut, puis « La confession ».', t: 'Se confesser', p: 'Cinq étapes : se préparer, l’examen de conscience (cochez ce que vous avez à dire : ça reste dans votre téléphone et s’efface après la confession), la contrition, ce que l’on dit au confessionnal, et après.' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-cn-open]'], g: 'tap', a: 'À vous : touchez « Mon carnet de prière ».', t: 'Mon carnet de prière', p: 'Vos intentions (depuis combien de jours vous priez pour elles ; « Rendre grâce » les range dans vos anciennes intentions), vos défunts (rappel le jour anniversaire et en novembre) vos saints patrons, autant que vous voulez (rappel le jour de leur fête), et votre journal : vos résolutions (le soir, l’application demande si vous les avez tenues) et vos notes. Tout reste dans votre téléphone.' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-nv-open]'], g: 'tap', a: 'À vous : touchez « Neuvaines ».', t: 'Les neuvaines', p: 'Neuf jours de prière avant les grandes fêtes (Immaculée Conception, Noël, saint Joseph, Pentecôte, Sacré-Cœur, Assomption…) ou pour une intention : chaque jour une intention et une prière, une case à cocher, et un rappel à l’heure choisie. La neuvaine du moment est tout en haut, en surbrillance. Choisissez « La neuvaine du moment » dans Mon guide de prière : elle entre dans votre programme du jour, et une notification vous prévient quand une neuvaine commence.' },
       { sect: 'prieres', list: true, sel: ['.libfeat [data-office-open]'], g: 'tap', a: 'À vous : touchez « Bréviaire ».', t: 'Le bréviaire', p: 'Matines, Laudes, Prime, Tierce, Sexte, None, Vêpres et Complies du jour, selon le Bréviaire romain de 1962 ; l’heure du moment s’ouvre d’elle-même. En haut, passez de « Office du jour » à « Petit Office de la Vierge », l’office marial plus court que prient beaucoup de fidèles.' },
-      { sect: 'prieres', list: true, sel: ['.libfeat [data-lx-open]'], t: 'L’Imitation de Jésus-Christ', p: 'Dans « Lectures de l’année » : le grand livre de la vie intérieure, un chapitre chaque jour avec la réflexion qui le suit. « J’ai lu ce chapitre » vous garde la page : demain, le suivant. « Tous les chapitres » montre ce que vous avez lu.' },
-      { sect: 'prieres', list: true, sel: ['.libfeat [data-lx-open]'], t: 'La Bible en un an', p: 'Dans « Lectures de l’année » : toute la Bible en 365 jours (traduction Crampon) : chaque jour quelques chapitres de l’Ancien Testament et un passage du Nouveau Testament ou des Psaumes. « J’ai lu ce jour » vous garde la page. « Tous les livres » pour lire n’importe quel chapitre.' },
+      { sect: 'prieres', list: true, sel: '#lxBtn', t: 'L’Imitation de Jésus-Christ', p: 'Dans « Lectures de l’année » : le grand livre de la vie intérieure, un chapitre chaque jour avec la réflexion qui le suit. « J’ai lu ce chapitre » vous garde la page : demain, le suivant. « Tous les chapitres » montre ce que vous avez lu.' },
+      { sect: 'prieres', list: true, sel: '#lxBtn', t: 'La Bible en un an', p: 'Dans « Lectures de l’année » : toute la Bible en 365 jours (traduction Crampon) : chaque jour quelques chapitres de l’Ancien Testament et un passage du Nouveau Testament ou des Psaumes. « J’ai lu ce jour » vous garde la page. « Tous les livres » pour lire n’importe quel chapitre.' },
       { sect: 'accueil', sel: ['#catBtn'], t: 'Catéchèse', p: 'Le petit livre à côté des réglages, en haut de la page Aujourd’hui, ouvre la catéchèse : le guide pour découvrir la messe tridentine, les sacrements et bénédictions (baptême, et comment baptiser en cas d’urgence, confirmation, mariage, malades, funérailles, bénir sa maison, avec les paroles du prêtre en latin et en français), la confession et les règles de l’Église.' },
       { t: 'Partager en image', p: 'Une prière ou un verset à offrir : dans une prière, touchez la petite icône d’image à côté du titre ; dans « La Bible en un an », touchez un ou plusieurs versets, puis « Partager en image ». Une jolie carte avec le vitrail part par message, WhatsApp ou mail.', ic: 'logo' },
       { sect: 'accueil', sel: ['main #view .hm-mois'], t: 'Le mois du moment', p: 'Chaque mois a sa dévotion : saint Joseph en mars, Marie en mai, le Sacré-Cœur en juin, le Rosaire en octobre, les défunts en novembre… L’accueil vous la rappelle, avec la prière qui va avec ; une notification l’annonce le 1er du mois.' },
@@ -6462,11 +6460,11 @@
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-05k', steps: [
-      { sect: 'prieres', list: true, sel: ['.libfeat [data-lx-open]'], t: 'L’Imitation de Jésus-Christ', p: 'Dans « Lectures de l’année » : le grand livre de la vie intérieure, un chapitre chaque jour avec la réflexion qui le suit. « J’ai lu ce chapitre » vous garde la page : demain, le suivant. « Tous les chapitres » montre ce que vous avez lu.' },
+      { sect: 'prieres', list: true, sel: '#lxBtn', t: 'L’Imitation de Jésus-Christ', p: 'Dans « Lectures de l’année » : le grand livre de la vie intérieure, un chapitre chaque jour avec la réflexion qui le suit. « J’ai lu ce chapitre » vous garde la page : demain, le suivant. « Tous les chapitres » montre ce que vous avez lu.' },
       { t: 'C’est tout !', p: 'Bonne lecture avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-05l', steps: [
-      { sect: 'prieres', list: true, sel: ['.libfeat [data-lx-open]'], t: 'La Bible en un an', p: 'Dans « Lectures de l’année » : toute la Bible en 365 jours (traduction Crampon) : chaque jour quelques chapitres de l’Ancien Testament et un passage du Nouveau Testament ou des Psaumes. « J’ai lu ce jour » vous garde la page. « Tous les livres » pour lire n’importe quel chapitre.' },
+      { sect: 'prieres', list: true, sel: '#lxBtn', t: 'La Bible en un an', p: 'Dans « Lectures de l’année » : toute la Bible en 365 jours (traduction Crampon) : chaque jour quelques chapitres de l’Ancien Testament et un passage du Nouveau Testament ou des Psaumes. « J’ai lu ce jour » vous garde la page. « Tous les livres » pour lire n’importe quel chapitre.' },
       { t: 'C’est tout !', p: 'Bonne lecture avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-05m', steps: [
@@ -6501,7 +6499,7 @@
     ] },
     { id: '2026-12-05t', steps: [
       { sect: 'accueil', sel: ['main #view .today-card'], t: 'Le mois dans la carte du jour', p: 'Le mois du moment (par exemple le mois de l’Immaculée Conception) est maintenant dans la carte du haut, avec la messe du jour. La petite flèche en bas à droite le replie pour ne garder que la messe du jour.' },
-      { sect: 'prieres', list: true, sel: ['.libfeat [data-lx-open]'], t: 'Lectures de l’année', p: 'La Bible en un an et l’Imitation de Jésus-Christ sont réunies sous un seul bouton, « Lectures de l’année », qui montre où vous en êtes.' },
+      { sect: 'prieres', list: true, sel: '#lxBtn', t: 'Lectures de l’année', p: 'La Bible en un an et l’Imitation de Jésus-Christ sont réunies sous un seul bouton, « Lectures de l’année », qui montre où vous en êtes.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-05u', steps: [
@@ -6509,17 +6507,17 @@
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-05v', steps: [
-      { sect: 'prieres', list: true, sel: ['.libfeat [data-lx-open]'], t: 'La bibliothèque', p: '« Lectures de l’année » devient une bibliothèque : chaque livre a sa couverture et montre où vous en êtes. Nouveau : l’Introduction à la vie dévote de saint François de Sales, un chapitre par jour.' },
+      { sect: 'prieres', list: true, sel: '#lxBtn', t: 'La bibliothèque', p: '« Lectures de l’année » devient une bibliothèque : chaque livre a sa couverture et montre où vous en êtes. Nouveau : l’Introduction à la vie dévote de saint François de Sales, un chapitre par jour.' },
       { t: 'Comme un vrai livre', p: 'Chaque chapitre s’ouvre comme une page de livre ancien. Glissez le doigt sur le côté pour tourner les pages, puis touchez le sceau « J’ai lu ce chapitre ». Un rappel vous attend le soir si la lecture n’est pas faite, et quand un livre est fini, on vous propose le suivant.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-05w', steps: [
-      { sect: 'prieres', list: true, sel: ['.libfeat [data-lx-open]'], t: 'Un vrai livre en plein écran', p: 'Les livres et la Bible s’ouvrent maintenant sur tout l’écran, sans texte caché. La page se tourne comme une vraie page, et en bas vous voyez « Page 3 sur 12 » et combien il en reste dans le chapitre.' },
+      { sect: 'prieres', list: true, sel: '#lxBtn', t: 'Un vrai livre en plein écran', p: 'Les livres et la Bible s’ouvrent maintenant sur tout l’écran, sans texte caché. La page se tourne comme une vraie page, et en bas vous voyez « Page 3 sur 12 » et combien il en reste dans le chapitre.' },
       { t: 'Surligner et garder', p: 'Touchez un verset ou un paragraphe : vous pouvez le surligner en couleur, l’enregistrer dans « Mes passages » (dans les Lectures de l’année) ou le partager en image. Touchez les bords de la page pour la tourner.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-05x', steps: [
-      { sect: 'prieres', list: true, sel: ['.libfeat [data-lx-open]'], t: 'Le Combat spirituel', p: 'Nouveau livre dans les Lectures de l’année : Le Combat spirituel de Laurent Scupoli, suivi de « La paix de l’âme ». 81 chapitres, un par jour, dans la traduction ancienne du Père Brignon.' },
+      { sect: 'prieres', list: true, sel: '#lxBtn', t: 'Le Combat spirituel', p: 'Nouveau livre dans les Lectures de l’année : Le Combat spirituel de Laurent Scupoli, suivi de « La paix de l’âme ». 81 chapitres, un par jour, dans la traduction ancienne du Père Brignon.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-05y', steps: [
@@ -6578,6 +6576,7 @@
       { t: 'Le calendrier moderne', p: 'Dans les réglages, rubrique « Affichage », choisissez le calendrier 1962 ou le calendrier moderne : l’accueil et le calendrier montrent alors les fêtes du calendrier actuel, avec l’année A, B ou C. La messe reste celle du missel de 1962.', ic: 'logo' },
       { sect: 'accueil', t: 'Un seul style', p: 'L’appli garde désormais un seul style, plus simple et plus lisible : l’effet de verre a été retiré.', ic: 'logo' },
       { sect: 'messe', t: 'Téléphones pliants', p: 'Ouvert à moitié comme un livre, la carte de la messe s’étale sur les deux écrans : le texte à gauche, la partition à droite. Posé en chevalet, le texte reste en haut. Rien ne tombe dans le pli.', ic: 'ok' },
+      { sect: 'prieres', sel: '#lxBtn', t: 'Les lectures de l’année', p: 'Les lectures de l’année (la Bible en un an, l’Imitation, les livres) s’ouvrent maintenant par le petit livre en haut de la page Prières, à côté du chapelet. Se confesser est dans la Catéchèse.', ic: 'ok' },
       { sect: 'messe', t: 'Trouver une messe et l’agenda', p: 'Dans la Messe, les boutons pour trouver une messe près de vous et pour ouvrir l’agenda sont maintenant tout à gauche, en haut.', ic: 'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
