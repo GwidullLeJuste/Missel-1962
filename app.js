@@ -3482,7 +3482,7 @@
       el = document.createElement('section'); el.id = 'viacrucis'; el.className = 'rosary vx'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Chemin de croix');
       el.innerHTML = '<div class="ro-head"><button class="ro-x" data-vx="close">‹ Retour</button><h2>Chemin de croix</h2><button class="ro-lang" data-vx="lang" aria-label="Langue des prières : français (toucher pour le latin)">FR</button><button class="ro-gear" data-vx="opts" aria-label="Options du chemin de croix"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div>' +
         '<div class="ro-main"><div class="ro-stage"><img class="ro-bg" alt="" hidden>' + vxSVG() + '<div class="ro-ctr"><b class="ro-n"></b><span class="ro-sub"></span></div></div>' +
-        '<div class="ro-side"><div class="ro-text" aria-live="polite"></div>' +
+        '<div class="ro-side"><button class="ro-grip" data-vx="full" aria-label="Agrandir le texte en plein écran"><i></i></button><div class="ro-text" aria-live="polite"></div>' +
         '<div class="ro-nav"><button class="btn" data-vx="prev" aria-label="Station précédente">‹</button><button class="btn primary" data-vx="next">Station suivante ›</button></div>' +
         '<p class="ro-hint">Touchez le cercle pour avancer, ou faites-le tourner du doigt. Touchez le texte pour le retourner : latin ou français.</p></div></div><div class="ro-opts" hidden></div>';
       document.body.appendChild(el); vxBind(el);
@@ -3551,6 +3551,7 @@
       const a = b.dataset.vx;
       if (a === 'close') vxClose(); else if (a === 'next') vxGo(1); else if (a === 'prev') vxGo(-1);
       else if (a === 'restart') { VX.i = 0; el.querySelector('.ro-opts').hidden = true; vxShow(); }
+      else if (a === 'full') roFull(el, !el.classList.contains('ro-full'));
       else if (a === 'opts') { const op = el.querySelector('.ro-opts'); op.hidden = !op.hidden; if (!op.hidden) op.innerHTML = vxOptsHTML(); }
       else if (a === 'lang' && !b.dataset.flip) roFlip(el);
       else if (a === 'lang') { delete b.dataset.flip; const o = vxOpt(); o.la = !o.la; store('missel-vx-opt', JSON.stringify(o)); const op = el.querySelector('.ro-opts'); if (!op.hidden) op.innerHTML = vxOptsHTML(); vxShow(); }
@@ -7357,6 +7358,10 @@
     ] },
     { id: '2026-12-07h', steps: [
       { sect: 'chants', t: 'Prières et chants en plein écran', p: 'Quand une prière ou un chant est ouvert en carte, le bouton aux quatre petits coins, en haut à droite à côté de l’étoile, met la carte en plein écran. Le bouton rond en bas à droite la remet à sa taille de base, comme pour la messe, le bréviaire et la neuvaine. En changeant de page, la carte revient toujours à sa taille de base.', ic: 'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
+    ] },
+    { id: '2026-12-07i', steps: [
+      { sect: 'prieres', t: 'Agrandir le chemin de croix', p: 'Comme pour le chapelet, la petite poignée au-dessus du texte du chemin de croix agrandit la carte ; touchez-la encore pour la remettre à sa taille de base.', ic: 'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
   ];
