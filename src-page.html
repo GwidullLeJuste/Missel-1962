@@ -1974,7 +1974,12 @@ body.eco .hm-plan .hm-obl li.qz-now { animation: none; }
 @media (min-width: 720px) { .lc .of-part:not(.one) .of-col.la { border-left: 0; padding-left: 0; } }
 .lc .of-date span { color: var(--ink-soft); }
 .lc-more { justify-content: center; margin: 18px 0 6px; }
-.hm-hello { margin: 2px 4px 10px; font-family: var(--serif, inherit); font-size: 24px; color: var(--ink); }
+.hm-mot { margin: -4px 4px 14px; font-size: 16px; line-height: 1.45; color: var(--ink-soft); animation: motIn .6s .15s cubic-bezier(.2,.7,.2,1) both; }
+.hm-mot-v { font-style: italic; } .hm-mot small { display: block; margin-top: 3px; font-size: 13px; letter-spacing: .04em; color: var(--acc); font-style: normal; }
+.hm-mot-go { display: inline-flex; align-items: center; min-height: 40px; padding: 0 4px; border: 0; background: none; color: var(--acc); font: inherit; font-weight: 600; cursor: pointer; }
+@keyframes motIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+body.eco .hm-mot { animation: none; }
+.hm-hello { margin: 2px 4px 6px; font-family: var(--serif, inherit); font-size: 24px; color: var(--ink); }
 /* traduction sous les chants de la messe : cachée si l'utilisateur le choisit dans les réglages */
 body.no-mtr[data-sect="messe"] main #view .trans { display: none; }
 

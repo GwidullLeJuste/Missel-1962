@@ -2789,6 +2789,60 @@
   })();
   const showPrieres = () => showLib('prieres');
   // ------------------------------------------------------------------ écran « Aujourd'hui » (accueil)
+  // ------------------------------------------------------------------ petite phrase sous « Bonjour » (Ludwig, 7 déc. 2026)
+  // Tirée au hasard à chaque ouverture de l'application : soit un rappel selon le moment (chapelet, Angélus, examen, neuvaine…),
+  // soit un verset d'encouragement. Les versets sont copiés tels quels de la Bible Crampon 1923 de l'application (data/bible),
+  // avec leur référence : aucun texte religieux n'est inventé.
+  const MOT_VERSETS = [
+    ['Venez à moi, vous tous qui êtes fatigués et ployez sous le fardeau, et je vous soulagerai.', 'Mt 11, 28'],
+    ['Je vous laisse la paix, je vous donne ma paix ; je ne la donne pas comme la donne le monde. Que votre cœur ne se trouble point et ne s’effraye point.', 'Jn 14, 27'],
+    ['Réjouissez-vous dans le Seigneur en tout temps ; je le répète, réjouissez-vous.', 'Ph 4, 4'],
+    ['Je puis tout en celui qui me fortifie.', 'Ph 4, 13'],
+    ['Nous savons d’ailleurs que toutes choses concourent au bien de ceux qui aiment Dieu.', 'Rm 8, 28'],
+    ['Ne crains point, car, je suis avec toi ; ne regarde pas avec inquiétude, car je suis ton Dieu.', 'Is 41, 10'],
+    ['Voici que je suis avec vous tous les jours jusqu’à la fin du monde.', 'Mt 28, 20'],
+    ['Rien ne sera impossible à Dieu.', 'Lc 1, 37'],
+    ['Soyez toujours joyeux. Priez sans cesse.', '1 Th 5, 16-17'],
+    ['Je suis la vigne, vous êtes les sarments. Celui qui demeure en moi, et en qui je demeure, porte beaucoup de fruits.', 'Jn 15, 5'],
+    ['Ma grâce te suffit, car c’est dans la faiblesse que ma puissance se montre tout entière.', '2 Co 12, 9'],
+    ['Déchargez-vous sur lui de toutes vos sollicitudes, car lui-même prend soin de vous.', '1 P 5, 7'],
+    ['Approchez-vous de Dieu, et il s’approchera de vous.', 'Jc 4, 8'],
+    ['Demandez, et l’on vous donnera ; cherchez et vous trouverez ; frappez et l’on vous ouvrira.', 'Mt 7, 7'],
+    ['Vous avez des tribulations dans le monde ; mais prenez confiance, j’ai vaincu le monde.', 'Jn 16, 33'],
+    ['Dieu est amour ; et celui qui demeure dans l’amour demeure en Dieu, et Dieu demeure en lui.', '1 Jn 4, 16'],
+    ['Heureux ceux qui ont le cœur pur, car ils verront Dieu !', 'Mt 5, 8'],
+    ['N’ayez donc point de souci du lendemain, le lendemain aura souci de lui-même. À chaque jour suffit sa peine.', 'Mt 6, 34'],
+    ['Je suis la lumière du monde. Celui qui me suit ne marchera pas dans les ténèbres, mais il aura la lumière de la vie.', 'Jn 8, 12'],
+    ['Aie foi en Dieu, et il te relèvera ; rends tes voies droites, et espère en lui.', 'Si 2, 6'],
+    ['Jésus-Christ est le même hier et aujourd’hui ; il le sera éternellement.', 'He 13, 8'],
+    ['Si Dieu est pour nous, qui sera contre nous ?', 'Rm 8, 31'],
+    ['Soyez pleins de la joie que donne l’espérance, patients dans l’affliction, assidus à la prière.', 'Rm 12, 12']
+  ];
+  let MOT = null;
+  function motDuJour() {
+    if (MOT) return MOT;
+    const now = new Date(), h = now.getHours() + now.getMinutes() / 60, wd = now.getDay(), P = profil(), it = P ? qzPlan(P) : [], has = a => it.some(x => x[2] === a), fait = a => it.some(x => x[2] === a && dnHas(dnKey(x)));
+    const rap = [];
+    if (h < 10) rap.push(['Avez-vous offert votre journée à Dieu ce matin ?', 'data-home-open="prieres|matin"', 'Prière du matin']);
+    if (h >= 11.5 && h < 13.5) rap.push(['C’est l’heure de l’Angélus de midi.', 'data-home-open="prieres|angelus"', 'L’Angélus']);
+    if (h >= 12 && h < 21 && has('ro') && !fait('ro')) rap.push(['Avez-vous pensé à votre chapelet aujourd’hui ?', 'data-ro-open="1"', 'Le chapelet']);
+    if (h >= 9 && h < 19 && !dnHas('ev')) rap.push(['Avez-vous lu l’évangile du jour ?', 'data-lc-open="ev"', 'L’évangile']);
+    if (wd === 5) rap.push(['C’est vendredi, jour de la Passion : pensez au chemin de croix.', 'data-vc-open="1"', 'Le chemin de croix']);
+    if (wd === 6) rap.push(['Le samedi est traditionnellement consacré à la Vierge Marie.', '', '']);
+    if (wd === 0) rap.push(['C’est dimanche, le jour du Seigneur.', 'data-home="messe"', 'La messe du jour']);
+    if (h >= 20) rap.push(['Avant de dormir, un petit examen de conscience ?', 'data-home-open="prieres|examen"', 'Examen de conscience']);
+    try { for (const [n, , j] of nvActive()) rap.push(['Jour ' + j + ' de votre neuvaine : ' + n.t.replace(/^Neuvaine /, '') + '.', 'data-nv-open="' + n.k + '"', 'La neuvaine']); } catch (e) {}
+    const der = store('missel-mot') || '', tire = L => { const ok = L.filter(x => x[0] !== der); const p = ok.length ? ok : L; return p[Math.floor(Math.random() * p.length)]; };
+    const rappel = rap.some(x => x[0] !== der) && Math.random() < .5;   // jamais deux fois de suite la même phrase
+    const x = rappel ? tire(rap) : tire(MOT_VERSETS);
+    store('missel-mot', x[0]);
+    MOT = rappel ? { t: x[0], a: x[1], b: x[2] } : { t: x[0], ref: x[1] };
+    return MOT;
+  }
+  // une « ouverture » : le chargement de l'application, ou son retour après plus de 30 minutes en arrière-plan
+  { let cache = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) cache = Date.now(); else if (cache && Date.now() - cache > 30 * 60 * 1000) { MOT = null; if (S.sect === 'accueil') showAccueil(); } }); }
+  function motHTML() { const m = motDuJour();
+    return '<p class="hm-mot">' + (m.ref ? '<span class="hm-mot-v">« ' + esc(m.t) + ' »</span><small>' + esc(m.ref) + '</small>' : esc(m.t) + (m.a ? ' <button type="button" class="hm-mot-go" ' + m.a + '>' + esc(m.b) + ' ›</button>' : '')) + '</p>'; }
   async function showAccueil() {
     const td = new Date(), r = Calendar1962.computeDay(td), ind = indulgence(r);
     setLit(r.color); $('#sectTtl').textContent = 'Aujourd’hui';
@@ -2798,7 +2852,7 @@
     { const P = profil(); if (P) { const it = qzPlan(P); if (it.length) planH += '<section class="part hm-plan"><p class="hm-k">Mon programme du jour</p>' + dnBarHTML() + qzPlanHTML(P) + '<div class="hm-row"><button data-qz-open="1">Modifier</button><button data-dn-open="1">Mes couronnes</button></div></section>'; }
       else planH += '<section class="part hm-plan"><p class="hm-k">Mon guide de prière</p><p class="hm-s">Répondez à quelques questions pour recevoir chaque jour un programme de prière qui vous ressemble.</p><div class="hm-row"><button data-qz-open="1">Composer mon guide</button></div></section>'; }
     let h = '<div class="home">' +
-      ((profil() || {}).nom ? '<p class="hm-hello">' + (td.getHours() < 18 ? 'Bonjour' : 'Bonsoir') + ', ' + esc(profil().nom) + '</p>' : '') +
+      ((profil() || {}).nom ? '<p class="hm-hello">' + (td.getHours() < 18 ? 'Bonjour' : 'Bonsoir') + ', ' + esc(profil().nom) + '</p>' : '') + motHTML() +
       planH +
       (calModern() ? (() => { const n = CalendarModern.computeDay(td); return '<section class="part today-card" style="--c: var(--lit-' + n.color + ')"><p class="hm-k">' + esc(cap(FR_DATE.format(td))) + '</p><p class="hm-t">' + esc(n.title) + '</p>' +
         (n.sub ? '<p class="hm-s">' + esc(n.sub) + '</p>' : '') + '<p class="hm-s"><i>Messe de 1962 : ' + esc(dayTitle(r)) + '</i></p>' +
@@ -6783,7 +6837,18 @@
     return '<span class="vxp"><button class="vxp-b" data-tts="' + (TTS.t.length - 1) + '" data-tts-l="' + (o.l || 'fr') + '"' + (o.chain ? ' data-voix-chain="' + o.chain + '"' : '') +
       ' aria-label="' + esc(o.t || 'Écouter') + ' (voix du téléphone)">' + PLAY_SVG + '<span>' + esc(o.t || 'Écouter') + '</span></button></span>';
   }
+  // iPhone : sans ce réglage, la voix peut sortir dans l'écouteur (comme un appel) au lieu du haut-parleur ou du casque (Ludwig, 7 déc. 2026).
+  // On met le son en mode « lecture » et on joue un très court son muet pendant le toucher, ce qui ouvre la sortie normale.
+  let TTS_SIL = null;
+  function sonSortie() {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    try { if (!TTS_SIL) { const n = 800, b = new ArrayBuffer(44 + n * 2), v = new DataView(b), w = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+        w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 16000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+        TTS_SIL = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))); TTS_SIL.setAttribute('playsinline', ''); }
+      TTS_SIL.currentTime = 0; const pr = TTS_SIL.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {}
+  }
   function ttsPlay(btn) {
+    sonSortie();
     const parts = ttsMorceaux(TTS.t[+btn.dataset.tts]), l = btn.dataset.ttsL || 'fr', v = ttsVoice(l), id = ++TTS.id; let i = 0;
     try { speechSynthesis.cancel(); } catch (e) {}
     const next = () => { if (id !== TTS.id || VP.btn !== btn) return;
@@ -6806,7 +6871,8 @@
     if (VP.url) { URL.revokeObjectURL(VP.url); VP.url = null; }
   }
   function voixAudio(src) {
-    if (!VP.a) VP.a = new Audio();
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    if (!VP.a) { VP.a = new Audio(); VP.a.setAttribute('playsinline', ''); }
     VP.a.onended = voixNext; VP.a.src = src;
     return VP.a.play();
   }
@@ -7150,9 +7216,7 @@
         nvMoment().forEach(([n, j]) => { if (seen.has(n.k)) return; seen.add(n.k); nvB += '<button style="--i:' + (now.length + seen.size) + '" data-nv-open="' + n.k + '">' + esc(n.t) + ' · jour ' + j + '</button>'; }); } catch (e) {} }
       // le vendredi, jour de la Passion : le chemin de croix aussi (Ludwig, 6 déc. 2026)
       if (!isCh && new Date().getDay() === 5) nvB += '<button style="--i:' + (now.length + 6) + '" data-vc-open="1">Le chemin de croix</button>';
-      // les favoris en tête de page (Ludwig, 7 déc. 2026)
-      { const fv = libFav(S.sect).map(k => items.find(x => x.key === k)).filter(Boolean);
-        h += fv.length ? '<h2 class="libgrp">Mes favoris</h2><div class="libnow libfavs">' + fv.map((x, n) => '<button style="--i:' + n + '" data-lib-open="' + esc(x.key) + '">' + esc(x.title) + '</button>').join('') + '</div>' : '<h2 class="libgrp">Mes favoris</h2><p class="libempty libfav0">Touchez l’étoile en haut ' + (isCh ? 'd’un chant' : 'd’une prière') + ' pour la retrouver ici.</p>'; }
+      // les favoris : seulement dans le menu déroulant, plus sur la page (Ludwig, 7 déc. 2026)
       if (now.length || nvB) h += '<h2 class="libgrp">En ce moment</h2><div class="libnow">' + now.map((x, n) => '<button style="--i:' + n + '" data-lib-open="' + esc(x.key) + '">' + esc(x.title) + '</button>').join('') + nvB + '</div>';
       const cats = [];
       for (const x of items) if (!cats.includes(x.grp)) cats.push(x.grp);
@@ -8063,6 +8127,12 @@
       { sect:'chants', t:'Chants : latin ou français', p:'Sur la carte d’un chant grégorien, le bouton LA / FR en haut à gauche passe du texte latin à sa traduction française, qui s’écrit comme à la machine à écrire. Toucher le milieu de la carte la retourne vers la partition.', ic: 'tap' },
       { sect:'messe', sel:'#msTop', t:'Revenir au début de la messe', p:'Le bouton à la flèche, entre le menu des parties et la recherche, ramène à la première carte de la messe.', ic: 'tap' },
       { sect:'messe', t:'La carte garde toute la place', p:'Si vous avez caché la barre du bas, la carte de la messe reste agrandie quand vous revenez d’un autre onglet.', ic: 'swipe' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-08z17', steps: [
+      { sect:'accueil', t:'Une phrase à chaque ouverture', p:'Sous « Bonjour », une petite phrase change à chaque ouverture : un verset de l’Écriture, ou un rappel selon le moment (chapelet, Angélus, examen du soir, neuvaine…).', ic: 'logo' },
+      { sect:'prieres', t:'Vos favoris dans le menu', p:'Vos prières et chants favoris se trouvent dans le menu des catégories, en premier : « Mes favoris ».', ic: 'tap' },
+      { t:'La voix sur le haut-parleur', p:'Sur iPhone, la lecture à voix haute sort maintenant sur le haut-parleur ou le casque, et non plus dans l’écouteur.', ic: 'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];
