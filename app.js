@@ -8316,13 +8316,19 @@
   // juste une petite bulle en bas quelques secondes ; « Voir » ouvre les nouveautés, sinon elles sont dans les réglages
   function newsPill(steps) {
     const n = steps.filter(st => !st.last).length; if (!n) { store('missel-news', NEWS_ID); return; }
+    if (document.querySelector('.news-pill')) return;
+    // attendre que l'appli soit vraiment à l'écran (pas cachée, pas de fenêtre ouverte) : sinon la bulle passait sans être vue
+    const libre = () => document.visibilityState === 'visible' && !document.querySelector('.upd-scrim, dialog[open]') && !Tour.el;
+    if (!libre()) { setTimeout(() => newsPill(steps), 1500); return; }
     const el = document.createElement('div'); el.className = 'news-pill'; el.setAttribute('role', 'status');
     el.innerHTML = '<span>Quoi de neuf : ' + n + (n > 1 ? ' nouveautés' : ' nouveauté') + '</span><button type="button" class="np-go">Voir</button><button type="button" class="np-x" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>';
-    store('missel-news', NEWS_ID);   // vue une fois, elle ne revient pas
-    let tm; const close = () => { clearTimeout(tm); if (!el.isConnected) return; el.classList.add('out'); setTimeout(() => el.remove(), 460); };
-    el.querySelector('.np-go').onclick = () => { close(); startTour(steps); };
-    el.querySelector('.np-x').onclick = close;
-    document.body.appendChild(el); tm = setTimeout(close, 10000);   // 10 s à l'écran (Ludwig)
+    // marquée « vue » seulement après 4 s vraiment à l'écran, ou si on la touche
+    let vu = 0, tm, tick; const marque = () => store('missel-news', NEWS_ID);
+    const close = () => { clearTimeout(tm); clearInterval(tick); if (!el.isConnected) return; el.classList.add('out'); setTimeout(() => el.remove(), 460); };
+    el.querySelector('.np-go').onclick = () => { marque(); close(); startTour(steps); };
+    el.querySelector('.np-x').onclick = () => { marque(); close(); };
+    document.body.appendChild(el);
+    tick = setInterval(() => { if (document.visibilityState !== 'visible') return; vu += 250; if (vu === 4000) marque(); if (vu >= 10000) close(); }, 250);   // 10 s à l'écran (Ludwig)
   }
   // dans les réglages : les nouveautés des dernières mises à jour
   function newsRecent() { const L = NEWS.slice(-3), steps = L.flatMap(n => n.steps.filter(st => !st.last)); steps.push({ t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }); return steps; }
