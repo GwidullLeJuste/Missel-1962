@@ -2629,7 +2629,7 @@
     const t = pick(it.t), fr = lit ? litHTML(it.lit.fr) : fmt(pick(it.tr), { lang: 'fr' });
     const la = lit ? (it.lit.la && it.lit.la.length ? litHTML(it.lit.la) : '') : (it.la ? fmt(it.la, { lang: 'la' }) : '');
     const short = !lit && String(pick(it.tr) || '').length < 700;
-    const face = (cls, title, body, lg, hint) => '<div class="pc-face ' + cls + '"><div class="ph"><h3>' + esc(title) + '</h3>' + (cls === 'pc-fr' ? (vid ? voixBtn(vid) : '') + IMG_BTN : IMG_BTN) + '</div><span class="pc-rule" aria-hidden="true"></span>' +
+    const face = (cls, title, body, lg, hint) => '<div class="pc-face ' + cls + '"><div class="ph"><h3>' + esc(title) + '</h3>' + (cls === 'pc-fr' ? (vid ? voixBtn(vid, it.k === 'angelus' ? { tts: () => ttsDeHTML(body) } : {}) : '') + IMG_BTN : IMG_BTN) + '</div><span class="pc-rule" aria-hidden="true"></span>' +
       '<div class="' + (cls === 'pc-fr' ? 'prv' : 'prl') + '" lang="' + lg + '">' + body + '</div>' + (hint ? '<p class="pc-hint">' + hint + '</p>' : '') + '</div>';
     return (it.k === 'angelus' ? angSungHTML() : '') + '<section class="part prayer pcard' + (lit ? ' lit' : '') + (short ? ' pc-short' : '') + (la ? ' pc-two' : '') + '" data-toc="' + esc(t) + '"><div class="pc-in">' +
       face('pc-fr', t, fr, lit ? 'fr' : vlAttr(), la ? '<span class="pc-flip">↻</span> Touchez pour le latin' : '') +
@@ -2836,7 +2836,7 @@
         '<p class="hm-s hm-st-x">' + esc(x.fr[0].length > 230 ? x.fr[0].slice(0, 230).replace(/\s+\S*$/, '') + '…' : x.fr[0]) + '</p><div class="hm-row"><button data-st-open="' + iso(td) + '">Lire la suite</button></div></section>'; }).catch(() => {});
     // écouter l'épître puis l'évangile à la suite (si les voix de ces lectures sont téléchargées)
     lcLoad(td).then(L => { const x = document.querySelector('.hm-lc-vx'); if (!x) return;
-      x.innerHTML = voixBtn([L.ep && voixKey(L.ep.la), L.ev && voixKey(L.ev.la)], { t: 'Écouter l’épître et l’évangile' }); }).catch(() => {});
+      x.innerHTML = voixBtn([L.ep && voixKey(L.ep.la), L.ev && voixKey(L.ev.la)], { t: 'Écouter l’épître et l’évangile', tts: () => [L.ep && L.ep.fr, L.ev && L.ev.fr].filter(Boolean).join(' . ') }); }).catch(() => {});
   }
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-home], [data-home-date], [data-home-open], [data-home-cal]'); if (!t) return;
@@ -2918,6 +2918,34 @@
     if (ph) ph.remove(); sc.forEach(x => x.remove()); [...sec.childNodes].forEach(x => fb.appendChild(x));
     if (sc.length) { const [la, lb] = face('pc-la', 'Touchez pour le texte'); la.setAttribute('aria-hidden', 'true'); sc.forEach(x => lb.appendChild(x)); inn.appendChild(la); }
     card.appendChild(inn); sec.replaceWith(card);
+    // latin et traduction : un bouton LA / FR, comme sur les cartes de prière (Ludwig, 7 déc. 2026)
+    if (fb.querySelector('.chla') && fb.querySelector('.chfr')) { card.classList.add('ch-two');
+      card.insertAdjacentHTML('beforeend', '<button type="button" class="cpl cpl-ch" data-chtr="1" aria-label="Voir la traduction française" title="Voir la traduction française"><b class="cpl-l">LA</b></button>'); }
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-chtr]'); if (!b) return; e.preventDefault(); e.stopPropagation();
+    const c = b.closest('.ch-card'), body = c && c.querySelector('.pc-fr .ch-body'); if (!body) return;
+    body.querySelectorAll('.chfr, .chla').forEach(x => x._maeFin && x._maeFin());   // un texte encore en train de s'écrire est fini d'un coup
+    const go = () => { const fr = c.classList.toggle('ch-fr'); b.querySelector('.cpl-l').textContent = fr ? 'FR' : 'LA';
+      const lb = fr ? 'Revenir au latin' : 'Voir la traduction française'; b.setAttribute('aria-label', lb); b.title = lb; };
+    if (document.body.classList.contains('eco') || !body.animate) { go(); return; }
+    b.animate([{ transform: 'none' }, { transform: 'rotateY(90deg)' }, { transform: 'none' }], { duration: 360, easing: 'ease-in-out' });
+    body.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: 'ease-in' }).onfinish = () => {
+      go(); const el = body.querySelector(c.classList.contains('ch-fr') ? '.chfr' : '.chla'); if (el) machineAEcrire(el); };
+  }, true);
+  // le texte arrive lettre par lettre, comme à la machine à écrire (Ludwig, 7 déc. 2026) ; un nouveau toucher l'affiche en entier
+  function machineAEcrire(el) {
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = []; let n; while ((n = w.nextNode())) if (n.nodeValue.trim()) nodes.push([n, n.nodeValue]);
+    const tot = nodes.reduce((a, [, t]) => a + t.length, 0); if (!tot) return;
+    const id = el._mae = (el._mae || 0) + 1, dur = Math.min(2600, Math.max(700, tot * 14)), t0 = performance.now();
+    nodes.forEach(([x]) => { x.nodeValue = ''; });
+    const fin = () => nodes.forEach(([x, t]) => { x.nodeValue = t; });
+    const stop = () => { el._mae++; fin(); el._maeFin = null; el.removeEventListener('pointerdown', stop, true); }; el._maeFin = stop;
+    el.addEventListener('pointerdown', stop, true);
+    const step = now => { if (el._mae !== id || !el.isConnected) return;
+      let k = Math.round(tot * Math.min(1, (now - t0) / dur));
+      for (const [x, t] of nodes) { const m = Math.min(k, t.length); x.nodeValue = t.slice(0, m); k -= m; }
+      if (now - t0 < dur) requestAnimationFrame(step); else stop(); };
+    requestAnimationFrame(step);
   }
   function cantHTML(it, mine, badge) {
     return '<section class="part cantique' + (mine ? ' mine' : '') + '" data-toc="' + esc(it.t) + '"><div class="ph"><h3>' + esc(it.t) + '</h3></div>' +
@@ -3021,7 +3049,7 @@
         '<div class="ro-main"><div class="ro-stage"><img class="ro-bg" alt="" hidden>' + roSVG() + '<div class="ro-ctr"><b class="ro-n"></b><span class="ro-sub"></span></div></div>' +
         '<div class="ro-side"><button class="ro-grip" data-ro="full" aria-label="Agrandir le texte en plein écran (ou glisser vers le haut)"><svg viewBox="0 0 22 14" aria-hidden="true"><path d="M3 11l8-7 8 7"/></svg><i></i></button><div class="ro-card"><button type="button" class="cfs ro-fx" data-ro="full" aria-label="Plein écran"><svg class="fx-in" viewBox="0 0 24 24" aria-hidden="true">' + CFS_IN + '</svg><svg class="fx-out" viewBox="0 0 24 24" aria-hidden="true">' + CFS_OUT + '</svg></button><div class="dk-foot ro-cfoot"><button class="dk-arr" data-roc="prev" aria-label="Grain précédent">‹</button><span class="dk-n"></span><button class="dk-arr" data-roc="next" aria-label="Grain suivant">›</button></div><button type="button" class="cpl cpl-tr ro-tr" data-ro="lang" aria-label="Voir la traduction (latin ou français)"><b class="cpl-l">FR</b></button><div class="ro-text" aria-live="polite"></div></div>' +
         '<div class="ro-nav"><button class="btn" data-ro="prev" aria-label="Grain précédent">‹</button><button class="btn primary" data-ro="next">Grain suivant</button></div>' +
-        '<p class="ro-hint">Touchez les grains pour avancer, ou faites-les tourner du doigt.</p></div></div>' +
+        '<p class="ro-hint">Touchez à droite pour le grain suivant, à gauche pour revenir, ou faites tourner les grains du doigt.</p></div></div>' +
         '<div class="ro-opts" hidden></div>';
       document.body.appendChild(el);
       roBind(el);
@@ -3150,7 +3178,7 @@
     // face latine de la carte : titre en latin aussi (demande de Ludwig)
     if (L) t = t.replace('Signe de croix et Credo', 'Signum crucis et Credo').replace('Notre Père', 'Pater noster').replace('Je vous salue Marie', 'Ave Maria')
       .replace('Gloire au Père', 'Gloria Patri').replace('« Ô mon Jésus »', '« O mi Iesu »').replace(' et ', ' et ').replace('Fin du chapelet', 'Finis Rosarii');
-    el.querySelector('.ro-text').innerHTML = '<p class="ro-k">' + esc(S0.t) + '</p><h3 class="ro-t">' + esc(t) + '</h3>' + voixBtn(vids, { l: L ? 'la' : 'fr', chain: 'ro' }) + sung + (o.full || st.k === 'myst' || st.k === 'fin' ? body : '');
+    el.querySelector('.ro-text').innerHTML = '<p class="ro-k">' + esc(S0.t) + '</p><h3 class="ro-t">' + esc(t) + '</h3>' + voixBtn(vids, { l: L ? 'la' : 'fr', tts: () => ttsDeHTML(st.k === 'myst' && !o.full ? body.replace('<p class="ro-note">Notre Père</p>', tx('pater')) : body) }) + sung + (o.full || st.k === 'myst' || st.k === 'fin' ? body : '');
     el.querySelectorAll('.ro-text .chant').forEach(b => renderScore(b));
     // la partition du Salve Regina s'ouvre en plein écran pour être lisible en entier ; on revient à l'affichage d'avant en quittant l'étape
     if (st.k === 'salve' && sung.includes('class="chant"')) { if (RO.fullBefore == null) RO.fullBefore = el.classList.contains('ro-full'); roFull(el, true); }
@@ -3176,6 +3204,15 @@
     if (st.k === 'myst' && n > 0) { const S0 = RO.d.sets[RO.set], m = S0.my[st.d];
       roIntro($('#rosary'), 'icons/myst/' + RO.set + '-' + (st.d + 1) + '.svg', RO_ORD[st.d] + ' mystère ' + S0.t.replace('Mystères ', ''), m.n, m.la + ' · ' + m.r, 'Fruit du mystère : ' + m.f); }
   }
+  // options du chapelet / du chemin de croix : le bouton réglages ouvre ET ferme (Ludwig, 7 déc. 2026) ; toucher le fond sombre ferme aussi.
+  // Chaque choix est enregistré dès qu'on le touche : fermer garde tout. Le panneau monte et redescend.
+  function optsTg(op, html) { if (!op) return; const calm = document.body.classList.contains('eco'), inn = () => op.querySelector('.ro-opts-in');
+    if (op.hidden) { op.innerHTML = html(); op.hidden = false; const p = inn();
+      if (!calm && p && p.animate) { p.animate([{ transform: 'translateY(110%)' }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.32,.72,0,1)' }); op.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250 }); } return; }
+    const p = inn(); if (calm || !p || !p.animate || op._closing) { op.hidden = true; return; }
+    op._closing = true; op.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, fill: 'forwards' });
+    p.animate([{ transform: 'none' }, { transform: 'translateY(110%)' }], { duration: 280, easing: 'cubic-bezier(.5,0,.75,0)' }).onfinish = () => { op.hidden = true; op._closing = false; op.getAnimations().forEach(a => a.cancel()); }; }
+  document.addEventListener('click', e => { const op = e.target.classList && e.target.classList.contains('ro-opts') ? e.target : null; if (op && !op.hidden) optsTg(op); });
   function roOptsHTML() {
     const o = roOpt(), sw = (k, t, sub) => '<label class="ck"><input type="checkbox" data-ro-opt="' + k + '"' + (o[k] ? ' checked' : '') + '><span>' + t + (sub ? '<small>' + sub + '</small>' : '') + '</span></label>';
     return '<div class="ro-opts-in"><h3>Options du chapelet</h3>' +
@@ -3285,7 +3322,7 @@
     const tx = el.querySelector('.ro-text'); let t0 = null;
     tx.addEventListener('pointerdown', e => { t0 = { x: e.clientX, y: e.clientY, s: tx.scrollTop }; });
     tx.addEventListener('pointerup', e => { if (!t0 || e.target.closest('button, a, input, .chant')) { t0 = null; return; }
-      if (Math.hypot(e.clientX - t0.x, e.clientY - t0.y) < 10 && Math.abs(tx.scrollTop - t0.s) < 4) { if (flip || el.classList.contains('ro-full')) roFlip(el); else next(); } t0 = null; });
+      if (Math.hypot(e.clientX - t0.x, e.clientY - t0.y) < 10 && Math.abs(tx.scrollTop - t0.s) < 4) { if (flip || el.classList.contains('ro-full')) roFlip(el); else { const r = tx.getBoundingClientRect(); next(e.clientX < r.left + r.width / 2 ? -1 : 1); } } t0 = null; });   // à droite : suivant, à gauche : précédent (Ludwig, 7 déc. 2026)
   }
   function roBind(el) {
     el.addEventListener('click', e => {
@@ -3299,7 +3336,7 @@
       else if (a === 'prev') roGo(-1);
       else if (a === 'restart') { RO.i = 0; el.querySelector('.ro-opts').hidden = true; roShow(); }
       else if (a === 'full') { roFull(el, !el.classList.contains('ro-full')); RO.fullBefore = null; }
-      else if (a === 'opts') { const op = el.querySelector('.ro-opts'); op.hidden = !op.hidden; if (!op.hidden) op.innerHTML = roOptsHTML(); }
+      else if (a === 'opts') optsTg(el.querySelector('.ro-opts'), roOptsHTML);
       else if (a === 'lang' && el.classList.contains('ro-full') && !b.dataset.flip) roFlip(el);
       else if (a === 'lang') { delete b.dataset.flip; const o = roOpt(); o.la = !o.la; roSaveOpt(o); const op = el.querySelector('.ro-opts'); if (!op.hidden) op.innerHTML = roOptsHTML(); roShow(); }
       else if (b.dataset.roSet) { RO.set = b.dataset.roSet; RO.i = 0; roSets(); roShow(); }
@@ -3312,7 +3349,7 @@
       roShow();
     });
     // toucher les grains : grain suivant ; faire tourner le cercle du doigt : un grain par cran
-    roTapText(el, () => roGo(1));
+    roTapText(el, d => roGo(d));
     roSwipe(el);
     const stage = el.querySelector('.ro-stage'); let drag = null;
     const ang = ev => { const r = stage.querySelector('svg').getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + (RO_CY + (RO.ty || 0) + 290) * Math.min(r.width / 300, r.height / 230); return Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI; };
@@ -3324,7 +3361,9 @@
       while (drag.acc >= STEP) { drag.acc -= STEP; roGo(1); }   // le doigt tourne comme le chapelet (sens des aiguilles d'une montre) : grain suivant
       while (drag.acc <= -STEP) { drag.acc += STEP; roGo(-1); }
     });
-    stage.addEventListener('pointerup', () => { if (drag && !drag.moved) roGo(1); drag = null; });
+    // toucher à droite : grain suivant ; à gauche : grain précédent (Ludwig, 7 déc. 2026)
+    const cote = ev => { const r = stage.getBoundingClientRect(); return ev.clientX < r.left + r.width / 2 ? -1 : 1; };
+    stage.addEventListener('pointerup', ev => { if (drag && !drag.moved) roGo(cote(ev)); drag = null; });
     stage.addEventListener('pointercancel', () => { drag = null; });
     document.addEventListener('keydown', e => { if (el.hidden) return; if (e.key === 'Escape') roClose(); else if (e.key === 'ArrowRight' || (e.key === ' ' && !e.target.closest('button'))) { e.preventDefault(); roGo(1); } else if (e.key === 'ArrowLeft') roGo(-1); });
   }
@@ -3355,7 +3394,7 @@
         '<div class="ro-main"><div class="ro-stage"><img class="ro-bg" alt="" hidden>' + vxSVG() + '<div class="ro-ctr"><b class="ro-n"></b><span class="ro-sub"></span></div></div>' +
         '<div class="ro-side"><button class="ro-grip" data-vx="full" aria-label="Agrandir le texte en plein écran (ou glisser vers le haut)"><svg viewBox="0 0 22 14" aria-hidden="true"><path d="M3 11l8-7 8 7"/></svg><i></i></button><div class="ro-card"><button type="button" class="cfs ro-fx" data-vx="full" aria-label="Plein écran"><svg class="fx-in" viewBox="0 0 24 24" aria-hidden="true">' + CFS_IN + '</svg><svg class="fx-out" viewBox="0 0 24 24" aria-hidden="true">' + CFS_OUT + '</svg></button><div class="dk-foot ro-cfoot"><button class="dk-arr" data-roc="prev" aria-label="Station précédente">‹</button><span class="dk-n"></span><button class="dk-arr" data-roc="next" aria-label="Station suivante">›</button></div><button type="button" class="cpl cpl-tr ro-tr" data-vx="lang" aria-label="Voir la traduction (latin ou français)"><b class="cpl-l">FR</b></button><div class="ro-text" aria-live="polite"></div></div>' +
         '<div class="ro-nav"><button class="btn" data-vx="prev" aria-label="Station précédente">‹</button><button class="btn primary" data-vx="next">Station suivante ›</button></div>' +
-        '<p class="ro-hint">Touchez le cercle pour avancer, ou faites-le tourner du doigt. Touchez le texte pour le retourner : latin ou français.</p></div></div><div class="ro-opts" hidden></div>';
+        '<p class="ro-hint">Touchez à droite du cercle pour la station suivante, à gauche pour revenir, ou faites-le tourner du doigt. Touchez le texte pour le retourner : latin ou français.</p></div></div><div class="ro-opts" hidden></div>';
       document.body.appendChild(el); vxBind(el);
     }
     // toujours depuis le début (demande de Ludwig : en quittant le chemin de croix, on ne garde pas la station où l'on était)
@@ -3389,12 +3428,12 @@
     else if (k === n + 1) { t = v.fin.t; body = p(la && v.fin.la ? v.fin.la : v.fin.fr) + '<div class="ro-more"><button data-vx-pr="stabat">Stabat Mater (chant)</button><button data-vx="restart">Recommencer</button></div>'; }
     else { const s = v.st[k - 1];
       t = s.n + '. ' + s.t;
-      body = '<p class="ro-note">' + esc(s.la) + '</p>' +
+      body = '<p class="ro-note vx-la">' + esc(s.la) + '</p>' +
         '<div class="vx-ador"><p>' + esc(v.adoramus[la ? 0 : 1]) + '</p><p class="vx-gen">On fait la génuflexion.</p></div>' +
         '<div class="ro-myst"><p>' + esc(s.m) + '</p></div>' +
         '<p class="ro-note">Notre Père, Je vous salue Marie, Gloire au Père.</p>' +
         (o.stabat ? '<div class="vx-stabat"><p>' + esc(s.stabat[la ? 0 : 1]) + '</p></div>' : ''); }
-    el.querySelector('.ro-text').innerHTML = '<p class="ro-k">' + (k >= 1 && k <= n ? 'Station ' + k + ' sur ' + n : 'Chemin de croix') + '</p><h3 class="ro-t">' + esc(t) + '</h3>' + voixBtn('vc_' + k, { l: la ? 'la' : 'fr', chain: 'vx' }) + (o.full || k === 0 || k === n + 1 ? body : '');
+    el.querySelector('.ro-text').innerHTML = '<p class="ro-k">' + (k >= 1 && k <= n ? 'Station ' + k + ' sur ' + n : 'Chemin de croix') + '</p><h3 class="ro-t">' + esc(t) + '</h3>' + voixBtn('vc_' + k, { l: la ? 'la' : 'fr', tts: () => ttsDeHTML(body) }) + (o.full || k === 0 || k === n + 1 ? body : '');
     el.classList.toggle('ro-short', !o.full);
     el.querySelector('[data-vx="prev"]').disabled = k === 0;
     const nx = el.querySelector('[data-vx="next"]'); nx.disabled = k === n + 1; rocSync(el, 'vx');
@@ -3423,7 +3462,7 @@
       if (a === 'close') vxClose(); else if (a === 'next') vxGo(1); else if (a === 'prev') vxGo(-1);
       else if (a === 'restart') { VX.i = 0; el.querySelector('.ro-opts').hidden = true; vxShow(); }
       else if (a === 'full') roFull(el, !el.classList.contains('ro-full'));
-      else if (a === 'opts') { const op = el.querySelector('.ro-opts'); op.hidden = !op.hidden; if (!op.hidden) op.innerHTML = vxOptsHTML(); }
+      else if (a === 'opts') optsTg(el.querySelector('.ro-opts'), vxOptsHTML);
       else if (a === 'lang' && !b.dataset.flip) roFlip(el);
       else if (a === 'lang') { delete b.dataset.flip; const o = vxOpt(); o.la = !o.la; store('missel-vx-opt', JSON.stringify(o)); const op = el.querySelector('.ro-opts'); if (!op.hidden) op.innerHTML = vxOptsHTML(); vxShow(); }
       else if (b.dataset.vxPr) { vxClose(); setSect('chants'); setTimeout(() => openLib('stabat'), 60); }
@@ -3434,7 +3473,7 @@
       el.classList.toggle('ro-night', !!o.night); vxShow();
     });
     // chemin de croix (Ludwig, 7 déc. 2026) : toucher la carte, petite ou agrandie, la retourne et change la langue ; on avance avec les boutons, le cercle ou en glissant
-    roTapText(el, () => vxGo(1), true);
+    roTapText(el, d => vxGo(d), true);
     if (el.querySelector('.ro-side')) roSwipe(el, vxGo);
     const stage = el.querySelector('.ro-stage'); let drag = null;
     const ang = ev => { const r = stage.querySelector('svg').getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * ((RO_CY + 215) / 420); return Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI; };
@@ -3446,7 +3485,9 @@
       while (drag.acc <= -STEP) { drag.acc += STEP; vxGo(1); }
       while (drag.acc >= STEP) { drag.acc -= STEP; vxGo(-1); }
     });
-    stage.addEventListener('pointerup', () => { if (drag && !drag.moved) vxGo(1); drag = null; });
+    // toucher à droite : station suivante ; à gauche : station précédente (Ludwig, 7 déc. 2026)
+    const cote = ev => { const r = stage.getBoundingClientRect(); return ev.clientX < r.left + r.width / 2 ? -1 : 1; };
+    stage.addEventListener('pointerup', ev => { if (drag && !drag.moved) vxGo(cote(ev)); drag = null; });
     stage.addEventListener('pointercancel', () => { drag = null; });
     document.addEventListener('keydown', e => { if (el.hidden) return; if (e.key === 'Escape') vxClose(); else if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); vxGo(1); } else if (e.key === 'ArrowLeft') vxGo(-1); });
   }
@@ -6664,7 +6705,7 @@
   async function lcRefs(d) { const r = await lcLoad(d); return { ep: lcRef(r.ep && (r.ep.la || r.ep.fr)), ev: lcRef(r.ev && (r.ev.la || r.ev.fr)) }; }
   function lcPart(title, s, lang) {
     if (!s) return '';
-    const head = '<p class="of-k">' + esc(title) + voixBtn(voixKey(s.la)) + '</p>';
+    const head = '<p class="of-k">' + esc(title) + voixBtn(voixKey(s.la), { tts: s.fr || '' }) + '</p>';
     let fr = s.fr || s.la;
     if (lang === 'fr') return head + '<section class="of-part one lc-txt"><div class="of-col fr">' + fmt(fr, { lang: 'fr' }) + '</div></section>';
     return head + '<section class="of-part lc-txt"><div class="of-col fr">' + fmt(fr, { lang: 'fr' }) + '</div><div class="of-col la" lang="la">' + fmt(s.la || '', { lang: 'la' }) + '</div></section>';
@@ -6702,19 +6743,64 @@
   function voixHas(id, v, l) { const ok = voixOk()[v + '/' + l] || [], ps = (VOIX.map && VOIX.map[id]) || []; return ps.some(p => ok.includes(p)); }
   // bouton « Écouter » (ou « Français » / « Latin » si les deux langues sont choisies) ; ids : un texte ou une suite de textes
   function voixBtn(ids, o = {}) {
-    if (!VOIX.map) return '';
-    const c = voixCfg(), list = [].concat(ids).filter(Boolean); if (!list.length) return '';
-    let ls = o.l ? [o.l] : voixLangs(c);
-    ls = ls.filter(l => list.every(id => voixHas(id, c.v, l)));
-    if (!ls.length && o.l) ls = voixLangs(c).filter(l => list.every(id => voixHas(id, c.v, l))).slice(0, 1);
-    if (!ls.length) return '';
+    const c = voixCfg(), list = [].concat(ids).filter(Boolean);
+    let ls = [];
+    if (VOIX.map && list.length) { ls = (o.l ? [o.l] : voixLangs(c)).filter(l => list.every(id => voixHas(id, c.v, l)));
+      if (!ls.length && o.l) ls = voixLangs(c).filter(l => list.every(id => voixHas(id, c.v, l))).slice(0, 1); }
+    if (!ls.length) return ttsBtn(o);
     return '<span class="vxp">' + ls.map(l => '<button class="vxp-b" data-voix="' + list.join(',') + '" data-voix-l="' + l + '"' + (o.chain ? ' data-voix-chain="' + o.chain + '"' : '') +
       ' aria-label="Écouter' + (l === 'la' ? ' en latin' : ' en français') + ' (voix de synthèse)">' + PLAY_SVG + '<span>' + (ls.length > 1 ? (o.t ? o.t + ' · ' : '') + (l === 'fr' ? 'français' : 'latin') : (o.t || 'Écouter')) + '</span></button>').join('') + '</span>';
   }
+  // ---- voix du téléphone (Ludwig, 7 déc. 2026) : tant que les voix de l'appli ne sont pas téléchargées, le bouton lit le texte
+  // avec la synthèse vocale intégrée du téléphone (rien n'est envoyé : tout se passe dans le téléphone). Voix d'homme choisie
+  // d'abord (noms connus sur iPhone, Android, Windows) ; réglable dans Réglages › Voix. Le latin est lu par une voix italienne
+  // d'homme s'il y en a une (prononciation à la romaine), sinon par la voix française.
+  const TTS = { t: [], id: 0, ok: typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance !== 'undefined' };
+  const TTS_H = /thomas|daniel|nicolas|\bpaul|henri|claude|mathieu|jacques|guillaume|antoine|r[ée]mi|eddy|reed|rocko|grandpa|luca|cosimo|giorgio|diego|\bmale|homme/i;
+  const TTS_F = /female|femme|am[ée]lie|audrey|aur[ée]lie|marie|julie|denise|hortense|virginie|alice|federica|paola|elsa|isabella|chiara|sara\b|flo\b|sandy|shelley|grandma|c[ée]line|l[ée]a\b|jacqueline|sylvie/i;
+  const ttsAll = () => { try { return speechSynthesis.getVoices() || []; } catch (e) { return []; } };
+  const ttsHomme = v => TTS_H.test(v.name) && !TTS_F.test(v.name);
+  function ttsVoice(l) {
+    const all = ttsAll();
+    if (l === 'la') { const it = all.find(v => /^it/i.test(v.lang) && ttsHomme(v)); if (it) return it; }
+    const fr = all.filter(v => /^fr/i.test(v.lang)), want = store('missel-tts-v'), w = want && fr.find(v => v.voiceURI === want);
+    return w || fr.find(ttsHomme) || fr.find(v => !TTS_F.test(v.name)) || fr[0] || null;
+  }
+  // le texte, sans les signes de la liturgie, coupé en phrases courtes (les téléphones coupent les longs passages)
+  function ttsMorceaux(t) {
+    t = String(t || '').replace(/<[^>]+>/g, ' ').replace(/^\s*!.*$/gm, ' ').replace(/[*+†✠℣℟_~^]|\b[vr]\.\s/gi, ' ').replace(/\s+/g, ' ').trim();
+    const out = []; let cur = '';
+    const bouts = t.split(/(?<=[.;:!?»])\s+/).flatMap(x => x.length > 220 ? x.split(/(?<=,)\s+/) : [x]);   // phrase trop longue : coupée aux virgules, puis regroupée
+    for (const ph of bouts) { if ((cur + ' ' + ph).length > 220 && cur) { out.push(cur); cur = ph; } else cur = cur ? cur + ' ' + ph : ph; }
+    if (cur) out.push(cur); return out;
+  }
+  // texte lisible tiré d'un bout de page (sans les boutons ni les gestes)
+  function ttsDeHTML(h) { const d = document.createElement('div'); d.innerHTML = h; d.querySelectorAll('button, .ro-more, .vx-gen, .ro-la, .vx-la').forEach(e => e.remove());
+    d.querySelectorAll('p, b, h3, li, div').forEach(e => e.insertAdjacentText('beforeend', ' . ')); return d.textContent.replace(/(\s*\.\s*){2,}/g, '. '); }
+  function ttsBtn(o) {
+    if (!TTS.ok || !o.tts) return ''; const txt = typeof o.tts === 'function' ? o.tts() : o.tts; if (!txt) return '';
+    TTS.t.push(txt);
+    return '<span class="vxp"><button class="vxp-b" data-tts="' + (TTS.t.length - 1) + '" data-tts-l="' + (o.l || 'fr') + '"' + (o.chain ? ' data-voix-chain="' + o.chain + '"' : '') +
+      ' aria-label="' + esc(o.t || 'Écouter') + ' (voix du téléphone)">' + PLAY_SVG + '<span>' + esc(o.t || 'Écouter') + '</span></button></span>';
+  }
+  function ttsPlay(btn) {
+    const parts = ttsMorceaux(TTS.t[+btn.dataset.tts]), l = btn.dataset.ttsL || 'fr', v = ttsVoice(l), id = ++TTS.id; let i = 0;
+    try { speechSynthesis.cancel(); } catch (e) {}
+    const next = () => { if (id !== TTS.id || VP.btn !== btn) return;
+      if (i >= parts.length) { const ch = VP.chain; voixStop(); if (ch) voixChain(ch); return; }
+      const u = new SpeechSynthesisUtterance(parts[i++]); u.lang = v ? v.lang : (l === 'la' ? 'it-IT' : 'fr-FR'); if (v) u.voice = v;
+      u.rate = .92; u.pitch = v && ttsHomme(v) ? 1 : .8;   // voix grave si le téléphone n'a pas de voix d'homme reconnue
+      u.onend = next; u.onerror = ev => { if (id === TTS.id && ev.error !== 'interrupted' && ev.error !== 'canceled') voixStop(); };
+      speechSynthesis.speak(u); };
+    next();
+  }
+  if (TTS.ok) try { speechSynthesis.getVoices(); speechSynthesis.addEventListener('voiceschanged', () => voixRender()); } catch (e) {}
+  // chapelet et chemin de croix : la lecture s'arrête à la fin de l'étape, on avance soi-même (Ludwig, 7 déc. 2026)
   // lecture : un seul son à la fois ; « chain » : à la fin, le chapelet ou le chemin de croix passe à l'étape suivante et la lit
   const VP = { a: null, btn: null, q: [], l: 'fr', v: 'basse', url: null, chain: null };
   function voixStop() {
     if (VP.a) { VP.a.onended = null; VP.a.pause(); }
+    if (TTS.ok && VP.btn && VP.btn.dataset.tts) { TTS.id++; try { speechSynthesis.cancel(); } catch (e) {} }
     if (VP.btn) { VP.btn.classList.remove('on'); VP.btn.setAttribute('aria-pressed', 'false'); }
     VP.btn = null; VP.q = []; VP.chain = null;
     if (VP.url) { URL.revokeObjectURL(VP.url); VP.url = null; }
@@ -6738,7 +6824,9 @@
   function voixPlay(btn) {
     const same = VP.btn === btn; voixStop(); if (same) return;
     VP.btn = btn; btn.classList.add('on'); btn.setAttribute('aria-pressed', 'true');
-    VP.q = btn.dataset.voix.split(','); VP.l = btn.dataset.voixL; VP.v = voixCfg().v; VP.chain = btn.dataset.voixChain || null;
+    VP.chain = btn.dataset.voixChain || null;
+    if (btn.dataset.tts != null) { ttsPlay(btn); return; }
+    VP.q = btn.dataset.voix.split(','); VP.l = btn.dataset.voixL; VP.v = voixCfg().v;
     voixNext();
   }
   function voixChain(ch) {
@@ -6746,10 +6834,10 @@
     const before = ch === 'ro' ? RO.i : VX.i;
     if (ch === 'ro') roGo(1); else vxGo(1);
     if ((ch === 'ro' ? RO.i : VX.i) === before) return;
-    setTimeout(() => { const b = el.querySelector('.ro-text [data-voix]'); if (b && !el.hidden) voixPlay(b); }, 700);
+    setTimeout(() => { const b = el.querySelector('.ro-text [data-voix], .ro-text [data-tts]'); if (b && !el.hidden) voixPlay(b); }, 700);
   }
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-voix]'); if (b) { e.preventDefault(); e.stopPropagation(); voixPlay(b); return; }
+    const b = e.target.closest('[data-voix], [data-tts]'); if (b) { e.preventDefault(); e.stopPropagation(); voixPlay(b); return; }
     const t = e.target.closest('[data-voix-essai]'); if (t) { e.preventDefault(); const same = VP.btn === t; voixStop(); if (same) return;
       VP.btn = t; t.classList.add('on'); voixAudio('voix/essai/' + t.dataset.voixEssai + '.mp3').catch(() => voixStop()); VP.a.onended = () => voixStop(); }
   }, true);
@@ -6766,6 +6854,12 @@
       '<div class="vo-v' + (c.v === k ? ' on' : '') + '"><button class="vo-pick" data-vo-v="' + k + '" aria-pressed="' + (c.v === k) + '"><b>' + t + '</b><small>' + d + '</small></button>' +
       (I ? '<div class="vo-es"><button class="vo-essai" data-voix-essai="' + k + '-fr" aria-label="Essai en français">' + PLAY_SVG + 'Essai</button><button class="vo-essai" data-voix-essai="' + k + '-la" aria-label="Essai en latin">' + PLAY_SVG + 'Latin</button></div>' : '') + '</div>').join('') + '</div>';
     h += '<div class="vo-t">Langue</div><div class="vo-seg">' + [['fr', 'Français'], ['la', 'Latin'], ['fr+la', 'Les deux']].map(([k, t]) => '<button data-vo-l="' + k + '" aria-pressed="' + (c.l === k) + '">' + t + '</button>').join('') + '</div>';
+    // la voix du téléphone, en attendant les voix de l'appli (Ludwig, 7 déc. 2026)
+    if (TTS.ok) { const fr = ttsAll().filter(v => /^fr/i.test(v.lang)), want = store('missel-tts-v') || '';
+      h += '<div class="vo-t">Voix du téléphone</div><p class="vo-note">Tant que les voix ci-dessus ne sont pas téléchargées, le bouton « Écouter » lit le texte avec la voix du téléphone.</p>' +
+        '<div class="vo-tts"><select id="ttsSel" aria-label="Voix du téléphone"><option value="">Automatique (voix d’homme)</option>' +
+        fr.map(v => '<option value="' + esc(v.voiceURI) + '"' + (v.voiceURI === want ? ' selected' : '') + '>' + esc(v.name.replace(/\s*\(.*\)$/, '')) + (ttsHomme(v) ? ' · homme' : '') + '</option>').join('') + '</select>' +
+        ttsBtn({ t: 'Essai', tts: 'Voici la voix qui lira les lectures et les prières.' }) + '</div>'; }
     if (!I) return h + '<p class="vo-none">Les voix ne sont pas encore disponibles : elles arriveront dans une prochaine mise à jour. Vous pourrez alors les essayer, puis choisir quoi télécharger.</p>';
     const all = VOIX_GR[1][1], allOn = all.every(p => VOIX.sel.has(p) || voixPret(p, c));
     h += '<div class="vo-t">Contenu à télécharger</div>';
@@ -6786,6 +6880,7 @@
     return h;
   }
   function voixRender() { const b = $('#voixBox'); if (b) b.innerHTML = voixHTML(); }
+  document.addEventListener('change', e => { if (e.target.id !== 'ttsSel') return; store('missel-tts-v', e.target.value); voixStop(); toast('Voix du téléphone choisie'); });
   async function voixOuvrir() { voixRender(); await voixIndex(); voixRender(); }
   // télécharger les paquets choisis (voix et langues du réglage) ; un fichier déjà là n'est pas repris
   async function voixTelecharger(packs) {
@@ -7963,6 +8058,9 @@
       { sect:'prieres', t:'Mes favoris', p:'Touchez l’étoile en haut d’une prière ou d’un chant. Vous le retrouvez dans « Mes favoris », tout en haut de la page et en premier dans le menu des catégories.', ic: 'tap' },
       { t:'Quoi de neuf, plus discret', p:'Après une mise à jour, une petite bulle en bas propose de voir les nouveautés. Elles restent dans les réglages, rubrique Aide : « Quoi de neuf ».', ic: 'logo' },
       { sect:'accueil', t:'Mon programme du jour en haut', p:'Sur la page Aujourd’hui, votre programme du jour est maintenant tout en haut, avant la fête du jour.', ic: 'scroll' },
+      { t:'Écouter avec la voix du téléphone', p:'Épître et évangile du jour, Angélus, chapelet et chemin de croix : touchez « Écouter », le texte est lu par la voix du téléphone. La voix se choisit dans les réglages, rubrique Voix.', ic: 'tap' },
+      { t:'Chapelet et chemin de croix', p:'Touchez à droite des grains (ou du cercle) pour avancer, à gauche pour revenir en arrière. Le bouton des options ouvre et ferme le panneau ; vos choix sont gardés.', ic: 'tap' },
+      { sect:'chants', t:'Chants : latin ou français', p:'Sur la carte d’un chant grégorien, le bouton LA / FR en haut à gauche passe du texte latin à sa traduction française, qui s’écrit comme à la machine à écrire. Toucher le milieu de la carte la retourne vers la partition.', ic: 'tap' },
       { sect:'messe', sel:'#msTop', t:'Revenir au début de la messe', p:'Le bouton à la flèche, entre le menu des parties et la recherche, ramène à la première carte de la messe.', ic: 'tap' },
       { sect:'messe', t:'La carte garde toute la place', p:'Si vous avez caché la barre du bas, la carte de la messe reste agrandie quand vous revenez d’un autre onglet.', ic: 'swipe' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
@@ -8132,10 +8230,10 @@
     const el = document.createElement('div'); el.className = 'news-pill'; el.setAttribute('role', 'status');
     el.innerHTML = '<span>Quoi de neuf : ' + n + (n > 1 ? ' nouveautés' : ' nouveauté') + '</span><button type="button" class="np-go">Voir</button><button type="button" class="np-x" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>';
     store('missel-news', NEWS_ID);   // vue une fois, elle ne revient pas
-    let tm; const close = () => { clearTimeout(tm); if (!el.isConnected) return; el.classList.add('out'); setTimeout(() => el.remove(), 300); };
+    let tm; const close = () => { clearTimeout(tm); if (!el.isConnected) return; el.classList.add('out'); setTimeout(() => el.remove(), 460); };
     el.querySelector('.np-go').onclick = () => { close(); startTour(steps); };
     el.querySelector('.np-x').onclick = close;
-    document.body.appendChild(el); tm = setTimeout(close, 8000);
+    document.body.appendChild(el); tm = setTimeout(close, 10000);   // 10 s à l'écran (Ludwig)
   }
   // dans les réglages : les nouveautés des dernières mises à jour
   function newsRecent() { const L = NEWS.slice(-3), steps = L.flatMap(n => n.steps.filter(st => !st.last)); steps.push({ t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }); return steps; }

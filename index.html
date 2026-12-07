@@ -1572,7 +1572,7 @@ html.eglise-mode body::after { content: ''; position: fixed; inset: 0; backgroun
 .mc-after-t { font-size: 1.05em; text-align: center; margin: 6px 0 14px; } .mc-after-b { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .mc-after-b .btn.primary, .mc-after-b .btn:last-child { grid-column: 1 / -1; } .mc-after-b .btn { padding-left: 8px; padding-right: 8px; } .mc-after-b .btn { min-height: 44px; width: 100%; } .mc-after-n { font-size: .85em; color: var(--ink-soft); margin-top: 16px; }
 .libstar { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--sheet); color: var(--ink-soft); display: inline-grid; place-items: center; cursor: pointer; float: right; }
 .libstar svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; } .libstar.on { color: #b08a3e; } .libstar.on svg { fill: currentColor; }
-.pc-head .libstar { float: none; grid-column: 3; justify-self: end; }
+.pc-head .libstar { float: none; grid-column: 3; grid-row: 1; justify-self: end; width: 40px; height: 40px; }   /* à droite de « Retour » et du titre, sur la même ligne (Ludwig, 7 déc. 2026) */
 .qalt { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; font-size: 14px; color: var(--ink-soft); animation: fadeIn .25s ease both; }
 .qalt button { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--acc-soft); color: var(--acc); font: inherit; font-weight: 600; cursor: pointer; }
 body.eco .qalt { animation: none; } body:not([data-sect="messe"]) .qalt { display: none; }
@@ -1715,6 +1715,7 @@ body.classic .ro-nav .btn, body.classic .ro-more button { border-radius: 10px; }
 .rosary.ro-short .ro-t { font-size: 26px; }
 .ro-opts { position: absolute; inset: 0; z-index: 2; background: color-mix(in srgb, #000 45%, transparent); display: flex; align-items: flex-end; justify-content: center; padding: 12px; }
 .ro-opts[hidden] { display: none; }
+.ro-head { position: relative; z-index: 3; }   /* le bouton réglages reste touchable quand les options sont ouvertes : il les ferme (Ludwig, 7 déc. 2026) */
 .ro-opts-in { width: min(480px, 100%); max-height: 90%; overflow-y: auto; background: var(--sheet); border-radius: 20px; padding: 16px; touch-action: pan-y; }
 .ro-opts-in h3 { margin: 0 0 8px; font-family: var(--caps); letter-spacing: .05em; color: var(--acc); font-size: 16px; }
 body.classic .ro-opts-in { border-radius: 12px; }
@@ -2265,18 +2266,21 @@ body.eco .lv-col, body.eco .lv-seal.stamp .lv-wax { transition: none; animation:
 @media (prefers-reduced-motion: reduce) { .lv-col { transition: none; } .lv-seal.stamp .lv-wax { animation: none; } }
 .app-toast { position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 120; max-width: min(420px, calc(100vw - 32px));
   padding: 10px 16px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 88%, transparent); color: var(--paper, #fff); font-size: 15px; text-align: center; animation: fadeIn .25s ease both; }
+.vo-tts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 6px 0 10px; }
+.vo-tts select { flex: 1; min-width: 0; min-height: 40px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); font: inherit; padding: 0 10px; }
 .app-toast.out { animation: fadeOut .3s ease both; }
 /* « Quoi de neuf » : petite bulle discrète au-dessus de la barre du bas (Ludwig, 7 déc. 2026) */
 .news-pill { position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 119; display: flex; align-items: center; gap: 4px;
   max-width: calc(100vw - 32px); padding: 2px 2px 2px 14px; border-radius: 999px; background: var(--sheet); color: var(--ink-soft); border: 1px solid var(--line);
-  box-shadow: 0 4px 14px rgba(0,0,0,.12); font-size: 14px; white-space: nowrap; animation: npIn .35s var(--spring, ease) both; }
+  box-shadow: 0 4px 14px rgba(0,0,0,.12); font-size: 14px; white-space: nowrap; animation: npIn .55s var(--spring, cubic-bezier(.32,.72,0,1)) both; }
 body:not(.classic) .news-pill { background: var(--glass-strong); -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); }
 .news-pill span { overflow: hidden; text-overflow: ellipsis; }
 .news-pill button { min-width: 40px; min-height: 40px; border: 0; background: none; color: var(--acc); font: inherit; font-weight: 600; cursor: pointer; border-radius: 999px; display: grid; place-items: center; padding: 0 10px; }
 .news-pill .np-x { color: var(--ink-soft); padding: 0; }
 .news-pill .np-x svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.news-pill.out { animation: fadeOut .3s ease both; }
-@keyframes npIn { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.news-pill.out { animation: npOut .45s cubic-bezier(.5,0,.75,0) both; }
+@keyframes npIn { from { opacity: 0; transform: translate(-50%, calc(100% + 110px)); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes npOut { from { opacity: 1; transform: translate(-50%, 0); } to { opacity: 0; transform: translate(-50%, calc(100% + 110px)); } }
 body.eco .news-pill, body.eco .news-pill.out { animation: none; }
 /* chapelet : pendant les prières du pendentif, pas de libellé au-dessus des grains (la vraie croix est en bas) */
 #rosary .ro-svg:not(.in-loop) ~ .ro-ctr { opacity: 0; }
@@ -2407,8 +2411,15 @@ body.mc-rib .mc-deck .dk-stack > .pcard > .cfs { right: 58px; }   /* le signet (
 body.pc-fix #view .pcard:not(.dk-card) > .cpl { top: 24px; left: 26px; } body.pc-fix #view .pcard:not(.dk-card) > .cfs { top: 24px; right: 26px; }   /* la carte est en retrait de 12-14 px dans son cadre */   /* plus d'étiquette « Touchez la carte : partition au dos » : le bouton partition la remplace (Ludwig, 8 déc. 2026) */
 #day:has(> .cfs) .day-date { padding-right: 48px; } .pcard.flip > .cpl { opacity: 0; transform: scale(.6); pointer-events: none; }
 .cpl { position: absolute; z-index: 7; top: 14px; left: 14px; width: 42px; height: 42px; padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
-  background: var(--acc); border: 1px solid var(--acc); color: var(--acc-ink, #fff); box-shadow: 0 2px 10px rgba(0,0,0,.18);
-  animation: bubbleGrow .4s var(--spring) backwards; transition: transform .2s; -webkit-tap-highlight-color: transparent; }
+  /* même style que les autres boutons ronds de la carte (Ludwig, 7 déc. 2026) : plus de rond plein coloré */
+  background: color-mix(in srgb, var(--sheet) 88%, transparent); border: 1.5px solid color-mix(in srgb, var(--acc) 70%, transparent); color: var(--acc); box-shadow: 0 2px 10px rgba(0,0,0,.12);
+  animation: bubbleGrow .4s var(--spring) backwards; transition: transform .2s, opacity .3s; -webkit-tap-highlight-color: transparent; }
+/* chants grégoriens en carte : bouton LA / FR pour passer du latin à la traduction (Ludwig, 7 déc. 2026) */
+.ch-card.ch-two .ch-body .chfr { display: none; } .ch-card.ch-two.ch-fr .ch-body .chfr { display: block; } .ch-card.ch-two.ch-fr .ch-body .chla { display: none; }
+.ch-card.ch-two .chfr-t { display: none; }
+.pcard > .cpl.cpl-ch { left: 64px; } .pcard:not(.pc-two) > .cpl.cpl-ch { left: 14px; }
+body.pc-fix #view .pcard:not(.dk-card) > .cpl.cpl-ch { left: 76px; } body.pc-fix #view .pcard:not(.dk-card):not(.pc-two) > .cpl.cpl-ch { left: 26px; }
+.pcard.flip > .cpl.cpl-ch { opacity: 0; transform: scale(.6); pointer-events: none; }
 .cpl:active { transform: scale(.9); }
 /* bouton de traduction : FR ou LA selon la langue affichée (Ludwig, 8 déc. 2026) ; il reste visible côté latin pour revenir au français */
 .cpl .cpl-l { font-family: var(--caps); font-size: 15px; font-weight: 700; letter-spacing: .06em; line-height: 1; }
@@ -2994,9 +3005,9 @@ body.eco:not(.classic) :is(.part:not(.pcard), .day, .upd-card, .mcdlg) { -webkit
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=1bff9425ea"></script>
-<script src="./calendar.js?v=1bff9425ea"></script>
-<script src="./app.js?v=1bff9425ea"></script>
+<script src="./exsurge.min.js?v=d4c56eebf5"></script>
+<script src="./calendar.js?v=d4c56eebf5"></script>
+<script src="./app.js?v=d4c56eebf5"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
