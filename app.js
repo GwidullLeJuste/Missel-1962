@@ -2869,7 +2869,7 @@
     { const ob = obligations(r); if (ob.length) h += '<section class="part hm-ob"><p class="hm-k">Aujourd’hui, l’Église demande</p><ul class="hm-obl">' +
         ob.map(([k, s]) => '<li><b>' + esc(k) + '</b><span>' + esc(s) + '</span></li>').join('') + '</ul><div class="hm-row"><button data-rg-open="1">Les règles</button></div></section>'; }
     // lectures du jour : épître et évangile de la messe du jour (références chargées ensuite)
-    h += '<section class="part hm-lc" style="--c: var(--lit-' + r.color + ')"><p class="hm-k">Lectures du jour</p><div class="hm-lc-vx"></div><ul class="hm-obl hm-lc-l dn-l"><li' + (dnHas('ep') ? ' class="dn-on"' : '') + '><button class="qz-go" data-lc-open="ep"><b>Épître</b><span class="hm-lc-ep">…</span></button>' + dnCk('ep', 'Épître lue') + '</li><li' + (dnHas('ev') ? ' class="dn-on"' : '') + '><button class="qz-go" data-lc-open="ev"><b>Évangile</b><span class="hm-lc-ev">…</span></button>' + dnCk('ev', 'Évangile lu') + '</li></ul></section>';
+    h += '<section class="part hm-lc" style="--c: var(--lit-' + r.color + ')"><p class="hm-k">Lectures du jour</p><ul class="hm-obl hm-lc-l dn-l"><li' + (dnHas('ep') ? ' class="dn-on"' : '') + '><button class="qz-go" data-lc-open="ep"><b>Épître</b><span class="hm-lc-ep">…</span></button>' + dnCk('ep', 'Épître lue') + '</li><li' + (dnHas('ev') ? ' class="dn-on"' : '') + '><button class="qz-go" data-lc-open="ev"><b>Évangile</b><span class="hm-lc-ev">…</span></button>' + dnCk('ev', 'Évangile lu') + '</li></ul></section>';
     if (ind.length) h += '<section class="part hm-ind"><p class="hm-k">Indulgence plénière aujourd’hui</p>' + (ind.length > 1 ? '<ul class="hm-obl">' + ind.map(x => '<li><span>' + esc(x) + '</span></li>').join('') + '</ul>' : '<p class="hm-s">' + esc(ind[0]) + '</p>') + '<div class="hm-row"><button data-home="messe">Les conditions</button></div></section>';
     if (!nvHome()) { const act = nvActive(); for (const [n, x, j] of act) h += '<section class="part hm-vc"><p class="hm-k">Neuvaine · jour ' + j + ' sur 9</p><p class="hm-t">' + esc(n.t) + '</p><p class="hm-s">' + esc(n.i[j - 1]) + '</p><div class="hm-row"><button data-nv-open="' + n.k + '">' + ((x.done || []).includes(j) ? 'Prière du jour faite ✓' : 'Prier le jour ' + j) + '</button></div></section>';
     }
@@ -2891,8 +2891,7 @@
       sl.outerHTML = '<section class="part hm-st" style="--c: var(--lit-' + r.color + ')"><p class="hm-k">' + (x.saint ? 'La vie du saint' : 'L’histoire de la fête') + '</p><p class="hm-t">' + esc(x.t) + '</p>' +
         '<p class="hm-s hm-st-x">' + esc(x.fr[0].length > 230 ? x.fr[0].slice(0, 230).replace(/\s+\S*$/, '') + '…' : x.fr[0]) + '</p><div class="hm-row"><button data-st-open="' + iso(td) + '">Lire la suite</button></div></section>'; }).catch(() => {});
     // écouter l'épître puis l'évangile à la suite (si les voix de ces lectures sont téléchargées)
-    lcLoad(td).then(L => { const x = document.querySelector('.hm-lc-vx'); if (!x) return;
-      x.innerHTML = voixBtn([L.ep && voixKey(L.ep.la), L.ev && voixKey(L.ev.la)], { t: 'Écouter l’épître et l’évangile', fait: [L.ep && 'ep', L.ev && 'ev'].filter(Boolean).join(','), tts: () => [L.ep && L.ep.fr, L.ev && L.ev.fr].filter(Boolean).join(' . ') }); }).catch(() => {});
+    // pas de bouton lecture sur la bulle des lectures (Ludwig) : il reste dans l'épître et l'évangile ouverts
   }
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-home], [data-home-date], [data-home-open], [data-home-cal]'); if (!t) return;
