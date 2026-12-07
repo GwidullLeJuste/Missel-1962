@@ -6544,6 +6544,18 @@
     void box.offsetWidth; requestAnimationFrame(() => { cards.forEach((c, j) => { c.style.transition = ''; c.style.transitionDelay = Math.min(j, 4) * 70 + 'ms'; }); deckLay(box);
       setTimeout(() => cards.forEach(c => { c.style.transitionDelay = ''; }), 900); });
   }
+  // retour au début de la messe : la première carte revient en glissant sur le dessus du paquet (Ludwig, 7 déc. 2026)
+  function deckTop(box, calm) {
+    const cards = [...box.querySelectorAll('.dk-stack > .dk-card')], n = cards.length, old = cards[box._dk.i], c0 = cards[0];
+    if (calm || !c0 || !old || box._dk.i < 2) { box._dk.i = 0; deckLay(box); return; }
+    c0.style.transition = 'none'; c0.style.display = ''; c0.style.opacity = '1'; c0.style.transform = 'translate(-118%, -24px) rotate(-13deg)'; c0.style.zIndex = n + 2;
+    void c0.offsetWidth; c0.style.transition = '';
+    box._dk.i = 0; deckLay(box);
+    // l'ancienne carte reste dessous le temps que la première arrive, puis s'efface
+    old.style.display = ''; old.style.zIndex = n - 1; old.style.opacity = '1'; old.style.transform = 'translateY(14px) scale(.93)';
+    c0.style.zIndex = n + 2;
+    setTimeout(() => { if (box._dk.i === 0) deckLay(box); }, 600);
+  }
   function deckLay(box) {
     const st = box._dk, cards = [...box.querySelectorAll('.dk-stack > .dk-card')], n = cards.length; st.i = Math.max(0, Math.min(n - 1, st.i));
     cards.forEach((c, j) => { const r = j - st.i; c.style.opacity = ''; c.style.zIndex = n - Math.abs(r);
@@ -8339,7 +8351,7 @@
   // bouton « début de la messe » entre le menu des parties et la recherche (Ludwig, 7 déc. 2026)
   $('#msTop').onclick = () => { const box = document.querySelector('#view .mc-deck'), calm = document.body.classList.contains('eco'), b = $('#msTop');
     if (b.animate && !calm) b.animate([{ transform: 'none' }, { transform: 'translateY(-4px)' }, { transform: 'none' }], { duration: 300, easing: 'ease-out' });
-    if (box && box._dk) { if (box._dk.i) { box._dk.i = 0; deckLay(box); } window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); return; }
+    if (box && box._dk) { if (box._dk.i) deckTop(box, calm); window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); return; }
     window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); };
   { const nb = $('#newsOpen'); if (nb) nb.onclick = () => startTour(newsRecent()); }
   $('#guideBody').addEventListener('click', e => {
