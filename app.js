@@ -392,6 +392,8 @@
 
   // ------------------------------------------------------------------ partitions
   const PLAY_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>';
+  // boutons de lecture : juste le rond avec le triangle, sans texte (Ludwig, 7 déc. 2026) ; pendant la lecture, un carré pour arrêter
+  const STOP_SVG = '<svg class="vxp-st" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3.5" width="9" height="9" rx="1.5"/></svg>';
   // auto = partition affichée directement (propres) ; sinon bouton « Afficher la partition » (ordinaire)
   function chantBlock(ids, label, auto, force) {
     if (S.mode === 'texte' && !force && !(S.sect === 'messe' && msCards() && cardsOK()) && !(S.sect === 'chants' && mcOn())) return '';   // chants en cartes : partition au dos   // messe en cartes : la partition est au dos  // force : partitions demandées exprès (Angélus, Salve Regina chantés)
@@ -2890,7 +2892,7 @@
         '<p class="hm-s hm-st-x">' + esc(x.fr[0].length > 230 ? x.fr[0].slice(0, 230).replace(/\s+\S*$/, '') + '…' : x.fr[0]) + '</p><div class="hm-row"><button data-st-open="' + iso(td) + '">Lire la suite</button></div></section>'; }).catch(() => {});
     // écouter l'épître puis l'évangile à la suite (si les voix de ces lectures sont téléchargées)
     lcLoad(td).then(L => { const x = document.querySelector('.hm-lc-vx'); if (!x) return;
-      x.innerHTML = voixBtn([L.ep && voixKey(L.ep.la), L.ev && voixKey(L.ev.la)], { t: 'Écouter l’épître et l’évangile', tts: () => [L.ep && L.ep.fr, L.ev && L.ev.fr].filter(Boolean).join(' . ') }); }).catch(() => {});
+      x.innerHTML = voixBtn([L.ep && voixKey(L.ep.la), L.ev && voixKey(L.ev.la)], { t: 'Écouter l’épître et l’évangile', fait: [L.ep && 'ep', L.ev && 'ev'].filter(Boolean).join(','), tts: () => [L.ep && L.ep.fr, L.ev && L.ev.fr].filter(Boolean).join(' . ') }); }).catch(() => {});
   }
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-home], [data-home-date], [data-home-open], [data-home-cal]'); if (!t) return;
@@ -3044,7 +3046,7 @@
   // Vibration à chaque grain (plus forte à chaque dizaine), écran gardé allumé, mode nuit, reprise là où on s'était arrêté.
   // Mystères du jour selon l'usage traditionnel ; mystères lumineux (Jean-Paul II, 2002) seulement si l'option est choisie.
   const RO = { d: null, i: 0, set: 'joyeux', steps: [], rot: 0, lock: null };
-  const RO_DEF = { full: true, la: false, fatima: true, vib: true, night: false, skin: 'jour' };
+  const RO_DEF = { full: true, la: false, fatima: true, vib: true, night: false, ann: true, skin: 'jour' };
   const roOpt = () => { try { return Object.assign({}, RO_DEF, JSON.parse(store('missel-ro-opt') || '{}')); } catch (e) { return Object.assign({}, RO_DEF); } };
   const roSaveOpt = o => store('missel-ro-opt', JSON.stringify(o));
   function roDaySet(d = new Date()) {
@@ -3255,7 +3257,7 @@
     const j = Math.max(0, Math.min(RO.steps.length - 1, RO.i + n)); if (j === RO.i) return;
     RO.i = j; RO.dir = n > 0 ? 1 : -1; const st = RO.steps[j];
     roVib(st.k === 'myst' || st.k === 'gloria' || st.k === 'salve'); roShow();
-    if (st.k === 'myst' && n > 0) { const S0 = RO.d.sets[RO.set], m = S0.my[st.d];
+    if (st.k === 'myst' && n > 0 && roOpt().ann) { const S0 = RO.d.sets[RO.set], m = S0.my[st.d];
       roIntro($('#rosary'), 'icons/myst/' + RO.set + '-' + (st.d + 1) + '.svg', RO_ORD[st.d] + ' mystère ' + S0.t.replace('Mystères ', ''), m.n, m.la + ' · ' + m.r, 'Fruit du mystère : ' + m.f); }
   }
   // options du chapelet / du chemin de croix : le bouton réglages ouvre ET ferme (Ludwig, 7 déc. 2026) ; toucher le fond sombre ferme aussi.
@@ -3273,6 +3275,8 @@
       sw('full', 'Texte des prières', 'Décochez pour n’avoir que le nom de la prière (« juste les grains »).') +
       sw('la', 'En latin', 'Les prières en latin au lieu du français.') +
       sw('fatima', 'Prière de Fatima', '« Ô mon Jésus » après chaque Gloire au Père.') +
+      // l'annonce plein écran de chaque mystère peut être enlevée (Ludwig, 7 déc. 2026)
+      sw('ann', 'Annonce de chaque mystère', 'Le vitrail plein écran avec le mystère, à chaque nouvelle dizaine.') +
       sw('vib', 'Vibration à chaque grain', 'Plus forte à chaque dizaine (selon le téléphone).') +
       sw('night', 'Affichage de nuit', 'Très sombre, pour prier le soir.') +
       '<div class="ro-skins-t">Notification du chapelet</div><div class="nt-row"><label class="nt-sw"><input type="checkbox" data-nt-on="chapelet"' + (notifCfg().chapelet.on ? ' checked' : '') + '><span>Chaque jour à</span></label><input type="time" class="nt-h" data-nt-h="chapelet" value="' + notifCfg().chapelet.h + '"' + (notifCfg().chapelet.on ? '' : ' disabled') + '></div>' +
@@ -3426,7 +3430,7 @@
   // Les 14 stations en cercle (une petite croix chacune), la station en cours en haut ; toucher = station suivante,
   // faire tourner le cercle du doigt = avancer ou revenir. Vibration, écran allumé, affichage de nuit, reprise.
   const VX = { it: null, i: 0, rot: 0 };
-  const VX_DEF = { full: true, la: false, stabat: true, vib: true, night: false, skin: 'jour' };
+  const VX_DEF = { full: true, la: false, stabat: true, vib: true, night: false, ann: true, skin: 'jour' };
   const vxOpt = () => { try { return Object.assign({}, VX_DEF, JSON.parse(store('missel-vx-opt') || '{}')); } catch (e) { return Object.assign({}, VX_DEF); } };
   function vxPos(i) { const gap = 40, a = (90 + gap / 2 + i * (360 - gap) / 13) * Math.PI / 180; return [RO_R * Math.cos(a), RO_CY + RO_R * Math.sin(a), a]; }
   function vxSVG() {
@@ -3496,7 +3500,7 @@
   function vxGo(d) {
     const n = VX.it.vc.st.length, j = Math.max(0, Math.min(n + 1, VX.i + d)); if (j === VX.i) return; VX.i = j;
     if (vxOpt().vib) roVib(j === n + 1); vxShow();
-    if (d > 0 && j >= 1 && j <= n) { const s = VX.it.vc.st[j - 1]; roIntro($('#viacrucis'), 'icons/myst/station-' + j + '.svg', 'Station ' + j + ' sur ' + n, s.t, s.la, ''); }
+    if (d > 0 && j >= 1 && j <= n && vxOpt().ann) { const s = VX.it.vc.st[j - 1]; roIntro($('#viacrucis'), 'icons/myst/station-' + j + '.svg', 'Station ' + j + ' sur ' + n, s.t, s.la, ''); }
   }
   function vxOptsHTML() {
     const o = vxOpt(), sw = (k, t, sub) => '<label class="ck"><input type="checkbox" data-vx-opt="' + k + '"' + (o[k] ? ' checked' : '') + '><span>' + t + (sub ? '<small>' + sub + '</small>' : '') + '</span></label>';
@@ -3504,6 +3508,7 @@
       sw('full', 'Texte complet', 'Décochez pour n’avoir que le titre de chaque station.') +
       sw('la', 'En latin', '« Adorámus te, Christe » et le Stabat Mater en latin.') +
       sw('stabat', 'Strophe du Stabat Mater', 'Entre les stations.') +
+      sw('ann', 'Annonce de chaque station', 'Le vitrail plein écran avec la station, à chaque nouvelle station.') +
       sw('vib', 'Vibration à chaque station', 'Selon le téléphone.') +
       sw('night', 'Affichage de nuit', 'Très sombre.') + roSkinsHTML(o.skin).replace('Style du chapelet', 'Couleur des stations') +
       '<div class="ro-more"><button data-vx="restart">Recommencer au début</button><button class="btn primary" data-vx="opts">Fermer</button></div></div>';
@@ -4411,7 +4416,8 @@
     el.querySelectorAll('.of-lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.stL === L)));
     const box = el.querySelector('.cf-in'); if (!x) { box.innerHTML = '<p class="cf-lead">Pas de récit pour ce jour.</p>'; return; }
     const col = (a, cls, lg) => '<div class="of-col ' + cls + '" lang="' + lg + '">' + a.map(p => '<p>' + esc(p) + '</p>').join('') + '</div>';
-    box.innerHTML = '<h3 class="cf-h">' + esc(x.t) + '</h3>' +
+    // la vie du saint se lit aussi à voix haute, avec la voix du téléphone (Ludwig, 7 déc. 2026)
+    box.innerHTML = '<div class="st-hd"><h3 class="cf-h">' + esc(x.t) + '</h3>' + voixBtn(null, { t: 'Écouter la vie du saint', l: L === 'la' ? 'la' : 'fr', tts: () => (L === 'la' ? x.la : x.fr).join(' ') }) + '</div>' +
       (L === 'both' ? '<section class="of-part st-part">' + col(x.fr, 'fr', 'fr') + col(x.la, 'la', 'la') + '</section>' : '<section class="of-part one st-part">' + (L === 'la' ? col(x.la, 'la', 'la') : col(x.fr, 'fr', 'fr')) + '</section>') +
       '<p class="of-src">Leçon historique du Bréviaire romain, d’après Divinum Officium (licence MIT).</p>';
     el.querySelector('.spage-body').scrollTop = 0;
@@ -4431,7 +4437,7 @@
     ST.d = d || new Date(); ST.key = key || null; stShow();
     el.hidden = false; void el.offsetWidth; el.classList.add('open'); document.documentElement.classList.add('noscroll');
   }
-  function stClose() { const el = $('#saint'); if (!el || el.hidden) return; el.classList.remove('open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll');
+  function stClose() { const el = $('#saint'); if (!el || el.hidden) return; voixStop(); el.classList.remove('open'); if ($('#settings').hidden) document.documentElement.classList.remove('noscroll');
     setTimeout(() => { el.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); }
   document.addEventListener('click', e => { const b = e.target.closest('[data-st-open], [data-st-key]'); if (!b) return; e.preventDefault(); if (b.dataset.stKey) stOpen(null, b.dataset.stKey); else stOpen(fromIso(b.dataset.stOpen)); });
   // ------------------------------------------------------------------ carnet de prière (demande de Ludwig, 5 déc. 2026)
@@ -6757,9 +6763,9 @@
   // référence biblique : la ligne « !Matt 2:1-12 » devient « Matt 2, 1-12 »
   const lcRef = t => { const l = String(t || '').split('\n').find(x => /^!\s*\S/.test(x)); return l ? l.replace(/^!\s*/, '').replace(/(\d):(\d)/g, '$1, $2').replace(/\.\s*$/, '') : ''; };
   async function lcRefs(d) { const r = await lcLoad(d); return { ep: lcRef(r.ep && (r.ep.la || r.ep.fr)), ev: lcRef(r.ev && (r.ev.la || r.ev.fr)) }; }
-  function lcPart(title, s, lang) {
+  function lcPart(title, s, lang, fait) {
     if (!s) return '';
-    const head = '<p class="of-k">' + esc(title) + voixBtn(voixKey(s.la), { tts: s.fr || '' }) + '</p>';
+    const head = '<p class="of-k">' + esc(title) + voixBtn(voixKey(s.la), { tts: s.fr || '', fait }) + '</p>';
     let fr = s.fr || s.la;
     if (lang === 'fr') return head + '<section class="of-part one lc-txt"><div class="of-col fr">' + fmt(fr, { lang: 'fr' }) + '</div></section>';
     return head + '<section class="of-part lc-txt"><div class="of-col fr">' + fmt(fr, { lang: 'fr' }) + '</div><div class="of-col la" lang="la">' + fmt(s.la || '', { lang: 'la' }) + '</div></section>';
@@ -6802,8 +6808,8 @@
     if (VOIX.map && list.length) { ls = (o.l ? [o.l] : voixLangs(c)).filter(l => list.every(id => voixHas(id, c.v, l)));
       if (!ls.length && o.l) ls = voixLangs(c).filter(l => list.every(id => voixHas(id, c.v, l))).slice(0, 1); }
     if (!ls.length) return ttsBtn(o);
-    return '<span class="vxp">' + ls.map(l => '<button class="vxp-b" data-voix="' + list.join(',') + '" data-voix-l="' + l + '"' + (o.chain ? ' data-voix-chain="' + o.chain + '"' : '') +
-      ' aria-label="Écouter' + (l === 'la' ? ' en latin' : ' en français') + ' (voix de synthèse)">' + PLAY_SVG + '<span>' + (ls.length > 1 ? (o.t ? o.t + ' · ' : '') + (l === 'fr' ? 'français' : 'latin') : (o.t || 'Écouter')) + '</span></button>').join('') + '</span>';
+    return '<span class="vxp">' + ls.map(l => '<button class="vxp-b" data-voix="' + list.join(',') + '" data-voix-l="' + l + '"' + (o.chain ? ' data-voix-chain="' + o.chain + '"' : '') + (o.fait ? ' data-fait="' + esc(o.fait) + '"' : '') +
+      ' aria-label="Écouter' + (l === 'la' ? ' en latin' : ' en français') + ' (voix de synthèse)">' + PLAY_SVG + STOP_SVG + (ls.length > 1 ? '<b>' + l.toUpperCase() + '</b>' : '') + '</button>').join('') + '</span>';
   }
   // ---- voix du téléphone (Ludwig, 7 déc. 2026) : tant que les voix de l'appli ne sont pas téléchargées, le bouton lit le texte
   // avec la synthèse vocale intégrée du téléphone (rien n'est envoyé : tout se passe dans le téléphone). Voix d'homme choisie
@@ -6834,8 +6840,8 @@
   function ttsBtn(o) {
     if (!TTS.ok || !o.tts) return ''; const txt = typeof o.tts === 'function' ? o.tts() : o.tts; if (!txt) return '';
     TTS.t.push(txt);
-    return '<span class="vxp"><button class="vxp-b" data-tts="' + (TTS.t.length - 1) + '" data-tts-l="' + (o.l || 'fr') + '"' + (o.chain ? ' data-voix-chain="' + o.chain + '"' : '') +
-      ' aria-label="' + esc(o.t || 'Écouter') + ' (voix du téléphone)">' + PLAY_SVG + '<span>' + esc(o.t || 'Écouter') + '</span></button></span>';
+    return '<span class="vxp"><button class="vxp-b" data-tts="' + (TTS.t.length - 1) + '" data-tts-l="' + (o.l || 'fr') + '"' + (o.chain ? ' data-voix-chain="' + o.chain + '"' : '') + (o.fait ? ' data-fait="' + esc(o.fait) + '"' : '') +
+      ' aria-label="' + esc(o.t || 'Écouter') + ' (voix du téléphone)">' + PLAY_SVG + STOP_SVG + '</button></span>';
   }
   // iPhone : sans ce réglage, la voix peut sortir dans l'écouteur (comme un appel) au lieu du haut-parleur ou du casque (Ludwig, 7 déc. 2026).
   // On met le son en mode « lecture » et on joue un très court son muet pendant le toucher, ce qui ouvre la sortie normale.
@@ -6852,7 +6858,7 @@
     const parts = ttsMorceaux(TTS.t[+btn.dataset.tts]), l = btn.dataset.ttsL || 'fr', v = ttsVoice(l), id = ++TTS.id; let i = 0;
     try { speechSynthesis.cancel(); } catch (e) {}
     const next = () => { if (id !== TTS.id || VP.btn !== btn) return;
-      if (i >= parts.length) { const ch = VP.chain; voixStop(); if (ch) voixChain(ch); return; }
+      if (i >= parts.length) { const ch = VP.chain; voixFait(btn); voixStop(); if (ch) voixChain(ch); return; }
       const u = new SpeechSynthesisUtterance(parts[i++]); u.lang = v ? v.lang : (l === 'la' ? 'it-IT' : 'fr-FR'); if (v) u.voice = v;
       u.rate = .92; u.pitch = v && ttsHomme(v) ? 1 : .8;   // voix grave si le téléphone n'a pas de voix d'homme reconnue
       u.onend = next; u.onerror = ev => { if (id === TTS.id && ev.error !== 'interrupted' && ev.error !== 'canceled') voixStop(); };
@@ -6861,6 +6867,12 @@
   }
   if (TTS.ok) try { speechSynthesis.getVoices(); speechSynthesis.addEventListener('voiceschanged', () => voixRender()); } catch (e) {}
   // chapelet et chemin de croix : la lecture s'arrête à la fin de l'étape, on avance soi-même (Ludwig, 7 déc. 2026)
+  // lu jusqu'au bout : les cases se cochent toutes seules (Ludwig, 7 déc. 2026) — épître, évangile (« clé@date » sur la page des lectures),
+  // et « J'ai prié » de la carte de prière (Angélus…). Une case déjà cochée n'est jamais décochée.
+  function voixFait(btn) {
+    try { (btn.dataset.fait || '').split(',').filter(Boolean).forEach(x => { const [k, d] = x.split('@'), dd = d ? fromIso(d) : new Date(); if (!dnHas(k, dd)) dnToggle(k, dd); });
+      const c = btn.closest('.pcard'), cd = c && c.querySelector('.pr-candle:not(.on)'); if (cd) dnToggle(cd.dataset.done); } catch (e) {}
+  }
   // lecture : un seul son à la fois ; « chain » : à la fin, le chapelet ou le chemin de croix passe à l'étape suivante et la lit
   const VP = { a: null, btn: null, q: [], l: 'fr', v: 'basse', url: null, chain: null };
   function voixStop() {
@@ -6878,7 +6890,7 @@
   }
   async function voixNext() {
     const id = VP.q.shift();
-    if (!id) { const ch = VP.chain; voixStop(); if (ch) voixChain(ch); return; }
+    if (!id) { const ch = VP.chain; if (VP.btn) voixFait(VP.btn); voixStop(); if (ch) voixChain(ch); return; }
     let blob = null;
     try { const r = await (await caches.open(VOIX_CACHE)).match(voixUrl(VP.v, VP.l, id)); if (r) blob = await r.blob(); } catch (e) {}
     if (!VP.btn) return;
@@ -7010,7 +7022,7 @@
     let L = null; try { L = await lcLoad(d); } catch (e) {}
     if (want !== iso(LC.d) + lcLang()) return;
     if (!L || (!L.ep && !L.ev)) { box.innerHTML = '<p class="of-none">Les lectures de ce jour n’ont pas pu être chargées. Vérifiez la connexion.</p>'; return; }
-    box.innerHTML = '<div id="lc-ep">' + lcPart('Épître', L.ep, lang) + '</div><div id="lc-ev">' + lcPart('Évangile', L.ev, lang) + '</div>' +
+    box.innerHTML = '<div id="lc-ep">' + lcPart('Épître', L.ep, lang, 'ep@' + iso(d)) + '</div><div id="lc-ev">' + lcPart('Évangile', L.ev, lang, 'ev@' + iso(d)) + '</div>' +
       '<div class="lc-done">' + (L.ep ? '<span>' + dnCk('ep', 'Épître lue', d) + 'J’ai lu l’épître</span>' : '') + (L.ev ? '<span>' + dnCk('ev', 'Évangile lu', d) + 'J’ai lu l’évangile</span>' : '') + '</div>' +
       '<div class="hm-row lc-more"><button class="btn" data-lc="messe">Toute la messe du jour</button><button class="btn" data-dn-open="1">Mes couronnes</button></div>';
     const body = el.querySelector('.spage-body'), t = focus === 'ev' && L.ep ? box.querySelector('#lc-ev') : null;
@@ -8133,6 +8145,13 @@
       { sect:'accueil', t:'Une phrase à chaque ouverture', p:'Sous « Bonjour », une petite phrase change à chaque ouverture : un verset de l’Écriture, ou un rappel selon le moment (chapelet, Angélus, examen du soir, neuvaine…).', ic: 'logo' },
       { sect:'prieres', t:'Vos favoris dans le menu', p:'Vos prières et chants favoris se trouvent dans le menu des catégories, en premier : « Mes favoris ».', ic: 'tap' },
       { t:'La voix sur le haut-parleur', p:'Sur iPhone, la lecture à voix haute sort maintenant sur le haut-parleur ou le casque, et non plus dans l’écouteur.', ic: 'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-08z18', steps: [
+      { t:'Mes couronnes dans les réglages', p:'Dans les réglages, la ligne « Mes couronnes » ouvre directement la page de vos couronnes.', ic: 'tap' },
+      { t:'Les cases se cochent toutes seules', p:'Quand l’épître, l’évangile ou l’Angélus est lu à voix haute jusqu’au bout, la case est cochée pour vous.', ic: 'ok' },
+      { t:'La vie du saint à voix haute', p:'Dans la vie du saint du jour, touchez « Écouter la vie du saint » : le récit est lu par la voix du téléphone.', ic: 'tap' },
+      { t:'Annonce des mystères et des stations', p:'Dans les options du chapelet et du chemin de croix, décochez « Annonce » pour ne plus voir le vitrail plein écran entre chaque dizaine ou chaque station.', ic: 'tap' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];

@@ -866,10 +866,16 @@ body.eco .sgrp[open] .sgrp-in, body.eco .sgrp-chev { animation: none; transition
 @media (prefers-reduced-motion: reduce) { .sgrp[open] .sgrp-in { animation: none; } .sgrp-chev { transition: none; } }
 .sgrp-in .nt-box { padding-top: 0; }
 .sgrp[data-sgrp="voix"] .sgrp-ic { background: #c2603a; }
+.sgrp-go { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; text-align: left; font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .15s; }
+.sgrp-go:active { transform: scale(.98); } .sgrp[data-sgrp="crn"] .sgrp-ic { background: #b8902e; }
 /* voix de synthèse (réglages et bouton « Écouter ») */
 .vxp { display: inline-flex; gap: 6px; vertical-align: middle; margin-left: 8px; }
 .vxp-b, .vo-essai { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--acc); background: var(--acc-soft); color: var(--ink); font: inherit; font-size: 14px; letter-spacing: 0; text-transform: none; cursor: pointer; }
 .vxp-b svg, .vo-essai svg { width: 13px; height: 13px; fill: var(--acc); }
+.vxp-b { width: 40px; min-width: 40px; height: 40px; padding: 0; justify-content: center; border-radius: 50%; }
+.vxp-b:has(b) { width: auto; padding: 0 11px; border-radius: 999px; } .vxp-b b { font-size: 12px; letter-spacing: .06em; }
+.vxp-b svg { width: 15px; height: 15px; transition: transform .25s var(--spring, ease); } .vxp-b .vxp-st { display: none; }
+.vxp-b.on svg:not(.vxp-st) { display: none; } .vxp-b.on .vxp-st { display: block; animation: bubbleGrow .3s var(--spring, ease) both; }
 .vxp-b.on, .vo-essai.on { background: var(--acc); color: #fff; } .vxp-b.on svg, .vo-essai.on svg { fill: #fff; }
 .ph .vxp { margin-left: auto; } .ro-t + .vxp { display: flex; justify-content: center; margin: 2px 0 10px; }
 .of-k .vxp { margin-left: 10px; }
@@ -1965,7 +1971,8 @@ body.eco .hm-plan .hm-obl li.qz-now { animation: none; }
 .hm-lc .hm-obl li { border-left-color: var(--c, var(--acc)); }
 .hm-lc-vx:empty { display: none; }
 .hm-lc-vx { margin: 2px 0 8px; }
-.hm-lc-vx .vxp-b { min-height: 40px; }
+.st-hd { display: flex; align-items: flex-start; gap: 10px; } .st-hd .cf-h { flex: 1; } .st-hd .vxp { margin: 4px 0 0; }   /* vie du saint : le bouton lecture à droite du titre */
+.hm-lc { position: relative; } .hm-lc-vx { position: absolute; top: 8px; right: 12px; } .hm-lc-vx .vxp { margin: 0; }   /* bouton lecture seul, à droite du titre */
 .lc-txt .of-col p { font-size: 18px; line-height: 1.55; }
 .lc-txt .of-col.la { color: var(--ink-soft); font-style: italic; }
 .lc .of-part.one .of-col.fr { color: var(--ink); }
@@ -2728,6 +2735,8 @@ body.eco:not(.classic) :is(.part:not(.pcard), .day, .upd-card, .mcdlg) { -webkit
       <button class="guidebtn" data-qz-open="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg><span>Mon guide de prière<small>Vos souhaits et vos moments de prière : le programme de la page Aujourd’hui.</small></span></button>
       <div class="nt-box"><span class="nt-t">Notifications de prière</span><div id="notifBox"></div></div>
       </div></details>
+      <!-- Mes couronnes : une ligne comme les autres, qui ouvre la page des couronnes (Ludwig, 7 déc. 2026) -->
+      <button type="button" class="sgrp sgrp-go" data-sgrp="crn" data-dn-open="1"><i class="sgrp-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16M5 18l-1.5-9 5 4L12 6l3.5 7 5-4L19 18"/></svg></i><span class="sgrp-t">Mes couronnes<small>Niveau, hauts faits, prières cochées</small></span><svg class="sgrp-chev" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2l8 8-8 8"/></svg></button>
       <details class="sgrp" data-sgrp="voix"><summary><i class="sgrp-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg></i><span class="sgrp-t">Voix<small>Écouter les lectures, le chapelet, les prières</small></span><svg class="sgrp-chev" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2l8 8-8 8"/></svg></summary>
       <div class="sgrp-in"><div id="voixBox"></div></div></details>
       <details class="sgrp" data-sgrp="aide"><summary><i class="sgrp-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.6V14M12 17.2v.3"/></svg></i><span class="sgrp-t">Aide<small>Guide de la messe, visite guidée</small></span><svg class="sgrp-chev" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2l8 8-8 8"/></svg></summary>
