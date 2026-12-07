@@ -99,6 +99,10 @@ body:is([data-sect="chants"], [data-sect="messe"]) .modebar { display: none !imp
 .tools { display: flex; gap: 8px; align-items: center; padding-block: 0 8px; }
 .dd { position: relative; flex: none; }
 .ddbtn { display: inline-flex; align-items: center; gap: 6px; max-width: 46vw; border: 1px solid var(--acc); background: var(--acc-soft); color: var(--acc); border-radius: 10px; height: 38px; padding: 0 10px 0 12px; cursor: pointer; font-family: var(--caps); font-size: 15px; letter-spacing: .03em; }
+/* revenir au début de la messe (Ludwig, 7 déc. 2026) : seulement dans l'onglet Messe */
+.ddbtn.mstop { display: none; width: 40px; min-width: 40px; height: 40px; padding: 0; justify-content: center; flex: none; }
+body[data-sect="messe"]:not([data-view="avenir"]) .ddbtn.mstop { display: inline-flex; }
+.ddbtn.mstop svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .ddbtn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ddbtn svg { width: 12px; height: 12px; flex: none; transition: transform .15s; }
 .ddbtn[aria-expanded="true"] svg { transform: rotate(180deg); }
@@ -2262,6 +2266,18 @@ body.eco .lv-col, body.eco .lv-seal.stamp .lv-wax { transition: none; animation:
 .app-toast { position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 120; max-width: min(420px, calc(100vw - 32px));
   padding: 10px 16px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 88%, transparent); color: var(--paper, #fff); font-size: 15px; text-align: center; animation: fadeIn .25s ease both; }
 .app-toast.out { animation: fadeOut .3s ease both; }
+/* « Quoi de neuf » : petite bulle discrète au-dessus de la barre du bas (Ludwig, 7 déc. 2026) */
+.news-pill { position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 119; display: flex; align-items: center; gap: 4px;
+  max-width: calc(100vw - 32px); padding: 2px 2px 2px 14px; border-radius: 999px; background: var(--sheet); color: var(--ink-soft); border: 1px solid var(--line);
+  box-shadow: 0 4px 14px rgba(0,0,0,.12); font-size: 14px; white-space: nowrap; animation: npIn .35s var(--spring, ease) both; }
+body:not(.classic) .news-pill { background: var(--glass-strong); -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); }
+.news-pill span { overflow: hidden; text-overflow: ellipsis; }
+.news-pill button { min-width: 40px; min-height: 40px; border: 0; background: none; color: var(--acc); font: inherit; font-weight: 600; cursor: pointer; border-radius: 999px; display: grid; place-items: center; padding: 0 10px; }
+.news-pill .np-x { color: var(--ink-soft); padding: 0; }
+.news-pill .np-x svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.news-pill.out { animation: fadeOut .3s ease both; }
+@keyframes npIn { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
+body.eco .news-pill, body.eco .news-pill.out { animation: none; }
 /* chapelet : pendant les prières du pendentif, pas de libellé au-dessus des grains (la vraie croix est en bas) */
 #rosary .ro-svg:not(.in-loop) ~ .ro-ctr { opacity: 0; }
 @media (max-height: 460px) { .sugg.ask .ask-ic { width: 38px; height: 38px; margin-bottom: 6px; } .sugg.ask .ask-ic svg { width: 20px; height: 20px; }
@@ -2599,6 +2615,7 @@ body.eco:not(.classic) :is(.part:not(.pcard), .day, .upd-card, .mcdlg) { -webkit
       <button class="ddbtn" id="ddBtn" aria-expanded="false" aria-controls="toc"><span id="ddLbl">Parties</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
       <nav class="ddlist" id="toc" aria-label="Parties de la messe" hidden></nav>
     </div>
+    <button type="button" class="ddbtn mstop" id="msTop" aria-label="Revenir au début de la messe" title="Début de la messe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14"/><path d="M12 20V9"/><path d="M7 13.5l5-5 5 5"/></svg></button>
     <div class="search" role="search">
       <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.4 10.4L14 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
       <input id="q" type="search" placeholder="Rechercher…" aria-label="Rechercher dans la messe" enterkeyhint="search" autocomplete="off">
@@ -2714,6 +2731,7 @@ body.eco:not(.classic) :is(.part:not(.pcard), .day, .upd-card, .mcdlg) { -webkit
       <div class="sgrp-in">
       <button class="guidebtn" id="guideOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H10c1.1 0 2 .9 2 2v14c0-1.1-.9-2-2-2H4zM20 5.5c0-.8-.7-1.5-1.5-1.5H14c-1.1 0-2 .9-2 2v14c0-1.1.9-2 2-2h6z"/></svg><span>Découvrir la messe tridentine<small>Le guide pour débuter : déroulement, gestes, communion…</small></span></button>
       <button class="guidebtn" id="tourOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a6 6 0 0 1-4.6-2.2L4.6 15.6a1.5 1.5 0 0 1 2.3-1.9L9 16"/></svg><span>Voir le tutoriel<small>La visite guidée : chaque partie de l’application et les gestes, en bulles.</small></span></button>
+      <button class="guidebtn" id="newsOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></svg><span>Quoi de neuf<small>Les nouveautés des dernières mises à jour.</small></span></button>
       </div></details>
       <details class="sgrp" data-sgrp="app"><summary><i class="sgrp-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></i><span class="sgrp-t">L’application<small>Partager, avis, signaler un problème, mentions légales</small></span><svg class="sgrp-chev" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2l8 8-8 8"/></svg></summary>
       <div class="sgrp-in">
@@ -2976,9 +2994,9 @@ body.eco:not(.classic) :is(.part:not(.pcard), .day, .upd-card, .mcdlg) { -webkit
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=e2d11fcdce"></script>
-<script src="./calendar.js?v=e2d11fcdce"></script>
-<script src="./app.js?v=e2d11fcdce"></script>
+<script src="./exsurge.min.js?v=1bff9425ea"></script>
+<script src="./calendar.js?v=1bff9425ea"></script>
+<script src="./app.js?v=1bff9425ea"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

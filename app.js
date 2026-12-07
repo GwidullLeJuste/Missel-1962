@@ -1517,7 +1517,7 @@
   function libDD() {
     const kind = S.sect, L = S.libCats && S.libCats[kind], toc = $('#toc'), b = $('#ddBtn'), side = $('#tocSide');
     if (!L || !L.length) { b.hidden = true; toc.innerHTML = ''; if (side) side.innerHTML = ''; return; }
-    const sel = S.libSel[kind] && S.libItems && S.libItems[kind] ? S.libItems[kind].find(x => x.key === S.libSel[kind]) : null, cur = sel ? sel.grp : S.libCat[kind];
+    const sel = S.libSel[kind] && S.libItems && S.libItems[kind] ? S.libItems[kind].find(x => x.key === S.libSel[kind]) : null, cur = S.libCat[kind] === FAV ? FAV : sel ? sel.grp : S.libCat[kind];
     toc.innerHTML = L.map(x => (x.h ? '<span class="ddh">' + esc(x.h) + '</span>' : '') + '<a href="#" data-lib-dd="' + esc(x.c) + '"' + (x.c === cur ? ' class="cur"' : '') + '><span>' + esc(x.c) + '</span>' + (x.n != null ? '<small>' + x.n + '</small>' : '') + '</a>').join('');
     toc.setAttribute('aria-label', kind === 'chants' ? 'Catégories de chants' : 'Catégories de prières');
     b.hidden = false; $('#ddLbl').textContent = cur || 'Catégories'; closeDD();
@@ -2550,6 +2550,7 @@
     closeDD();
     clearSearch(); $('#q').value = ''; $('#qn').textContent = ''; $('#qPrev').hidden = $('#qNext').hidden = true;
     $('#q').placeholder = s === 'chants' ? 'Rechercher un chant…' : s === 'prieres' ? 'Rechercher une prière…' : 'Rechercher…';
+    if (!same) [0, 120, 400, 900].forEach(ms => setTimeout(() => { if (S.sect === s && window.barCheck) barCheck(); }, ms));
     if (s === 'messe') { if (S.deckPos && S.deckPos.d === iso(S.date)) msDeck.keep = S.deckPos.i; showView(); setHeadH(); return; }
     Player.stop();
     const d = SECTS[s];
@@ -2792,8 +2793,13 @@
     const td = new Date(), r = Calendar1962.computeDay(td), ind = indulgence(r);
     setLit(r.color); $('#sectTtl').textContent = 'Aujourd’hui';
     const FR_DAY = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+    // « Mon programme du jour » tout en haut d'Aujourd'hui (Ludwig, 7 déc. 2026)
+    let planH = '';
+    { const P = profil(); if (P) { const it = qzPlan(P); if (it.length) planH += '<section class="part hm-plan"><p class="hm-k">Mon programme du jour</p>' + dnBarHTML() + qzPlanHTML(P) + '<div class="hm-row"><button data-qz-open="1">Modifier</button><button data-dn-open="1">Mes couronnes</button></div></section>'; }
+      else planH += '<section class="part hm-plan"><p class="hm-k">Mon guide de prière</p><p class="hm-s">Répondez à quelques questions pour recevoir chaque jour un programme de prière qui vous ressemble.</p><div class="hm-row"><button data-qz-open="1">Composer mon guide</button></div></section>'; }
     let h = '<div class="home">' +
       ((profil() || {}).nom ? '<p class="hm-hello">' + (td.getHours() < 18 ? 'Bonjour' : 'Bonsoir') + ', ' + esc(profil().nom) + '</p>' : '') +
+      planH +
       (calModern() ? (() => { const n = CalendarModern.computeDay(td); return '<section class="part today-card" style="--c: var(--lit-' + n.color + ')"><p class="hm-k">' + esc(cap(FR_DATE.format(td))) + '</p><p class="hm-t">' + esc(n.title) + '</p>' +
         (n.sub ? '<p class="hm-s">' + esc(n.sub) + '</p>' : '') + '<p class="hm-s"><i>Messe de 1962 : ' + esc(dayTitle(r)) + '</i></p>' +
         '<div class="cal-sel-m"><span class="chip"><i class="dot"></i>' + COLOR_NAME[n.color] + '</span><span class="chip">' + n.rank + '</span><span class="chip">Année ' + n.cycle + ' · ' + n.wcycle + '</span></div>'; })() :
@@ -2806,8 +2812,6 @@
     h += '<div class="hm-cn-slot"></div><div class="hm-st-slot"></div>';
     { const ob = obligations(r); if (ob.length) h += '<section class="part hm-ob"><p class="hm-k">Aujourd’hui, l’Église demande</p><ul class="hm-obl">' +
         ob.map(([k, s]) => '<li><b>' + esc(k) + '</b><span>' + esc(s) + '</span></li>').join('') + '</ul><div class="hm-row"><button data-rg-open="1">Les règles</button></div></section>'; }
-    { const P = profil(); if (P) { const it = qzPlan(P); if (it.length) h += '<section class="part hm-plan"><p class="hm-k">Mon programme du jour</p>' + dnBarHTML() + qzPlanHTML(P) + '<div class="hm-row"><button data-qz-open="1">Modifier</button><button data-dn-open="1">Mes couronnes</button></div></section>'; }
-      else h += '<section class="part hm-plan"><p class="hm-k">Mon guide de prière</p><p class="hm-s">Répondez à quelques questions pour recevoir chaque jour un programme de prière qui vous ressemble.</p><div class="hm-row"><button data-qz-open="1">Composer mon guide</button></div></section>'; }
     // lectures du jour : épître et évangile de la messe du jour (références chargées ensuite)
     h += '<section class="part hm-lc" style="--c: var(--lit-' + r.color + ')"><p class="hm-k">Lectures du jour</p><div class="hm-lc-vx"></div><ul class="hm-obl hm-lc-l dn-l"><li' + (dnHas('ep') ? ' class="dn-on"' : '') + '><button class="qz-go" data-lc-open="ep"><b>Épître</b><span class="hm-lc-ep">…</span></button>' + dnCk('ep', 'Épître lue') + '</li><li' + (dnHas('ev') ? ' class="dn-on"' : '') + '><button class="qz-go" data-lc-open="ev"><b>Évangile</b><span class="hm-lc-ev">…</span></button>' + dnCk('ev', 'Évangile lu') + '</li></ul></section>';
     if (ind.length) h += '<section class="part hm-ind"><p class="hm-k">Indulgence plénière aujourd’hui</p>' + (ind.length > 1 ? '<ul class="hm-obl">' + ind.map(x => '<li><span>' + esc(x) + '</span></li>').join('') + '</ul>' : '<p class="hm-s">' + esc(ind[0]) + '</p>') + '<div class="hm-row"><button data-home="messe">Les conditions</button></div></section>';
@@ -6878,7 +6882,7 @@
   window.lcOpen = lcOpen;
   document.addEventListener('click', e => { const b = e.target.closest('[data-lc-open]'); if (!b) return; e.preventDefault(); lcOpen(b.dataset.lcOpen); });
   document.addEventListener('click', e => { const b = e.target.closest('[data-office-open], [data-pv-open]'); if (!b) return; e.preventDefault(); ofOpen(null, b.hasAttribute('data-pv-open') ? true : false); });
-  const JOUR = 'Ma journée de prière';
+  const JOUR = 'Ma journée de prière', FAV = 'Mes favoris';
   const DAY_PLAN = [
     // « Avant la messe » : n'est plus affiché depuis le retrait des lieux de messe (Ludwig, 8 déc. 2026)
     ['messe', 'Avant la messe', '', [['actiones', 'En arrivant à l’église'], ['intention', 'Offrir la messe à une intention'], ['marie-messe', ''], ['joseph-messe', ''], ['thomasante', 'Si vous allez communier'], ['nonsum', 'Juste avant la communion']]],
@@ -6963,6 +6967,8 @@
       else { L = [{ c: JOUR }]; const done = new Set();
         LIB_MOM.forEach(([m, t]) => cs.filter(c => !done.has(c) && items.some(x => x.grp === c && x.mom === m)).forEach((c, i) => { done.add(c); L.push({ c, n: n(c), h: i ? '' : t }); }));
         cs.filter(c => !done.has(c)).forEach((c, i) => L.push({ c, n: n(c), h: i ? '' : 'Autres' })); }
+      // « Mes favoris » tout en haut du menu (Ludwig, 7 déc. 2026)
+      L.unshift({ c: FAV, n: libFav(kind).filter(k => items.some(x => x.key === k)).length });
       S.libCats = S.libCats || {}; S.libCats[kind] = L; S.libItems = S.libItems || {}; S.libItems[kind] = items; }
     Player.stop();
     $('#qn').textContent = ''; $('#qPrev').hidden = $('#qNext').hidden = true;
@@ -6975,10 +6981,10 @@
       document.body.classList.toggle('no-score', !/class="(chant|poly)\b/.test(sel.html()));
       h = '<button class="libback" data-lib-back="1">‹ ' + (S.libFrom && S.libFrom.lib === kind ? 'Aujourd’hui' : S.libCat[kind] && !q0 ? esc(S.libCat[kind]) : (isCh ? 'Tous les chants' : 'Toutes les prières')) + '</button>' + sel.html();
       // prières de la même rubrique : on passe de l'une à l'autre comme dans un jeu de cartes (glisser haut / bas, flèches)
-      if (!isCh) { const sib = items.filter(x => x.grp === sel.grp), k = sib.indexOf(sel); S.prSib = sib.map(x => x.key);
+      if (!isCh) { const sib = favSib(kind, items, sel), k = sib.indexOf(sel); S.prSib = sib.map(x => x.key);
       }   // plus de flèches ni de « 1 / 16 » sous la carte de prière (demande de Ludwig : la carte reste fixe)
       const chCd = isCh && mcOn();
-      if (isCh) { S.chSib = items.filter(x => x.grp === sel.grp).map(x => x.key); const k = S.chSib.indexOf(sel.key);
+      if (isCh) { S.chSib = favSib(kind, items, sel).map(x => x.key); const k = S.chSib.indexOf(sel.key);
       }
       { const sb = $('#chScBtn'); if (sb) { sb.disabled = chCd; sb.title = chCd ? 'Partitions : au dos de la carte' : 'Partitions'; } }
       $('#view').innerHTML = h;
@@ -7030,6 +7036,11 @@
         // le moment présent en premier, puis les autres dans l'ordre de la journée
         DAY_PLAN.filter(p => p[0] !== 'messe').sort((a, b) => (b[0] === dayMoment()) - (a[0] === dayMoment())).map(([id, t, sub, keys]) => { const list = keys.map(([k, hint]) => { const x = by(k); return x ? Object.assign({}, x, { sub: hint || x.sub }) : null; }).filter(Boolean);
           return '<section class="libday' + (id === dayMoment() ? ' now' : '') + '"><h3 class="libgrp libday-h">' + t + (id === dayMoment() ? '<span class="nowtag">Maintenant</span>' : '') + '<small>' + sub + '</small></h3>' + rows(list) + '</section>'; }).join('');
+    } else if (cat === FAV) {
+      const list = libFav(kind).map(k => items.find(x => x.key === k)).filter(Boolean);
+      h = '<button class="libback" data-lib-cat="">‹ ' + (isCh ? 'Tous les chants' : 'Toutes les prières') + '</button><h2 class="libgrp">' + FAV + '</h2>' +
+        (list.length ? '<p class="libnote">Le dernier ajouté est en premier. Pour en retirer un, ouvrez-le et touchez l’étoile.</p>' + rows(list)
+          : '<p class="libempty">Aucun favori pour l’instant. Ouvrez ' + (isCh ? 'un chant' : 'une prière') + ' et touchez l’étoile en haut : ' + (isCh ? 'il' : 'elle') + ' apparaîtra ici.</p>');
     } else if (cat) {
       const list = items.filter(x => x.grp === cat);
       h = '<button class="libback" data-lib-cat="">‹ ' + (isCh ? 'Tous les chants' : 'Toutes les prières') + '</button><h2 class="libgrp">' + esc(cat) + '</h2>' +
@@ -7044,9 +7055,10 @@
         nvMoment().forEach(([n, j]) => { if (seen.has(n.k)) return; seen.add(n.k); nvB += '<button style="--i:' + (now.length + seen.size) + '" data-nv-open="' + n.k + '">' + esc(n.t) + ' · jour ' + j + '</button>'; }); } catch (e) {} }
       // le vendredi, jour de la Passion : le chemin de croix aussi (Ludwig, 6 déc. 2026)
       if (!isCh && new Date().getDay() === 5) nvB += '<button style="--i:' + (now.length + 6) + '" data-vc-open="1">Le chemin de croix</button>';
-      if (now.length || nvB) h += '<h2 class="libgrp">En ce moment</h2><div class="libnow">' + now.map((x, n) => '<button style="--i:' + n + '" data-lib-open="' + esc(x.key) + '">' + esc(x.title) + '</button>').join('') + nvB + '</div>';
+      // les favoris en tête de page (Ludwig, 7 déc. 2026)
       { const fv = libFav(S.sect).map(k => items.find(x => x.key === k)).filter(Boolean);
-        if (fv.length) h += '<h2 class="libgrp">Mes favoris</h2><div class="libnow libfavs">' + fv.map((x, n) => '<button style="--i:' + n + '" data-lib-open="' + esc(x.key) + '">' + esc(x.title) + '</button>').join('') + '</div>'; }
+        h += fv.length ? '<h2 class="libgrp">Mes favoris</h2><div class="libnow libfavs">' + fv.map((x, n) => '<button style="--i:' + n + '" data-lib-open="' + esc(x.key) + '">' + esc(x.title) + '</button>').join('') + '</div>' : '<h2 class="libgrp">Mes favoris</h2><p class="libempty libfav0">Touchez l’étoile en haut ' + (isCh ? 'd’un chant' : 'd’une prière') + ' pour la retrouver ici.</p>'; }
+      if (now.length || nvB) h += '<h2 class="libgrp">En ce moment</h2><div class="libnow">' + now.map((x, n) => '<button style="--i:' + n + '" data-lib-open="' + esc(x.key) + '">' + esc(x.title) + '</button>').join('') + nvB + '</div>';
       const cats = [];
       for (const x of items) if (!cats.includes(x.grp)) cats.push(x.grp);
       if (isCh && !cats.includes('Mes cantiques')) cats.unshift('Mes cantiques');
@@ -7142,6 +7154,8 @@
     cheminacroix: ['Indulgence plénière', 'Chemin de croix fait devant des stations légitimement érigées, en passant de l’une à l’autre et en méditant la Passion.'] };
   function indHTML(k) { const x = IND[k]; if (!x) return ''; return '<details class="pr-ind"><summary>' + esc(x[0]) + '</summary><p>' + esc(x[1]) + '</p>' + (/plénière/.test(x[0] + x[1]) ? '<p class="ind-h">Conditions de l’indulgence plénière :</p><ul>' + IND_COND.map(c => '<li>' + esc(c) + '</li>').join('') + '</ul><p>Une seule indulgence plénière par jour.</p>' : '') + '<p class="pr-ind-src">D’après le Manuel des indulgences (1999).</p></details>'; }
   // favoris des prières et des chants : gardés sur le téléphone (missel-libfav)
+  // en parcourant ses favoris, on glisse d'un favori à l'autre
+  function favSib(kd, items, sel) { if (S.libCat[kd] === FAV) { const f = libFav(kd).map(k => items.find(x => x.key === k)).filter(Boolean); if (f.includes(sel)) return f; } return items.filter(x => x.grp === sel.grp); }
   function libFav(kd) { try { const o = JSON.parse(store('missel-libfav') || '{}'); return Array.isArray(o[kd]) ? o[kd] : []; } catch (e) { return []; } }
   document.addEventListener('click', e => { const b = e.target.closest('[data-lib-fav]'); if (!b) return; e.stopPropagation();
     let o = {}; try { o = JSON.parse(store('missel-libfav') || '{}') || {}; } catch (x) {} const kd = S.sect, k = b.dataset.libFav, L = Array.isArray(o[kd]) ? o[kd] : [];
@@ -7945,6 +7959,14 @@
       { sect:'messe', t:'Une carte par chant', p:'Le Graduel, l’Alléluia (ou le Trait en Carême) et la Séquence ont chacun leur carte, avec leur partition.', ic:'logo' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
+    { id: '2026-12-08z16', steps: [
+      { sect:'prieres', t:'Mes favoris', p:'Touchez l’étoile en haut d’une prière ou d’un chant. Vous le retrouvez dans « Mes favoris », tout en haut de la page et en premier dans le menu des catégories.', ic: 'tap' },
+      { t:'Quoi de neuf, plus discret', p:'Après une mise à jour, une petite bulle en bas propose de voir les nouveautés. Elles restent dans les réglages, rubrique Aide : « Quoi de neuf ».', ic: 'logo' },
+      { sect:'accueil', t:'Mon programme du jour en haut', p:'Sur la page Aujourd’hui, votre programme du jour est maintenant tout en haut, avant la fête du jour.', ic: 'scroll' },
+      { sect:'messe', sel:'#msTop', t:'Revenir au début de la messe', p:'Le bouton à la flèche, entre le menu des parties et la recherche, ramène à la première carte de la messe.', ic: 'tap' },
+      { sect:'messe', t:'La carte garde toute la place', p:'Si vous avez caché la barre du bas, la carte de la messe reste agrandie quand vous revenez d’un autre onglet.', ic: 'swipe' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
   ];
   const NEWS_ID = NEWS.length ? NEWS[NEWS.length - 1].id : '';
   const Tour = { i: 0, el: null, steps: TOUR };
@@ -8101,13 +8123,33 @@
       // toutes les nouveautés pas encore vues, à la suite (pas seulement la dernière) ; un seul « C'est tout » à la fin
       const k = NEWS.findIndex(n => n.id === store('missel-news')), L = NEWS.slice(k >= 0 ? k + 1 : Math.max(0, NEWS.length - 3));
       const steps = L.flatMap(n => n.steps.filter(st => !st.last)); steps.push(NEWS[NEWS.length - 1].steps.find(st => st.last) || { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true });
-      startTour(steps); }
+      newsPill(steps); }
   };
+  // « Quoi de neuf » beaucoup moins présent (Ludwig, 7 déc. 2026) : plus de visite qui s'ouvre toute seule,
+  // juste une petite bulle en bas quelques secondes ; « Voir » ouvre les nouveautés, sinon elles sont dans les réglages
+  function newsPill(steps) {
+    const n = steps.filter(st => !st.last).length; if (!n) { store('missel-news', NEWS_ID); return; }
+    const el = document.createElement('div'); el.className = 'news-pill'; el.setAttribute('role', 'status');
+    el.innerHTML = '<span>Quoi de neuf : ' + n + (n > 1 ? ' nouveautés' : ' nouveauté') + '</span><button type="button" class="np-go">Voir</button><button type="button" class="np-x" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>';
+    store('missel-news', NEWS_ID);   // vue une fois, elle ne revient pas
+    let tm; const close = () => { clearTimeout(tm); if (!el.isConnected) return; el.classList.add('out'); setTimeout(() => el.remove(), 300); };
+    el.querySelector('.np-go').onclick = () => { close(); startTour(steps); };
+    el.querySelector('.np-x').onclick = close;
+    document.body.appendChild(el); tm = setTimeout(close, 8000);
+  }
+  // dans les réglages : les nouveautés des dernières mises à jour
+  function newsRecent() { const L = NEWS.slice(-3), steps = L.flatMap(n => n.steps.filter(st => !st.last)); steps.push({ t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }); return steps; }
   document.addEventListener('keydown', e => {
     if (!Tour.el) return;
     if (e.key === 'Escape') endTour(); else if (e.key === 'ArrowRight') tourGo(Tour.i + 1); else if (e.key === 'ArrowLeft') tourGo(Tour.i - 1);
   });
   $('#tourOpen').onclick = () => startTour(TOUR);
+  // bouton « début de la messe » entre le menu des parties et la recherche (Ludwig, 7 déc. 2026)
+  $('#msTop').onclick = () => { const box = document.querySelector('#view .mc-deck'), calm = document.body.classList.contains('eco'), b = $('#msTop');
+    if (b.animate && !calm) b.animate([{ transform: 'none' }, { transform: 'translateY(-4px)' }, { transform: 'none' }], { duration: 300, easing: 'ease-out' });
+    if (box && box._dk) { if (box._dk.i) { box._dk.i = 0; deckLay(box); } window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); return; }
+    window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); };
+  { const nb = $('#newsOpen'); if (nb) nb.onclick = () => startTour(newsRecent()); }
   $('#guideBody').addEventListener('click', e => {
     const a = e.target.closest('a[href^="#g"]'); if (!a) return;
     e.preventDefault();
@@ -8506,7 +8548,8 @@
   const tgt = () => { if (nav && !nav.closest('.top') && getComputedStyle(nav).position === 'fixed' && getComputedStyle(nav).display !== 'none') return nav;
     if (land.matches && getComputedStyle(top).display !== 'none' && getComputedStyle(top).position === 'fixed' && getComputedStyle(top).bottom !== 'auto' && parseFloat(getComputedStyle(top).bottom) < innerHeight / 2) return top; return null; };
   const ok = () => !!tgt();
-  const sync = () => { const T = tgt(), on = !!T; document.body.classList.toggle('bar-off', on && off); document.body.classList.toggle('bar-tabs', T === nav); g.hidden = !on; strip.hidden = !(on && off);
+  const sync = () => { const T = tgt(), on = !!T, was = document.body.classList.contains('bar-off'); document.body.classList.toggle('bar-off', on && off);
+    if (was !== (on && off) && !inSet) requestAnimationFrame(() => fit()); document.body.classList.toggle('bar-tabs', T === nav); g.hidden = !on; strip.hidden = !(on && off);
     if (on && T.offsetHeight) document.documentElement.style.setProperty('--grip-b', Math.round((parseFloat(getComputedStyle(T).bottom) || 0) + T.offsetHeight - 6) + 'px');
     g.setAttribute('aria-label', off ? 'Réafficher la barre du bas' : 'Cacher la barre du bas'); };
   // la carte de la messe s'agrandit (ou se resserre) en douceur
@@ -8515,8 +8558,13 @@
     if (!calm) { if (box) box.style.transition = tr; pcs.forEach(c => { c.dataset.trOld = c.style.transition || ''; c.style.transition = tr; });
       setTimeout(() => { if (box) box.style.transition = ''; pcs.forEach(c => { c.style.transition = c.dataset.trOld || ''; delete c.dataset.trOld; }); }, 460); }
     if (window.msFitNow) msFitNow(); if (box && box._dk && window.deckLayNow) deckLayNow(box); if (!box && pcs.length && window.pcDealNow) pcDealNow(); };
-  const set = v => { if (v === off) return; off = v; try { localStorage.setItem('missel-bar-off', v ? '1' : '0'); } catch (e) {} sync();
+  let inSet = false;
+  const set = v => { if (v === off) return; off = v; try { localStorage.setItem('missel-bar-off', v ? '1' : '0'); } catch (e) {} inSet = true; sync(); inSet = false;
     refit(); };
+  // sans animation : la carte prend tout de suite la place que laisse la barre (cachée ou non)
+  const fit = () => { if (window.msFitNow) msFitNow(); const box = document.querySelector('#view .mc-deck'); if (box && box._dk && window.deckLayNow) deckLayNow(box); if (!box && document.querySelector('#view .pcard') && window.pcDealNow) pcDealNow(); };
+  // en arrivant sur un onglet (Messe surtout) : on revérifie l'état de la barre du bas, puis la taille de la carte (Ludwig, 7 déc. 2026)
+  window.barCheck = () => { sync(); fit(); };
   g.addEventListener('click', () => set(!off));
   let t0 = null;
   const st = e => { if (!ok() || e.touches.length !== 1) return; const el = e.target;
