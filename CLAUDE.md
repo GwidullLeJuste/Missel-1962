@@ -177,6 +177,7 @@ Dossier de développement dans la session Claude : `/home/user/missel` (page art
 
 ## Aujourd'hui et PDF (12 déc. 2026)
 - **Aujourd'hui revient toujours en haut** : `setSect` remet `S.pos.accueil` à 0 quand on revient d'une autre page, et `visibilitychange` remonte en haut quand on rouvre l'appli sur Aujourd'hui.
+- **Retournement de carte sans saut** : les marges haut/bas des cartes du paquet et du plein écran (48 / 44 px) sont les mêmes pendant `.pc-anim` et au repos (avant : 16 px pendant, 48 px après, le texte sautait de 32 px à la fin du retournement).
 - **PDF : traduction en gris foncé (#3d3d3d) et en italique** dans le tableau deux colonnes (`blocks()` dans app.js), pour la distinguer du latin. Les paires en mode ligne à ligne (`.pair.ilv` > `.il`, `.il-rub`) sont maintenant lues : avant, collecte, lectures, etc. sortaient vides dans le PDF.
 
 ## Erreurs déjà faites (à ne pas refaire)

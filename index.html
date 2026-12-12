@@ -2351,7 +2351,9 @@ html body .sugg-b button:not(.upd-ok) { border: 1px solid var(--line); backgroun
 :is(.dk-stack > .dk-card, body.pc-fix #view .pcard) .pc-in::after { border: 2px solid color-mix(in srgb, var(--frame) 75%, var(--line)) !important; border-radius: 18px !important;
   box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--sheet) 85%, transparent), inset 0 0 0 5px color-mix(in srgb, var(--frame) 60%, transparent) !important;
   background: var(--orn-t) top 3px center / 116px 29px no-repeat, var(--orn-b) bottom 3px center / 116px 29px no-repeat; }
-:is(.dk-stack > .dk-card, body.pc-fix #view .pcard):not(.pc-anim) .pc-face { -webkit-mask-image: linear-gradient(transparent 0, transparent 36px, #000 50px, #000 calc(100% - 50px), transparent calc(100% - 36px)) !important; mask-image: linear-gradient(transparent 0, transparent 36px, #000 50px, #000 calc(100% - 50px), transparent calc(100% - 36px)) !important; padding-top: 48px !important; padding-bottom: 44px !important; }
+:is(.dk-stack > .dk-card, body.pc-fix #view .pcard):not(.pc-anim) .pc-face { -webkit-mask-image: linear-gradient(transparent 0, transparent 36px, #000 50px, #000 calc(100% - 50px), transparent calc(100% - 36px)) !important; mask-image: linear-gradient(transparent 0, transparent 36px, #000 50px, #000 calc(100% - 50px), transparent calc(100% - 36px)) !important; }
+/* les marges restent les mêmes pendant le retournement : sinon le texte sautait de 32 px à la fin (Ludwig, 12 déc. 2026) */
+:is(.dk-stack > .dk-card, body.pc-fix #view .pcard):is(.pc-anim, :not(.pc-anim)) .pc-face { padding-top: 48px !important; padding-bottom: 44px !important; }
 :is(.dk-stack > .dk-card, body.pc-fix #view .pcard) .pc-in, :is(.dk-stack > .dk-card, body.pc-fix #view .pcard) .pc-face { border-radius: 18px; }
 html body :is(.upd-card, .mcdlg) { border: 2px solid color-mix(in srgb, var(--frame) 75%, var(--line)) !important; border-radius: 18px !important;
   background: var(--orn-t) top 3px center / 116px 29px no-repeat, var(--orn-b) bottom 3px center / 116px 29px no-repeat, var(--sheet) !important;
@@ -3015,9 +3017,9 @@ body.eco:not(.classic) :is(.part:not(.pcard), .day, .upd-card, .mcdlg) { -webkit
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=38893736ab"></script>
-<script src="./calendar.js?v=38893736ab"></script>
-<script src="./app.js?v=38893736ab"></script>
+<script src="./exsurge.min.js?v=a18bf6bee1"></script>
+<script src="./calendar.js?v=a18bf6bee1"></script>
+<script src="./app.js?v=a18bf6bee1"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
