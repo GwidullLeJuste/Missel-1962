@@ -364,6 +364,11 @@ body.lib-list[data-sect="chants"] .libgrp, body.lib-list[data-sect="prieres"] .l
 @media (max-width: 420px) { #legalBody dl { grid-template-columns: 1fr; } #legalBody dd { margin-bottom: 6px; } }
 .libnote { color: var(--ink-soft); font-size: 16px; margin: -4px 6px 10px; }
 .libwhen { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-family: var(--caps); font-size: 14px; letter-spacing: .03em; color: var(--ink-soft); margin: -2px 0 10px; }
+/* choix de la mélodie d'un chant (ton simple / ton solennel), Ludwig 12 déc. 2026 */
+.ton-pk { display: flex; justify-content: center; gap: 0; margin: 0 auto 10px; width: max-content; max-width: 100%; border: 1px solid color-mix(in srgb, var(--frame) 60%, var(--line)); border-radius: 999px; padding: 3px; background: color-mix(in srgb, var(--sheet) 80%, transparent); }
+.ton-b { min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: none; color: var(--ink-soft); font-family: var(--caps); font-size: 14.5px; letter-spacing: .03em; cursor: pointer; transition: background .3s, color .3s, box-shadow .3s; }
+.ton-b[aria-pressed="true"] { background: var(--acc); color: var(--acc-ink, #fff); box-shadow: 0 2px 8px color-mix(in srgb, var(--acc) 35%, transparent); }
+body.eco .ton-b { transition: none; }
 .nowtag { display: inline-flex; align-items: center; gap: 6px; background: var(--sheet); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 1px 10px; font-weight: 700; }
 .nowtag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--acc); flex: none; }
 .refrain { border-left: 3px solid var(--acc); background: var(--acc-soft); border-radius: 0 12px 12px 0; padding: 8px 12px; margin: 0 0 12px; font-weight: 600; }
@@ -3017,9 +3022,9 @@ body.eco:not(.classic) :is(.part:not(.pcard), .day, .upd-card, .mcdlg) { -webkit
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=a18bf6bee1"></script>
-<script src="./calendar.js?v=a18bf6bee1"></script>
-<script src="./app.js?v=a18bf6bee1"></script>
+<script src="./exsurge.min.js?v=2455c33160"></script>
+<script src="./calendar.js?v=2455c33160"></script>
+<script src="./app.js?v=2455c33160"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

@@ -1743,7 +1743,8 @@
   }
   function finTwo(kind, label) { const F = finCats(kind); if (!F) return '';
     return '<div class="sr-two" data-fin-two="' + kind + '"><span class="sr-n">' + label + '</span><label class="pdfbtn srpick"><select class="fin-cat" data-fin="' + kind + '" aria-label="' + label + ' : catégorie">' + F.c + '</select></label>' +
-      (F.it ? '<label class="pdfbtn srpick"><select class="fin-sel" data-fin="' + kind + '" aria-label="' + label + ' : chant">' + F.it + '</select></label>' : F.auto) + '</div>'; }
+      (F.it ? '<label class="pdfbtn srpick"><select class="fin-sel" data-fin="' + kind + '" aria-label="' + label + ' : chant">' + F.it + '</select></label>' : F.auto) +
+      (() => { const P = finPick(kind); return P ? tonSel(P.it) : ''; })() + '</div>'; }   // ton simple / solennel aussi dans le choix des chants de la messe (Ludwig, 12 déc. 2026)
   // bulle « messe du jour » d'Aujourd'hui : petit bouton qui déplie le choix du Credo, de l'antienne et du chant de sortie (Ludwig, 6 déc. 2026)
   function homeChx() {
     const box = document.querySelector('#view .hm-chx-in'); if (!box || S.sect !== 'accueil') return;
@@ -1762,7 +1763,7 @@
   }
   // antienne à la Vierge : un seul menu, pas de double liste (Ludwig, 6 déc. 2026)
   function finAnt() { const P = finPick('ant', true); if (!P) return '';
-    return '<div class="sr-two sr-ant"><span class="sr-n">Antienne</span><label class="pdfbtn srpick"><select class="fin-sel" data-fin="ant" aria-label="Antienne à la Vierge">' + P.opts + '</select></label></div>'; }
+    return '<div class="sr-two sr-ant"><span class="sr-n">Antienne</span><label class="pdfbtn srpick"><select class="fin-sel" data-fin="ant" aria-label="Antienne à la Vierge">' + P.opts + '</select></label>' + tonSel(P.it) + '</div>'; }
   // première carte (bulle du jour) : les chants de sortie se choisissent dès le début (Ludwig, 8 déc. 2026)
   function sortieRow() {
     const di = $('#day .day-in'); if (!di) return; const old = di.querySelector('.sortie-row'); if (old) old.remove();
@@ -2983,7 +2984,8 @@
   function pcFix(on) { document.body.classList.toggle('pc-fix', !!on); document.documentElement.classList.toggle('pc-lock', !!on); if (on) window.scrollTo(0, 0); }
   function chCard() {
     const sec = document.querySelector('#view > section.part'); if (!sec) return;
-    const ph = sec.querySelector(':scope > .ph'), sc = [...sec.querySelectorAll(':scope > .chant, :scope > .poly, :scope > .chant-wrap')];
+    const ph = sec.querySelector(':scope > .ph'), sc = [...sec.querySelectorAll(':scope > .ton-pk, :scope > .chant, :scope > .poly, :scope > .chant-wrap')];   // le choix du ton va avec la partition
+    if (sc.length && sc.every(x => x.classList.contains('ton-pk'))) { sc.forEach(x => x.remove()); sc.length = 0; }
     const card = document.createElement('section'); card.className = sec.className + ' pcard ch-card' + (sc.length ? ' pc-two' : '');   // garde « chantlib » : le bouton traduction (afficher / masquer) marche aussi sur la carte card.dataset.toc = sec.dataset.toc || '';
     const face = (cls, hint) => { const f = document.createElement('div'); f.className = 'pc-face ' + cls; if (ph) f.appendChild(ph.cloneNode(true)); f.insertAdjacentHTML('beforeend', '<span class="pc-rule" aria-hidden="true"></span>');
       const b = document.createElement('div'); b.className = 'ch-body'; f.appendChild(b); if (hint) f.insertAdjacentHTML('beforeend', '<p class="pc-hint"><span class="pc-flip">↻</span> ' + hint + '</p>'); return [f, b]; };
@@ -3028,9 +3030,29 @@
       (it.src ? '<p class="cantsrc">' + esc(it.src) + '</p>' : '') +
       (mine ? '<div class="mcact"><button data-mc-edit="' + it.id + '">Modifier</button><button class="del" data-mc-del="' + it.id + '">Supprimer</button></div>' : '') + '</section>';
   }
+  // plusieurs mélodies pour un même chant (ton simple / ton solennel) : on en montre une, au choix, retenue pour chaque chant (Ludwig, 12 déc. 2026)
+  const tonAll = () => { try { return JSON.parse(store('missel-ton') || '{}') || {}; } catch (e) { return {}; } };
+  const tonI = it => { const i = +tonAll()[it.k]; return it.ids && i > 0 && i < it.ids.length ? i : 0; };
+  const tonIds = it => it.ids && it.ids.length > 1 ? [it.ids[tonI(it)]] : it.ids;
+  const tonName = id => { const n = ((S.chants && S.chants.meta[id]) || [])[1] || ''; const t = n.split(' · ')[1] || ''; return t ? t[0].toUpperCase() + t.slice(1) : 'Mélodie ' + id; };
+  function tonPick(it) { if (!it.ids || it.ids.length < 2) return ''; const c = tonI(it);
+    return '<div class="ton-pk" role="group" aria-label="Mélodie">' + it.ids.map((id, i) => '<button type="button" class="ton-b" data-ton="' + esc(it.k) + '" data-ton-i="' + i + '" aria-pressed="' + (i === c) + '">' + esc(tonName(id)) + '</button>').join('') + '</div>'; }
+  // version courte (menu) pour la ligne « Après la messe » de la première carte
+  function tonSel(it) { if (!it || it.kind !== 'greg' || !it.ids || it.ids.length < 2) return ''; const c = tonI(it);
+    return '<label class="pdfbtn srpick sr-ton"><select data-ton-sel="' + esc(it.k) + '" aria-label="Mélodie">' + it.ids.map((id, i) => '<option value="' + i + '"' + (i === c ? ' selected' : '') + '>' + esc(tonName(id).replace(/^Ton /, '').replace(/^./, m => m.toUpperCase())) + '</option>').join('') + '</select></label>'; }
+  document.addEventListener('change', e => { const s = e.target.closest && e.target.closest('[data-ton-sel]'); if (!s) return; tonSet(s.dataset.tonSel, +s.value); });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-ton]'); if (!b) return; e.preventDefault(); e.stopPropagation(); tonSet(b.dataset.ton, +b.dataset.tonI); }, true);
+  async function tonSet(k, i) { const A = tonAll(); if ((+A[k] || 0) === i) return; A[k] = i; store('missel-ton', JSON.stringify(A));
+    let lib = S.libData; if (!lib) try { lib = await S.chantLib; } catch (er) {} const it = (lib || []).flatMap(g => g.items || []).find(x => x.k === k); if (!it) return;
+    document.querySelectorAll('[data-ton="' + k + '"]').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.tonI === i))); document.querySelectorAll('[data-ton-sel="' + k + '"]').forEach(x => { x.value = String(i); });
+    document.querySelectorAll('.chant').forEach(ch => { if (!it.ids.includes(+ch.dataset.id)) return;
+      const tmp = document.createElement('div'); tmp.innerHTML = chantBlock([it.ids[i]], ch.dataset.label || it.lt); const n = tmp.firstElementChild; if (!n) return;
+      ch.replaceWith(n); renderScore(n);
+      if (n.animate && !document.body.classList.contains('eco')) n.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'ease-out' }); });
+  }
   function gregHTML(it, badge) {
     return '<section class="part chantlib" data-toc="' + esc(it.lt) + '"><div class="ph"><h3>' + esc(it.lt) + '</h3><span class="alt">' + esc(it.t) + '</span></div>' +
-      '<div class="libwhen">' + esc(it.when) + (badge || '') + '</div>' + chantBlock(it.ids, it.lt) + polyHTML(it.poly) +
+      '<div class="libwhen">' + esc(it.when) + (badge || '') + '</div>' + tonPick(it) + chantBlock(tonIds(it), it.lt) + polyHTML(it.poly) +
       '<div class="chla"' + (it.lang === 'oc' ? ' lang="oc" data-oc="1"' : '') + '>' + fmt(it.la, { lang: it.lang || 'la' }) + '</div><div class="chfr" lang="fr"><div class="chfr-t">Traduction</div>' + fmt(it.fr, { lang: 'fr' }) + '</div>' +
       (it.src ? '<p class="cantsrc">' + esc(it.src) + '</p>' : '') + '</section>';
   }
@@ -8181,6 +8203,10 @@
       { t:'Les cases se cochent toutes seules', p:'Quand l’épître, l’évangile ou l’Angélus est lu à voix haute jusqu’au bout, la case est cochée pour vous.', ic: 'ok' },
       { t:'La vie du saint à voix haute', p:'Dans la vie du saint du jour, touchez « Écouter la vie du saint » : le récit est lu par la voix du téléphone.', ic: 'tap' },
       { t:'Annonce des mystères et des stations', p:'Dans les options du chapelet et du chemin de croix, décochez « Annonce » pour ne plus voir le vitrail plein écran entre chaque dizaine ou chaque station.', ic: 'tap' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-08z19', steps: [
+      { sect:'chants', t:'Ton simple ou ton solennel', p:'Les antiennes à la Vierge (Salve Regina, Alma Redemptoris Mater, Ave Regina cælorum, Regina cæli) ont deux mélodies. Au dos de la carte, touchez « Ton simple » ou « Ton solennel » : votre choix est retenu pour ce chant, et aussi à la messe.', ic: 'tap' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];
