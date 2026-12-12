@@ -1919,13 +1919,25 @@
         const h3 = n.querySelector('h3'), alt = n.querySelector('.alt');
         out.push({ text: [{ text: (h3 ? h3.textContent : '').toUpperCase(), color: acc, bold: true, characterSpacing: 1 }, alt ? { text: '   ' + alt.textContent, color: '#777', fontSize: 9, characterSpacing: .6 } : ''], fontSize: 11.5, margin: [0, 10, 0, 4], headlineLevel: 1 });
       } else if (cl.contains('pair')) {
-        const la = n.querySelector(':scope > .la'), fr = n.querySelector(':scope > .fr');
-        const L = la ? blocks(la, acc, imgs) : [], F = fr ? blocks(fr, acc, imgs) : [];
+        // mode ligne à ligne (.il) : on rassemble le latin et le français de chaque ligne (sinon la partie sortait vide dans le PDF)
+        const ils = n.querySelectorAll(':scope > .il, :scope > .il-rub');
+        let L, F;
+        if (ils.length) {
+          L = []; F = [];
+          ils.forEach(r => {
+            if (r.classList.contains('il-rub')) { const R = blocks(r, acc, imgs); L.push(...R); if (S.lang === 'fr') F.push(...R); return; }
+            const a = r.querySelector(':scope > .la'), f = r.querySelector(':scope > .fr');
+            if (a) L.push(...blocks(a, acc, imgs)); if (f) F.push(...blocks(f, acc, imgs));
+          });
+        } else {
+          const la = n.querySelector(':scope > .la'), fr = n.querySelector(':scope > .fr');
+          L = la ? blocks(la, acc, imgs) : []; F = fr ? blocks(fr, acc, imgs) : [];
+        }
         if (S.lang === 'la') out.push({ stack: L });
         else if (S.lang === 'fr') out.push({ stack: F.length ? F : L });
         else out.push({
           // deux colonnes séparées par un trait vertical dans la couleur du jour
-          table: { widths: ['*', '*'], body: [[{ stack: L }, { stack: F, color: '#333' }]] },
+          table: { widths: ['*', '*'], body: [[{ stack: L }, { stack: F, color: '#3d3d3d', italics: true }]] },   // traduction : gris foncé et italique, bien distincte du latin (Ludwig, 12 déc. 2026)
           layout: {
             hLineWidth: () => 0, vLineWidth: i => (i === 1 ? 2.2 : 0), vLineColor: () => acc,
             paddingLeft: i => (i === 1 ? 13 : 0), paddingRight: i => (i === 0 ? 13 : 0),
@@ -2057,7 +2069,9 @@
     const tb = $('#chTrBtn'); if (tb) { tb.setAttribute('aria-pressed', String(ch)); tb.setAttribute('aria-label', ch ? 'Masquer les traductions' : 'Afficher les traductions'); }
   }
   // ancien réglage : on garde le choix « latin des prières » s'il existait
-  if (store('missel-prtr') == null && store('missel-prla') === '1') store('missel-prtr', '1');
+  // les réglages « Prières / Chants : afficher la traduction » ont été retirés (Ludwig, 12 déc. 2026) : la traduction se fait sur la carte (bouton LA/FR)
+  if (store('missel-prtr') === '1' && !store('missel-tr-mig')) store('missel-prtr', '0');
+  store('missel-tr-mig', '1');
   document.addEventListener('change', e => {
     const k = { optMsTr: 'missel-mtr', optPrTr: 'missel-prtr', optChTr: 'missel-chtr' }[e.target.id];
     if (k) { store(k, e.target.checked ? '1' : '0'); applyTr(); }
@@ -2532,6 +2546,8 @@
     // messe en cartes : on garde aussi la carte où l'on était (Ludwig, 8 déc. 2026)
     if (!same && S.sect === 'messe') { const bx = document.querySelector('#view .mc-deck'); S.deckPos = bx && bx._dk ? { d: iso(S.date), i: bx._dk.i } : null; }
     if (!same && S.sect) { S.pos[S.sect] = window.scrollY; S.ui[S.sect] = uiState(); S.anchor[S.sect] = scrollAnchor(); }
+    // Aujourd'hui : toujours en haut quand on y revient (Ludwig, 12 déc. 2026)
+    if (!same && S.sect === 'accueil') { S.pos.accueil = 0; S.anchor.accueil = null; }
     const back = same ? 0 : (S.pos[s] || 0), topH0 = same ? 0 : document.querySelector('.top').offsetHeight;
     // messe terminée (dernière carte, ou bas de la page) : en y revenant, cartes, sans plein écran, à la première carte (Ludwig, 7 déc. 2026)
     // en quittant une page, les cartes reviennent à leur taille de base : pas de plein écran en revenant (Ludwig, 7 déc. 2026)
@@ -2565,6 +2581,8 @@
     setHeadH();
   }
   document.body.dataset.sect = 'messe';
+  // en rouvrant l'appli sur Aujourd'hui : retour en haut de la page
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.sect === 'accueil') window.scrollTo({ top: 0, behavior: 'auto' }); });
 
   // ------------------------------------------------------------------ page des prières (langue de l'application, latin en option)
   const pick = o => (o && (o[S.vl] || (S.vl !== 'fr' && o.en) || o.fr)) || '';
