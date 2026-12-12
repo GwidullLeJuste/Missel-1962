@@ -467,6 +467,8 @@
         else sub = 'ou ' + s[0] + ' (mémoire facultative)'; } }
     // samedi du temps ordinaire sans mémoire : mémoire facultative de la Vierge Marie
     if (season === 'ordinaire' && dow === 6 && rank === 'Férie' && !sub) sub = 'ou Sainte Marie le samedi (mémoire facultative)';
+    // solennités blanches : en doré comme les fêtes de Ire classe du calendrier 1962 (Ludwig) ; Noël, 1er janvier, Épiphanie et Jeudi saint restent blancs
+    if (rank === 'Solennité' && c === 'blanc' && !/Nativité du Seigneur|Noël|Mère de Dieu|Épiphanie|Cène du Seigneur|Jeudi saint/i.test(title)) c = 'or';
     return { modern: true, title, rank, sub, color: c, season, cycle: cyc, wcycle: wcyc, sunday: dow === 0, big: rank === 'Solennité' || dow === 0 && sundayHigh };
   }
   root.CalendarModern = { computeDay, easter };
