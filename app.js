@@ -2668,6 +2668,7 @@
     const bar = q => { const e = document.querySelector(q); if (!e) return 0; const cs = getComputedStyle(e); if (cs.display === 'none' || cs.position !== 'fixed' || e.classList.contains('hide')) return 0;
       if (off && (q === '.tabs' ? tm : !tm)) return 0; const b = parseFloat(cs.bottom); return isNaN(b) || b > innerHeight / 2 || !e.offsetHeight ? 0 : b + e.offsetHeight; };
     let low = Math.max(bar('.tabs'), bar('.top'));
+    const dk = document.getElementById('cardDock'); if (dk && B.classList.contains('has-dock')) low = Math.max(low, innerHeight - dk.getBoundingClientRect().top + 4 + (dk.querySelector('.cd-lab') ? 22 : 0));   // barre de carte (refonte du 14 déc. 2026)
     const g = document.getElementById('tabGrip'); if (g && !g.hidden && getComputedStyle(g).display !== 'none') low = Math.max(low, off ? 20 + (parseFloat(R.paddingBottom) || 0) : (parseFloat(R.getPropertyValue('--grip-b')) || 0) + g.offsetHeight);
     return low; }
   window.pcDealNow = () => pcDeal(false); window.lowEdgeNow = () => lowEdge();
@@ -8219,6 +8220,10 @@
       { sect:'prieres', sel:['.libfeat [data-ro-open]'], t:'Prières, mieux rangées', p:'Le chapelet et le chemin de croix ne sont plus de petites icônes en haut : ils sont dans la liste « Prier », avec la journée de prière, les neuvaines et le bréviaire. « Mon carnet » réunit votre carnet et vos notes de sermons.', ic: 'tap' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
+    { id: '2026-12-14b', steps: [
+      { sect:'messe', sel:['#cardDock'], t:'Les boutons sous la carte', p:'Il n’y a plus de boutons sur les cartes. Une barre sous la carte, à portée du pouce, réunit tout : carte précédente et suivante, partition ou latin, « J’ai prié », plein écran. En plein écran, le bouton « Réduire » est au même endroit.', ic: 'tap' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
   ];
   const NEWS_ID = NEWS.length ? NEWS[NEWS.length - 1].id : '';
   const Tour = { i: 0, el: null, steps: TOUR };
@@ -8835,4 +8840,103 @@
   addEventListener('resize', () => requestAnimationFrame(sync)); try { land.addEventListener('change', () => setTimeout(() => { sync(); refit(); }, 300)); } catch (e) {}
   new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   sync(); setTimeout(() => { sync(); if (window.msFitNow) msFitNow(); }, 600);
+})();
+
+// ==========================================================================
+// Barre de carte (refonte du 14 déc. 2026, demande de Ludwig : « j'aime pas les boutons sur les cartes,
+// surtout le plein écran, pas très utilisable avec le doigt tout en haut »).
+// Les boutons posés sur la carte (plein écran en haut à droite, traduction / partition en haut à gauche,
+// flèches et bougie en bas) sont cachés ; une seule barre, sous la carte, à portée du pouce, les remplace.
+// Elle ne fait que toucher les vrais boutons de la carte en cours : rien ne change dans la logique des cartes.
+// ==========================================================================
+(function () {
+  const B = document.body, H = document.documentElement;
+  const dock = document.createElement('nav'); dock.id = 'cardDock'; dock.className = 'cdock'; dock.setAttribute('aria-label', 'Actions de la carte'); dock.hidden = true;
+  document.body.appendChild(dock);
+  const IC = {
+    prev: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+    next: '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
+    sc: '<svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><ellipse cx="6.5" cy="18" rx="2.5" ry="2"/><ellipse cx="16.5" cy="16" rx="2.5" ry="2"/></svg>',
+    tx: '<svg viewBox="0 0 24 24"><path d="M5 6h14M5 10h14M5 14h10M5 18h8"/></svg>',
+    tr: '<svg viewBox="0 0 24 24"><path d="M4 5h8M8 3v2M6 5c0 4 2 7 5 8M10 5c0 3-2 6-5 8"/><path d="M13 20l4-9 4 9M14.5 17h5"/></svg>',
+    full: '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+    small: '<svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>',
+    candle: '<svg viewBox="0 0 24 24"><path d="M12 3c1.6 2 1.6 3.4 0 4.6C10.4 6.4 10.4 5 12 3z"/><rect x="9.5" y="9" width="5" height="12" rx="1"/></svg>'
+  };
+  // la carte en cours = celle qui est au milieu de l'écran (messe, prière, chant, bréviaire, neuvaine, chapelet agrandi)
+  function curCard() {
+    if (!dock.hidden) dock.style.pointerEvents = 'none';
+    const el = document.elementFromPoint(innerWidth / 2, innerHeight * .45);
+    dock.style.pointerEvents = '';
+    if (!el || !el.closest) return null;
+    const c = el.closest('.pcard:not(.pc-peek), .rosary.ro-full .ro-card');
+    if (!c || c.closest('.mc-meas')) return null;
+    return c;
+  }
+  function act(c) {
+    if (!c) return null;
+    const ro = c.classList.contains('ro-card'), host = ro ? c.closest('.rosary') : c;
+    const q = s => host.querySelector(s);
+    const foot = ro ? q('.ro-cfoot') : (c.querySelector(':scope > .dk-foot') || (c.closest('.mc-deck') && !c.querySelector(':scope > .dk-foot') ? c.closest('.mc-deck').querySelector(':scope > .dk-foot') : null));
+    const arrows = foot ? [...foot.querySelectorAll('.dk-arr')] : [];
+    const head = c.closest('#view') && document.querySelector('#view .pc-head');
+    return {
+      ro, prev: arrows[0] || null, next: arrows.length > 1 ? arrows[arrows.length - 1] : null,
+      flip: ro ? q('.ro-tr') : c.querySelector(':scope > .cpl:not(.cpl-ch)'),
+      chtr: ro ? null : c.querySelector(':scope > .cpl-ch'),
+      full: ro ? q('.ro-fx') : (c.querySelector(':scope > .cfs') || (head && head.querySelector('.cfs'))),
+      candle: ro ? null : (foot && foot.querySelector('.pr-candle')) || c.querySelector('.pr-candle'),
+      label: foot && foot.querySelector('.dk-n') ? foot.querySelector('.dk-n').textContent.trim() : ''
+    };
+  }
+  const btn = (k, ic, lab, on, dis) => '<button type="button" class="cd-b cd-' + k + '" data-cd="' + k + '"' + (on ? ' aria-pressed="true"' : '') + (dis ? ' disabled' : '') + ' aria-label="' + lab + '">' + ic + (k === 'prev' || k === 'next' ? '' : '<span>' + lab + '</span>') + '</button>';
+  let A = null, sig = '', shown = false, raf = 0;
+  function render() {
+    raf = 0;
+    const c = curCard(), a = act(c);
+    const has = !!(a && (a.prev || a.next || a.flip || a.full || a.candle || a.chtr));
+    if (!has) { if (shown) { shown = false; dock.hidden = true; B.classList.remove('has-dock'); H.style.setProperty('--dock-sp', '0px'); refit(); } A = null; sig = ''; return; }
+    A = a;
+    const flipped = !a.ro && c.classList.contains('flip');
+    const isSc = a.flip && a.flip.classList.contains('cpl-sc');
+    const laNow = a.ro ? (a.flip && /LA/.test(a.flip.textContent)) : flipped;
+    const fullOn = a.ro ? true : !!(a.full && a.full.getAttribute('aria-pressed') === 'true');
+    const parts = [
+      a.prev ? btn('prev', IC.prev, 'Précédente', false, a.prev.disabled) : '<i class="cd-sp"></i>',
+      '<div class="cd-mid">',
+      a.flip ? (isSc ? btn('flip', flipped ? IC.tx : IC.sc, flipped ? 'Texte' : 'Partition', false) : btn('flip', IC.tr, a.ro ? (laNow ? 'Français' : 'Latin') : (flipped ? 'Français' : 'Latin'), false)) : '',
+      a.chtr ? btn('chtr', IC.tr, c.classList.contains('ch-fr') ? 'Latin' : 'Traduction', c.classList.contains('ch-fr')) : '',
+      a.candle ? btn('candle', IC.candle, 'J’ai prié', a.candle.classList.contains('on')) : '',
+      a.full ? btn('full', fullOn ? IC.small : IC.full, fullOn ? 'Réduire' : 'Plein écran', fullOn) : '',
+      '</div>',
+      a.next ? btn('next', IC.next, 'Suivante', false, a.next.disabled) : '<i class="cd-sp"></i>',
+      a.label ? '<p class="cd-lab">' + a.label.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]) + '</p>' : ''
+    ].join('');
+    // position : juste au-dessus de ce qui est en bas de l'écran (onglets, ou bulle du haut en paysage), sinon au-dessus de la barre du téléphone
+    const sb = parseFloat(getComputedStyle(H).paddingBottom) || 0;
+    let low = sb + 10;
+    for (const s of ['.tabs', '.top']) { const e = document.querySelector(s); if (!e) continue; const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || e.classList.contains('hide') || +cs.opacity < .5) continue;
+      const r = e.getBoundingClientRect(); if (!r.height || r.top < innerHeight / 2 || r.top >= innerHeight) continue;
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (hit && (e.contains(hit) || hit === e)) low = Math.max(low, innerHeight - r.top + 8); }
+    const nsig = parts + '|' + Math.round(low);
+    if (nsig === sig) return; sig = nsig;
+    dock.innerHTML = parts; dock.style.bottom = low + 'px';
+    if (!shown) { shown = true; dock.hidden = false; B.classList.add('has-dock');
+      if (dock.animate && !B.classList.contains('eco') && !matchMedia('(prefers-reduced-motion: reduce)').matches) dock.animate([{ opacity: 0, transform: 'translate(-50%, 14px)' }, { opacity: 1, transform: 'translate(-50%, 0)' }], { duration: 320, easing: 'cubic-bezier(.3,.7,.2,1)' }); }
+    H.style.setProperty('--dock-sp', (dock.offsetHeight + low + 6 + (dock.querySelector('.cd-lab') ? (innerHeight <= 500 ? 18 : 22) : 0)) + 'px');
+    refit();
+  }
+  let fitT = 0;
+  function refit() { clearTimeout(fitT); fitT = setTimeout(() => { try { if (window.msFitNow && document.querySelector('#view .mc-deck')) msFitNow(); if (window.pcDealNow && B.classList.contains('pc-fix')) pcDealNow(); } catch (e) {} }, 60); }
+  const soon = () => { if (!raf) raf = requestAnimationFrame(render); };
+  dock.addEventListener('click', e => {
+    const b = e.target.closest('[data-cd]'); if (!b || !A) return;
+    const t = { prev: A.prev, next: A.next, flip: A.flip, chtr: A.chtr, full: A.full, candle: A.candle }[b.dataset.cd];
+    if (t && !t.disabled) { t.click(); if (navigator.vibrate && b.dataset.cd !== 'full') try { navigator.vibrate(8); } catch (_) {} }
+    sig = ''; setTimeout(soon, 30); setTimeout(soon, 450); setTimeout(soon, 900);
+  });
+  new MutationObserver(soon).observe(B, { attributes: true, attributeFilter: ['class', 'aria-pressed', 'hidden', 'disabled'], subtree: true, childList: true });
+  addEventListener('resize', soon); addEventListener('scroll', soon, { passive: true });
+  ['touchend', 'animationend', 'transitionend'].forEach(ev => document.addEventListener(ev, () => setTimeout(soon, 60), { passive: true }));
+  setTimeout(soon, 800);
 })();
