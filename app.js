@@ -2668,6 +2668,7 @@
     const bar = q => { const e = document.querySelector(q); if (!e) return 0; const cs = getComputedStyle(e); if (cs.display === 'none' || cs.position !== 'fixed' || e.classList.contains('hide')) return 0;
       if (off && (q === '.tabs' ? tm : !tm)) return 0; const b = parseFloat(cs.bottom); return isNaN(b) || b > innerHeight / 2 || !e.offsetHeight ? 0 : b + e.offsetHeight; };
     let low = Math.max(bar('.tabs'), bar('.top'));
+    const dk = document.getElementById('cardDock'); if (dk && B.classList.contains('has-dock')) low = Math.max(low, innerHeight - dk.getBoundingClientRect().top + 4 + (dk.querySelector('.cd-lab') ? 22 : 0));   // barre de carte (refonte du 14 déc. 2026)
     const g = document.getElementById('tabGrip'); if (g && !g.hidden && getComputedStyle(g).display !== 'none') low = Math.max(low, off ? 20 + (parseFloat(R.paddingBottom) || 0) : (parseFloat(R.getPropertyValue('--grip-b')) || 0) + g.offsetHeight);
     return low; }
   window.pcDealNow = () => pcDeal(false); window.lowEdgeNow = () => lowEdge();
@@ -7291,14 +7292,19 @@
         // en tête : la journée de prière ; le chapelet et le chemin de croix sont en haut de l'écran (bulles) — demande de Ludwig.
         // Le chemin de croix garde en plus sa grande carte les jours où l'Église le recommande : le vendredi et pendant le Carême.
         const vcNow = vcSuggest();
-        h += '<div class="libfeat"><button class="libfeat-jour" data-lib-cat="' + JOUR + '"><b>Ma journée de prière</b><span>Matin, journée, repas, soir et examen de conscience</span></button>' +
-          (vcNow ? '<button data-vc-open="1" class="wide"><b>Chemin de croix<span class="nowtag">' + vcNow + '</span></b><span>Les 14 stations à l’écran</span></button>' : '') +
-          '<button data-cn-open="1" class="wide"><b>Mon carnet de prière</b><span>Mes intentions, mes défunts, mes saints patrons</span></button>' +
-          '<button data-sn-open="1" class="wide"><b>Mes notes de sermons</b><span>Ce que vous avez noté pendant les sermons, messe après messe</span></button>' +
-          '<button data-nv-open="1" class="wide"><b>Neuvaines</b><span>Neuf jours de prière avant les grandes fêtes, avec un rappel chaque jour</span></button>' +
+        // refonte du 14 déc. 2026 : deux listes groupées avec icônes (comme les Réglages) ;
+        // le chapelet et le chemin de croix sont des rangées nommées au lieu de deux icônes sans texte en haut.
+        h += '<h2 class="libgrp">Prier</h2><div class="libfeat">' +
+          '<button class="libfeat-jour" data-lib-cat="' + JOUR + '"><b>Ma journée de prière</b><span>Matin, Angélus, repas, soir et examen de conscience</span></button>' +
+          '<button data-ro-open="1"><b>Le chapelet</b><span>' + 'Aujourd’hui, les mystères ' + roDaySet() + '</span></button>' +
+          '<button data-vc-open="1"><b>Le chemin de croix</b>' + (vcNow ? '<span class="nowtag">' + vcNow + '</span>' : '<span>Les 14 stations, une par écran</span>') + '</button>' +
+          '<button data-nv-open="1"><b>Neuvaines</b><span>Neuf jours de prière avant les grandes fêtes</span></button>' +
           // un seul bouton « Bréviaire » (demande de Ludwig) : l'office du jour et le Petit Office de la Vierge, au choix en haut de la page
-          '<button data-office-open="1" class="wide"><b>Bréviaire</b><span>La liturgie des heures du jour et le Petit Office de la Sainte Vierge, en latin et en français</span></button>' +
-          // « Lectures de l'année » : bouton livre en haut, à côté du chapelet ; « Se confesser » : dans la Catéchèse (demande de Ludwig, 6 déc. 2026)
+          '<button data-office-open="1"><b>Bréviaire</b><span>Office du jour et Petit Office de la Vierge</span></button>' +
+          '</div><h2 class="libgrp">Mon carnet</h2><div class="libfeat">' +
+          '<button data-cn-open="1"><b>Mon carnet de prière</b><span>Journal, intentions, défunts, saints patrons, examen</span></button>' +
+          '<button data-sn-open="1"><b>Mes notes de sermons</b><span>Ce que vous avez noté, messe après messe</span></button>' +
+          // « Lectures de l'année » : bouton livre en haut d'Aujourd'hui ; « Se confesser » : dans la Catéchèse (demande de Ludwig, 6 déc. 2026)
           '</div>';
         // trois grands moments : pendant la messe, après la messe, chez soi (choix de Ludwig)
       }
@@ -7602,8 +7608,8 @@
     { sect: 'messe', sel: 'main #view .play', g: 'tap', a: 'À vous : touchez « Jouer la partition ».', after: 'play', needScore: true, t: 'Écouter le chant', p: '« Jouer la partition » fait entendre la mélodie, note par note, pour apprendre le chant.' },
     { sect: 'messe', g: 'scroll', a: 'À vous : faites défiler le texte vers le bas.', act: 'scroll', t: 'Faites défiler', p: 'Le texte défile, les barres restent en place. Chaque page garde l’endroit où vous en étiez.' },
     { sect: 'messe', sel: '#calBtn', g: 'tap', a: 'À vous : touchez le calendrier.', after: 'cal', t: 'Le calendrier', p: 'Choisissez un autre jour : toute l’application passe à cette date. « Retour à aujourd’hui » pour revenir. Vos jours de messe y sont entourés ; l’icône PDF à côté de « Voir la messe » crée le PDF du jour choisi.' },
-    { sect: 'prieres', sel: ['main #view .libfeat [data-lib-cat]', 'main #view > :first-child'], g: 'tap', a: 'À vous : touchez « Ma journée de prière ».', t: 'Prières', p: 'Tout en haut, les bulles du chapelet et du chemin de croix (le chemin de croix est aussi proposé en grand le vendredi et pendant le Carême). Puis votre journée de prière (matin, repas, soir, examen de conscience), le guide pour se confesser, la liturgie des heures (le bréviaire du jour, en latin et en français) et les prières par moment.' },
-    { sect: 'prieres', list: true, sel: '#roBtn', g: 'tap', a: 'À vous : touchez le chapelet, en haut.', after: 'ro', t: 'Le chapelet', p: 'Les grains à l’écran : touchez-les pour avancer, ou faites-les tourner du doigt. Chaque mystère a son vitrail et sa méditation ; dans les options, choisissez le style du chapelet.' },
+    { sect: 'prieres', sel: ['main #view .libfeat [data-lib-cat]', 'main #view > :first-child'], g: 'tap', a: 'À vous : touchez « Ma journée de prière ».', t: 'Prières', p: 'Dans la liste « Prier » : votre journée de prière, le chapelet, le chemin de croix, les neuvaines et le bréviaire ; dans « Mon carnet », vos intentions et vos notes. Votre journée de prière (matin, repas, soir, examen de conscience), le guide pour se confesser, la liturgie des heures (le bréviaire du jour, en latin et en français) et les prières par moment.' },
+    { sect: 'prieres', list: true, sel: ['.libfeat [data-ro-open]', '#roBtn'], g: 'tap', a: 'À vous : touchez « Le chapelet ».', after: 'ro', t: 'Le chapelet', p: 'Les grains à l’écran : touchez-les pour avancer, ou faites-les tourner du doigt. Chaque mystère a son vitrail et sa méditation ; dans les options, choisissez le style du chapelet.' },
     { sect: 'chants', sel: 'main #view > :first-child', a: 'À vous : touchez « En ce moment » ou une catégorie.', t: 'Chants', p: 'Chants grégoriens et cantiques, avec partition et mélodie. Les bulles en haut affichent ou masquent les traductions et les partitions (en couleur : affichées ; transparentes : masquées). Vous pouvez aussi ajouter vos propres cantiques.' },
     { sel: '#gear', g: 'tap', a: 'À vous : touchez les réglages.', after: 'settings', t: 'Réglages', p: 'Latin, traduction ou les deux, thème clair ou sombre, votre fond d’écran, l’icône de l’application, l’économie d’énergie pour les téléphones anciens… Le guide de la messe et ce tutoriel s’y trouvent aussi, avec « Partager l’application » pour la faire connaître à vos amis et « Donner mon avis » sur l’App Store ou le Play Store.' },
     { sect: 'accueil', sel: ['main #view .hm-lc [data-lc-open="ev"]', 'main #view .hm-lc'], g: 'tap', a: 'À vous : touchez « Évangile ».', t: 'Lectures du jour', p: 'Touchez « Épître » ou « Évangile » pour les lire, en français ; « Français et latin » ajoute le texte latin. Les flèches passent au jour d’avant ou d’après. Si les voix des lectures sont téléchargées, « Écouter l’épître et l’évangile » les lit à la suite.' },
@@ -7651,7 +7657,7 @@
     { id: '2026-12-02', steps: [
       { t: 'Nouveautés', p: 'Un chapelet à l’écran, et le nom du pape dans les prières.', ic: 'logo' },
       { sel: '.tabs button[data-sect="prieres"]', g: 'tap', a: 'À vous : touchez « Prières ».', t: 'Le chapelet interactif', p: 'En haut des Prières, « Prier le chapelet » : les grains défilent, touchez-les pour avancer ou faites-les tourner du doigt. Vibration à chaque grain, écran toujours allumé, affichage de nuit. Les mystères lumineux sont en option.' },
-      { sect: 'prieres', list: true, sel: '#roBtn', g: 'tap', a: 'À vous : touchez le chapelet, en haut.', after: 'ro', t: 'Essayez', p: 'Touchez les grains, ou faites-les tourner. Le bouton en haut à droite ouvre les options.' },
+      { sect: 'prieres', list: true, sel: ['.libfeat [data-ro-open]', '#roBtn'], g: 'tap', a: 'À vous : touchez « Le chapelet ».', after: 'ro', t: 'Essayez', p: 'Touchez les grains, ou faites-les tourner. Le bouton en haut à droite ouvre les options.' },
       { t: 'Le nom du pape', p: 'Dans la messe et dans la prière pour le Pape, le nom du pape actuel, Léon XIV, remplace « N. ». S’il y a un nouveau pape, l’application le met à jour toute seule.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-02b', steps: [
@@ -7662,7 +7668,7 @@
     { id: '2026-12-02c', steps: [
       { t: 'Nouveautés', p: 'Le chapelet et le chemin de croix s’embellissent.', ic: 'logo' },
       { sel: '.tabs button[data-sect="prieres"]', g: 'tap', a: 'À vous : touchez « Prières ».', t: 'En tête des Prières', p: '« Ma journée de prière » d’abord, puis le chapelet et le chemin de croix côte à côte. Chaque rubrique s’ouvre maintenant depuis la bulle touchée.' },
-      { sect: 'prieres', list: true, sel: '#roBtn', g: 'tap', a: 'À vous : touchez le chapelet, en haut.', after: 'ro', t: 'Vitraux et styles', p: 'À chaque dizaine, le vitrail du mystère s’affiche avec son fruit, puis touchez pour revenir aux grains ; de même pour chaque station. Les mystères lumineux sont proposés le jeudi. Dans les options : le style du chapelet (couleur du jour, rubis, or, perle…).' },
+      { sect: 'prieres', list: true, sel: ['.libfeat [data-ro-open]', '#roBtn'], g: 'tap', a: 'À vous : touchez « Le chapelet ».', after: 'ro', t: 'Vitraux et styles', p: 'À chaque dizaine, le vitrail du mystère s’affiche avec son fruit, puis touchez pour revenir aux grains ; de même pour chaque station. Les mystères lumineux sont proposés le jeudi. Dans les options : le style du chapelet (couleur du jour, rubis, or, perle…).' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-02d', steps: [
@@ -7701,12 +7707,12 @@
     ] },
     { id: '2026-12-03f', steps: [
       { t: 'Nouveautés', p: 'La barre du haut change selon la page : la carte des messes et le calendrier sont dans Messe ; le chapelet et le chemin de croix dans Prières ; dans Chants, deux bulles pour afficher ou masquer les traductions et les partitions (la même bulle des partitions est aussi dans Messe) (en couleur : affichées ; transparentes : masquées).', ic: 'logo' },
-      { sect: 'prieres', sel: '#roBtn', g: 'tap', a: 'À vous : touchez le chapelet.', after: 'ro', t: 'Chapelet et chemin de croix', p: 'En haut de la page Prières : le chapelet (les grains) et le chemin de croix (la croix), toujours à portée de main.' },
+      { sect: 'prieres', sel: ['.libfeat [data-ro-open]', '#roBtn'], g: 'tap', a: 'À vous : touchez le chapelet.', after: 'ro', t: 'Chapelet et chemin de croix', p: 'En haut de la page Prières : le chapelet (les grains) et le chemin de croix (la croix), toujours à portée de main.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-03g', steps: [
       { t: 'Nouveautés', p: 'Le chapelet a de plus gros grains, et pendant les premières prières (Credo, Notre Père, les trois Ave, Gloire au Père) on suit aussi le grain sur le chapelet. En haut du chapelet et du chemin de croix, la bulle FR / LA choisit le français ou le latin. Et chapelet et chemin de croix repartent toujours du début.', ic: 'logo' },
-      { sect: 'prieres', sel: '#roBtn', g: 'tap', a: 'À vous : touchez le chapelet.', after: 'ro', t: 'Français ou latin', p: 'Dans le chapelet, touchez la bulle FR en haut pour prier en latin (LA), et touchez-la encore pour revenir au français.' },
+      { sect: 'prieres', sel: ['.libfeat [data-ro-open]', '#roBtn'], g: 'tap', a: 'À vous : touchez le chapelet.', after: 'ro', t: 'Français ou latin', p: 'Dans le chapelet, touchez la bulle FR en haut pour prier en latin (LA), et touchez-la encore pour revenir au français.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-03h', steps: [
@@ -8060,7 +8066,7 @@
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
     { id: '2026-12-08m', steps: [
-      { sect:'prieres', sel:['#roBtn'], t:'Le chapelet descend d’en haut', p:'Le chapelet et le chemin de croix s’ouvrent eux aussi en descendant du haut de l’écran, et remontent quand on touche « Retour ».', ic:'ok' },
+      { sect:'prieres', sel:['.libfeat [data-ro-open]', '#roBtn'], t:'Le chapelet descend d’en haut', p:'Le chapelet et le chemin de croix s’ouvrent eux aussi en descendant du haut de l’écran, et remontent quand on touche « Retour ».', ic:'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
     { id: '2026-12-08n', steps: [
@@ -8069,7 +8075,7 @@
     ] },
     { id: '2026-12-08o', steps: [
       { sect:'messe', sel:['#view .dk-cur', '#view .mc-deck'], t:'Cadres et motifs dorés', p:'Sur toutes les cartes, le contour et les petits motifs restent dorés. Les boutons des cartes, eux, prennent la couleur liturgique du jour.', ic:'ok' },
-      { sect:'prieres', sel:['#roBtn'], t:'Chapelet : le bouton traduction', p:'Dans le chapelet et le chemin de croix, le petit bouton en haut à gauche du texte passe du français au latin, comme sur les cartes de prière.', ic:'ok' },
+      { sect:'prieres', sel:['.libfeat [data-ro-open]', '#roBtn'], t:'Chapelet : le bouton traduction', p:'Dans le chapelet et le chemin de croix, le petit bouton en haut à gauche du texte passe du français au latin, comme sur les cartes de prière.', ic:'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
     { id: '2026-12-08p', steps: [
@@ -8084,7 +8090,7 @@
     { id: '2026-12-08r', steps: [
       { sect:'messe', sel:['#tabGrip', '.tabs'], t:'Cacher la barre du bas', p:'Glissez la barre du bas vers le bas pour la cacher : la carte s’agrandit. La petite flèche au-dessus le rappelle ; une fois la barre cachée, elle pointe vers le haut : glissez vers le haut tout en bas de l’écran (ou touchez la flèche) pour la faire revenir.', ic:'ok' },
       { sect:'messe', sel:['#view .sortie-row', '#day'], t:'Chants du temps', p:'Avec « Selon le temps », un second menu propose tous les chants qui conviennent en ce moment.', ic:'ok' },
-      { sect:'prieres', sel:['#roBtn'], t:'Chapelet en carte', p:'Dans le chapelet et le chemin de croix, une petite flèche montre qu’on peut agrandir la carte en glissant vers le haut. En plein écran, le bouton en haut à droite (ou glisser vers le bas) la réduit, et les flèches ‹ › sont sur la carte.', ic:'ok' },
+      { sect:'prieres', sel:['.libfeat [data-ro-open]', '#roBtn'], t:'Chapelet en carte', p:'Dans le chapelet et le chemin de croix, une petite flèche montre qu’on peut agrandir la carte en glissant vers le haut. En plein écran, le bouton en haut à droite (ou glisser vers le bas) la réduit, et les flèches ‹ › sont sur la carte.', ic:'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
     { id: '2026-12-08s', steps: [
@@ -8092,7 +8098,7 @@
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
     { id: '2026-12-08t', steps: [
-      { sect:'prieres', sel:['#roBtn'], t:'Chapelet : bouton plein écran', p:'Dans le chapelet et le chemin de croix, le bouton en haut à droite affiche la prière en grande carte, et la réduit. Glisser le doigt sur le texte, à gauche ou à droite, passe simplement à la prière suivante ou précédente.', ic:'ok' },
+      { sect:'prieres', sel:['.libfeat [data-ro-open]', '#roBtn'], t:'Chapelet : bouton plein écran', p:'Dans le chapelet et le chemin de croix, le bouton en haut à droite affiche la prière en grande carte, et la réduit. Glisser le doigt sur le texte, à gauche ou à droite, passe simplement à la prière suivante ou précédente.', ic:'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
     { id: '2026-12-08u', steps: [
@@ -8107,7 +8113,7 @@
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
     { id: '2026-12-08w', steps: [
-      { sect:'prieres', sel:['#roBtn'], t:'Chapelet et chemin de croix', p:'En plein écran, le fond de la carte montre le vitrail du mystère médité, ou l’image de la station ; les cartes suivantes se devinent en dessous.', ic:'ok' },
+      { sect:'prieres', sel:['.libfeat [data-ro-open]', '#roBtn'], t:'Chapelet et chemin de croix', p:'En plein écran, le fond de la carte montre le vitrail du mystère médité, ou l’image de la station ; les cartes suivantes se devinent en dessous.', ic:'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
     { id: '2026-12-08x', steps: [
@@ -8119,7 +8125,7 @@
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
     { id: '2026-12-08z1', steps: [
-      { sect:'prieres', sel:['#roBtn'], t:'Chapelet : un vrai paquet de cartes', p:'En plein écran, chaque prière du chapelet et du chemin de croix est une carte, avec son vitrail : en glissant ou avec les flèches, elle part sur le côté et la suivante monte du paquet.', ic:'ok' },
+      { sect:'prieres', sel:['.libfeat [data-ro-open]', '#roBtn'], t:'Chapelet : un vrai paquet de cartes', p:'En plein écran, chaque prière du chapelet et du chemin de croix est une carte, avec son vitrail : en glissant ou avec les flèches, elle part sur le côté et la suivante monte du paquet.', ic:'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
     { id: '2026-12-08z2', steps: [
@@ -8207,6 +8213,15 @@
     ] },
     { id: '2026-12-08z19', steps: [
       { sect:'chants', t:'Ton simple ou ton solennel', p:'Les antiennes à la Vierge (Salve Regina, Alma Redemptoris Mater, Ave Regina cælorum, Regina cæli) ont deux mélodies. Au dos de la carte, touchez « Ton simple » ou « Ton solennel » : votre choix est retenu pour ce chant, et aussi à la messe.', ic: 'tap' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-14', steps: [
+      { t:'Un nouveau visage', p:'Missale Fidelium a été redessiné : des titres plus grands, une écriture plus lisible pour les boutons, des bulles plus légères et un fond plus discret, pour que le texte de la messe et des prières passe en premier.', ic: 'ok' },
+      { sect:'prieres', sel:['.libfeat [data-ro-open]'], t:'Prières, mieux rangées', p:'Le chapelet et le chemin de croix ne sont plus de petites icônes en haut : ils sont dans la liste « Prier », avec la journée de prière, les neuvaines et le bréviaire. « Mon carnet » réunit votre carnet et vos notes de sermons.', ic: 'tap' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-14b', steps: [
+      { sect:'messe', sel:['#cardDock'], t:'Les boutons sous la carte', p:'Il n’y a plus de boutons sur les cartes. Une barre sous la carte, à portée du pouce, réunit tout : carte précédente et suivante, partition ou latin, « J’ai prié », plein écran. En plein écran, le bouton « Réduire » est au même endroit.', ic: 'tap' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];
@@ -8825,4 +8840,103 @@
   addEventListener('resize', () => requestAnimationFrame(sync)); try { land.addEventListener('change', () => setTimeout(() => { sync(); refit(); }, 300)); } catch (e) {}
   new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   sync(); setTimeout(() => { sync(); if (window.msFitNow) msFitNow(); }, 600);
+})();
+
+// ==========================================================================
+// Barre de carte (refonte du 14 déc. 2026, demande de Ludwig : « j'aime pas les boutons sur les cartes,
+// surtout le plein écran, pas très utilisable avec le doigt tout en haut »).
+// Les boutons posés sur la carte (plein écran en haut à droite, traduction / partition en haut à gauche,
+// flèches et bougie en bas) sont cachés ; une seule barre, sous la carte, à portée du pouce, les remplace.
+// Elle ne fait que toucher les vrais boutons de la carte en cours : rien ne change dans la logique des cartes.
+// ==========================================================================
+(function () {
+  const B = document.body, H = document.documentElement;
+  const dock = document.createElement('nav'); dock.id = 'cardDock'; dock.className = 'cdock'; dock.setAttribute('aria-label', 'Actions de la carte'); dock.hidden = true;
+  document.body.appendChild(dock);
+  const IC = {
+    prev: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+    next: '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
+    sc: '<svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><ellipse cx="6.5" cy="18" rx="2.5" ry="2"/><ellipse cx="16.5" cy="16" rx="2.5" ry="2"/></svg>',
+    tx: '<svg viewBox="0 0 24 24"><path d="M5 6h14M5 10h14M5 14h10M5 18h8"/></svg>',
+    tr: '<svg viewBox="0 0 24 24"><path d="M4 5h8M8 3v2M6 5c0 4 2 7 5 8M10 5c0 3-2 6-5 8"/><path d="M13 20l4-9 4 9M14.5 17h5"/></svg>',
+    full: '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+    small: '<svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>',
+    candle: '<svg viewBox="0 0 24 24"><path d="M12 3c1.6 2 1.6 3.4 0 4.6C10.4 6.4 10.4 5 12 3z"/><rect x="9.5" y="9" width="5" height="12" rx="1"/></svg>'
+  };
+  // la carte en cours = celle qui est au milieu de l'écran (messe, prière, chant, bréviaire, neuvaine, chapelet agrandi)
+  function curCard() {
+    if (!dock.hidden) dock.style.pointerEvents = 'none';
+    const el = document.elementFromPoint(innerWidth / 2, innerHeight * .45);
+    dock.style.pointerEvents = '';
+    if (!el || !el.closest) return null;
+    const c = el.closest('.pcard:not(.pc-peek), .rosary.ro-full .ro-card');
+    if (!c || c.closest('.mc-meas')) return null;
+    return c;
+  }
+  function act(c) {
+    if (!c) return null;
+    const ro = c.classList.contains('ro-card'), host = ro ? c.closest('.rosary') : c;
+    const q = s => host.querySelector(s);
+    const foot = ro ? q('.ro-cfoot') : (c.querySelector(':scope > .dk-foot') || (c.closest('.mc-deck') && !c.querySelector(':scope > .dk-foot') ? c.closest('.mc-deck').querySelector(':scope > .dk-foot') : null));
+    const arrows = foot ? [...foot.querySelectorAll('.dk-arr')] : [];
+    const head = c.closest('#view') && document.querySelector('#view .pc-head');
+    return {
+      ro, prev: arrows[0] || null, next: arrows.length > 1 ? arrows[arrows.length - 1] : null,
+      flip: ro ? q('.ro-tr') : c.querySelector(':scope > .cpl:not(.cpl-ch)'),
+      chtr: ro ? null : c.querySelector(':scope > .cpl-ch'),
+      full: ro ? q('.ro-fx') : (c.querySelector(':scope > .cfs') || (head && head.querySelector('.cfs'))),
+      candle: ro ? null : (foot && foot.querySelector('.pr-candle')) || c.querySelector('.pr-candle'),
+      label: foot && foot.querySelector('.dk-n') ? foot.querySelector('.dk-n').textContent.trim() : ''
+    };
+  }
+  const btn = (k, ic, lab, on, dis) => '<button type="button" class="cd-b cd-' + k + '" data-cd="' + k + '"' + (on ? ' aria-pressed="true"' : '') + (dis ? ' disabled' : '') + ' aria-label="' + lab + '">' + ic + (k === 'prev' || k === 'next' ? '' : '<span>' + lab + '</span>') + '</button>';
+  let A = null, sig = '', shown = false, raf = 0;
+  function render() {
+    raf = 0;
+    const c = curCard(), a = act(c);
+    const has = !!(a && (a.prev || a.next || a.flip || a.full || a.candle || a.chtr));
+    if (!has) { if (shown) { shown = false; dock.hidden = true; B.classList.remove('has-dock'); H.style.setProperty('--dock-sp', '0px'); refit(); } A = null; sig = ''; return; }
+    A = a;
+    const flipped = !a.ro && c.classList.contains('flip');
+    const isSc = a.flip && a.flip.classList.contains('cpl-sc');
+    const laNow = a.ro ? (a.flip && /LA/.test(a.flip.textContent)) : flipped;
+    const fullOn = a.ro ? true : !!(a.full && a.full.getAttribute('aria-pressed') === 'true');
+    const parts = [
+      a.prev ? btn('prev', IC.prev, 'Précédente', false, a.prev.disabled) : '<i class="cd-sp"></i>',
+      '<div class="cd-mid">',
+      a.flip ? (isSc ? btn('flip', flipped ? IC.tx : IC.sc, flipped ? 'Texte' : 'Partition', false) : btn('flip', IC.tr, a.ro ? (laNow ? 'Français' : 'Latin') : (flipped ? 'Français' : 'Latin'), false)) : '',
+      a.chtr ? btn('chtr', IC.tr, c.classList.contains('ch-fr') ? 'Latin' : 'Traduction', c.classList.contains('ch-fr')) : '',
+      a.candle ? btn('candle', IC.candle, 'J’ai prié', a.candle.classList.contains('on')) : '',
+      a.full ? btn('full', fullOn ? IC.small : IC.full, fullOn ? 'Réduire' : 'Plein écran', fullOn) : '',
+      '</div>',
+      a.next ? btn('next', IC.next, 'Suivante', false, a.next.disabled) : '<i class="cd-sp"></i>',
+      a.label ? '<p class="cd-lab">' + a.label.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]) + '</p>' : ''
+    ].join('');
+    // position : juste au-dessus de ce qui est en bas de l'écran (onglets, ou bulle du haut en paysage), sinon au-dessus de la barre du téléphone
+    const sb = parseFloat(getComputedStyle(H).paddingBottom) || 0;
+    let low = sb + 10;
+    for (const s of ['.tabs', '.top']) { const e = document.querySelector(s); if (!e) continue; const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || e.classList.contains('hide') || +cs.opacity < .5) continue;
+      const r = e.getBoundingClientRect(); if (!r.height || r.top < innerHeight / 2 || r.top >= innerHeight) continue;
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (hit && (e.contains(hit) || hit === e)) low = Math.max(low, innerHeight - r.top + 8); }
+    const nsig = parts + '|' + Math.round(low);
+    if (nsig === sig) return; sig = nsig;
+    dock.innerHTML = parts; dock.style.bottom = low + 'px';
+    if (!shown) { shown = true; dock.hidden = false; B.classList.add('has-dock');
+      if (dock.animate && !B.classList.contains('eco') && !matchMedia('(prefers-reduced-motion: reduce)').matches) dock.animate([{ opacity: 0, transform: 'translate(-50%, 14px)' }, { opacity: 1, transform: 'translate(-50%, 0)' }], { duration: 320, easing: 'cubic-bezier(.3,.7,.2,1)' }); }
+    H.style.setProperty('--dock-sp', (dock.offsetHeight + low + 6 + (dock.querySelector('.cd-lab') ? (innerHeight <= 500 ? 18 : 22) : 0)) + 'px');
+    refit();
+  }
+  let fitT = 0;
+  function refit() { clearTimeout(fitT); fitT = setTimeout(() => { try { if (window.msFitNow && document.querySelector('#view .mc-deck')) msFitNow(); if (window.pcDealNow && B.classList.contains('pc-fix')) pcDealNow(); } catch (e) {} }, 60); }
+  const soon = () => { if (!raf) raf = requestAnimationFrame(render); };
+  dock.addEventListener('click', e => {
+    const b = e.target.closest('[data-cd]'); if (!b || !A) return;
+    const t = { prev: A.prev, next: A.next, flip: A.flip, chtr: A.chtr, full: A.full, candle: A.candle }[b.dataset.cd];
+    if (t && !t.disabled) { t.click(); if (navigator.vibrate && b.dataset.cd !== 'full') try { navigator.vibrate(8); } catch (_) {} }
+    sig = ''; setTimeout(soon, 30); setTimeout(soon, 450); setTimeout(soon, 900);
+  });
+  new MutationObserver(soon).observe(B, { attributes: true, attributeFilter: ['class', 'aria-pressed', 'hidden', 'disabled'], subtree: true, childList: true });
+  addEventListener('resize', soon); addEventListener('scroll', soon, { passive: true });
+  ['touchend', 'animationend', 'transitionend'].forEach(ev => document.addEventListener(ev, () => setTimeout(soon, 60), { passive: true }));
+  setTimeout(soon, 800);
 })();
