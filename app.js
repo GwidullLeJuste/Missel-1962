@@ -2295,6 +2295,8 @@
   // ------------------------------------------------------------------ sections du bas : Chants | Messe | Prières
   S.sect = 'messe';
   const SECTS = {
+    apprendre: { a: 'À vous : touchez une rubrique.', t: 'Apprendre' },
+    moi: { a: 'À vous : touchez « Mon carnet de prière ».', t: 'Moi' },
     accueil: { a: 'À vous : touchez « Voir la messe du jour ».', t: 'Aujourd’hui' },
     chants: { a: 'À vous : touchez « En ce moment » ou une catégorie.', t: 'Chants', h: 'Cantiques et chants de sortie', p: 'Bientôt ici : les cantiques et les chants de sortie, avec leurs paroles.', icon: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>' },
     prieres: { a: 'À vous : touchez « En ce moment » ou une catégorie.', t: 'Prières', h: 'Prières usuelles', p: 'Bientôt ici : les prières usuelles, et les prières avant et après la communion.', icon: '<path d="M12 2.8c1.7 2 1.7 3.6 0 4.7-1.7-1.1-1.7-2.7 0-4.7zM12 7.5V10"/><rect x="8.5" y="10" width="7" height="11" rx="1.5"/><path d="M6 21h12"/>' },
@@ -2382,7 +2384,7 @@
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-icon-set]'); if (b) setIcon(b.dataset.iconSet); });
   showIcon();
-  const SECT_ORDER = { accueil: 0, prieres: 1, messe: 2, chants: 3 }; // ordre des onglets : Prières avant Messe (demande de Ludwig)
+  const SECT_ORDER = { accueil: 0, messe: 1, prieres: 2, chants: 3, apprendre: 4, moi: 5 }; // 5 onglets (15 déc. 2026) : Aujourd'hui, Messe, Prier (Prières | Chants), Apprendre, Moi
   // copie figée de chaque page quand on la quitte : sert d'aperçu sous le doigt quand on glisse vers elle
   const SNAP = {};
   S.pos = {}; S.ui = {}; S.anchor = {};
@@ -2424,7 +2426,7 @@
   }
   // glisser l'écran vers la gauche ou la droite pour changer de section (le contenu suit le doigt)
   (function () {
-    const SECTS_SEQ = ['accueil', 'prieres', 'messe', 'chants'];
+    const SECTS_SEQ = ['accueil', 'messe', 'prieres', 'chants', 'apprendre', 'moi'];
     const main = document.querySelector('main'), view = $('#view');
     let sw = null;
     // seul le contenu suit le doigt (la bulle du haut reste en place) ; pas de fondu : jamais d'écran vide entre deux pages
@@ -2559,7 +2561,7 @@
     S.sect = s;
     document.body.dataset.sect = s; if (s !== 'messe') document.documentElement.classList.remove('ms-lock'); if (s !== 'messe') { document.body.classList.remove('ms-deck'); msWake(); } egliseMode(); pcFix(false);
     $('#calBtn').setAttribute('aria-pressed', String(s === 'messe' && S.view === 'avenir'));
-    document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.sect === s)));
+    document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.sect === s || (s === 'chants' && b.dataset.sect === 'prieres'))));
     window.scrollTo({ top: 0, behavior: same ? 'smooth' : 'auto' });
     // une fois la page dessinée (fin de setSect) : on rouvre ce qui était ouvert, puis on revient au même endroit
     if (!same) queueMicrotask(() => { animTopH(topH0); applyUI(S.ui[s]); if (back) restoreScroll(back, S.anchor[s]); });
@@ -2577,10 +2579,48 @@
     if (s === 'accueil') { showAccueil(); return; }
     if (s === 'prieres') { showPrieres(); return; }
     if (s === 'chants') { showChants(); return; }
+    if (s === 'apprendre') { showApprendre(); return; }
+    if (s === 'moi') { showMoi(); return; }
     $('#view').innerHTML = '<div class="soon"><svg viewBox="0 0 24 24" aria-hidden="true">' + d.icon + '</svg><h2>' + d.h + '</h2><p>' + d.p + '</p></div>';
     afterView();
     setHeadH();
   }
+  // ------------------------------------------------------------------ onglets « Apprendre » et « Moi » (15 déc. 2026, retours : « on se perd dans l'appli »)
+  // chaque fonction n'a plus qu'une place, nommée ; plus d'icônes sans texte en haut de l'écran
+  const row = (at, t, d, ic) => '<button ' + at + (ic ? ' style="--ic-c:' + ic + '"' : '') + '><b>' + t + '</b><span>' + d + '</span></button>';
+  function showApprendre() {
+    let open = new Set(); const v = $('#view'); if (v) v.querySelectorAll('details[open][data-cqg]').forEach(d => open.add(d.dataset.cqg));
+    let h = '<h2 class="libgrp">Lire chaque jour</h2><div class="libfeat">' +
+      row('data-lx-open="1" class="lr-lx"', 'Lectures de l’année', 'La Bible en un an, l’Imitation, les grands livres spirituels') +
+      row('data-ps-open="1" class="lr-ps"', 'Mes passages', 'Les versets et passages que vous avez enregistrés') +
+      '</div><h2 class="libgrp">Catéchèse</h2><div class="cq-in ap-cq">' + cqHTML(open) + '</div>';
+    $('#view').innerHTML = h; afterView(); setHeadH();
+  }
+  function showMoi() {
+    const P = profil() || {};
+    let bar = ''; try { bar = dnBarHTML(); } catch (e) {}
+    let h = '<section class="part moi-hd"><p class="hm-k">Mon espace</p><p class="hm-t">' + (P.nom ? esc(P.nom) : 'Mes prières et mes notes') + '</p>' + bar +
+      '<p class="hm-s moi-priv">Tout ce qui est ici reste sur votre téléphone.</p></section>' +
+      '<h2 class="libgrp">Ma vie de prière</h2><div class="libfeat">' +
+      row('data-cn-open="1"', 'Mon carnet de prière', 'Journal, intentions, défunts, saints patrons, examen') +
+      row('data-sn-open="1"', 'Mes notes de sermons', 'Ce que vous avez noté, messe après messe') +
+      row('data-dn-open="1" class="lr-dn"', 'Mes couronnes', 'Niveau, hauts faits, prières cochées') +
+      row('data-qz-open="1" class="lr-qz"', 'Mon guide de prière', 'Vos souhaits et vos moments : le programme d’Aujourd’hui') +
+      '</div><h2 class="libgrp">L’application</h2><div class="libfeat">' +
+      row('data-moi="set" class="lr-set"', 'Réglages', 'Affichage, textes et langues, messe, notifications, voix') +
+      row('data-moi="tour" class="lr-tour"', 'Voir le tutoriel', 'La visite guidée de l’application') +
+      row('data-moi="news" class="lr-news"', 'Quoi de neuf', 'Les nouveautés des dernières mises à jour') +
+      '</div>';
+    $('#view').innerHTML = h; afterView(); setHeadH();
+  }
+  document.addEventListener('click', e => {
+    const g = e.target.closest('[data-sect-go]'); if (g) { e.preventDefault(); if (g.dataset.sectGo !== S.sect) { S.swipeDir = g.dataset.sectGo === 'chants' ? 1 : -1; setSect(g.dataset.sectGo); S.swipeDir = 0; } return; }
+    const m = e.target.closest('#view [data-moi]'); if (m) { e.preventDefault(); const k = m.dataset.moi;
+      if (k === 'set') { const b = $('#gear'); if (b) b.click(); } else if (k === 'tour') { const b = $('#tourOpen'); if (b) b.click(); } else if (k === 'news') { const b = $('#newsOpen'); if (b) b.click(); } return; }
+    const q = e.target.closest('#view [data-cq="guide"]'); if (q) { e.preventDefault(); cqVu('guide', 0, 1); openGuide(false); }
+  });
+  // en revenant d'une page (leçon, quiz, livre…), l'avancement de l'onglet Apprendre est remis à jour
+  document.addEventListener('click', e => { if (S.sect === 'apprendre' && e.target.closest('.spage-back, [data-cq="close"]')) setTimeout(() => { if (S.sect === 'apprendre' && !document.querySelector('.spage.open')) showApprendre(); }, 450); });
   document.body.dataset.sect = 'messe';
   // en rouvrant l'appli sur Aujourd'hui : retour en haut de la page
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.sect === 'accueil') window.scrollTo({ top: 0, behavior: 'auto' }); });
@@ -2884,7 +2924,7 @@
       '<div class="cal-sel-m"><span class="chip"><i class="dot"></i>' + COLOR_NAME[r.color] + '</span><span class="chip">' + classLbl(r.classe) + '</span></div>') +
       '<div class="hm-gorow"><button class="btn primary hm-go" data-home="messe">Voir la messe du jour</button>' +
       '<button class="hm-pdf" id="hmPdf" aria-label="PDF de la messe du jour (télécharger, partager, imprimer)" title="PDF de la messe du jour"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h7l3 3v11H3zM9 2v3h3M5 8h6M5 10.5h6M5 13h4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>' + '</div>' +
-      '<details class="hm-chx"><summary><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 12V4l12-2v8M2 12a2 2 0 1 0 0 .1M14 10a2 2 0 1 0 0 .1" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>Credo et chants de fin</summary><div class="hm-chx-in"></div></details>' + moisHTML(td) + '</section>';
+      moisHTML(td) + '</section>';
     h += '<div class="hm-cn-slot"></div><div class="hm-st-slot"></div>';
     { const ob = obligations(r); if (ob.length) h += '<section class="part hm-ob"><p class="hm-k">Aujourd’hui, l’Église demande</p><ul class="hm-obl">' +
         ob.map(([k, s]) => '<li><b>' + esc(k) + '</b><span>' + esc(s) + '</span></li>').join('') + '</ul><div class="hm-row"><button data-rg-open="1">Les règles</button></div></section>'; }
@@ -2901,7 +2941,7 @@
       (vc === 'Vendredi saint' ? 'Aujourd’hui, jour de la mort du Seigneur, on fait le chemin de croix, en union avec sa Passion.' : 'Chaque vendredi de Carême, on suit Jésus sur le chemin du Calvaire, station par station.') +
       '</p><div class="hm-row"><button data-home-vc="1">Prier le chemin de croix</button></div></section>'; }
     const next = []; for (let k = 1; k <= 7; k++) { const d = new Date(td.getFullYear(), td.getMonth(), td.getDate() + k); next.push([d, Calendar1962.computeDay(d)]); }
-    h += '<section class="part"><p class="hm-k">Les prochains jours</p><ul class="hm-list">' + next.map(([d, x]) => '<li><button data-home-date="' + iso(d) + '" style="--c: var(--lit-' + x.color + ')"><span class="d">' + esc(cap(new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric' }).format(d).replace('.', ''))) + '</span><i></i><span>' + esc(dayTitle(x)) + '</span><span class="ch">›</span></button></li>').join('') + '</ul></section></div>';
+    // « Les prochains jours » : retiré d'Aujourd'hui (15 déc. 2026, ils sont dans le Calendrier de la Messe)
     $('#view').innerHTML = h; afterView(); setHeadH();
     lcRefs(td).then(R => { const a = document.querySelector('.hm-lc-ep'), b = document.querySelector('.hm-lc-ev');
       if (a) a.textContent = R.ep || 'Voir la messe du jour'; if (b) b.textContent = R.ev || 'Voir la messe du jour'; }).catch(() => {});
@@ -5395,7 +5435,11 @@
     const el = $('#catechese'); if (!el) return; const box = el.querySelector('.cq-in');
     const open = new Set([...box.querySelectorAll('details[open]')].map(d => d.dataset.cqg));
     const all = CQ.flatMap(g => g[4].map(x => cqPct(x[0]))), tot = Math.round(all.reduce((a, b) => a + b, 0) / all.length);
-    box.innerHTML = '<p class="cf-lead">Pour comprendre ce que l’on vit : la messe, les sacrements et ce que l’Église demande.</p>' +
+    box.innerHTML = cqHTML(open);
+  }
+  function cqHTML(open) {
+    const all = CQ.flatMap(g => g[4].map(x => cqPct(x[0]))), tot = Math.round(all.reduce((a, b) => a + b, 0) / all.length);
+    return '<p class="cf-lead">Pour comprendre ce que l’on vit : la messe, les sacrements et ce que l’Église demande.</p>' +
       '<div class="cq-tot"><span><b>Mon avancement</b><em>' + tot + ' %</em></span>' + cqBar(tot) + '</div>' +
       CQ.map(([g, t, sub, col, L], gi) => { const ps = L.map(x => cqPct(x[0])), gp = Math.round(ps.reduce((a, b) => a + b, 0) / ps.length);
         return '<details class="sgrp cq-g" data-cqg="' + g + '" style="--gc:' + col + ';--i:' + gi + '"' + (open.has(g) ? ' open' : '') + '><summary><i class="sgrp-ic"><svg viewBox="0 0 24 24" aria-hidden="true">' + CQ_IC[g] + '</svg></i>' +
@@ -7273,6 +7317,8 @@
         (list.length ? rows(list) : '<p class="libempty">Aucun cantique ajouté pour l’instant.</p>');
     } else {
       const now = items.filter(x => x.now);
+      // onglet « Prier » : Prières et Chants côte à côte (15 déc. 2026)
+      h += '<div class="seg2" role="tablist" aria-label="Prier"><button role="tab" data-sect-go="prieres" aria-selected="' + !isCh + '">Prières</button><button role="tab" data-sect-go="chants" aria-selected="' + isCh + '">Chants</button></div>';
       // la neuvaine du moment, à côté du chapelet du moment (Ludwig, 6 déc. 2026) : celle qu'on a commencée, sinon celle dont c'est la période
       let nvB = '';
       if (!isCh) { try { const act = nvActive(), seen = new Set();
@@ -7286,7 +7332,7 @@
       for (const x of items) if (!cats.includes(x.grp)) cats.push(x.grp);
       if (isCh && !cats.includes('Mes cantiques')) cats.unshift('Mes cantiques');
       const catBtn = (c, ci) => '<button class="libcat" style="--i:' + (ci + 2) + '" data-lib-cat="' + esc(c) + '"><span>' + esc(c) + ' <b>' + items.filter(x => x.grp === c).length + '</b></span></button>';
-      if (isCh) { h += '<div class="libfeat"><button data-gr-open="1" class="wide"><b>Apprendre à lire le grégorien</b><span>' + GR.length + ' leçons, de la première note à la messe chantée, avec des exercices pour l’œil, l’oreille et la voix</span></button></div>'; }  // l'exercice du jour est dans « Apprendre à lire le grégorien », plus sur l'accueil des Chants (Ludwig, 7 déc. 2026)
+      if (isCh) { /* « Apprendre à lire le grégorien » : dans l'onglet Apprendre (15 déc. 2026) */ }  // l'exercice du jour est dans « Apprendre à lire le grégorien », plus sur l'accueil des Chants (Ludwig, 7 déc. 2026)
       // les catégories ne sont plus des boutons : elles sont dans le menu déroulant en haut (Ludwig, 8 déc. 2026)
       else {
         // en tête : la journée de prière ; le chapelet et le chemin de croix sont en haut de l'écran (bulles) — demande de Ludwig.
@@ -7301,10 +7347,7 @@
           '<button data-nv-open="1"><b>Neuvaines</b><span>Neuf jours de prière avant les grandes fêtes</span></button>' +
           // un seul bouton « Bréviaire » (demande de Ludwig) : l'office du jour et le Petit Office de la Vierge, au choix en haut de la page
           '<button data-office-open="1"><b>Bréviaire</b><span>Office du jour et Petit Office de la Vierge</span></button>' +
-          '</div><h2 class="libgrp">Mon carnet</h2><div class="libfeat">' +
-          '<button data-cn-open="1"><b>Mon carnet de prière</b><span>Journal, intentions, défunts, saints patrons, examen</span></button>' +
-          '<button data-sn-open="1"><b>Mes notes de sermons</b><span>Ce que vous avez noté, messe après messe</span></button>' +
-          // « Lectures de l'année » : bouton livre en haut d'Aujourd'hui ; « Se confesser » : dans la Catéchèse (demande de Ludwig, 6 déc. 2026)
+                    // « Mon carnet » et les notes de sermons sont dans l'onglet Moi (15 déc. 2026)
           '</div>';
         // trois grands moments : pendant la messe, après la messe, chez soi (choix de Ludwig)
       }
@@ -7599,8 +7642,8 @@
   // (ouverte à la première visite, puis depuis les réglages). Chaque étape : page à ouvrir, élément à mettre en lumière, geste montré.
   const TOUR = [
     { t: 'Bienvenue', p: 'Une courte visite pour prendre Missale Fidelium en main. Vous pouvez la passer à tout moment.', ic: 'logo', sect: 'accueil' },
-    { sel: '.tabs', g: 'tap', a: 'À vous : touchez une des quatre icônes.', t: 'Quatre pages', p: 'Aujourd’hui, Prières, Messe et Chants. Touchez une icône pour changer de page.' },
-    { g: 'swipe', a: 'À vous : glissez le doigt sur le texte, vers la gauche ou la droite.', act: 'swipe', t: 'Glissez pour changer de page', p: 'Glissez le doigt vers la gauche ou la droite sur le texte : la page voisine arrive sous le doigt. Après Chants, on revient à Aujourd’hui.' },
+    { sel: '.tabs', g: 'tap', a: 'À vous : touchez un des cinq onglets.', t: 'Cinq onglets', p: 'Aujourd’hui (ce qu’il y a à faire aujourd’hui), Messe (la messe et le calendrier), Prier (prières et chants), Apprendre (catéchèse, lectures, grégorien) et Moi (mon carnet, mes couronnes, les réglages).' },
+    { g: 'swipe', a: 'À vous : glissez le doigt sur le texte, vers la gauche ou la droite.', act: 'swipe', t: 'Glissez pour changer de page', p: 'Glissez le doigt vers la gauche ou la droite sur le texte : la page voisine arrive sous le doigt. Après Moi, on revient à Aujourd’hui.' },
     { sect: 'accueil', sel: ['main #view .today-card .hm-go', 'main #view .today-card', 'main #view > :first-child'], g: 'tap', a: 'À vous : touchez « Voir la messe du jour ».', t: 'Aujourd’hui', p: 'La fête du jour et sa couleur liturgique (l’icône à côté de « Voir la messe du jour » crée le PDF de la messe, à imprimer ou partager), ce que l’Église demande ce jour-là, votre programme de prière, votre prochaine messe, le chapelet et les chants du moment.' },
     { sect: 'messe', sel: '#chScBtn', skip: () => msCards(), g: 'tap', a: 'À vous : touchez la bulle des partitions.', t: 'Partitions ou texte seul', p: 'La bulle des partitions, en haut : en couleur, les partitions grégoriennes sont affichées ; transparente, il ne reste que le texte, plus facile à lire.' },
     { sect: 'messe', sel: ['#ddBtn', '.tocside'], g: 'tap', a: 'À vous : touchez ce menu.', after: 'dd', t: 'Aller à une partie', p: 'Ce menu mène directement à l’Introït, au Kyrie, à l’Évangile… La recherche trouve un mot dans la messe.' },
@@ -7608,16 +7651,17 @@
     { sect: 'messe', sel: 'main #view .play', g: 'tap', a: 'À vous : touchez « Jouer la partition ».', after: 'play', needScore: true, t: 'Écouter le chant', p: '« Jouer la partition » fait entendre la mélodie, note par note, pour apprendre le chant.' },
     { sect: 'messe', g: 'scroll', a: 'À vous : faites défiler le texte vers le bas.', act: 'scroll', t: 'Faites défiler', p: 'Le texte défile, les barres restent en place. Chaque page garde l’endroit où vous en étiez.' },
     { sect: 'messe', sel: '#calBtn', g: 'tap', a: 'À vous : touchez le calendrier.', after: 'cal', t: 'Le calendrier', p: 'Choisissez un autre jour : toute l’application passe à cette date. « Retour à aujourd’hui » pour revenir. Vos jours de messe y sont entourés ; l’icône PDF à côté de « Voir la messe » crée le PDF du jour choisi.' },
-    { sect: 'prieres', sel: ['main #view .libfeat [data-lib-cat]', 'main #view > :first-child'], g: 'tap', a: 'À vous : touchez « Ma journée de prière ».', t: 'Prières', p: 'Dans la liste « Prier » : votre journée de prière, le chapelet, le chemin de croix, les neuvaines et le bréviaire ; dans « Mon carnet », vos intentions et vos notes. Votre journée de prière (matin, repas, soir, examen de conscience), le guide pour se confesser, la liturgie des heures (le bréviaire du jour, en latin et en français) et les prières par moment.' },
+    { sect: 'prieres', sel: ['main #view .libfeat [data-lib-cat]', 'main #view > :first-child'], g: 'tap', a: 'À vous : touchez « Ma journée de prière ».', t: 'Prières', p: 'Dans la liste « Prier » : votre journée de prière, le chapelet, le chemin de croix, les neuvaines et le bréviaire ; en haut, « Chants » passe aux chants. Votre journée de prière (matin, repas, soir, examen de conscience), le guide pour se confesser, la liturgie des heures (le bréviaire du jour, en latin et en français) et les prières par moment.' },
     { sect: 'prieres', list: true, sel: ['.libfeat [data-ro-open]', '#roBtn'], g: 'tap', a: 'À vous : touchez « Le chapelet ».', after: 'ro', t: 'Le chapelet', p: 'Les grains à l’écran : touchez-les pour avancer, ou faites-les tourner du doigt. Chaque mystère a son vitrail et sa méditation ; dans les options, choisissez le style du chapelet.' },
-    { sect: 'chants', sel: 'main #view > :first-child', a: 'À vous : touchez « En ce moment » ou une catégorie.', t: 'Chants', p: 'Chants grégoriens et cantiques, avec partition et mélodie. Les bulles en haut affichent ou masquent les traductions et les partitions (en couleur : affichées ; transparentes : masquées). Vous pouvez aussi ajouter vos propres cantiques.' },
-    { sel: '#gear', g: 'tap', a: 'À vous : touchez les réglages.', after: 'settings', t: 'Réglages', p: 'Latin, traduction ou les deux, thème clair ou sombre, votre fond d’écran, l’icône de l’application, l’économie d’énergie pour les téléphones anciens… Le guide de la messe et ce tutoriel s’y trouvent aussi, avec « Partager l’application » pour la faire connaître à vos amis et « Donner mon avis » sur l’App Store ou le Play Store.' },
+    { sect: 'chants', sel: ['main #view .seg2', 'main #view > :first-child'], a: 'À vous : touchez « En ce moment » ou une catégorie.', t: 'Chants', p: 'Chants grégoriens et cantiques, avec partition et mélodie. Les bulles en haut affichent ou masquent les traductions et les partitions (en couleur : affichées ; transparentes : masquées). Vous pouvez aussi ajouter vos propres cantiques.' },
+    { sect: 'apprendre', sel: ['main #view .ap-cq', 'main #view > :first-child'], t: 'Apprendre', p: 'Les Lectures de l’année (la Bible en un an, l’Imitation, les grands livres spirituels), et la catéchèse : la messe, les sacrements, la vie chrétienne, la doctrine et le chant grégorien, avec votre avancement et de petits quiz.' },
+    { sect: 'moi', sel: ['main #view .lr-set', 'main #view > :first-child'], t: 'Moi', p: 'Votre carnet de prière, vos notes de sermons, vos couronnes, votre guide de prière, puis les réglages, ce tutoriel et les nouveautés. Tout reste sur votre téléphone.' },
     { sect: 'accueil', sel: ['main #view .hm-lc [data-lc-open="ev"]', 'main #view .hm-lc'], g: 'tap', a: 'À vous : touchez « Évangile ».', t: 'Lectures du jour', p: 'Touchez « Épître » ou « Évangile » pour les lire, en français ; « Français et latin » ajoute le texte latin. Les flèches passent au jour d’avant ou d’après. Si les voix des lectures sont téléchargées, « Écouter l’épître et l’évangile » les lit à la suite.' },
     { sect: 'accueil', sel: ['main #view .hm-st'], t: 'La vie du saint', p: 'Les jours de fête d’un saint, l’accueil raconte sa vie, telle que le bréviaire la lit à Matines. « Lire la suite » l’ouvre en entier, en français, en latin ou les deux.' },
     { t: 'Les Rogations', p: 'Le 25 avril et les trois jours avant l’Ascension, l’accueil vous propose les litanies des saints, que l’Église chante ces jours-là pour les récoltes et le travail des hommes.', ic: 'logo' },
     { sect: 'accueil', sel: ['main #view .dn-ck', 'main #view .hm-lc'], t: 'Prières faites et couronnes', p: 'Touchez la case ronde à côté d’une prière ou d’une lecture quand c’est fait : la barre dorée avance, et des couronnes s’obtiennent (« Mes couronnes »).' },
     { t: 'Écouter avec les voix', p: 'Dans Réglages › Voix : choisissez une voix d’homme (voix de basse ou voix chaude), le français, le latin ou les deux, puis ce que vous voulez écouter (prières, chapelet, chemin de croix, épîtres et évangiles par temps de l’année). Une fois téléchargé, un bouton « Écouter » apparaît à côté des textes ; dans le chapelet, la lecture enchaîne les grains toute seule. Ce sont des voix de synthèse.', ic: 'logo' },
-    { sect: 'accueil', t: 'Vous êtes prêt', p: 'Bonne prière ! Cette visite reste disponible dans les réglages.', ic: 'ok', last: true },
+    { sect: 'accueil', t: 'Vous êtes prêt', p: 'Bonne prière ! Cette visite reste disponible dans l’onglet Moi.', ic: 'ok', last: true },
   ];
   const TOUR_IC = {
     logo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H10c1.1 0 2 .9 2 2v14c0-1.1-.9-2-2-2H4zM20 5.5c0-.8-.7-1.5-1.5-1.5H14c-1.1 0-2 .9-2 2v14c0-1.1.9-2 2-2h6z"/></svg>',
@@ -8222,6 +8266,13 @@
     ] },
     { id: '2026-12-14b', steps: [
       { sect:'messe', sel:['#cardDock'], t:'Les boutons sous la carte', p:'Il n’y a plus de boutons sur les cartes. Une barre sous la carte, à portée du pouce, réunit tout : carte précédente et suivante, partition ou latin, « J’ai prié », plein écran. En plein écran, le bouton « Réduire » est au même endroit.', ic: 'tap' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-15', steps: [
+      { sel: ['.tabs'], t:'Cinq onglets, chaque chose à sa place', p:'Aujourd’hui, Messe, Prier, Apprendre et Moi. Plus d’icônes sans nom en haut de l’écran : tout a un nom et une seule place.', ic: 'ok' },
+      { sect:'prieres', sel:['main #view .seg2'], t:'Prier', p:'Les prières et les chants sont dans le même onglet : touchez « Prières » ou « Chants » en haut.', ic: 'tap' },
+      { sect:'apprendre', sel:['main #view > :first-child'], t:'Apprendre', p:'La catéchèse, les Lectures de l’année, le grégorien et le lexique, autrefois derrière les petites icônes en haut d’Aujourd’hui.', ic: 'tap' },
+      { sect:'moi', sel:['main #view .lr-set', 'main #view > :first-child'], t:'Moi', p:'Votre carnet, vos notes de sermons, vos couronnes, votre guide de prière, et les réglages (la roue n’est plus en haut de l’écran). Le Credo se choisit sur la première carte de la messe.', ic: 'tap' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];

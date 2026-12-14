@@ -617,3 +617,11 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
 - Place : `--dock-sp` (sur `<html>`) ; `lowEdge()` en tient compte (cartes de prière `pcDeal`, messe `msFit`), et le CSS pour le bréviaire, la neuvaine, le chapelet agrandi et la messe en plein écran. Téléphone couché / clapet fermé (`max-height: 500px`) : barre basse, icônes seules.
 - Messe, prières, chants, bréviaire, neuvaines, chapelet et chemin de croix agrandis. Le chapelet non agrandi garde sa propre rangée « ‹ Grain suivant › ».
 - Nouveautés `2026-12-14b`.
+
+## Navigation en 5 onglets (15 déc. 2026, demande de Ludwig : « on se perd dans l'appli »)
+- Onglets : **Aujourd'hui · Messe · Prier · Apprendre · Moi** (`SECT_ORDER`, `SECTS_SEQ` : accueil, messe, prieres, chants, apprendre, moi). « Prier » = Prières et Chants, avec un sélecteur `.seg2` (`data-sect-go`) en haut ; l'onglet Prier reste allumé sur Chants.
+- **Apprendre** (`showApprendre()`) : Lectures de l'année, Mes passages, puis la Catéchèse (`cqHTML()`, partagé avec `cqShow`). Le grégorien n'est plus dans Chants.
+- **Moi** (`showMoi()`) : barre des couronnes, carnet, notes de sermons, couronnes, guide de prière, puis Réglages (`data-moi="set"` clique `#gear`), tutoriel, quoi de neuf.
+- Plus d'icônes sans nom en haut : `#catBtn`, `#lxBtn`, `#gear` cachés ; `#calBtn` = pastille « Calendrier » (icône seule en paysage bas). Ni recherche ni Partitions/Texte sur Apprendre et Moi.
+- Plus de doublons : le Credo se choisit seulement sur la 1re carte de la messe (ligne cachée dans Réglages, `#optCredo` reste pour le code) ; Couronnes, guide de prière et guide de la messe retirés des Réglages ; bloc « Credo et chants de fin » et « Les prochains jours » retirés d'Aujourd'hui. Réglages › « Prière » s'appelle « Notifications ».
+- NEWS `2026-12-15`.
