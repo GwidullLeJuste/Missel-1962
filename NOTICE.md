@@ -27,7 +27,7 @@
 - **Fonds de cartes « chasuble »** (`icons/chas/*.svg`, une par couleur liturgique) : dessins originaux générés pour l'application (`tools/chasubles.py`), damas, colonne d'orfroi et croix tréflée ; aucune image extérieure ; libre de droits.
 - **Vitrail en ogive du fond** (`icons/vitrail.svg`) : dessin original généré pour l'application (`tools/vitrail.py`), aucune image extérieure ; libre de droits.
 - **Prières ajoutées** (onglet Prières : préparation à la messe, élévation, prières léonines, action de grâces, matin et soir, bénédicité, litanies de la Sainte Vierge et de saint Joseph, De profundis, prière à saint Joseph de Léon XIII, Ave maris stella, Veni Creator, consécration au Christ-Roi de Pie XI, etc.) : textes latins traditionnels du domaine public ; Te Deum repris de Divinum Officium (MIT) ; prière d'abandon du bienheureux Charles de Foucauld (mort en 1916, domaine public) ; prières de saints morts depuis plus de 70 ans (Thomas d'Aquin, Thérèse d'Avila, Thomas More, Louis-Marie Grignion de Montfort, John Henry Newman, Faustine Kowalska — morte en 1938) et prière « Faites de moi un instrument de votre paix » (anonyme, publiée en 1912 : domaine public) ; traductions françaises et prières sans source latine rédigées pour l'application.
-- **Polices de l'interface** : EB Garamond, Alegreya Sans SC, Crimson Text (Google Fonts, SIL Open Font License).
+- **Polices de l'interface** : EB Garamond, Alegreya Sans, Alegreya Sans SC, Crimson Text (Google Fonts, SIL Open Font License).
 
 La lecture audio est une synthèse note par note, produite par l'application à partir des partitions.
 

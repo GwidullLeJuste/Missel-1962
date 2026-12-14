@@ -7291,14 +7291,19 @@
         // en tête : la journée de prière ; le chapelet et le chemin de croix sont en haut de l'écran (bulles) — demande de Ludwig.
         // Le chemin de croix garde en plus sa grande carte les jours où l'Église le recommande : le vendredi et pendant le Carême.
         const vcNow = vcSuggest();
-        h += '<div class="libfeat"><button class="libfeat-jour" data-lib-cat="' + JOUR + '"><b>Ma journée de prière</b><span>Matin, journée, repas, soir et examen de conscience</span></button>' +
-          (vcNow ? '<button data-vc-open="1" class="wide"><b>Chemin de croix<span class="nowtag">' + vcNow + '</span></b><span>Les 14 stations à l’écran</span></button>' : '') +
-          '<button data-cn-open="1" class="wide"><b>Mon carnet de prière</b><span>Mes intentions, mes défunts, mes saints patrons</span></button>' +
-          '<button data-sn-open="1" class="wide"><b>Mes notes de sermons</b><span>Ce que vous avez noté pendant les sermons, messe après messe</span></button>' +
-          '<button data-nv-open="1" class="wide"><b>Neuvaines</b><span>Neuf jours de prière avant les grandes fêtes, avec un rappel chaque jour</span></button>' +
+        // refonte du 14 déc. 2026 : deux listes groupées avec icônes (comme les Réglages) ;
+        // le chapelet et le chemin de croix sont des rangées nommées au lieu de deux icônes sans texte en haut.
+        h += '<h2 class="libgrp">Prier</h2><div class="libfeat">' +
+          '<button class="libfeat-jour" data-lib-cat="' + JOUR + '"><b>Ma journée de prière</b><span>Matin, Angélus, repas, soir et examen de conscience</span></button>' +
+          '<button data-ro-open="1"><b>Le chapelet</b><span>' + 'Aujourd’hui, les mystères ' + roDaySet() + '</span></button>' +
+          '<button data-vc-open="1"><b>Le chemin de croix</b>' + (vcNow ? '<span class="nowtag">' + vcNow + '</span>' : '<span>Les 14 stations, une par écran</span>') + '</button>' +
+          '<button data-nv-open="1"><b>Neuvaines</b><span>Neuf jours de prière avant les grandes fêtes</span></button>' +
           // un seul bouton « Bréviaire » (demande de Ludwig) : l'office du jour et le Petit Office de la Vierge, au choix en haut de la page
-          '<button data-office-open="1" class="wide"><b>Bréviaire</b><span>La liturgie des heures du jour et le Petit Office de la Sainte Vierge, en latin et en français</span></button>' +
-          // « Lectures de l'année » : bouton livre en haut, à côté du chapelet ; « Se confesser » : dans la Catéchèse (demande de Ludwig, 6 déc. 2026)
+          '<button data-office-open="1"><b>Bréviaire</b><span>Office du jour et Petit Office de la Vierge</span></button>' +
+          '</div><h2 class="libgrp">Mon carnet</h2><div class="libfeat">' +
+          '<button data-cn-open="1"><b>Mon carnet de prière</b><span>Journal, intentions, défunts, saints patrons, examen</span></button>' +
+          '<button data-sn-open="1"><b>Mes notes de sermons</b><span>Ce que vous avez noté, messe après messe</span></button>' +
+          // « Lectures de l'année » : bouton livre en haut d'Aujourd'hui ; « Se confesser » : dans la Catéchèse (demande de Ludwig, 6 déc. 2026)
           '</div>';
         // trois grands moments : pendant la messe, après la messe, chez soi (choix de Ludwig)
       }
@@ -7602,8 +7607,8 @@
     { sect: 'messe', sel: 'main #view .play', g: 'tap', a: 'À vous : touchez « Jouer la partition ».', after: 'play', needScore: true, t: 'Écouter le chant', p: '« Jouer la partition » fait entendre la mélodie, note par note, pour apprendre le chant.' },
     { sect: 'messe', g: 'scroll', a: 'À vous : faites défiler le texte vers le bas.', act: 'scroll', t: 'Faites défiler', p: 'Le texte défile, les barres restent en place. Chaque page garde l’endroit où vous en étiez.' },
     { sect: 'messe', sel: '#calBtn', g: 'tap', a: 'À vous : touchez le calendrier.', after: 'cal', t: 'Le calendrier', p: 'Choisissez un autre jour : toute l’application passe à cette date. « Retour à aujourd’hui » pour revenir. Vos jours de messe y sont entourés ; l’icône PDF à côté de « Voir la messe » crée le PDF du jour choisi.' },
-    { sect: 'prieres', sel: ['main #view .libfeat [data-lib-cat]', 'main #view > :first-child'], g: 'tap', a: 'À vous : touchez « Ma journée de prière ».', t: 'Prières', p: 'Tout en haut, les bulles du chapelet et du chemin de croix (le chemin de croix est aussi proposé en grand le vendredi et pendant le Carême). Puis votre journée de prière (matin, repas, soir, examen de conscience), le guide pour se confesser, la liturgie des heures (le bréviaire du jour, en latin et en français) et les prières par moment.' },
-    { sect: 'prieres', list: true, sel: '#roBtn', g: 'tap', a: 'À vous : touchez le chapelet, en haut.', after: 'ro', t: 'Le chapelet', p: 'Les grains à l’écran : touchez-les pour avancer, ou faites-les tourner du doigt. Chaque mystère a son vitrail et sa méditation ; dans les options, choisissez le style du chapelet.' },
+    { sect: 'prieres', sel: ['main #view .libfeat [data-lib-cat]', 'main #view > :first-child'], g: 'tap', a: 'À vous : touchez « Ma journée de prière ».', t: 'Prières', p: 'Dans la liste « Prier » : votre journée de prière, le chapelet, le chemin de croix, les neuvaines et le bréviaire ; dans « Mon carnet », vos intentions et vos notes. Votre journée de prière (matin, repas, soir, examen de conscience), le guide pour se confesser, la liturgie des heures (le bréviaire du jour, en latin et en français) et les prières par moment.' },
+    { sect: 'prieres', list: true, sel: ['.libfeat [data-ro-open]', '#roBtn'], g: 'tap', a: 'À vous : touchez « Le chapelet ».', after: 'ro', t: 'Le chapelet', p: 'Les grains à l’écran : touchez-les pour avancer, ou faites-les tourner du doigt. Chaque mystère a son vitrail et sa méditation ; dans les options, choisissez le style du chapelet.' },
     { sect: 'chants', sel: 'main #view > :first-child', a: 'À vous : touchez « En ce moment » ou une catégorie.', t: 'Chants', p: 'Chants grégoriens et cantiques, avec partition et mélodie. Les bulles en haut affichent ou masquent les traductions et les partitions (en couleur : affichées ; transparentes : masquées). Vous pouvez aussi ajouter vos propres cantiques.' },
     { sel: '#gear', g: 'tap', a: 'À vous : touchez les réglages.', after: 'settings', t: 'Réglages', p: 'Latin, traduction ou les deux, thème clair ou sombre, votre fond d’écran, l’icône de l’application, l’économie d’énergie pour les téléphones anciens… Le guide de la messe et ce tutoriel s’y trouvent aussi, avec « Partager l’application » pour la faire connaître à vos amis et « Donner mon avis » sur l’App Store ou le Play Store.' },
     { sect: 'accueil', sel: ['main #view .hm-lc [data-lc-open="ev"]', 'main #view .hm-lc'], g: 'tap', a: 'À vous : touchez « Évangile ».', t: 'Lectures du jour', p: 'Touchez « Épître » ou « Évangile » pour les lire, en français ; « Français et latin » ajoute le texte latin. Les flèches passent au jour d’avant ou d’après. Si les voix des lectures sont téléchargées, « Écouter l’épître et l’évangile » les lit à la suite.' },
@@ -7651,7 +7656,7 @@
     { id: '2026-12-02', steps: [
       { t: 'Nouveautés', p: 'Un chapelet à l’écran, et le nom du pape dans les prières.', ic: 'logo' },
       { sel: '.tabs button[data-sect="prieres"]', g: 'tap', a: 'À vous : touchez « Prières ».', t: 'Le chapelet interactif', p: 'En haut des Prières, « Prier le chapelet » : les grains défilent, touchez-les pour avancer ou faites-les tourner du doigt. Vibration à chaque grain, écran toujours allumé, affichage de nuit. Les mystères lumineux sont en option.' },
-      { sect: 'prieres', list: true, sel: '#roBtn', g: 'tap', a: 'À vous : touchez le chapelet, en haut.', after: 'ro', t: 'Essayez', p: 'Touchez les grains, ou faites-les tourner. Le bouton en haut à droite ouvre les options.' },
+      { sect: 'prieres', list: true, sel: ['.libfeat [data-ro-open]', '#roBtn'], g: 'tap', a: 'À vous : touchez « Le chapelet ».', after: 'ro', t: 'Essayez', p: 'Touchez les grains, ou faites-les tourner. Le bouton en haut à droite ouvre les options.' },
       { t: 'Le nom du pape', p: 'Dans la messe et dans la prière pour le Pape, le nom du pape actuel, Léon XIV, remplace « N. ». S’il y a un nouveau pape, l’application le met à jour toute seule.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-02b', steps: [
@@ -7662,7 +7667,7 @@
     { id: '2026-12-02c', steps: [
       { t: 'Nouveautés', p: 'Le chapelet et le chemin de croix s’embellissent.', ic: 'logo' },
       { sel: '.tabs button[data-sect="prieres"]', g: 'tap', a: 'À vous : touchez « Prières ».', t: 'En tête des Prières', p: '« Ma journée de prière » d’abord, puis le chapelet et le chemin de croix côte à côte. Chaque rubrique s’ouvre maintenant depuis la bulle touchée.' },
-      { sect: 'prieres', list: true, sel: '#roBtn', g: 'tap', a: 'À vous : touchez le chapelet, en haut.', after: 'ro', t: 'Vitraux et styles', p: 'À chaque dizaine, le vitrail du mystère s’affiche avec son fruit, puis touchez pour revenir aux grains ; de même pour chaque station. Les mystères lumineux sont proposés le jeudi. Dans les options : le style du chapelet (couleur du jour, rubis, or, perle…).' },
+      { sect: 'prieres', list: true, sel: ['.libfeat [data-ro-open]', '#roBtn'], g: 'tap', a: 'À vous : touchez « Le chapelet ».', after: 'ro', t: 'Vitraux et styles', p: 'À chaque dizaine, le vitrail du mystère s’affiche avec son fruit, puis touchez pour revenir aux grains ; de même pour chaque station. Les mystères lumineux sont proposés le jeudi. Dans les options : le style du chapelet (couleur du jour, rubis, or, perle…).' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-02d', steps: [
@@ -7701,12 +7706,12 @@
     ] },
     { id: '2026-12-03f', steps: [
       { t: 'Nouveautés', p: 'La barre du haut change selon la page : la carte des messes et le calendrier sont dans Messe ; le chapelet et le chemin de croix dans Prières ; dans Chants, deux bulles pour afficher ou masquer les traductions et les partitions (la même bulle des partitions est aussi dans Messe) (en couleur : affichées ; transparentes : masquées).', ic: 'logo' },
-      { sect: 'prieres', sel: '#roBtn', g: 'tap', a: 'À vous : touchez le chapelet.', after: 'ro', t: 'Chapelet et chemin de croix', p: 'En haut de la page Prières : le chapelet (les grains) et le chemin de croix (la croix), toujours à portée de main.' },
+      { sect: 'prieres', sel: ['.libfeat [data-ro-open]', '#roBtn'], g: 'tap', a: 'À vous : touchez le chapelet.', after: 'ro', t: 'Chapelet et chemin de croix', p: 'En haut de la page Prières : le chapelet (les grains) et le chemin de croix (la croix), toujours à portée de main.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-03g', steps: [
       { t: 'Nouveautés', p: 'Le chapelet a de plus gros grains, et pendant les premières prières (Credo, Notre Père, les trois Ave, Gloire au Père) on suit aussi le grain sur le chapelet. En haut du chapelet et du chemin de croix, la bulle FR / LA choisit le français ou le latin. Et chapelet et chemin de croix repartent toujours du début.', ic: 'logo' },
-      { sect: 'prieres', sel: '#roBtn', g: 'tap', a: 'À vous : touchez le chapelet.', after: 'ro', t: 'Français ou latin', p: 'Dans le chapelet, touchez la bulle FR en haut pour prier en latin (LA), et touchez-la encore pour revenir au français.' },
+      { sect: 'prieres', sel: ['.libfeat [data-ro-open]', '#roBtn'], g: 'tap', a: 'À vous : touchez le chapelet.', after: 'ro', t: 'Français ou latin', p: 'Dans le chapelet, touchez la bulle FR en haut pour prier en latin (LA), et touchez-la encore pour revenir au français.' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true },
     ] },
     { id: '2026-12-03h', steps: [
@@ -8060,7 +8065,7 @@
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
     { id: '2026-12-08m', steps: [
-      { sect:'prieres', sel:['#roBtn'], t:'Le chapelet descend d’en haut', p:'Le chapelet et le chemin de croix s’ouvrent eux aussi en descendant du haut de l’écran, et remontent quand on touche « Retour ».', ic:'ok' },
+      { sect:'prieres', sel:['.libfeat [data-ro-open]', '#roBtn'], t:'Le chapelet descend d’en haut', p:'Le chapelet et le chemin de croix s’ouvrent eux aussi en descendant du haut de l’écran, et remontent quand on touche « Retour ».', ic:'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
     { id: '2026-12-08n', steps: [
@@ -8069,7 +8074,7 @@
     ] },
     { id: '2026-12-08o', steps: [
       { sect:'messe', sel:['#view .dk-cur', '#view .mc-deck'], t:'Cadres et motifs dorés', p:'Sur toutes les cartes, le contour et les petits motifs restent dorés. Les boutons des cartes, eux, prennent la couleur liturgique du jour.', ic:'ok' },
-      { sect:'prieres', sel:['#roBtn'], t:'Chapelet : le bouton traduction', p:'Dans le chapelet et le chemin de croix, le petit bouton en haut à gauche du texte passe du français au latin, comme sur les cartes de prière.', ic:'ok' },
+      { sect:'prieres', sel:['.libfeat [data-ro-open]', '#roBtn'], t:'Chapelet : le bouton traduction', p:'Dans le chapelet et le chemin de croix, le petit bouton en haut à gauche du texte passe du français au latin, comme sur les cartes de prière.', ic:'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
     { id: '2026-12-08p', steps: [
@@ -8084,7 +8089,7 @@
     { id: '2026-12-08r', steps: [
       { sect:'messe', sel:['#tabGrip', '.tabs'], t:'Cacher la barre du bas', p:'Glissez la barre du bas vers le bas pour la cacher : la carte s’agrandit. La petite flèche au-dessus le rappelle ; une fois la barre cachée, elle pointe vers le haut : glissez vers le haut tout en bas de l’écran (ou touchez la flèche) pour la faire revenir.', ic:'ok' },
       { sect:'messe', sel:['#view .sortie-row', '#day'], t:'Chants du temps', p:'Avec « Selon le temps », un second menu propose tous les chants qui conviennent en ce moment.', ic:'ok' },
-      { sect:'prieres', sel:['#roBtn'], t:'Chapelet en carte', p:'Dans le chapelet et le chemin de croix, une petite flèche montre qu’on peut agrandir la carte en glissant vers le haut. En plein écran, le bouton en haut à droite (ou glisser vers le bas) la réduit, et les flèches ‹ › sont sur la carte.', ic:'ok' },
+      { sect:'prieres', sel:['.libfeat [data-ro-open]', '#roBtn'], t:'Chapelet en carte', p:'Dans le chapelet et le chemin de croix, une petite flèche montre qu’on peut agrandir la carte en glissant vers le haut. En plein écran, le bouton en haut à droite (ou glisser vers le bas) la réduit, et les flèches ‹ › sont sur la carte.', ic:'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
     { id: '2026-12-08s', steps: [
@@ -8092,7 +8097,7 @@
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
     { id: '2026-12-08t', steps: [
-      { sect:'prieres', sel:['#roBtn'], t:'Chapelet : bouton plein écran', p:'Dans le chapelet et le chemin de croix, le bouton en haut à droite affiche la prière en grande carte, et la réduit. Glisser le doigt sur le texte, à gauche ou à droite, passe simplement à la prière suivante ou précédente.', ic:'ok' },
+      { sect:'prieres', sel:['.libfeat [data-ro-open]', '#roBtn'], t:'Chapelet : bouton plein écran', p:'Dans le chapelet et le chemin de croix, le bouton en haut à droite affiche la prière en grande carte, et la réduit. Glisser le doigt sur le texte, à gauche ou à droite, passe simplement à la prière suivante ou précédente.', ic:'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
     { id: '2026-12-08u', steps: [
@@ -8107,7 +8112,7 @@
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
     { id: '2026-12-08w', steps: [
-      { sect:'prieres', sel:['#roBtn'], t:'Chapelet et chemin de croix', p:'En plein écran, le fond de la carte montre le vitrail du mystère médité, ou l’image de la station ; les cartes suivantes se devinent en dessous.', ic:'ok' },
+      { sect:'prieres', sel:['.libfeat [data-ro-open]', '#roBtn'], t:'Chapelet et chemin de croix', p:'En plein écran, le fond de la carte montre le vitrail du mystère médité, ou l’image de la station ; les cartes suivantes se devinent en dessous.', ic:'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
     { id: '2026-12-08x', steps: [
@@ -8119,7 +8124,7 @@
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
     { id: '2026-12-08z1', steps: [
-      { sect:'prieres', sel:['#roBtn'], t:'Chapelet : un vrai paquet de cartes', p:'En plein écran, chaque prière du chapelet et du chemin de croix est une carte, avec son vitrail : en glissant ou avec les flèches, elle part sur le côté et la suivante monte du paquet.', ic:'ok' },
+      { sect:'prieres', sel:['.libfeat [data-ro-open]', '#roBtn'], t:'Chapelet : un vrai paquet de cartes', p:'En plein écran, chaque prière du chapelet et du chemin de croix est une carte, avec son vitrail : en glissant ou avec les flèches, elle part sur le côté et la suivante monte du paquet.', ic:'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
     { id: '2026-12-08z2', steps: [
@@ -8207,6 +8212,11 @@
     ] },
     { id: '2026-12-08z19', steps: [
       { sect:'chants', t:'Ton simple ou ton solennel', p:'Les antiennes à la Vierge (Salve Regina, Alma Redemptoris Mater, Ave Regina cælorum, Regina cæli) ont deux mélodies. Au dos de la carte, touchez « Ton simple » ou « Ton solennel » : votre choix est retenu pour ce chant, et aussi à la messe.', ic: 'tap' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-14', steps: [
+      { t:'Un nouveau visage', p:'Missale Fidelium a été redessiné : des titres plus grands, une écriture plus lisible pour les boutons, des bulles plus légères et un fond plus discret, pour que le texte de la messe et des prières passe en premier.', ic: 'ok' },
+      { sect:'prieres', sel:['.libfeat [data-ro-open]'], t:'Prières, mieux rangées', p:'Le chapelet et le chemin de croix ne sont plus de petites icônes en haut : ils sont dans la liste « Prier », avec la journée de prière, les neuvaines et le bréviaire. « Mon carnet » réunit votre carnet et vos notes de sermons.', ic: 'tap' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];

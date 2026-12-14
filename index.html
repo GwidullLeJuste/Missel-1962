@@ -2605,6 +2605,138 @@ body.eco:not(.classic) :is(.part:not(.pcard), .day, .upd-card, .mcdlg) { -webkit
 .serm-all { margin-top: 10px; min-height: 40px; }
 .sn-o { margin: 0 0 14px; } .sn-h { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; } .sn-h b { display: block; font-family: var(--caps); font-size: 15px; color: var(--acc); } .sn-h b::first-letter { text-transform: uppercase; } .sn-h span { font-style: italic; color: var(--ink-soft); font-size: 15px; }
 .sn-o p { margin: 0 0 10px; line-height: 1.5; white-space: normal; } .sn-del { min-height: 40px; font-size: 14px; } .sn-empty { color: var(--ink-soft); text-align: center; padding: 30px 10px; line-height: 1.5; }
+
+/* ==========================================================================
+   REFONTE DU DESIGN (14 déc. 2026, demande de Ludwig : « refais le design entièrement »)
+   Principes : 1. le texte liturgique d'abord (Garamond, rien ne le concurrence) ;
+   2. une seule police d'interface lisible (Alegreya Sans, casse normale) — les petites capitales
+      restent pour les sur-titres et dans les cartes de prière (leur signature) ;
+   3. un seul niveau de bordure : filet fin + ombre douce ; le cadre doré est réservé aux cartes ;
+   4. la couleur liturgique seulement pour l'action principale et l'état « choisi ».
+   ========================================================================== */
+:root {
+  --ui: 'Alegreya Sans', 'Gill Sans', 'Trebuchet MS', system-ui, sans-serif;
+  --caps-sc: 'Alegreya Sans SC', 'Gill Sans', 'Trebuchet MS', sans-serif;
+  --caps: var(--ui);
+  --r-lg: 20px; --r-md: 14px; --r-sm: 10px;
+  --sh-1: 0 1px 2px rgba(40, 28, 10, .05), 0 6px 20px rgba(40, 28, 10, .06);
+  --sh-2: 0 2px 6px rgba(40, 28, 10, .06), 0 14px 36px rgba(40, 28, 10, .10);
+  --paper: #f7f4ee; --sheet: #fffdf9; --line: #e8e1d5; --ink: #1f1b16; --ink-soft: #6a6157;
+}
+:root[data-theme="dark"] { --paper: #12110e; --sheet: #1b1915; --line: #2f2b25; --ink: #eee8dd; --ink-soft: #a99f91;
+  --sh-1: 0 1px 2px rgba(0,0,0,.35), 0 6px 20px rgba(0,0,0,.25); --sh-2: 0 2px 6px rgba(0,0,0,.4), 0 14px 36px rgba(0,0,0,.35); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #12110e; --sheet: #1b1915; --line: #2f2b25; --ink: #eee8dd; --ink-soft: #a99f91;
+  --sh-1: 0 1px 2px rgba(0,0,0,.35), 0 6px 20px rgba(0,0,0,.25); --sh-2: 0 2px 6px rgba(0,0,0,.4), 0 14px 36px rgba(0,0,0,.35); } }
+
+/* les cartes de prière, de messe, du chapelet et les livres gardent leurs petites capitales */
+:is(.pcard, .mc-deck, .deck, .ro-card, .spage.lv, .dg, .ro-intro, .pc-head) { --caps: var(--caps-sc); }
+
+/* vitrail du fond : plus discret, il ne doit pas lutter avec le texte */
+:root { --vit-a: color-mix(in srgb, var(--paper) 72%, transparent); --vit-b: color-mix(in srgb, var(--paper) 96%, transparent); }
+:root[data-theme="dark"] { --vit-a: color-mix(in srgb, var(--paper) 76%, transparent); --vit-b: color-mix(in srgb, var(--paper) 97%, transparent); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --vit-a: color-mix(in srgb, var(--paper) 76%, transparent); --vit-b: color-mix(in srgb, var(--paper) 97%, transparent); } }
+
+/* ---------- barre du haut : grand titre, icônes sans pastille ---------- */
+html body .top { border-radius: 24px; border-color: var(--line); box-shadow: var(--sh-2); }
+html body .secttl, html body .brand { font-family: var(--serif); font-weight: 600; letter-spacing: 0; font-size: 24px; line-height: 1.1; color: var(--ink); padding-left: 6px; }
+html body .top .bar .ib.flat { background: transparent; color: var(--ink-soft); width: 42px; height: 42px; min-width: 42px; padding: 0; }
+html body .top .bar .ib.flat svg { width: 23px; height: 23px; }
+html body .top .bar .ib.flat:hover { background: var(--acc-soft); color: var(--acc); }
+html body .top .bar .ib.flat[aria-pressed="true"]:not(.tog) { background: var(--acc-soft); color: var(--acc); }
+html body .top .bar .ib.flat.tog { box-shadow: none; }
+html body .top .bar .ib.flat.tog[aria-pressed="true"] { background: var(--acc-soft); color: var(--acc); }
+html body .top .bar .ib.flat + .ib.flat { margin-left: 0; }
+html body .top .ddbtn { background: var(--acc-soft); border-color: transparent; font-family: var(--ui); font-weight: 500; letter-spacing: 0; font-size: 16px; }
+html body .top .search { background: color-mix(in srgb, var(--ink) 5%, var(--sheet)); border-color: transparent; }
+html body .top .search input { font-family: var(--ui); font-size: 16px; }
+html body .ddlist a { font-family: var(--ui); letter-spacing: 0; font-size: 17px; }
+
+/* ---------- barre des onglets : sobre, l'onglet choisi est teinté ---------- */
+html body .tabs { border-radius: 26px; padding: 5px; gap: 2px; box-shadow: var(--sh-2); border-color: var(--line); }
+html body .tabs button { min-height: 54px; border-radius: 21px; font-family: var(--ui); font-weight: 500; font-size: 12.5px; letter-spacing: .01em; color: var(--ink-soft); gap: 2px; }
+html body .tabs button svg { width: 24px; height: 24px; stroke-width: 1.7; }
+html body .tabs button[aria-selected="true"] { background: var(--acc-soft); color: var(--acc); font-weight: 700; box-shadow: none; }
+html body .tabs button[aria-selected="true"] svg { stroke-width: 2; }
+
+/* ---------- les « bulles » : un seul filet, une ombre douce ---------- */
+html body:not(.no-skin) :is(.part:not(.pcard):not(.mc-sec), .day) {
+  border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--sheet); box-shadow: var(--sh-1); }
+html body:not(.no-skin) :is(.librow, .libcat, .soon, .prtoggle, .upc button, .cal-sel, .guidebtn, .libnow button, .lx-ps, .lx-today) {
+  border: 1px solid var(--line); background: var(--sheet); box-shadow: var(--sh-1); }
+html body:not(.no-skin) :is(.cal-sel, .today-card, .upc.cal-list button) { border-left: 1px solid var(--line); }
+html body.classic:not(.no-skin) :is(.part:not(.pcard):not(.mc-sec), .day) { border-radius: var(--r-md); }
+html body:not(.classic):not(.no-skin) :is(.part:not(.pcard):not(.mc-sec), .day) { background: var(--glass-strong, var(--sheet)); }
+.part { padding: 16px 18px 18px; }
+
+/* sur-titres : petites capitales espacées, discrètes */
+html body .home .hm-k, html body .today-card .tdc-l, html body .libgrp, html body .ddlist .ddh, html body .tocside .ddh {
+  font-family: var(--ui); font-weight: 700; font-size: 12.5px; letter-spacing: .09em; text-transform: uppercase; color: var(--ink-soft); }
+html body .libgrp { margin: 24px 4px 10px; }
+html body .libgrp:first-child { margin-top: 8px; }
+
+/* ---------- Aujourd'hui ---------- */
+.hm-mot { font-size: 17px; margin: 2px 6px 18px; }
+.hm-mot small { font-family: var(--ui); }
+html body .home .hm-t { font-size: 27px; line-height: 1.18; font-weight: 500; letter-spacing: -.005em; }
+html body .today-card { position: relative; overflow: hidden; }
+html body .today-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--c, var(--acc)); opacity: .9; }
+html body .home .hm-go, html body .today-card .tdc-go { font-family: var(--ui); font-weight: 700; letter-spacing: .01em; font-size: 16px; min-height: 44px; padding: 0 20px; border-radius: 14px; }
+html body .home .hm-row :is(a, button) { font-family: var(--ui); font-weight: 500; font-size: 15px; min-height: 40px; border-radius: 12px; background: var(--acc-soft); color: var(--acc); border-color: transparent; padding: 0 14px; }
+html body .home .hm-list .d { font-family: var(--ui); font-weight: 500; font-size: 13.5px; text-transform: capitalize; }
+
+/* ---------- boutons ---------- */
+html body .btn { font-family: var(--ui); font-weight: 500; letter-spacing: 0; border-radius: 12px; min-height: 40px; }
+html body .btn.primary { font-weight: 700; }
+html body .chip { font-family: var(--ui); font-weight: 500; letter-spacing: .01em; font-size: 13.5px; padding: 2px 11px; }
+html body:not(.classic) :is(.chips .chip, .btn:not(.primary):not(.cal-open), .pdfbtn) { border-color: var(--line); }
+
+/* ---------- Prières / Chants : liste groupée, comme les Réglages ---------- */
+.libnow { gap: 8px; }
+html body:not(.no-skin) .libnow button { font-family: var(--ui); font-weight: 500; font-size: 16px; padding: 9px 16px; min-height: 42px; box-shadow: none; background: var(--acc-soft); border-color: transparent; color: var(--ink); }
+html body .libfeat:not(.cq-list):not(.rt-l) { display: block; margin: 4px 0 18px; padding: 0; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--sheet); box-shadow: var(--sh-1); overflow: hidden; }
+html body.classic .libfeat:not(.cq-list):not(.rt-l) { border-radius: var(--r-md); }
+html body:not(.no-skin) .libfeat:not(.cq-list):not(.rt-l) button { display: grid; grid-template-columns: 34px 1fr 14px; grid-template-rows: auto auto; column-gap: 14px; row-gap: 1px; align-items: center; width: 100%;
+  padding: 12px 16px; min-height: 62px; border: 0; border-radius: 0; background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; text-align: left; }
+html body .libfeat:not(.cq-list):not(.rt-l) button + button { border-top: 1px solid var(--line); }
+html body .libfeat:not(.cq-list):not(.rt-l) button::before { content: ""; grid-row: 1 / 3; grid-column: 1; width: 34px; height: 34px; border-radius: 9px; background: var(--ic-c, var(--acc)) var(--ic) center / 20px no-repeat; }
+html body .libfeat:not(.cq-list):not(.rt-l) button::after { content: ""; grid-row: 1 / 3; grid-column: 3; width: 9px; height: 9px; border-right: 2px solid var(--ink-soft); border-top: 2px solid var(--ink-soft); transform: rotate(45deg); opacity: .55; }
+html body .libfeat:not(.cq-list):not(.rt-l) button b { grid-column: 2; font-family: var(--ui); font-weight: 700; font-size: 17px; letter-spacing: 0; color: var(--ink); }
+html body .libfeat:not(.cq-list):not(.rt-l) button span:not(.nowtag) { grid-column: 2; font-family: var(--ui); font-weight: 500; font-size: 14px; color: var(--ink-soft); }
+html body .libfeat:not(.cq-list):not(.rt-l) button:active { background: color-mix(in srgb, var(--ink) 6%, transparent); transform: none; }
+/* icônes des rangées (dessins simples, blancs sur couleur) */
+.libfeat [data-lib-cat] { --ic-c: #c58a2a; --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1'/%3E%3C/svg%3E"); }
+.libfeat [data-ro-open] { --ic-c: #3f6fb0; --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Ccircle cx='12' cy='3.5' r='1.6'/%3E%3Ccircle cx='17' cy='5.5' r='1.6'/%3E%3Ccircle cx='19' cy='10.5' r='1.6'/%3E%3Ccircle cx='7' cy='5.5' r='1.6'/%3E%3Ccircle cx='5' cy='10.5' r='1.6'/%3E%3Ccircle cx='8' cy='14.5' r='1.6'/%3E%3Ccircle cx='16' cy='14.5' r='1.6'/%3E%3Cpath d='M11 16.5h2v2.5h2v1.8h-2V23h-2v-2.2H9V19h2z'/%3E%3C/svg%3E"); }
+.libfeat [data-vc-open] { --ic-c: #9b2f2a; --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M10.8 2h2.4v5.5H18v2.4h-4.8V22h-2.4V9.9H6V7.5h4.8z'/%3E%3C/svg%3E"); }
+.libfeat [data-nv-open] { --ic-c: #a0447a; --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'%3E%3Crect x='4' y='5' width='16' height='16' rx='2'/%3E%3Cpath d='M4 10h16M9 3v4M15 3v4'/%3E%3Cpath d='M9 15l2 2 4-4'/%3E%3C/svg%3E"); }
+.libfeat [data-office-open] { --ic-c: #5c4a8c; --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"); }
+.libfeat [data-cn-open] { --ic-c: #2f7a5b; --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6z'/%3E%3Cpath d='M6 3v18M10 8h5M10 12h5'/%3E%3C/svg%3E"); }
+.libfeat [data-sn-open] { --ic-c: #8a6a3a; --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16z'/%3E%3Cpath d='M13 7l4 4'/%3E%3C/svg%3E"); }
+.libfeat [data-gr-open] { --ic-c: #7a5a2a; --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Crect x='3' y='6' width='18' height='1.3'/%3E%3Crect x='3' y='10' width='18' height='1.3'/%3E%3Crect x='3' y='14' width='18' height='1.3'/%3E%3Crect x='3' y='18' width='18' height='1.3'/%3E%3Crect x='6' y='12.4' width='3.4' height='3.4'/%3E%3Crect x='11' y='8.4' width='3.4' height='3.4'/%3E%3Crect x='15.5' y='10.4' width='3.4' height='3.4'/%3E%3C/svg%3E"); }
+.libfeat .nowtag { grid-column: 2; justify-self: start; margin-top: 3px; }
+
+/* chapelet et chemin de croix : rangées nommées dans Prières, plus d'icônes sans texte en haut */
+html body .top .bar :is(#roBtn, #vcBtn) { display: none !important; }
+
+/* ---------- pages (réglages, lectures, carnet…) ---------- */
+html body .spage-head h2 { font-family: var(--ui); font-weight: 700; letter-spacing: 0; font-size: 18px; }
+html body .spage-back { font-family: var(--ui); font-weight: 500; letter-spacing: 0; }
+
+/* ---------- première carte de la messe : mode d'emploi plus léger ---------- */
+html body .dk-guide { border: 0; background: color-mix(in srgb, var(--ink) 4%, transparent); border-radius: 12px; }
+
+html body .dkg-g { grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+html body .dkg-r { flex-direction: row; text-align: left; align-items: center; gap: 8px; font-family: var(--ui); font-size: 13px; line-height: 1.25; overflow-wrap: normal; }
+html body .dkg-t { font-family: var(--ui); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 11.5px; color: var(--ink-soft); }
+html body .dkg-i { width: 28px; height: 28px; border: 0; background: color-mix(in srgb, var(--gold) 16%, transparent); }
+/* les réglages de la première carte (PDF, Credo, antienne, chant de sortie) en police d'interface */
+html body .mc-day :is(.btn, select, .pdfbtn, .sortie-row, .sr-l, .credo-tg, .fin-sel, .fin-cat, .actions button, .chips .chip) { font-family: var(--ui); letter-spacing: 0; }
+html body .mc-day :is(.btn, .pdfbtn, .actions button) { font-weight: 500; }
+/* en-têtes du chapelet, du chemin de croix et du calendrier : comme les autres pages */
+html body .ro-head h2 { font-family: var(--ui); font-weight: 700; letter-spacing: 0; font-size: 18px; color: var(--ink); }
+html body .ro-x { font-family: var(--ui); font-weight: 500; font-size: 17px; letter-spacing: 0; }
+/* fond : vitrail plus effacé en style normal */
+html body.classic:not(.has-wp) #bgfix { background: linear-gradient(color-mix(in srgb, var(--paper) 86%, transparent), var(--paper) 62%), var(--vit, url("icons/vitrail.svg")) center top / min(100vw, 520px) auto no-repeat, var(--paper); }
+@media (prefers-reduced-motion: reduce) { html body .libfeat button { transition: none; } }
 </style>
 </head>
 <body>
@@ -3022,9 +3154,9 @@ body.eco:not(.classic) :is(.part:not(.pcard), .day, .upd-card, .mcdlg) { -webkit
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=2455c33160"></script>
-<script src="./calendar.js?v=2455c33160"></script>
-<script src="./app.js?v=2455c33160"></script>
+<script src="./exsurge.min.js?v=7b1e55d17f"></script>
+<script src="./calendar.js?v=7b1e55d17f"></script>
+<script src="./app.js?v=7b1e55d17f"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
