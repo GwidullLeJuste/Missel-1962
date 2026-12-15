@@ -2,6 +2,9 @@
 (function () {
   'use strict';
   const $ = s => document.querySelector(s);
+  // Vitraux des mystères et des stations : vitraux médiévaux (JPEG, IA de Canva) quand ils existent, sinon l'ancien dessin SVG.
+  const MYST_JPG = new Set(['joyeux-1', 'joyeux-2', 'joyeux-3', 'joyeux-4', 'douloureux-5', 'glorieux-1', 'station-3']);
+  function mystSrc(n) { return 'icons/myst/' + n + (MYST_JPG.has(n) ? '.jpg' : '.svg'); }
   const S = { cal: null, chants: null, ordo: null, chunks: {}, vchunks: {}, gab: {}, lang: 'both', vl: 'fr', titles: {}, date: null, variant: {}, renderId: 0 };
   // éditeur de l'application : à compléter quand le nom (entreprise, association…) sera connu
   const EDITEUR = { nom: '', forme: '', adresse: '', immatriculation: '', directeur: '', email: '' };
@@ -3282,10 +3285,10 @@
     const g = el.querySelector('.ro-rot'); g.style.transition = first ? 'none' : ''; g.style.transformOrigin = '0px ' + RO_CY + 'px'; g.style.transform = 'translate(0px, ' + (RO.ty || 0) + 'px) rotate(' + RO.rot + 'deg)';
     roApplySkin(el, RO.set);
     // le vitrail du mystère en cours en fond (pendant sa dizaine)
-    { const bg = el.querySelector('.ro-bg'), src = st.d != null ? 'icons/myst/' + RO.set + '-' + (st.d + 1) + '.svg' : '';
+    { const bg = el.querySelector('.ro-bg'), src = st.d != null ? mystSrc(RO.set + '-' + (st.d + 1)) : '';
       if (src) { if (bg.getAttribute('src') !== src) bg.src = src; bg.hidden = false; } else bg.hidden = true;
       // hors des dizaines : 1er mystère avant, 5e après ; jamais le vitrail générique sur ces cartes (Ludwig, 8 déc. 2026)
-      const cs = src || 'icons/myst/' + RO.set + '-' + (RO.steps.slice(0, RO.i).some(x => x.d != null) ? 5 : 1) + '.svg';
+      const cs = src || mystSrc(RO.set + '-' + (RO.steps.slice(0, RO.i).some(x => x.d != null) ? 5 : 1));
       el.style.setProperty('--ro-img', 'url("' + cs + '")'); }   // fond de la carte = vitrail du mystère (Ludwig, 6 déc. 2026)
     // compteur au centre
     const dz = st.d != null ? st.d : -1;
@@ -3338,7 +3341,7 @@
     RO.i = j; RO.dir = n > 0 ? 1 : -1; const st = RO.steps[j];
     roVib(st.k === 'myst' || st.k === 'gloria' || st.k === 'salve'); roShow();
     if (st.k === 'myst' && n > 0 && roOpt().ann) { const S0 = RO.d.sets[RO.set], m = S0.my[st.d];
-      roIntro($('#rosary'), 'icons/myst/' + RO.set + '-' + (st.d + 1) + '.svg', RO_ORD[st.d] + ' mystère ' + S0.t.replace('Mystères ', ''), m.n, m.la + ' · ' + m.r, 'Fruit du mystère : ' + m.f); }
+      roIntro($('#rosary'), mystSrc(RO.set + '-' + (st.d + 1)), RO_ORD[st.d] + ' mystère ' + S0.t.replace('Mystères ', ''), m.n, m.la + ' · ' + m.r, 'Fruit du mystère : ' + m.f); }
   }
   // options du chapelet / du chemin de croix : le bouton réglages ouvre ET ferme (Ludwig, 7 déc. 2026) ; toucher le fond sombre ferme aussi.
   // Chaque choix est enregistré dès qu'on le touche : fermer garde tout. Le panneau monte et redescend.
@@ -3557,7 +3560,7 @@
     el.querySelectorAll('.vx-st').forEach(st => { const i = +st.dataset.b - 1, p = vxPos(i); st.setAttribute('transform', 'translate(' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ') rotate(' + (-VX.rot) + ')'); });
     el.querySelector('.ro-svg').classList.toggle('in-loop', k >= 1 && k <= n);
     roApplySkin(el);
-    { const bg = el.querySelector('.ro-bg'); if (k >= 1 && k <= n) { const src = 'icons/myst/station-' + k + '.svg'; if (bg.getAttribute('src') !== src) bg.src = src; bg.hidden = false; el.style.setProperty('--ro-img', 'url("' + src + '")'); } else { bg.hidden = true; el.style.setProperty('--ro-img', 'url("icons/myst/station-' + (k === 0 ? 1 : n) + '.svg")'); } }   // fond de la carte = image de la station
+    { const bg = el.querySelector('.ro-bg'); if (k >= 1 && k <= n) { const src = mystSrc('station-' + k); if (bg.getAttribute('src') !== src) bg.src = src; bg.hidden = false; el.style.setProperty('--ro-img', 'url("' + src + '")'); } else { bg.hidden = true; el.style.setProperty('--ro-img', 'url("' + mystSrc('station-' + (k === 0 ? 1 : n)) + '")'); } }   // fond de la carte = image de la station
     el.querySelector('.ro-n').innerHTML = k === 0 || k === n + 1 ? RO_CROSS : k;
     el.querySelector('.ro-sub').textContent = k === 0 ? 'Pour commencer' : k === n + 1 ? 'Pour finir' : 'station sur ' + n;
     const p = a => a.map(x => '<p class="ro-pr">' + esc(x) + '</p>').join(''), la = o.la;
@@ -3580,7 +3583,7 @@
   function vxGo(d) {
     const n = VX.it.vc.st.length, j = Math.max(0, Math.min(n + 1, VX.i + d)); if (j === VX.i) return; VX.i = j;
     if (vxOpt().vib) roVib(j === n + 1); vxShow();
-    if (d > 0 && j >= 1 && j <= n && vxOpt().ann) { const s = VX.it.vc.st[j - 1]; roIntro($('#viacrucis'), 'icons/myst/station-' + j + '.svg', 'Station ' + j + ' sur ' + n, s.t, s.la, ''); }
+    if (d > 0 && j >= 1 && j <= n && vxOpt().ann) { const s = VX.it.vc.st[j - 1]; roIntro($('#viacrucis'), mystSrc('station-' + j), 'Station ' + j + ' sur ' + n, s.t, s.la, ''); }
   }
   function vxOptsHTML() {
     const o = vxOpt(), sw = (k, t, sub) => '<label class="ck"><input type="checkbox" data-vx-opt="' + k + '"' + (o[k] ? ' checked' : '') + '><span>' + t + (sub ? '<small>' + sub + '</small>' : '') + '</span></label>';
@@ -3871,7 +3874,7 @@
   const decoOpt = (u, o) => o[2] || 0;
   function decoCur(id) { if (id === 'chapelet') return roOpt().skin || 'jour'; if (id === 'icone') return ICONS.includes(store('missel-icon')) ? store('missel-icon') : 'classique'; return decoAll()[id] || ''; }
   function applyVit() { let c = 0; try { c = dnCrowns().n; } catch (e) {} const v = decoAll().fond || '', u = DECO.find(x => x[0] === 'fond'), o = u[4].find(x => x[0] === v);
-    if (v && o && c >= o[2]) document.documentElement.style.setProperty('--vit', 'url("icons/myst/' + v + '.svg")'); else document.documentElement.style.removeProperty('--vit'); }
+    if (v && o && c >= o[2]) document.documentElement.style.setProperty('--vit', 'url("' + mystSrc(v) + '")'); else document.documentElement.style.removeProperty('--vit'); }
   const decoAll = () => { try { return JSON.parse(store('missel-deco') || '{}') || {}; } catch (e) { return {}; } };
   function deco(id, c) { const u = DECO.find(x => x[0] === id); if ((c === undefined ? dnCrowns().n : c) < u[1]) return ''; const v = decoAll()[id] || ''; return u[4].some(o => o[0] === v) ? v : ''; }
   // après une action : haut fait, ornement débloqué ou nouveau niveau → petit écran
@@ -8273,6 +8276,10 @@
       { sect:'prieres', sel:['main #view .seg2'], t:'Prier', p:'Les prières et les chants sont dans le même onglet : touchez « Prières » ou « Chants » en haut.', ic: 'tap' },
       { sect:'apprendre', sel:['main #view > :first-child'], t:'Apprendre', p:'La catéchèse, les Lectures de l’année, le grégorien et le lexique, autrefois derrière les petites icônes en haut d’Aujourd’hui.', ic: 'tap' },
       { sect:'moi', sel:['main #view .lr-set', 'main #view > :first-child'], t:'Moi', p:'Votre carnet, vos notes de sermons, vos couronnes, votre guide de prière, et les réglages (la roue n’est plus en haut de l’écran). Le Credo se choisit sur la première carte de la messe.', ic: 'tap' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-15b', steps: [
+      { t:'De vrais vitraux', p:'Le chapelet et le chemin de croix commencent à recevoir de vrais vitraux à l’ancienne, comme dans les cathédrales du Moyen Âge : l’Annonciation, la Visitation, la Nativité, la Présentation, la Crucifixion, la Résurrection et la 3e station. Les autres arrivent bientôt.', ic: 'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];

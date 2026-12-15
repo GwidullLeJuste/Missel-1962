@@ -162,8 +162,11 @@ ST = {
  14: tomb(90, 236, open_=False) + f'<path d="M30 236 q40 -20 120 0" fill="none" stroke="#f4f1ea" stroke-width="5"/>' + star(150, 60, 10),
 }
 os.makedirs(OUT, exist_ok=True)
+JPG = lambda k: os.path.exists(os.path.join(OUT, k + '.jpg'))  # vitrail médiéval (IA de Canva) déjà là : pas de SVG
 for k, (pal, body) in M.items():
+    if JPG(k): continue
     open(os.path.join(OUT, k + '.svg'), 'w').write(window(pal, body, k.replace('-', '')))
 for n, body in ST.items():
+    if JPG(f'station-{n}'): continue
     open(os.path.join(OUT, f'station-{n}.svg'), 'w').write(window(STA, body, f's{n}'))
 print(len(M), 'mystères,', len(ST), 'stations')
