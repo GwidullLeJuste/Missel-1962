@@ -636,3 +636,9 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
 - `lowEdge()` lit maintenant `--dock-sp` (place réservée) au lieu de la position de la barre (sinon, barre sur le côté = carte minuscule).
 - **Cartes de prière, chants, neuvaines toute la largeur** : `.part.pcard { padding: 0 }` (la marge intérieure des bulles `.part` rétrécissait les cartes de 18 px de chaque côté) ; `pcDeal()` laisse 8 px (+4 en `pc-fix`) au lieu de 10 (+14).
 - NEWS `2026-12-15c`.
+
+## Toucher = rien, plein écran corrigé (15 déc. 2026, demandes de Ludwig)
+- **Toucher une carte ne la retourne plus** (messe, prières, chants, bréviaire, chapelet et chemin de croix agrandis) : seulement le glisser gauche / droite pour changer de carte, et le bouton « Partition » / « Latin » / « Français » de la barre des cartes (ou `.cpl`) pour retourner. L'écouteur `click` → `pcFlip` sur `.pcard.pc-two` est supprimé ; `roTapText` ne retourne plus. Démonstration `flipShow` coupée. « Toucher le bas de la carte pour avancer » (`missel-msbas`) est maintenant **désactivé par défaut** (= '1' pour l'activer). Le toucher en plein écran qui rappelle la barre reste. Textes d'aide mis à jour (« Bouton « Partition » en bas »).
+- **Plein écran** : la carte de la messe garde la marge de la barre du téléphone (`max(var(--dock-sp), env(safe-area-inset-bottom) + 6px)`) ; bréviaire / neuvaine gardent `env(safe-area-inset-bottom)` ; `.ro-side` jamais en marge négative. En paysage, la marge de l'encoche à droite de `main.gut` est gardée (avant, `--dock-sr` la remplaçait : la carte passait sous l'encoche) ; `html.dock-side` seulement hors plein écran.
+- **Sortie du plein écran** : la barre de carte se recale sur les onglets (`elementFromPoint` pouvait tomber sur la barre de carte elle-même, qui couvrait les onglets → onglets crus cachés) ; nouveaux recalculs à 250 / 600 / 1100 ms.
+- NEWS `2026-12-15d`.
