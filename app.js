@@ -867,6 +867,12 @@
     return { rel, m, comms, variants, requiem, passio, paschal, lent, ferial, gloria, credo, pref, prefParam, special: /Quad6-[56]/.test(rel) };
   }
 
+  // dialogues du prêtre et des fidèles de l'Ordo Missae de 1962 qui manquaient au changement de carte (Ludwig, 15 déc. 2026)
+  const PER_OMNIA = { la: 'Per ómnia sǽcula sæculórum.', fr: 'Dans tous les siècles des siècles.', en: 'World without end.', it: 'Per tutti i secoli dei secoli.', es: 'Por todos los siglos de los siglos.', pt: 'Por todos os séculos dos séculos.', pl: 'Przez wszystkie wieki wieków.', nl: 'Door alle eeuwen der eeuwen.' };
+  const dlg = (lang, key, n) => prayer(lang, key).slice(0, n || 9).join('\n');
+  // « Sequéntia / Inítium sancti Evangélii… » puis « R. Glória tibi, Dómine »
+  const evAnnounce = t => /^\s*(Sequ[eé]ntia|In[ií]tium)\b/i.test(t || '');
+  const evGloria = (t, lang) => { const L = String(t || '').split('\n'); L.splice(1, 0, dlg(lang, 'Gloria tibi')); return L.join('\n'); };
   function properHTML(ctx, name) {
     const { m, paschal } = ctx;
     const cm = S.chants.map[ctx.rel] || {};
@@ -891,17 +897,29 @@
       case 'introitus':
         return block(T('introit'), 'Introitus', g('Introitus', 'la'), g('Introitus', 'fr'), chantBlock(cm.in, T('introit')), fbTag('Introitus'), ctx.requiem ? '' : geste('introit'));
       case 'collect': {
-        let h = '<section class="part" data-toc="' + T('collect') + '"><div class="ph"><h3>' + T('collect') + '</h3><span class="alt">Oratio</span></div>' + pair(g('Oratio', 'la'), g('Oratio', 'fr'), tctx);
-        for (let k = 1; k <= 5; k++) {
-          if (!sec(m, 'LectioL' + k)) break;
-          h += '<div class="comm-h">' + T('lesson') + ' ' + k + '</div>' + pair(g('LectioL' + k, 'la'), g('LectioL' + k, 'fr'), tctx);
-          if (sec(m, 'GradualeL' + k)) h += '<div class="comm-h">' + T('gradual') + '</div>' + pair(g('GradualeL' + k, 'la'), g('GradualeL' + k, 'fr'), tctx);
-          if (sec(m, 'OratioL' + k)) h += '<div class="comm-h">' + T('prayer') + '</div>' + pair(g('OratioL' + k, 'la'), g('OratioL' + k, 'fr'), tctx);
-        }
+        const OR = (lang, t) => dlg(lang, 'Oremus') + '\n' + t;
+        let h = '<section class="part" data-toc="' + T('collect') + '"><div class="ph"><h3>' + T('collect') + '</h3><span class="alt">Oratio</span></div>';
+        if (sec(m, 'LectioL1')) {
+          // Quatre-Temps et féries à plusieurs leçons (Ordo de 1962) : « Orémus. Flectámus génua. Leváte. » avant l'oraison du jour et
+          // les oraisons qui suivent les leçons ; la dernière, juste avant l'épître, est précédée de « Dóminus vobíscum. Orémus. »
+          // (Ludwig, 15 déc. 2026). Pas de génuflexion au temps pascal (Quatre-Temps de la Pentecôte).
+          const FL = lang => ctx.paschal ? '' : dlg(lang, 'Flectamus') + '\n';
+          let last = 0; for (let k = 1; k <= 5 && sec(m, 'LectioL' + k); k++) if (sec(m, 'OratioL' + k)) last = k;
+          h += pair(dlg('la', 'Oremus') + '\n' + FL('la') + g('Oratio', 'la'), dlg('fr', 'Oremus') + '\n' + FL('fr') + g('Oratio', 'fr'), tctx);
+          for (let k = 1; k <= 5; k++) {
+            if (!sec(m, 'LectioL' + k)) break;
+            h += '<div class="comm-h">' + T('lesson') + ' ' + k + '</div>' + pair(g('LectioL' + k, 'la'), g('LectioL' + k, 'fr'), tctx);
+            if (sec(m, 'GradualeL' + k)) h += '<div class="comm-h">' + T('gradual') + '</div>' + pair(g('GradualeL' + k, 'la'), g('GradualeL' + k, 'fr'), tctx);
+            if (sec(m, 'OratioL' + k)) {
+              const pre = lang => k === last ? dlg(lang, 'Dominus vobiscum') + '\n' + dlg(lang, 'Oremus') + '\n' : dlg(lang, 'Oremus') + '\n' + FL(lang);
+              h += '<div class="comm-h">' + T('prayer') + '</div>' + pair(pre('la') + g('OratioL' + k, 'la'), pre('fr') + g('OratioL' + k, 'fr'), tctx);
+            }
+          }
+        } else h += pair(OR('la', g('Oratio', 'la')), OR('fr', g('Oratio', 'fr')), tctx);
         return h + own('Oratio') + comms('Oratio') + '</section>';
       }
       case 'lectio':
-        return block(T('epistle'), 'Lectio', g('Lectio', 'la'), g('Lectio', 'fr'), '', fbTag('Lectio'));
+        return block(T('epistle'), 'Lectio', g('Lectio', 'la') + '\n' + dlg('la', 'Deo gratias'), g('Lectio', 'fr') + '\n' + dlg('fr', 'Deo gratias'), '', fbTag('Lectio'));
       case 'graduale': {
         // une carte par chant (Ludwig, 8 déc. 2026) : Graduel, puis Alléluia (ou Trait), puis Séquence
         const AL2 = /\s*(All[eé]l[uú][ij]a,\s*all[eé]l[uú][ij]a)\s*[,.]?\s*$/i;
@@ -935,8 +953,15 @@
         if (sec(m, 'Sequentia')) h += block(T('sequence'), 'Sequentia', g('Sequentia', 'la'), g('Sequentia', 'fr'), chantBlock(cm.seq, T('sequence')));
         return h;
       }
-      case 'evangelium':
-        return block(T('gospel'), 'Evangelium', g('Evangelium', 'la'), g('Evangelium', 'fr'), '', fbTag('Evangelium'), geste('gospel'));
+      case 'evangelium': {
+        let la = g('Evangelium', 'la'), fr = g('Evangelium', 'fr');
+        if (evAnnounce(la)) {
+          // R. Glória tibi, Dómine après l'annonce ; à la fin R. Laus tibi, Christe (et « Per evangélica dicta », sauf messe des défunts)
+          la = evGloria(la, 'la') + '\n' + dlg('la', 'Laus tibi', ctx.requiem ? 1 : 2);
+          fr = evGloria(fr, 'fr') + '\n' + dlg('fr', 'Laus tibi', ctx.requiem ? 1 : 2);
+        }
+        return block(T('gospel'), 'Evangelium', la, fr, '', fbTag('Evangelium'), geste('gospel'));
+      }
       case 'offertorium':
         return block(T('offertory'), 'Offertorium', g('Offertorium', 'la'), g('Offertorium', 'fr'), chantBlock(cm.of, T('offertory')), fbTag('Offertorium'));
       case 'secreta':
@@ -951,7 +976,7 @@
       case 'communio':
         return block(T('communion'), 'Communio', g('Communio', 'la'), g('Communio', 'fr'), chantBlock(cm.co, T('communion')), fbTag('Communio'));
       case 'postcommunio': {
-        let h = '<section class="part" data-toc="' + T('postcommunion') + '"><div class="ph"><h3>' + T('postcommunion') + '</h3><span class="alt">Postcommunio</span></div>' + pair(g('Postcommunio', 'la'), g('Postcommunio', 'fr'), tctx) + own('Postcommunio') + comms('Postcommunio');
+        let h = '<section class="part" data-toc="' + T('postcommunion') + '"><div class="ph"><h3>' + T('postcommunion') + '</h3><span class="alt">Postcommunio</span></div>' + pair(dlg('la', 'Oremus') + '\n' + g('Postcommunio', 'la'), dlg('fr', 'Oremus') + '\n' + g('Postcommunio', 'fr'), tctx) + own('Postcommunio') + comms('Postcommunio');
         if (sec(m, 'Super populum')) h += '<div class="comm-h">' + T('superpop') + '</div>' + pair('v. Orémus.\nV. Humiliáte cápita vestra Deo.\n' + g('Super populum', 'la'), T('sp') + '\n' + g('Super populum', 'fr'), tctx);
         return h + '</section>';
       }
@@ -965,6 +990,7 @@
       case 'offertorium': case 'secreta': case 'prefatio': case 'communio': case 'postcommunio':
         return properHTML(ctx, hook);
       case 'DominusVobiscum':
+        if (sec(ctx.m, 'LectioL1')) return '';   // Quatre-Temps : dit avant l'oraison du jour, après les leçons (voir properHTML 'collect')
         return pair(prayer('la', 'Dominus vobiscum'), prayer('fr', 'Dominus vobiscum'));
       case 'Gloria':
         return (ctx.passio || ctx.requiem) ? '' : pair(prayer('la', 'Gloria'), prayer('fr', 'Gloria'));
@@ -994,8 +1020,11 @@
         }
         return pair(pick('la'), pick('fr')) + ch;
       }
-      case 'Ultimaev':
-        return pair(prayer('la', 'Ultima Evangelium'), prayer('fr', 'Ultima Evangelium'));
+      case 'Ultimaev': {
+        // R. Glória tibi, Dómine après « Inítium… » ; R. Deo grátias à la fin
+        const ue = lang => { const L = prayer(lang, 'Ultima Evangelium'); L.splice(1, 0, ...prayer(lang, 'Gloria tibi')); return L.concat(prayer(lang, 'Deo gratias')); };
+        return pair(ue('la'), ue('fr'));
+      }
       case 'Communio_Populi': {
         const cut = (ls, re) => { const i = ls.findIndex(l => re.test(l)); return i > 0 ? ls.slice(i - 1) : ls; };
         const la = cut(P().la.communio, /Ecce Agnus/), fr = (P().fr.communio || []).length ? cut(P().fr.communio, /Agneau|Agnus|Lamb|Agnello|Cordero|Cordeiro|Baranek|Lam Gods/) : la;
@@ -1076,6 +1105,11 @@
         la.splice(ci, 1);
         const fi = fr.slice(0, 3).findIndex(l => /^!\*/.test(l));
         if (fi >= 0) fr.splice(fi, 1);
+      }
+      // Préface : « V. Per ómnia sǽcula sæculórum. R. Amen. » avant « Dóminus vobíscum » (fin de la secrète dite à voix haute)
+      if (la.some(l => /^&prefatio\s*$/.test(l.trim()))) {
+        const po = (ls, lang) => { const k = ls.findIndex(l => /^V\./.test(l)); if (k >= 0) ls.splice(k, 0, 'V. ' + (PER_OMNIA[lang] || PER_OMNIA.la).replace(/^V\.\s*/, ''), prayer(lang === 'la' ? 'la' : 'fr', 'Per Dominum').slice(-1)[0] || 'R. Amen.'); };
+        po(la, 'la'); po(fr, S.vl);
       }
       let sl = segments(la), sf = segments(fr);
       const PROPER = /^(introitus|collect|lectio|graduale|evangelium|offertorium|secreta|prefatio|communio|postcommunio)$/;
@@ -8287,6 +8321,10 @@
       { t:'Téléphone couché', p:'Quand le téléphone est couché, la barre des cartes passe en colonne fine sur le côté droit : tout l’écran reste pour le texte.', ic: 'ok' },
       { t:'Plein écran comme un livre', p:'En plein écran, la barre des cartes se cache. Touchez la carte une fois pour la faire revenir ; elle se cache de nouveau toute seule.', ic: 'tap' },
       { t:'Style Verre partout', p:'Si vous avez choisi le style Verre dans les réglages, toutes les listes, menus et barres sont maintenant en verre, en clair comme en sombre.', ic: 'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-15d', steps: [
+      { t:'Les réponses de la messe', p:'Toutes les réponses entre le prêtre et les fidèles sont maintenant écrites sur les cartes : Orémus avant les oraisons, Deo grátias après l’épître, Glória tibi, Dómine et Laus tibi, Christe à l’évangile, Per ómnia sǽcula sæculórum avant la préface, et à la fin du dernier évangile.', ic: 'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];
