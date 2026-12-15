@@ -3,7 +3,7 @@
   'use strict';
   const $ = s => document.querySelector(s);
   // Vitraux des mystères et des stations : vitraux médiévaux (JPEG, IA de Canva) quand ils existent, sinon l'ancien dessin SVG.
-  const MYST_JPG = new Set(['joyeux-1', 'joyeux-2', 'joyeux-3', 'joyeux-4', 'douloureux-5', 'glorieux-1', 'station-3']);
+  const MYST_JPG = new Set(['joyeux-1', 'joyeux-2', 'joyeux-3', 'joyeux-4', 'douloureux-5', 'station-3']);
   function mystSrc(n) { return 'icons/myst/' + n + (MYST_JPG.has(n) ? '.jpg' : '.svg'); }
   const S = { cal: null, chants: null, ordo: null, chunks: {}, vchunks: {}, gab: {}, lang: 'both', vl: 'fr', titles: {}, date: null, variant: {}, renderId: 0 };
   // éditeur de l'application : à compléter quand le nom (entreprise, association…) sera connu
