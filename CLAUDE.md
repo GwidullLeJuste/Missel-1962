@@ -636,3 +636,13 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
 - `lowEdge()` lit maintenant `--dock-sp` (place réservée) au lieu de la position de la barre (sinon, barre sur le côté = carte minuscule).
 - **Cartes de prière, chants, neuvaines toute la largeur** : `.part.pcard { padding: 0 }` (la marge intérieure des bulles `.part` rétrécissait les cartes de 18 px de chaque côté) ; `pcDeal()` laisse 8 px (+4 en `pc-fix`) au lieu de 10 (+14).
 - NEWS `2026-12-15c`.
+
+## Dialogues du prêtre et des fidèles (15 déc. 2026, demande de Ludwig)
+- Comparé à l'Ordo Missae de 1962, carte par carte. Ajoutés dans `properHTML` / `hookHTML` / `ordoHTML` (textes pris dans `prayers` de `data/o_*.json`, rien d'écrit à la main sauf `PER_OMNIA`, « Per ómnia sǽcula sæculórum » en 8 langues) :
+  - « Orémus » avant la collecte et avant la postcommunion ;
+  - « R. Deo grátias » après l'épître ;
+  - « R. Glória tibi, Dómine » après « Sequéntia / Inítium sancti Evangélii » (`evAnnounce`, pas pour la Passion), « R. Laus tibi, Christe » + « Per evangélica dicta » (sauf messe des défunts) à la fin de l'évangile ;
+  - « V. Per ómnia sǽcula sæculórum. R. Amen. » en tête de la préface, avant « Dóminus vobíscum » ;
+  - dernier évangile : « R. Glória tibi, Dómine » après « Inítium » et « R. Deo grátias » à la fin.
+- Quatre-Temps et féries à leçons (`LectioL1`) : plus de « Dóminus vobíscum » au début ; « Orémus. Flectámus génua. Leváte. » avant l'oraison du jour et les oraisons après les leçons (sauf temps pascal) ; la dernière oraison, juste avant l'épître, a « Dóminus vobíscum. Orémus. ».
+- Déjà présents avant : Introíbo, Adjutórium, Confíteor, Misereátur, Indulgéntiam, versets avant l'Aufer a nobis, Kyrie, Dóminus vobíscum (collecte, évangile, offertoire, préface, postcommunion, fin), Oráte fratres / Suscípiat, Sursum corda, Grátias agámus, Per ómnia de la fin du canon, Pater / Sed líbera nos, Pax Dómini, Ecce Agnus Dei, Dómine non sum dignus, Ite missa est / Benedicámus Dómino / Requiéscant in pace, bénédiction. Pax tecum seulement à la messe solennelle (non affiché). NEWS `2026-12-15d`.
