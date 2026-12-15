@@ -637,8 +637,20 @@ Régénérer les données (`tools/build.py`, `tools/chants.py`) demande les sour
 - **Cartes de prière, chants, neuvaines toute la largeur** : `.part.pcard { padding: 0 }` (la marge intérieure des bulles `.part` rétrécissait les cartes de 18 px de chaque côté) ; `pcDeal()` laisse 8 px (+4 en `pc-fix`) au lieu de 10 (+14).
 - NEWS `2026-12-15c`.
 
+<<<<<<< HEAD
 ## Toucher = rien, plein écran corrigé (15 déc. 2026, demandes de Ludwig)
 - **Toucher une carte ne la retourne plus** (messe, prières, chants, bréviaire, chapelet et chemin de croix agrandis) : seulement le glisser gauche / droite pour changer de carte, et le bouton « Partition » / « Latin » / « Français » de la barre des cartes (ou `.cpl`) pour retourner. L'écouteur `click` → `pcFlip` sur `.pcard.pc-two` est supprimé ; `roTapText` ne retourne plus. Démonstration `flipShow` coupée. « Toucher le bas de la carte pour avancer » (`missel-msbas`) est maintenant **désactivé par défaut** (= '1' pour l'activer). Le toucher en plein écran qui rappelle la barre reste. Textes d'aide mis à jour (« Bouton « Partition » en bas »).
 - **Plein écran** : la carte de la messe garde la marge de la barre du téléphone (`max(var(--dock-sp), env(safe-area-inset-bottom) + 6px)`) ; bréviaire / neuvaine gardent `env(safe-area-inset-bottom)` ; `.ro-side` jamais en marge négative. En paysage, la marge de l'encoche à droite de `main.gut` est gardée (avant, `--dock-sr` la remplaçait : la carte passait sous l'encoche) ; `html.dock-side` seulement hors plein écran.
 - **Sortie du plein écran** : la barre de carte se recale sur les onglets (`elementFromPoint` pouvait tomber sur la barre de carte elle-même, qui couvrait les onglets → onglets crus cachés) ; nouveaux recalculs à 250 / 600 / 1100 ms.
 - NEWS `2026-12-15d`.
+=======
+## Dialogues du prêtre et des fidèles (15 déc. 2026, demande de Ludwig)
+- Comparé à l'Ordo Missae de 1962, carte par carte. Ajoutés dans `properHTML` / `hookHTML` / `ordoHTML` (textes pris dans `prayers` de `data/o_*.json`, rien d'écrit à la main sauf `PER_OMNIA`, « Per ómnia sǽcula sæculórum » en 8 langues) :
+  - « Orémus » avant la collecte et avant la postcommunion ;
+  - « R. Deo grátias » après l'épître ;
+  - « R. Glória tibi, Dómine » après « Sequéntia / Inítium sancti Evangélii » (`evAnnounce`, pas pour la Passion), « R. Laus tibi, Christe » + « Per evangélica dicta » (sauf messe des défunts) à la fin de l'évangile ;
+  - « V. Per ómnia sǽcula sæculórum. R. Amen. » en tête de la préface, avant « Dóminus vobíscum » ;
+  - dernier évangile : « R. Glória tibi, Dómine » après « Inítium » et « R. Deo grátias » à la fin.
+- Quatre-Temps et féries à leçons (`LectioL1`) : plus de « Dóminus vobíscum » au début ; « Orémus. Flectámus génua. Leváte. » avant l'oraison du jour et les oraisons après les leçons (sauf temps pascal) ; la dernière oraison, juste avant l'épître, a « Dóminus vobíscum. Orémus. ».
+- Déjà présents avant : Introíbo, Adjutórium, Confíteor, Misereátur, Indulgéntiam, versets avant l'Aufer a nobis, Kyrie, Dóminus vobíscum (collecte, évangile, offertoire, préface, postcommunion, fin), Oráte fratres / Suscípiat, Sursum corda, Grátias agámus, Per ómnia de la fin du canon, Pater / Sed líbera nos, Pax Dómini, Ecce Agnus Dei, Dómine non sum dignus, Ite missa est / Benedicámus Dómino / Requiéscant in pace, bénédiction. Pax tecum seulement à la messe solennelle (non affiché). NEWS `2026-12-15d`.
+>>>>>>> origin/main
