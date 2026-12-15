@@ -41,7 +41,8 @@
 
 ## Vitraux et images avec Canva (15 déc. 2026, pour tout compte Claude)
 - Tout est dans **`tools/VITRAUX-CANVA.md`** : connecteur Canva de claude.ai (compte gratuit, quelques crédits d'IA par mois ; Canva Pro inutile), outils (`generate-image` en PORTRAIT_3_4, `get-generate-image-job`, design « Vitraux export » `DAHdxxjI7Nc` + `edit-design-v2` + `export-design` pour télécharger en grand sans crédit), consigne exacte du style Chartres, règle « aucun drapeau », liste de ce qui reste (Résurrection d'abord, 27 vitraux, puis fonds d'écran, vitraux décoratifs, fonds de cartes).
-- Aucun skill spécial pour fabriquer : seulement le connecteur Canva. Vérifier avec les skills `captures-ecran` et `licences-libres`.
+- **Skill du projet `.claude/skills/vitraux-canva`** (chargé tout seul quand on ouvre le dépôt avec Claude Code) : dire « refais les vitraux avec Canva ». Vérifier aussi avec les skills `captures-ecran` et `licences-libres`.
+- **Ce qui ne vient PAS du dépôt, à faire soi-même sur l'autre compte Claude** : (1) brancher le **connecteur Canva** (claude.ai › Réglages › Connecteurs › Canva) et se connecter au compte Canva qui a les crédits d'IA ; (2) avoir **accès au dépôt GitHub** GwidullLeJuste/Missel-1962 (claude.ai/code avec GitHub connecté). Le reste (méthode, consigne, scripts, liste) est dans le dépôt.
 - Mise en place automatique : `python3 tools/vitraux_canva.py <clé> <lien d'export ou fichier> …` (rogne, réduit en 600 × 796, écrit `icons/myst/<clé>.jpg`, supprime le `.svg`, ajoute la clé à `MYST_JPG`), puis `python3 tools/build_standalone.py src-page.html`, NEWS, fusion dans main.
 
 ## Pas d’emoji (demande de Ludwig, 5 déc. 2026)

@@ -10,7 +10,7 @@ puis fonds d'écran, fonds de cartes…) par de vrais vitraux médiévaux faits 
   Un compte **gratuit** suffit : il a quelques crédits d'IA par mois (environ 8 images, puis
   « Not enough AI credits »). Canva Pro n'est utile que pour l'agrandissement (`upscale-image`), dont on n'a pas besoin.
 - **GitHub** (dépôt GwidullLeJuste/Missel-1962) pour pousser.
-- **Aucun skill spécial** pour fabriquer les images : seulement les outils du connecteur Canva.
+- Skill du projet `.claude/skills/vitraux-canva` : la même méthode en résumé, chargée toute seule par Claude Code.
   Pour vérifier avant de pousser : skills du dépôt `.claude/skills/captures-ecran` et `.claude/skills/licences-libres`.
 
 ## 2. Outils Canva utilisés (dans l'ordre)
