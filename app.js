@@ -8322,12 +8322,12 @@
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
     { id: '2026-12-15d', steps: [
-<<<<<<< HEAD
+      { t:'Les réponses de la messe', p:'Toutes les réponses entre le prêtre et les fidèles sont maintenant écrites sur les cartes : Orémus avant les oraisons, Deo grátias après l’épître, Glória tibi, Dómine et Laus tibi, Christe à l’évangile, Per ómnia sǽcula sæculórum avant la préface, et à la fin du dernier évangile.', ic: 'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
+    { id: '2026-12-15e', steps: [
       { t:'Partition et traduction', p:'Toucher une carte ne la retourne plus. Pour voir la partition ou l’autre langue, touchez « Partition » ou « Latin » dans la barre sous la carte. Pour changer de carte : glissez à gauche ou à droite.', ic: 'ok' },
       { t:'Plein écran corrigé', p:'En plein écran, la carte reste dans l’écran, loin de l’encoche et de la barre du téléphone. En sortant du plein écran, la barre des cartes ne passe plus sur les onglets.', ic: 'ok' },
-=======
-      { t:'Les réponses de la messe', p:'Toutes les réponses entre le prêtre et les fidèles sont maintenant écrites sur les cartes : Orémus avant les oraisons, Deo grátias après l’épître, Glória tibi, Dómine et Laus tibi, Christe à l’évangile, Per ómnia sǽcula sæculórum avant la préface, et à la fin du dernier évangile.', ic: 'ok' },
->>>>>>> origin/main
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];
