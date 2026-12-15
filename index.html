@@ -1916,6 +1916,8 @@ body.eco .rosary .ro-b.big { animation: none; }
 @keyframes riUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes riSpin { to { transform: translate(-50%, -50%) rotate(360deg); } }
 .rosary.ro-night .ro-intro { background: #050403; }
+/* vitraux médiévaux (JPEG) : on coupe le fond sombre autour de l'ogive */
+.ro-intro img[src$=".jpg"], .ro-bg[src$=".jpg"] { border-radius: 50% 50% 4% 4% / 30% 30% 3% 3%; clip-path: inset(1.5% 6% 1% 6% round 48% 48% 3% 3% / 26% 26% 2% 2%); }
 .rosary.ro-night .ri-img { opacity: .6; }
 @media (orientation: landscape) and (max-height: 500px) {
   .ro-intro { flex-direction: row; flex-wrap: wrap; align-content: center; gap: 4px 24px; }
@@ -3227,9 +3229,9 @@ body.has-dock.ms-full.ms-deck[data-sect="messe"] #view .mc-deck:not(.mc-meas) { 
   <div class="g-foot"><button class="g-go" id="guideGo">Commencer</button></div>
 </dialog>
 
-<script src="./exsurge.min.js?v=9cf82b8636"></script>
-<script src="./calendar.js?v=9cf82b8636"></script>
-<script src="./app.js?v=9cf82b8636"></script>
+<script src="./exsurge.min.js?v=1932b6b944"></script>
+<script src="./calendar.js?v=1932b6b944"></script>
+<script src="./app.js?v=1932b6b944"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
