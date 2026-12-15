@@ -2711,7 +2711,7 @@
     const bar = q => { const e = document.querySelector(q); if (!e) return 0; const cs = getComputedStyle(e); if (cs.display === 'none' || cs.position !== 'fixed' || e.classList.contains('hide')) return 0;
       if (off && (q === '.tabs' ? tm : !tm)) return 0; const b = parseFloat(cs.bottom); return isNaN(b) || b > innerHeight / 2 || !e.offsetHeight ? 0 : b + e.offsetHeight; };
     let low = Math.max(bar('.tabs'), bar('.top'));
-    const dk = document.getElementById('cardDock'); if (dk && B.classList.contains('has-dock')) low = Math.max(low, innerHeight - dk.getBoundingClientRect().top + 4 + (dk.querySelector('.cd-lab') ? 22 : 0));   // barre de carte (refonte du 14 déc. 2026)
+    if (B.classList.contains('has-dock')) low = Math.max(low, (parseFloat(R.getPropertyValue('--dock-sp')) || 0) - 2);   // barre de carte : place réservée par la barre (rien quand elle est sur le côté ou en plein écran, 15 déc. 2026)
     const g = document.getElementById('tabGrip'); if (g && !g.hidden && getComputedStyle(g).display !== 'none') low = Math.max(low, off ? 20 + (parseFloat(R.paddingBottom) || 0) : (parseFloat(R.getPropertyValue('--grip-b')) || 0) + g.offsetHeight);
     return low; }
   window.pcDealNow = () => pcDeal(false); window.lowEdgeNow = () => lowEdge();
@@ -2721,7 +2721,7 @@
     // comme la messe : la carte va jusqu'au-dessus de ce qui est en bas de l'écran (onglets en portrait, toute la bulle en paysage), 10 px de marge
     const low = lowEdge();
     const sb = parseFloat(getComputedStyle(document.documentElement).paddingBottom) || 0;   // barre du bas du téléphone (marge de sécurité de :root)
-    const ft = document.querySelector('#view .pr-foot'), bottom = innerHeight - Math.max(low, sb) - 10 - (document.body.classList.contains('pc-fix') ? 14 : 0) - (ft ? ft.offsetHeight + 4 : 0), top0 = cards[0].getBoundingClientRect().top + (document.body.classList.contains('pc-fix') ? 0 : window.scrollY);
+    const ft = document.querySelector('#view .pr-foot'), bottom = innerHeight - Math.max(low, sb) - 8 - (document.body.classList.contains('pc-fix') ? 4 : 0) - (ft ? ft.offsetHeight + 4 : 0), top0 = cards[0].getBoundingClientRect().top + (document.body.classList.contains('pc-fix') ? 0 : window.scrollY);
     cards.forEach((c, j) => c.style.setProperty('--pc-h', Math.max(150, bottom - (j ? 80 : top0)) + 'px'));
     if (anim === 'down') { if (!document.body.classList.contains('eco')) pgDown(); return; }
     if (!anim || !mcOn() || document.body.classList.contains('eco') || !cards[0].animate) return;
@@ -8282,6 +8282,13 @@
       { t:'De vrais vitraux', p:'Le chapelet et le chemin de croix commencent à recevoir de vrais vitraux à l’ancienne, comme dans les cathédrales du Moyen Âge : l’Annonciation, la Visitation, la Nativité, la Présentation, la Crucifixion, la Résurrection et la 3e station. Les autres arrivent bientôt.', ic: 'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
+    { id: '2026-12-15c', steps: [
+      { t:'Cartes plus grandes', p:'Les cartes des prières, des chants et des neuvaines prennent maintenant toute la largeur et toute la hauteur de l’écran, comme celles de la messe.', ic: 'ok' },
+      { t:'Téléphone couché', p:'Quand le téléphone est couché, la barre des cartes passe en colonne fine sur le côté droit : tout l’écran reste pour le texte.', ic: 'ok' },
+      { t:'Plein écran comme un livre', p:'En plein écran, la barre des cartes se cache. Touchez la carte une fois pour la faire revenir ; elle se cache de nouveau toute seule.', ic: 'tap' },
+      { t:'Style Verre partout', p:'Si vous avez choisi le style Verre dans les réglages, toutes les listes, menus et barres sont maintenant en verre, en clair comme en sombre.', ic: 'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
   ];
   const NEWS_ID = NEWS.length ? NEWS[NEWS.length - 1].id : '';
   const Tour = { i: 0, el: null, steps: TOUR };
@@ -8949,16 +8956,24 @@
   }
   const btn = (k, ic, lab, on, dis) => '<button type="button" class="cd-b cd-' + k + '" data-cd="' + k + '"' + (on ? ' aria-pressed="true"' : '') + (dis ? ' disabled' : '') + ' aria-label="' + lab + '">' + ic + (k === 'prev' || k === 'next' ? '' : '<span>' + lab + '</span>') + '</button>';
   let A = null, sig = '', shown = false, raf = 0;
+  // plein écran : la barre se cache et revient d'un toucher sur la carte, comme dans une liseuse (Ludwig, 15 déc. 2026)
+  let peek = false, peekT = 0, wasFull = false;
+  function peekFor(ms) { peek = true; clearTimeout(peekT); peekT = setTimeout(() => { peek = false; sig = ''; soon(); }, ms); sig = ''; soon(); }
+  // téléphone couché : barre en colonne fine à droite, toute la hauteur pour le texte (Ludwig, 15 déc. 2026)
+  const sideMode = () => innerWidth > innerHeight && innerHeight <= 600;
   function render() {
     raf = 0;
     const c = curCard(), a = act(c);
     const has = !!(a && (a.prev || a.next || a.flip || a.full || a.candle || a.chtr));
-    if (!has) { if (shown) { shown = false; dock.hidden = true; B.classList.remove('has-dock'); H.style.setProperty('--dock-sp', '0px'); refit(); } A = null; sig = ''; return; }
+    if (!has) { if (shown) { shown = false; dock.hidden = true; B.classList.remove('has-dock'); H.classList.remove('dock-side'); H.style.setProperty('--dock-sp', '0px'); H.style.setProperty('--dock-sr', '0px'); refit(); } A = null; sig = ''; wasFull = false; return; }
     A = a;
     const flipped = !a.ro && c.classList.contains('flip');
     const isSc = a.flip && a.flip.classList.contains('cpl-sc');
     const laNow = a.ro ? (a.flip && /LA/.test(a.flip.textContent)) : flipped;
     const fullOn = a.ro ? true : !!(a.full && a.full.getAttribute('aria-pressed') === 'true');
+    if (fullOn && !wasFull) { wasFull = true; peekFor(2600); return; }   // en entrant en plein écran, la barre se montre un instant puis se cache
+    if (!fullOn && wasFull) { wasFull = false; peek = false; clearTimeout(peekT); }
+    const off = fullOn && !peek, side = sideMode();
     const parts = [
       a.prev ? btn('prev', IC.prev, 'Précédente', false, a.prev.disabled) : '<i class="cd-sp"></i>',
       '<div class="cd-mid">',
@@ -8971,19 +8986,38 @@
       a.label ? '<p class="cd-lab">' + a.label.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]) + '</p>' : ''
     ].join('');
     // position : juste au-dessus de ce qui est en bas de l'écran (onglets, ou bulle du haut en paysage), sinon au-dessus de la barre du téléphone
-    const sb = parseFloat(getComputedStyle(H).paddingBottom) || 0;
+    const sb = parseFloat(getComputedStyle(H).paddingBottom) || 0, st = parseFloat(getComputedStyle(H).paddingTop) || 0;
     let low = sb + 10;
     for (const s of ['.tabs', '.top']) { const e = document.querySelector(s); if (!e) continue; const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || e.classList.contains('hide') || +cs.opacity < .5) continue;
       const r = e.getBoundingClientRect(); if (!r.height || r.top < innerHeight / 2 || r.top >= innerHeight) continue;
       const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (hit && (e.contains(hit) || hit === e)) low = Math.max(low, innerHeight - r.top + 8); }
-    const nsig = parts + '|' + Math.round(low);
+    const nsig = parts + '|' + Math.round(low) + '|' + off + '|' + side;
     if (nsig === sig) return; sig = nsig;
-    dock.innerHTML = parts; dock.style.bottom = low + 'px';
+    dock.innerHTML = parts;
+    dock.classList.toggle('cd-side', side); H.classList.toggle('dock-side', side);
+    dock.classList.toggle('cd-off', off);
+    if (side) { dock.style.bottom = 'auto'; dock.style.top = Math.round(st + (innerHeight - st - low) / 2) + 'px'; }
+    else { dock.style.top = ''; dock.style.bottom = low + 'px'; }
     if (!shown) { shown = true; dock.hidden = false; B.classList.add('has-dock');
-      if (dock.animate && !B.classList.contains('eco') && !matchMedia('(prefers-reduced-motion: reduce)').matches) dock.animate([{ opacity: 0, transform: 'translate(-50%, 14px)' }, { opacity: 1, transform: 'translate(-50%, 0)' }], { duration: 320, easing: 'cubic-bezier(.3,.7,.2,1)' }); }
-    H.style.setProperty('--dock-sp', (dock.offsetHeight + low + 6 + (dock.querySelector('.cd-lab') ? (innerHeight <= 500 ? 18 : 22) : 0)) + 'px');
+      if (dock.animate && !off && !B.classList.contains('eco') && !matchMedia('(prefers-reduced-motion: reduce)').matches) dock.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.3,.7,.2,1)' }); }
+    // place laissée à la carte : rien en plein écran (la barre passe par-dessus quand on la rappelle)
+    const lab = dock.querySelector('.cd-lab') ? (innerHeight <= 500 ? 18 : 22) : 0;
+    H.style.setProperty('--dock-sp', (fullOn || side ? 0 : dock.offsetHeight + low + 6 + lab) + 'px');
+    H.style.setProperty('--dock-sr', (side && !fullOn ? dock.offsetWidth + 14 : 0) + 'px');
     refit();
   }
+  // plein écran, barre cachée : un toucher sur la carte la fait revenir (sans retourner la carte ni changer de grain)
+  let pd = null, swallow = false;
+  addEventListener('pointerdown', e => { pd = { x: e.clientX, y: e.clientY, t: Date.now() }; }, true);
+  addEventListener('pointerup', e => {
+    const d = pd; pd = null;
+    if (!shown || !dock.classList.contains('cd-off') || !d) return;
+    if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10 || Date.now() - d.t > 500) return;
+    const c = curCard(); if (!c || !c.contains(e.target) || e.target.closest('button, a, input, select, textarea, summary, label, .chant, .score')) return;
+    e.stopPropagation(); swallow = true; setTimeout(() => { swallow = false; }, 450);
+    peekFor(4000);
+  }, true);
+  addEventListener('click', e => { if (swallow) { swallow = false; e.stopPropagation(); e.preventDefault(); } }, true);
   let fitT = 0;
   function refit() { clearTimeout(fitT); fitT = setTimeout(() => { try { if (window.msFitNow && document.querySelector('#view .mc-deck')) msFitNow(); if (window.pcDealNow && B.classList.contains('pc-fix')) pcDealNow(); } catch (e) {} }, 60); }
   const soon = () => { if (!raf) raf = requestAnimationFrame(render); };
@@ -8991,6 +9025,7 @@
     const b = e.target.closest('[data-cd]'); if (!b || !A) return;
     const t = { prev: A.prev, next: A.next, flip: A.flip, chtr: A.chtr, full: A.full, candle: A.candle }[b.dataset.cd];
     if (t && !t.disabled) { t.click(); if (navigator.vibrate && b.dataset.cd !== 'full') try { navigator.vibrate(8); } catch (_) {} }
+    if (peek) peekFor(4000);   // on s'en sert : elle reste encore un moment
     sig = ''; setTimeout(soon, 30); setTimeout(soon, 450); setTimeout(soon, 900);
   });
   new MutationObserver(soon).observe(B, { attributes: true, attributeFilter: ['class', 'aria-pressed', 'hidden', 'disabled'], subtree: true, childList: true });
