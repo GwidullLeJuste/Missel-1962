@@ -2160,7 +2160,7 @@
   function egliseMode() { const on = store('missel-modeeglise') === '1' && S.sect === 'messe', el = document.documentElement;
     if (on) { el.setAttribute('data-theme', 'dark'); el.classList.add('eglise-mode'); }
     else if (el.classList.contains('eglise-mode')) { el.classList.remove('eglise-mode'); setTheme(store('missel-theme') || 'auto'); }
-    const o = $('#optEglise'); if (o) o.checked = store('missel-modeeglise') === '1'; const b = $('#optMsBas'); if (b) b.checked = store('missel-msbas') !== '0'; }
+    const o = $('#optEglise'); if (o) o.checked = store('missel-modeeglise') === '1'; const b = $('#optMsBas'); if (b) b.checked = store('missel-msbas') === '1'; }
   document.addEventListener('change', e => { if (e.target.id === 'optEglise') { store('missel-modeeglise', e.target.checked ? '1' : '0'); egliseMode(); } if (e.target.id === 'optMsBas') store('missel-msbas', e.target.checked ? '1' : '0'); });
   function setTheme(t) {
     if (!['auto', 'light', 'dark'].includes(t)) t = 'auto';
@@ -2730,8 +2730,8 @@
     const face = (cls, title, body, lg, hint) => '<div class="pc-face ' + cls + '"><div class="ph"><h3>' + esc(title) + '</h3>' + (cls === 'pc-fr' ? (vid ? voixBtn(vid, it.k === 'angelus' ? { tts: () => ttsDeHTML(body) } : {}) : '') + IMG_BTN : IMG_BTN) + '</div><span class="pc-rule" aria-hidden="true"></span>' +
       '<div class="' + (cls === 'pc-fr' ? 'prv' : 'prl') + '" lang="' + lg + '">' + body + '</div>' + (hint ? '<p class="pc-hint">' + hint + '</p>' : '') + '</div>';
     return (it.k === 'angelus' ? angSungHTML() : '') + '<section class="part prayer pcard' + (lit ? ' lit' : '') + (short ? ' pc-short' : '') + (la ? ' pc-two' : '') + '" data-toc="' + esc(t) + '"><div class="pc-in">' +
-      face('pc-fr', t, fr, lit ? 'fr' : vlAttr(), la ? '<span class="pc-flip">↻</span> Touchez pour le latin' : '') +
-      (la ? face('pc-la', it.lt || t, la, 'la', '<span class="pc-flip">↻</span> Touchez pour le français') : '') + '</div></section>';
+      face('pc-fr', t, fr, lit ? 'fr' : vlAttr(), la ? '<span class="pc-flip">↻</span> Bouton « Latin » en bas' : '') +
+      (la ? face('pc-la', it.lt || t, la, 'la', '<span class="pc-flip">↻</span> Bouton « Français » en bas') : '') + '</div></section>';
   }
   // carte de prière en plein écran, tirée du paquet comme une carte d'un jeu (demande de Ludwig, 5 déc. 2026) :
   // elle prend toute la hauteur libre (au-dessus de la barre d'onglets) ; on voit derrière le bord du paquet
@@ -2776,13 +2776,11 @@
   document.addEventListener('click', e => { const b = e.target.closest('[data-pr-go]'); if (b) prGo(+b.dataset.prGo); });
   addEventListener('resize', () => { clearTimeout(pcDeal.t); pcDeal.t = setTimeout(() => pcDeal(false), 150); });
   // messe en cartes : toucher le bas de la carte (dernier quart) = carte suivante, au lieu de viser une petite zone (Ludwig, 7 déc. 2026 ; Réglages › Messe)
-  document.addEventListener('click', e => { if (store('missel-msbas') === '0') return; const c = e.target.closest('#view .mc-deck .dk-card.dk-cur'); if (!c || e.target.closest('button, a, input, select, textarea, label, audio, summary, details')) return;
+  document.addEventListener('click', e => { if (store('missel-msbas') !== '1') return; const c = e.target.closest('#view .mc-deck .dk-card.dk-cur'); if (!c || e.target.closest('button, a, input, select, textarea, label, audio, summary, details')) return;
     const r = c.getBoundingClientRect(); if (e.clientY < r.bottom - r.height / 4) return;
     e.stopPropagation(); deckGo(c.closest('.deck'), 1); }, true);
   // retourner la carte (sauf en touchant un bouton, un lien, ou en sélectionnant du texte)
-  document.addEventListener('click', e => { const c = e.target.closest('.pcard.pc-two'); if (!c || e.target.closest('button, a, input, select, textarea, label, audio')) return;
-    const sel = window.getSelection && String(window.getSelection()); if (sel && sel.length > 2) return;
-    pcFlip(c); });
+  // toucher la carte ne la retourne plus (Ludwig, 15 déc. 2026) : seulement le bouton Partition / Latin de la barre des cartes (ou .cpl)
   // retournement façon jeu de cartes : la carte se soulève, tourne en 3D avec un reflet doré, puis se repose
   function pcFlip(c) {
     const pin = c.querySelector('.pc-in'), was = c.classList.contains('flip'), a0 = was ? 180 : 0, a1 = was ? 360 : 180;
@@ -3067,9 +3065,9 @@
     const card = document.createElement('section'); card.className = sec.className + ' pcard ch-card' + (sc.length ? ' pc-two' : '');   // garde « chantlib » : le bouton traduction (afficher / masquer) marche aussi sur la carte card.dataset.toc = sec.dataset.toc || '';
     const face = (cls, hint) => { const f = document.createElement('div'); f.className = 'pc-face ' + cls; if (ph) f.appendChild(ph.cloneNode(true)); f.insertAdjacentHTML('beforeend', '<span class="pc-rule" aria-hidden="true"></span>');
       const b = document.createElement('div'); b.className = 'ch-body'; f.appendChild(b); if (hint) f.insertAdjacentHTML('beforeend', '<p class="pc-hint"><span class="pc-flip">↻</span> ' + hint + '</p>'); return [f, b]; };
-    const [fr, fb] = face('pc-fr', sc.length ? 'Touchez pour la partition' : ''), inn = document.createElement('div'); inn.className = 'pc-in'; inn.appendChild(fr);
+    const [fr, fb] = face('pc-fr', sc.length ? 'Bouton « Partition » en bas' : ''), inn = document.createElement('div'); inn.className = 'pc-in'; inn.appendChild(fr);
     if (ph) ph.remove(); sc.forEach(x => x.remove()); [...sec.childNodes].forEach(x => fb.appendChild(x));
-    if (sc.length) { const [la, lb] = face('pc-la', 'Touchez pour le texte'); la.setAttribute('aria-hidden', 'true'); sc.forEach(x => lb.appendChild(x)); inn.appendChild(la); }
+    if (sc.length) { const [la, lb] = face('pc-la', 'Bouton « Texte » en bas'); la.setAttribute('aria-hidden', 'true'); sc.forEach(x => lb.appendChild(x)); inn.appendChild(la); }
     card.appendChild(inn); sec.replaceWith(card);
     // latin et traduction : un bouton LA / FR, comme sur les cartes de prière (Ludwig, 7 déc. 2026)
     if (fb.querySelector('.chla') && fb.querySelector('.chfr')) { card.classList.add('ch-two');
@@ -3497,7 +3495,7 @@
     const tx = el.querySelector('.ro-text'); let t0 = null;
     tx.addEventListener('pointerdown', e => { t0 = { x: e.clientX, y: e.clientY, s: tx.scrollTop }; });
     tx.addEventListener('pointerup', e => { if (!t0 || e.target.closest('button, a, input, .chant')) { t0 = null; return; }
-      if (Math.hypot(e.clientX - t0.x, e.clientY - t0.y) < 10 && Math.abs(tx.scrollTop - t0.s) < 4) { if (flip || el.classList.contains('ro-full')) roFlip(el); else { const r = tx.getBoundingClientRect(); next(e.clientX < r.left + r.width / 2 ? -1 : 1); } } t0 = null; });   // à droite : suivant, à gauche : précédent (Ludwig, 7 déc. 2026)
+      if (Math.hypot(e.clientX - t0.x, e.clientY - t0.y) < 10 && Math.abs(tx.scrollTop - t0.s) < 4) { if (flip || el.classList.contains('ro-full')) return; else { const r = tx.getBoundingClientRect(); next(e.clientX < r.left + r.width / 2 ? -1 : 1); } } t0 = null; });   // à droite : suivant, à gauche : précédent (Ludwig, 7 déc. 2026)
   }
   function roBind(el) {
     el.addEventListener('click', e => {
@@ -3569,7 +3567,7 @@
         '<div class="ro-main"><div class="ro-stage"><img class="ro-bg" alt="" hidden>' + vxSVG() + '<div class="ro-ctr"><b class="ro-n"></b><span class="ro-sub"></span></div></div>' +
         '<div class="ro-side"><button class="ro-grip" data-vx="full" aria-label="Agrandir le texte en plein écran (ou glisser vers le haut)"><svg viewBox="0 0 22 14" aria-hidden="true"><path d="M3 11l8-7 8 7"/></svg><i></i></button><div class="ro-card"><button type="button" class="cfs ro-fx" data-vx="full" aria-label="Plein écran"><svg class="fx-in" viewBox="0 0 24 24" aria-hidden="true">' + CFS_IN + '</svg><svg class="fx-out" viewBox="0 0 24 24" aria-hidden="true">' + CFS_OUT + '</svg></button><div class="dk-foot ro-cfoot"><button class="dk-arr" data-roc="prev" aria-label="Station précédente">‹</button><span class="dk-n"></span><button class="dk-arr" data-roc="next" aria-label="Station suivante">›</button></div><button type="button" class="cpl cpl-tr ro-tr" data-vx="lang" aria-label="Voir la traduction (latin ou français)"><b class="cpl-l">FR</b></button><div class="ro-text" aria-live="polite"></div></div>' +
         '<div class="ro-nav"><button class="btn" data-vx="prev" aria-label="Station précédente">‹</button><button class="btn primary" data-vx="next">Station suivante ›</button></div>' +
-        '<p class="ro-hint">Touchez à droite du cercle pour la station suivante, à gauche pour revenir, ou faites-le tourner du doigt. Touchez le texte pour le retourner : latin ou français.</p></div></div><div class="ro-opts" hidden></div>';
+        '<p class="ro-hint">Touchez à droite du cercle pour la station suivante, à gauche pour revenir, ou faites-le tourner du doigt. Bouton « Latin » / « Français » en bas pour l’autre langue.</p></div></div><div class="ro-opts" hidden></div>';
       document.body.appendChild(el); vxBind(el);
     }
     // toujours depuis le début (demande de Ludwig : en quittant le chemin de croix, on ne garde pas la station où l'on était)
@@ -6769,10 +6767,10 @@
       g.z = z; const f = document.createDocumentFragment(); g.n.forEach(p => f.appendChild(p)); g.f = f; body.style.zoom = 1; };
     const cardHTML = (g, gi) => g.day ? '<section class="pcard mc-card mc-day' + (g.scroll ? ' mc-scroll' : '') + '" id="r' + gi + '" data-toc="Le jour"><div class="pc-in"><div class="pc-face pc-fr"><div class="day-band" aria-hidden="true"></div><div class="mc-body"></div>' + '<div class="dk-guide" role="note" aria-label="Comment utiliser les cartes"><p class="dkg-t">Comment suivre la messe</p><div class="dkg-g">' +
       '<div class="dkg-r"><span class="dkg-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/><path d="M21 12H9"/></svg></span><span><b>Glissez</b><i class="dkg-l"> vers la gauche</i> : partie suivante</span></div>' +
-      '<div class="dkg-r"><span class="dkg-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span><span><b>Touchez</b><i class="dkg-l"> la carte</i> : partition<i class="dkg-l"> au dos</i></span></div>' +
+      '<div class="dkg-r"><span class="dkg-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span><span><b>Partition</b><i class="dkg-l"> en bas</i> : la partition<i class="dkg-l"> au dos</i></span></div>' +
       '<div class="dkg-r"><span class="dkg-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><span><b>Le menu</b><i class="dkg-l"> en haut</i> : les parties</span></div>' +
       '<div class="dkg-r"><span class="dkg-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/><path d="M3 12h12"/></svg></span><span><b>Glissez</b><i class="dkg-l"> vers la droite</i> : partie précédente</span></div></div></div>' + '</div></div></section>' : '<section class="pcard mc-card' + (g.sc.length ? ' pc-two' : '') + (g.scroll ? ' mc-scroll' : '') + '" id="r' + gi + '" data-toc="' + esc(g.toc) + '"><div class="pc-in"><div class="pc-face pc-fr">' + head(g.t, g.a) + '<div class="mc-body"' + (g.z < 1 ? ' style="zoom:' + g.z.toFixed(3) + '"' : '') + '></div>' +
-      (g.sc.length ? hint('Touchez la carte : la partition est au dos') + '</div><div class="pc-face pc-la" aria-hidden="true">' + head(g.t, g.a) + '<div class="mc-body mc-sc"></div>' + hint('Touchez la carte : retour au texte') : '') + '</div></div></section>';
+      (g.sc.length ? hint('Bouton « Partition » en bas : la partition est au dos') + '</div><div class="pc-face pc-la" aria-hidden="true">' + head(g.t, g.a) + '<div class="mc-body mc-sc"></div>' + hint('Bouton « Texte » en bas : retour au texte') : '') + '</div></div></section>';
     const fill = (card, g) => { card.querySelector('.pc-fr .mc-body').appendChild(g.f); if (g.sc.length) { const b = card.querySelector('.pc-la .mc-body'); g.sc.forEach(c => b.appendChild(c)); } };
     let built = false, waiting = [];
     const flush = () => {
@@ -6807,7 +6805,7 @@
     }, 1800);
   }
   function flipShow(c) {
-    if (!c || flipShow.done || +(store('missel-flip-n') || 0) > 0 || document.body.classList.contains('eco')) return;
+    if (true || !c || flipShow.done || +(store('missel-flip-n') || 0) > 0 || document.body.classList.contains('eco')) return;
     const pin = c.querySelector('.pc-in'); if (!pin || !pin.animate) return; flipShow.done = true;
     setTimeout(() => { if (!c.isConnected || c.classList.contains('flip')) return;
       pin.animate([{ transform: 'none' }, { transform: 'translateY(-8px) rotateY(32deg) scale(1.03)', offset: .4 }, { transform: 'translateY(-8px) rotateY(32deg) scale(1.03)', offset: .55 }, { transform: 'none' }], { duration: 1100, easing: 'cubic-bezier(.4,.1,.3,1)' });
@@ -8324,7 +8322,12 @@
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
     { id: '2026-12-15d', steps: [
+<<<<<<< HEAD
+      { t:'Partition et traduction', p:'Toucher une carte ne la retourne plus. Pour voir la partition ou l’autre langue, touchez « Partition » ou « Latin » dans la barre sous la carte. Pour changer de carte : glissez à gauche ou à droite.', ic: 'ok' },
+      { t:'Plein écran corrigé', p:'En plein écran, la carte reste dans l’écran, loin de l’encoche et de la barre du téléphone. En sortant du plein écran, la barre des cartes ne passe plus sur les onglets.', ic: 'ok' },
+=======
       { t:'Les réponses de la messe', p:'Toutes les réponses entre le prêtre et les fidèles sont maintenant écrites sur les cartes : Orémus avant les oraisons, Deo grátias après l’épître, Glória tibi, Dómine et Laus tibi, Christe à l’évangile, Per ómnia sǽcula sæculórum avant la préface, et à la fin du dernier évangile.', ic: 'ok' },
+>>>>>>> origin/main
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
   ];
@@ -9010,7 +9013,7 @@
     const laNow = a.ro ? (a.flip && /LA/.test(a.flip.textContent)) : flipped;
     const fullOn = a.ro ? true : !!(a.full && a.full.getAttribute('aria-pressed') === 'true');
     if (fullOn && !wasFull) { wasFull = true; peekFor(2600); return; }   // en entrant en plein écran, la barre se montre un instant puis se cache
-    if (!fullOn && wasFull) { wasFull = false; peek = false; clearTimeout(peekT); }
+    if (!fullOn && wasFull) { wasFull = false; peek = false; clearTimeout(peekT); [250, 600, 1100].forEach(t => setTimeout(() => { sig = ''; soon(); }, t)); }   // sortie du plein écran : les onglets reviennent en glissant, on se recale sur eux
     const off = fullOn && !peek, side = sideMode();
     const parts = [
       a.prev ? btn('prev', IC.prev, 'Précédente', false, a.prev.disabled) : '<i class="cd-sp"></i>',
@@ -9028,11 +9031,11 @@
     let low = sb + 10;
     for (const s of ['.tabs', '.top']) { const e = document.querySelector(s); if (!e) continue; const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || e.classList.contains('hide') || +cs.opacity < .5) continue;
       const r = e.getBoundingClientRect(); if (!r.height || r.top < innerHeight / 2 || r.top >= innerHeight) continue;
-      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (hit && (e.contains(hit) || hit === e)) low = Math.max(low, innerHeight - r.top + 8); }
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (hit && (e.contains(hit) || hit === e || dock.contains(hit))) low = Math.max(low, innerHeight - r.top + 8); }
     const nsig = parts + '|' + Math.round(low) + '|' + off + '|' + side;
     if (nsig === sig) return; sig = nsig;
     dock.innerHTML = parts;
-    dock.classList.toggle('cd-side', side); H.classList.toggle('dock-side', side);
+    dock.classList.toggle('cd-side', side); H.classList.toggle('dock-side', side && !fullOn);
     dock.classList.toggle('cd-off', off);
     if (side) { dock.style.bottom = 'auto'; dock.style.top = Math.round(st + (innerHeight - st - low) / 2) + 'px'; }
     else { dock.style.top = ''; dock.style.bottom = low + 'px'; }
