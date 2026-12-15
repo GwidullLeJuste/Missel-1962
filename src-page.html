@@ -2800,6 +2800,71 @@ body.has-dock #office.of-cards .spage-body, body.has-dock #neuv .spage-body { pa
 body.has-dock .rosary.ro-full .ro-side { padding-bottom: calc(var(--dock-sp, 0px) - env(safe-area-inset-bottom, 0px)); }
 body.has-dock.ms-full.ms-deck[data-sect="messe"] #view .mc-deck:not(.mc-meas) { height: calc(100dvh - env(safe-area-inset-top, 0px) - var(--dock-sp, 0px) - 8px) !important; }
 @media (prefers-reduced-motion: reduce) { html body .libfeat button { transition: none; } }
+
+/* ==========================================================================
+   STYLE VERRE PARTOUT (15 déc. 2026, demande de Ludwig : « plein de bulles ne sont pas en verre »)
+   La refonte du 14 déc. avait remis des fonds pleins (--sheet) sur des éléments qui étaient en verre.
+   Trois niveaux, seulement en style Verre (body:not(.classic)), rien en éco ni « moins de transparence » :
+   1. surfaces (listes, bulles, encadrés) : verre épais flouté ;
+   2. éléments flottants (barre de carte, menus, bulles d'aide, options) : verre épais plus flou, ombre ;
+   3. boutons, onglets et champs posés sur une surface : verre léger, sans flou.
+   ========================================================================== */
+html body:not(.classic):not(.no-skin) :is(.libfeat:not(.cq-list):not(.rt-l), .librow, .libcat, .soon, .prtoggle, .upc button, .cal-sel, .guidebtn, .lx-ps, .lx-today,
+  .cq-tot, .ps-it, .ex-card, .gx-card, .gx-all, .orn-e, .lex-e, .gr-l, .nv-l li, .cn-l li, .of-kind, .of-day > button, .cf-cmd, .cf-box, .cf-pr, .sgrp) {
+  background: var(--glass-strong); border-color: var(--glass-edge); box-shadow: inset 0 1px 0 var(--glass-hi), var(--sh-1);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); }
+html body:not(.classic):not(.no-skin) .nv-l li.nv-now { background: color-mix(in srgb, var(--gold) 16%, var(--glass-strong)); }
+html body:not(.classic):not(.no-skin) :is(.nv-l li, .cn-l li):not(.nv-now) { border-left-color: var(--acc); }
+html body:not(.classic) .lx-fg, html body:not(.classic) .of-sum { background: transparent; }
+html body:not(.classic) .top .search { background: var(--glass); border-color: var(--glass-edge); box-shadow: inset 0 1px 0 var(--glass-hi); }
+html body:not(.classic) :is(.top, .tabs) { border-color: var(--glass-edge); }
+/* éléments flottants */
+html body:not(.classic) :is(.cdock, .lex-pop, .ro-opts-in, .ddlist) {
+  background: var(--glass-strong); border: 1px solid var(--glass-edge); box-shadow: inset 0 1px 0 var(--glass-hi), var(--sh-2);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); }
+html body:not(.classic) .cdock .cd-lab { background: color-mix(in srgb, var(--sheet) 88%, transparent); box-shadow: 0 0 0 1px var(--glass-edge), inset 0 1px 0 var(--glass-hi); }
+/* boutons, onglets, champs posés sur le verre : verre léger */
+html body:not(.classic) :is(.cf-tabs button, .cn-tabs button, .orn-tabs button, .bi-chs button, .ro-sets button, .ro-more button, .of-hours button, .of-lang button, .ky-scope button):not([aria-pressed="true"]):not([aria-selected="true"]),
+html body:not(.classic) :is(.mcform input, .mcform textarea, .mcform select, .cf-last input, .cf-note input, .cf-note textarea, .cf-cnt, .cn-jr textarea, .lex-s, .ms-pick select, .ky-row select, .serm-ta, .mccancel, .mcact button, .showsc, .libstar, .img-sh, .wpbtn) {
+  background: var(--glass); border-color: var(--glass-edge); box-shadow: inset 0 1px 0 var(--glass-hi); }
+html body:not(.classic) .seg2 { background: color-mix(in srgb, var(--ink) 7%, var(--glass)); box-shadow: inset 0 1px 2px rgba(0,0,0,.08); -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); }
+html body:not(.classic) .seg2 button[aria-selected="true"] { background: var(--glass-strong); box-shadow: inset 0 1px 0 var(--glass-hi), 0 1px 4px rgba(0,0,0,.14); }
+/* état « choisi » : teinte liturgique translucide plutôt qu'un aplat */
+html body:not(.classic) .tabs button[aria-selected="true"],
+html body:not(.classic) .top :is(.ddbtn, #calBtn),
+html body:not(.classic) .top .bar .ib.flat[aria-pressed="true"],
+html body:not(.classic) :is(.home .hm-row :is(a, button), .libnow button, .cdock :is(.cd-prev, .cd-next), .cdock .cd-b[aria-pressed="true"]) {
+  background: color-mix(in srgb, var(--acc) 17%, transparent); }
+html body:not(.classic) :is(.chips .chip, .nowtag) { background: var(--glass); border-color: var(--glass-edge); }
+/* économie d'énergie ou « moins de transparence » : fonds pleins, sans flou */
+html body.eco:not(.classic) :is(.libfeat, .librow, .libcat, .soon, .prtoggle, .upc button, .cal-sel, .guidebtn, .lx-ps, .lx-today, .cq-tot, .ps-it, .ex-card, .gx-card, .gx-all, .orn-e, .lex-e, .gr-l, .nv-l li, .cn-l li, .of-kind, .of-day > button, .cf-cmd, .cf-box, .cf-pr, .sgrp, .cdock, .cdock .cd-lab, .lex-pop, .ro-opts-in, .ddlist, .app-toast, .seg2) {
+  background: var(--sheet); -webkit-backdrop-filter: none; backdrop-filter: none; }
+@media (prefers-reduced-transparency: reduce) {
+  html body:not(.classic) :is(.libfeat, .librow, .libcat, .soon, .prtoggle, .upc button, .cal-sel, .guidebtn, .lx-ps, .lx-today, .cq-tot, .ps-it, .ex-card, .gx-card, .gx-all, .orn-e, .lex-e, .gr-l, .nv-l li, .cn-l li, .of-kind, .of-day > button, .cf-cmd, .cf-box, .cf-pr, .sgrp, .cdock, .cdock .cd-lab, .lex-pop, .ro-opts-in, .ddlist, .app-toast, .seg2, .part, .day) {
+    background: var(--sheet); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* barre de carte en colonne fine à droite, téléphone couché (15 déc. 2026, Ludwig : « elle prend trop de place ») */
+.cdock.cd-side { left: auto; right: calc(8px + env(safe-area-inset-right, 0px)); transform: translateY(-50%); width: 52px; padding: 4px;
+  grid-template-columns: 1fr; grid-template-rows: auto auto auto; justify-items: center; gap: 2px; border-radius: 26px; }
+.cdock.cd-side .cd-mid { flex-direction: column; gap: 2px; width: 100%; }
+.cdock.cd-side .cd-b { flex: none; width: 44px; max-width: 44px; min-height: 42px; height: 42px; padding: 0; }
+.cdock.cd-side .cd-b span { display: none; }
+.cdock.cd-side :is(.cd-prev, .cd-next) { width: 44px; height: 44px; }
+.cdock.cd-side .cd-prev svg { transform: rotate(0deg); }
+.cdock.cd-side .cd-sp { width: 44px; height: 0; }
+.cdock.cd-side .cd-lab { display: none; }
+html.dock-side body.has-dock main.gut, html.dock-side body.has-dock :is(#office.of-cards, #neuv) .spage-body, html.dock-side body.has-dock .rosary.ro-full .ro-side { padding-right: var(--dock-sr, 0px) !important; }
+/* plein écran : barre cachée, un toucher sur la carte la rappelle (comme une liseuse) */
+.cdock { transition: opacity .3s var(--spring), translate .35s var(--spring); }
+.cdock.cd-off { opacity: 0; pointer-events: none; translate: 0 18px; }
+.cdock.cd-side.cd-off { translate: 18px 0; }
+body.eco .cdock { transition: none; }
+
+/* cartes de prière, chants, neuvaines : toute la largeur et toute la hauteur, comme celles de la messe
+   (15 déc. 2026, Ludwig : « les autres cartes sont trop courtes, il y a du vide ») — la marge intérieure des bulles (.part) ne s'applique pas aux cartes */
+html body .part.pcard { padding: 0; }
+html body.pc-fix #view .pcard { margin-top: 2px; }
 </style>
 
 <div id="bgfix" aria-hidden="true"></div>
