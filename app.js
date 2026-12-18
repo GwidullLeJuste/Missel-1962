@@ -8365,6 +8365,10 @@
       { t:'Barre des cartes', p:'Elle ne passe plus sur le calendrier, ni sur le chapelet et le chemin de croix agrandis.', ic: 'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
+    { id: '2026-12-18b', steps: [
+      { t:'Mon guide de prière', p:'En style Verre, la liste des livres défile de nouveau : on peut en choisir plusieurs et passer à la suite.', ic: 'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
   ];
   const NEWS_ID = NEWS.length ? NEWS[NEWS.length - 1].id : '';
   const Tour = { i: 0, el: null, steps: TOUR };
