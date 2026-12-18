@@ -2578,6 +2578,14 @@
   }
   document.addEventListener('click', e => { const t = e.target.closest('.tabs button[data-sect="messe"]'); if (!t || S.sect === 'messe') return;
     setTimeout(messeAvis, 350); }, true);
+  // texte indicatif de la recherche : le long (« Rechercher une prière… ») seulement s'il tient dans le champ, sinon « Rechercher… » (petit téléphone, 18 déc. 2026)
+  function qPh() {
+    const q = $('#q'); if (!q) return;
+    const s = S.sect, long = s === 'chants' ? 'Rechercher un chant…' : s === 'prieres' ? 'Rechercher une prière…' : 'Rechercher…';
+    q.placeholder = long;
+    requestAnimationFrame(() => { const w = q.clientWidth; if (w && w < 185) q.placeholder = w < 100 ? 'Chercher…' : 'Rechercher…'; });
+  }
+  addEventListener('resize', () => setTimeout(qPh, 200));
   function setSect(s) {
     const same = s === S.sect, dir = S.swipeDir || (SECT_ORDER[s] || 0) - (SECT_ORDER[S.sect] || 0);
     if (!same && !S.swipeAnim && S.sect && $('#view') && $('#view').childElementCount) takeSnap(S.sect);
@@ -2607,7 +2615,7 @@
     if (!S.swipeAnim) animView(dir);
     closeDD();
     clearSearch(); $('#q').value = ''; $('#qn').textContent = ''; $('#qPrev').hidden = $('#qNext').hidden = true;
-    $('#q').placeholder = s === 'chants' ? 'Rechercher un chant…' : s === 'prieres' ? 'Rechercher une prière…' : 'Rechercher…';
+    qPh();
     if (!same) [0, 120, 400, 900].forEach(ms => setTimeout(() => { if (S.sect === s && window.barCheck) barCheck(); }, ms));
     if (s === 'messe') { if (S.deckPos && S.deckPos.d === iso(S.date)) msDeck.keep = S.deckPos.i; showView(); setHeadH(); return; }
     Player.stop();
@@ -3215,7 +3223,7 @@
     let el = $('#rosary');
     if (!el) {
       el = document.createElement('section'); el.id = 'rosary'; el.className = 'rosary'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Chapelet');
-      el.innerHTML = '<div class="ro-head"><button class="ro-x" data-ro="close">‹ Retour</button><h2>Chapelet</h2><button class="ro-gear" data-ro="opts" aria-label="Options du chapelet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div>' +
+      el.innerHTML = '<div class="ro-head"><button class="ro-x" aria-label="Retour" data-ro="close"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2>Chapelet</h2><button class="ro-gear" data-ro="opts" aria-label="Options du chapelet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div>' +
         '<div class="ro-sets" role="group" aria-label="Mystères"></div>' +
         '<div class="ro-main"><div class="ro-stage"><img class="ro-bg" alt="" hidden>' + roSVG() + '<div class="ro-ctr"><b class="ro-n"></b><span class="ro-sub"></span></div></div>' +
         '<div class="ro-side"><button class="ro-grip" data-ro="full" aria-label="Agrandir le texte en plein écran (ou glisser vers le haut)"><svg viewBox="0 0 22 14" aria-hidden="true"><path d="M3 11l8-7 8 7"/></svg><i></i></button><div class="ro-card"><button type="button" class="cfs ro-fx" data-ro="full" aria-label="Plein écran"><svg class="fx-in" viewBox="0 0 24 24" aria-hidden="true">' + CFS_IN + '</svg><svg class="fx-out" viewBox="0 0 24 24" aria-hidden="true">' + CFS_OUT + '</svg></button><div class="dk-foot ro-cfoot"><button class="dk-arr" data-roc="prev" aria-label="Grain précédent">‹</button><span class="dk-n"></span><button class="dk-arr" data-roc="next" aria-label="Grain suivant">›</button></div><button type="button" class="cpl cpl-tr ro-tr" data-ro="lang" aria-label="Voir la traduction (latin ou français)"><b class="cpl-l">FR</b></button><div class="ro-text" aria-live="polite"></div></div>' +
@@ -3563,7 +3571,7 @@
     let el = $('#viacrucis');
     if (!el) {
       el = document.createElement('section'); el.id = 'viacrucis'; el.className = 'rosary vx'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Chemin de croix');
-      el.innerHTML = '<div class="ro-head"><button class="ro-x" data-vx="close">‹ Retour</button><h2>Chemin de croix</h2><button class="ro-gear" data-vx="opts" aria-label="Options du chemin de croix"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div>' +
+      el.innerHTML = '<div class="ro-head"><button class="ro-x" aria-label="Retour" data-vx="close"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2>Chemin de croix</h2><button class="ro-gear" data-vx="opts" aria-label="Options du chemin de croix"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div>' +
         '<div class="ro-main"><div class="ro-stage"><img class="ro-bg" alt="" hidden>' + vxSVG() + '<div class="ro-ctr"><b class="ro-n"></b><span class="ro-sub"></span></div></div>' +
         '<div class="ro-side"><button class="ro-grip" data-vx="full" aria-label="Agrandir le texte en plein écran (ou glisser vers le haut)"><svg viewBox="0 0 22 14" aria-hidden="true"><path d="M3 11l8-7 8 7"/></svg><i></i></button><div class="ro-card"><button type="button" class="cfs ro-fx" data-vx="full" aria-label="Plein écran"><svg class="fx-in" viewBox="0 0 24 24" aria-hidden="true">' + CFS_IN + '</svg><svg class="fx-out" viewBox="0 0 24 24" aria-hidden="true">' + CFS_OUT + '</svg></button><div class="dk-foot ro-cfoot"><button class="dk-arr" data-roc="prev" aria-label="Station précédente">‹</button><span class="dk-n"></span><button class="dk-arr" data-roc="next" aria-label="Station suivante">›</button></div><button type="button" class="cpl cpl-tr ro-tr" data-vx="lang" aria-label="Voir la traduction (latin ou français)"><b class="cpl-l">FR</b></button><div class="ro-text" aria-live="polite"></div></div>' +
         '<div class="ro-nav"><button class="btn" data-vx="prev" aria-label="Station précédente">‹</button><button class="btn primary" data-vx="next">Station suivante ›</button></div>' +
@@ -4662,6 +4670,17 @@
   async function cnShow(keep) {
     const el = $('#carnet'); if (!el) return; const b = el.querySelector('.spage-body'), st = b.scrollTop;
     el.querySelector('.cf-in').innerHTML = await cnHTML(); cnRes(); b.scrollTop = keep ? st : 0;
+    cnTabsFit(el.querySelector('.cn-tabs'));
+  }
+  // onglets du carnet : l'onglet choisi reste visible, fondu sur le bord où d'autres onglets sont cachés (audit du 18 déc. 2026)
+  function cnTabsFit(t) {
+    if (!t) return;
+    const edge = () => { const m = t.scrollWidth - t.clientWidth; t.classList.toggle('fade-l', m > 2 && t.scrollLeft > 2); t.classList.toggle('fade-r', m > 2 && t.scrollLeft < m - 2); };
+    const a = t.querySelector('[aria-pressed="true"]');
+    if (a) { const r = a.getBoundingClientRect(), R = t.getBoundingClientRect(), M = 44;
+      if (r.right > R.right - M) t.scrollLeft += r.right - R.right + M; else if (r.left < R.left + M) t.scrollLeft -= R.left + M - r.left; }
+    edge(); t.addEventListener('scroll', edge, { passive: true });
+    requestAnimationFrame(edge);
   }
   // rappels : patrons (chaque année, le jour de la fête à 8 h), défunts (anniversaire à 9 h, et le 2 novembre)
   async function cnNotif() {
@@ -6817,10 +6836,19 @@
     { const v = $('#view'), an = v && v.getAnimations ? v.getAnimations() : []; if (an.length && !msFit.w) { msFit.w = 1; Promise.all(an.map(x => x.finished.catch(() => 0))).then(() => { msFit.w = 0; const b = document.querySelector('#view .mc-deck'); if (b) { msFit(); if (b._dk) deckLay(b); } }); } }
     // ce qui est en bas de l'écran : la barre des onglets (téléphone droit) ou toute la bulle du haut (téléphone couché)
     const low = lowEdge();
-    msFit.h = innerHeight; if (document.body.classList.contains('ms-full')) { box.style.height = ''; return; }   // plein écran : taille donnée par le CSS
+    msFit.h = innerHeight; requestAnimationFrame(mcDayFit); if (document.body.classList.contains('ms-full')) { box.style.height = ''; return; }   // plein écran : taille donnée par le CSS
     // pliant posé en chevalet : la carte s'arrête au-dessus de la barre posée sur le pli, jamais dans le pli
     let lim = innerHeight - low; if (Fold.mode === 'tabletop') { const top = box.getBoundingClientRect().top + window.scrollY; lim = Math.min(lim, parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--seg-top-h')) || lim, ...['.tabs', '.top'].map(sel => { const e = document.querySelector(sel); if (!e || getComputedStyle(e).display === 'none') return Infinity; const r = e.getBoundingClientRect(); return r.height && r.top > top + 80 ? r.top : Infinity; })) - 14; }
     box.style.height = Math.max(160, lim - (box.getBoundingClientRect().top + window.scrollY) - 4 - 18) + 'px'; }   // 18 px : place pour le bord des cartes du dessous
+  // 1re carte de la messe (copie de la bulle du jour) : si son contenu dépasse la carte, on la resserre (mc-t1, puis mc-t2 : moins de marges,
+  // titre latin et explications du mode d'emploi cachés) pour que tout se lise sans défiler ; sinon, elle défile (téléphone couché).
+  // Recalculée quand la carte ou son contenu change de taille (ResizeObserver : rotation, plein écran, choix du Credo ou des chants).
+  function mcDayFit() { const f = document.querySelector('#view .mc-deck:not(.mc-meas) .mc-day .pc-fr'); if (!f) return;
+    if (mcDayFit.el !== f && window.ResizeObserver) { if (!mcDayFit.ro) mcDayFit.ro = new ResizeObserver(() => requestAnimationFrame(mcDayFit)); else mcDayFit.ro.disconnect();
+      mcDayFit.ro.observe(f); const b = f.querySelector('.mc-body'); if (b) mcDayFit.ro.observe(b); mcDayFit.el = f; }
+    if (!f.clientHeight) return;
+    const c = f.closest('.mc-day'), over = () => f.scrollHeight > f.clientHeight + 1;
+    c.classList.remove('mc-t1', 'mc-t2', 'mc-over'); if (over()) { c.classList.add('mc-t1'); if (over()) { c.classList.add('mc-t2'); if (over()) c.classList.add('mc-over'); } } }
   // plein écran (demande de Ludwig, 7 déc. 2026) : choix gardé ; sans choix, plein écran seulement sur téléphone couché
   // aussi pour la messe en page (demande de Ludwig, 7 déc. 2026) : les barres ne se cachent plus en défilant, seulement avec ce bouton
   function msFull(deck) { const v = store('missel-msplein'); return v ? v === '1' : !!deck && msLand(); }
@@ -7378,7 +7406,8 @@
         h += '<h2 class="libgrp">Prier</h2><div class="libfeat">' +
           '<button class="libfeat-jour" data-lib-cat="' + JOUR + '"><b>Ma journée de prière</b><span>Matin, Angélus, repas, soir et examen de conscience</span></button>' +
           '<button data-ro-open="1"><b>Le chapelet</b><span>' + 'Aujourd’hui, les mystères ' + roDaySet() + '</span></button>' +
-          '<button data-vc-open="1"><b>Le chemin de croix</b>' + (vcNow ? '<span class="nowtag">' + vcNow + '</span>' : '<span>Les 14 stations, une par écran</span>') + '</button>' +
+          // le jour où il est proposé : un sous-titre comme les autres rangées, avec un point de couleur liturgique (avant : grosse étiquette .nowtag, 18 déc. 2026)
+          '<button data-vc-open="1"><b>Le chemin de croix</b><span' + (vcNow ? ' class="lr-now">' + ({ 'Vendredi': 'Aujourd’hui, vendredi', 'Carême': 'Pendant le Carême', 'Vendredi saint': 'Aujourd’hui, Vendredi saint', 'Vendredi de Carême': 'Aujourd’hui, vendredi de Carême' }[vcNow] || vcNow) : '>Les 14 stations, une par écran') + '</span></button>' +
           '<button data-nv-open="1"><b>Neuvaines</b><span>Neuf jours de prière avant les grandes fêtes</span></button>' +
           // un seul bouton « Bréviaire » (demande de Ludwig) : l'office du jour et le Petit Office de la Vierge, au choix en haut de la page
           '<button data-office-open="1"><b>Bréviaire</b><span>Office du jour et Petit Office de la Vierge</span></button>' +
@@ -8330,6 +8359,12 @@
       { t:'Plein écran corrigé', p:'En plein écran, la carte reste dans l’écran, loin de l’encoche et de la barre du téléphone. En sortant du plein écran, la barre des cartes ne passe plus sur les onglets.', ic: 'ok' },
       { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
     ] },
+    { id: '2026-12-18', steps: [
+      { t:'Affichage corrigé', p:'Une vingtaine de défauts d’affichage corrigés sur tous les écrans : boutons qui se chevauchaient ou sortaient de l’écran, textes coupés, petite flèche posée sur le texte.', ic: 'ok' },
+      { t:'Première carte de la messe', p:'Le mode d’emploi se lit en entier, et la carte tient sur deux colonnes quand le téléphone est couché.', ic: 'ok' },
+      { t:'Barre des cartes', p:'Elle ne passe plus sur le calendrier, ni sur le chapelet et le chemin de croix agrandis.', ic: 'ok' },
+      { t: 'C’est tout !', p: 'Bonne prière avec Missale Fidelium.', ic: 'ok', last: true }
+    ] },
   ];
   const NEWS_ID = NEWS.length ? NEWS[NEWS.length - 1].id : '';
   const Tour = { i: 0, el: null, steps: TOUR };
@@ -8724,7 +8759,7 @@
     S.calSel = new Date(d || S.date); S.calMonth = null;
     let el = $('#calpg');
     if (!el) { el = document.createElement('section'); el.id = 'calpg'; el.className = 'rosary calpg'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Calendrier'); el.hidden = true;
-      el.innerHTML = '<div class="ro-head"><button class="ro-x" data-cal-x="1" aria-label="Retour à la messe">‹ Retour</button><h2>Calendrier</h2><span class="ro-sp" aria-hidden="true"></span></div><div class="cal-in"></div>';
+      el.innerHTML = '<div class="ro-head"><button class="ro-x" data-cal-x="1" aria-label="Retour à la messe"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>Retour</span></button><h2>Calendrier</h2><span class="ro-sp" aria-hidden="true"></span></div><div class="cal-in"></div>';
       document.body.appendChild(el); el.addEventListener('click', e => { if (e.target.closest('[data-cal-x]')) calClose(); }); }
     calShow(); el.scrollTop = 0; el.hidden = false; document.documentElement.classList.add('noscroll'); document.body.classList.add('cal-on'); slideIn(el);
     $('#calBtn').setAttribute('aria-pressed', 'true');
@@ -8890,10 +8925,18 @@
     const st = bar.querySelector('.secttl'); let left = 0;
     if (st) { const m = st.cloneNode(false); m.removeAttribute('id'); m.style.cssText = 'position:absolute;visibility:hidden;display:block;white-space:nowrap;width:auto';
       bar.appendChild(m); const x0 = st.offsetWidth ? st.getBoundingClientRect().left - b.left : 16;
-      for (const t of ['Aujourd’hui', 'Prières', 'Messe', 'Chants']) { m.textContent = t; left = Math.max(left, x0 + m.offsetWidth); } m.remove(); }
-    // à droite : la place de 4 boutons (page Messe : partitions, cartes, calendrier, plein écran) ; mesurée sur un bouton visible
-    const ib = [...bar.querySelectorAll(':scope > .ib.flat')].find(x => x.offsetWidth), ir = ib && ib.getBoundingClientRect();
-    const right = ir ? (parseFloat(getComputedStyle(bar).paddingRight) || 8) + 4 * (ir.width + 9) : 0;
+      // marge intérieure gauche du titre comptée toujours pareil (6 px), même sur Messe où elle vaut 0 : sinon la place changeait de 6 px d'une page à l'autre
+      const pl = parseFloat(getComputedStyle(m).paddingLeft) || 0;
+      for (const t of ['Aujourd’hui', 'Prières', 'Messe', 'Chants', 'Apprendre', 'Moi']) { m.textContent = t; left = Math.max(left, x0 + m.offsetWidth - pl + 6); } m.remove(); }
+    // à droite : la place réelle du groupe de boutons le plus large, quelle que soit la page (18 déc. 2026 : la pastille « Calendrier »,
+    // avec son mot, est bien plus large qu'un bouton rond ; l'ancien calcul « 4 boutons ronds » chevauchait l'onglet Moi sur pliant ouvert,
+    // ou au contraire écrasait les onglets quand il mesurait la pastille). Les boutons cachés sur la page en cours sont affichés un instant pour être mesurés.
+    const pr = parseFloat(getComputedStyle(bar).paddingRight) || 8;
+    const grp = ids => { let w = 0; ids.map(i => document.getElementById(i)).filter(x => x && x.parentNode === bar).forEach(x => {
+      const old = x.style.getPropertyValue('display'), oldP = x.style.getPropertyPriority('display');
+      if (!x.offsetWidth) x.style.setProperty('display', 'inline-flex', 'important');
+      if (x.offsetWidth) w += x.offsetWidth + 8; x.style.setProperty('display', old, oldP); }); return w; };
+    const right = pr + Math.max(grp(['chScBtn', 'calBtn']), grp(['chTrBtn', 'chScBtn']));
     bar.style.setProperty('--tabs-side', Math.ceil(Math.max(left, right) + 10) + 'px');
   };
   if (window.ResizeObserver) { const ro = new ResizeObserver(() => side()); bar.querySelectorAll('.brand, .secttl, #calBtn').forEach(e => ro.observe(e)); ro.observe(bar); }
@@ -8914,7 +8957,9 @@
   const land = matchMedia('(orientation: landscape)'), nav = document.querySelector('.tabs');
   let off = false; try { off = localStorage.getItem('missel-bar-off') === '1'; } catch (e) {}
   // portrait : la barre des onglets ; paysage : toute la bulle, qui est alors en bas de l'écran
-  const tgt = () => { if (nav && !nav.closest('.top') && getComputedStyle(nav).position === 'fixed' && getComputedStyle(nav).display !== 'none') return nav;
+  // seulement sur l'onglet Messe (Ludwig, 18 déc. 2026) : ailleurs la flèche flottait sur le texte (« Neuf jours ⌄ de prière ») et la barre reste toujours affichée
+  const tgt = () => { if (document.body.dataset.sect !== 'messe') return null;
+    if (nav && !nav.closest('.top') && getComputedStyle(nav).position === 'fixed' && getComputedStyle(nav).display !== 'none') return nav;
     if (land.matches && getComputedStyle(top).display !== 'none' && getComputedStyle(top).position === 'fixed' && getComputedStyle(top).bottom !== 'auto' && parseFloat(getComputedStyle(top).bottom) < innerHeight / 2) return top; return null; };
   const ok = () => !!tgt();
   const sync = () => { const T = tgt(), on = !!T, was = document.body.classList.contains('bar-off'); document.body.classList.toggle('bar-off', on && off);
@@ -8944,7 +8989,7 @@
   const en = () => { t0 = null; };
   for (const el of [top, nav, g, strip].filter(Boolean)) { el.addEventListener('touchstart', st, { passive: true }); el.addEventListener('touchmove', mv, { passive: false }); el.addEventListener('touchend', en); el.addEventListener('touchcancel', en); }
   addEventListener('resize', () => requestAnimationFrame(sync)); try { land.addEventListener('change', () => setTimeout(() => { sync(); refit(); }, 300)); } catch (e) {}
-  new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['class', 'data-sect'] });
   sync(); setTimeout(() => { sync(); if (window.msFitNow) msFitNow(); }, 600);
 })();
 
@@ -8977,7 +9022,22 @@
     if (!el || !el.closest) return null;
     const c = el.closest('.pcard:not(.pc-peek), .rosary.ro-full .ro-card');
     if (!c || c.closest('.mc-meas')) return null;
+    // prière ou chant affichés en page (pas en carte : Flip fermé, tablette) : pas de barre, la carte garde ses boutons
+    if (c.closest('#view') && !c.closest('.mc-deck') && !B.classList.contains('pc-fix')) return null;
+    if (covered(c)) return null;
     return c;
+  }
+  // une page posée par-dessus la carte (calendrier, réglages, autre page, fenêtre) : pas de barre.
+  // Test explicite, car pendant l'animation d'ouverture la page est encore hors de l'écran et elementFromPoint voit la carte.
+  function covered(c) {
+    const zOf = o => o.tagName === 'DIALOG' ? 1e6 : (parseInt(getComputedStyle(o).zIndex, 10) || 0);
+    const host = c.closest('.spage, .rosary'), hz = host ? zOf(host) : 0;
+    for (const o of document.querySelectorAll('.spage:not([hidden]), .rosary:not([hidden]), dialog[open]')) {
+      if (o.contains(c) || !o.getClientRects().length) continue;
+      if (o.classList.contains('spage') && o.id === 'settings' && !o.classList.contains('open')) continue;   // réglages en train de se fermer
+      if (zOf(o) >= hz) return true;
+    }
+    return false;
   }
   function act(c) {
     if (!c) return null;
@@ -9001,7 +9061,8 @@
   let peek = false, peekT = 0, wasFull = false;
   function peekFor(ms) { peek = true; clearTimeout(peekT); peekT = setTimeout(() => { peek = false; sig = ''; soon(); }, ms); sig = ''; soon(); }
   // téléphone couché : barre en colonne fine à droite, toute la hauteur pour le texte (Ludwig, 15 déc. 2026)
-  const sideMode = () => innerWidth > innerHeight && innerHeight <= 600;
+  // très petit écran (Flip fermé, ≤ 500 px de haut) aussi : chaque ligne de hauteur compte (audit du 18 déc. 2026)
+  const sideMode = () => innerHeight <= 600 && (innerWidth > innerHeight || innerHeight <= 500);
   function render() {
     raf = 0;
     const c = curCard(), a = act(c);
@@ -9012,9 +9073,11 @@
     const isSc = a.flip && a.flip.classList.contains('cpl-sc');
     const laNow = a.ro ? (a.flip && /LA/.test(a.flip.textContent)) : flipped;
     const fullOn = a.ro ? true : !!(a.full && a.full.getAttribute('aria-pressed') === 'true');
-    if (fullOn && !wasFull) { wasFull = true; peekFor(2600); return; }   // en entrant en plein écran, la barre se montre un instant puis se cache
-    if (!fullOn && wasFull) { wasFull = false; peek = false; clearTimeout(peekT); [250, 600, 1100].forEach(t => setTimeout(() => { sig = ''; soon(); }, t)); }   // sortie du plein écran : les onglets reviennent en glissant, on se recale sur eux
-    const off = fullOn && !peek, side = sideMode();
+    // chapelet / chemin de croix agrandis : l'en-tête reste, ce n'est pas un plein écran de liseuse ; la barre reste et la carte s'arrête au-dessus (audit du 18 déc. 2026)
+    const lis = fullOn && !a.ro;
+    if (lis && !wasFull) { wasFull = true; peekFor(2600); return; }   // en entrant en plein écran, la barre se montre un instant puis se cache
+    if (!lis && wasFull) { wasFull = false; peek = false; clearTimeout(peekT); [250, 600, 1100].forEach(t => setTimeout(() => { sig = ''; soon(); }, t)); }   // sortie du plein écran : les onglets reviennent en glissant, on se recale sur eux
+    const off = lis && !peek, side = sideMode();
     const parts = [
       a.prev ? btn('prev', IC.prev, 'Précédente', false, a.prev.disabled) : '<i class="cd-sp"></i>',
       '<div class="cd-mid">',
@@ -9031,20 +9094,21 @@
     let low = sb + 10;
     for (const s of ['.tabs', '.top']) { const e = document.querySelector(s); if (!e) continue; const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || e.classList.contains('hide') || +cs.opacity < .5) continue;
       const r = e.getBoundingClientRect(); if (!r.height || r.top < innerHeight / 2 || r.top >= innerHeight) continue;
-      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (hit && (e.contains(hit) || hit === e || dock.contains(hit))) low = Math.max(low, innerHeight - r.top + 8); }
+      dock.style.pointerEvents = 'none'; const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); dock.style.pointerEvents = '';   // la barre elle-même est ignorée (sinon, posée sur la place des onglets cachés par une page, elle se gardait cette place : bréviaire)
+      if (hit && (e.contains(hit) || hit === e)) low = Math.max(low, innerHeight - r.top + 8); }
     const nsig = parts + '|' + Math.round(low) + '|' + off + '|' + side;
     if (nsig === sig) return; sig = nsig;
     dock.innerHTML = parts;
-    dock.classList.toggle('cd-side', side); H.classList.toggle('dock-side', side && !fullOn);
+    dock.classList.toggle('cd-side', side); H.classList.toggle('dock-side', side && !lis);
     dock.classList.toggle('cd-off', off);
     if (side) { dock.style.bottom = 'auto'; dock.style.top = Math.round(st + (innerHeight - st - low) / 2) + 'px'; }
     else { dock.style.top = ''; dock.style.bottom = low + 'px'; }
     if (!shown) { shown = true; dock.hidden = false; B.classList.add('has-dock');
       if (dock.animate && !off && !B.classList.contains('eco') && !matchMedia('(prefers-reduced-motion: reduce)').matches) dock.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.3,.7,.2,1)' }); }
     // place laissée à la carte : rien en plein écran (la barre passe par-dessus quand on la rappelle)
-    const lab = dock.querySelector('.cd-lab') ? (innerHeight <= 500 ? 18 : 22) : 0;
-    H.style.setProperty('--dock-sp', (fullOn || side ? 0 : dock.offsetHeight + low + 6 + lab) + 'px');
-    H.style.setProperty('--dock-sr', (side && !fullOn ? dock.offsetWidth + 14 : 0) + 'px');
+    const lab = dock.querySelector('.cd-lab') ? (innerHeight <= 500 ? 18 : 22) + 10 : 0;   // + 10 : l'étiquette ne se pose pas sur le bord des cartes du paquet (bréviaire, audit du 18 déc. 2026)
+    H.style.setProperty('--dock-sp', (lis || side ? 0 : dock.offsetHeight + low + 6 + lab) + 'px');
+    H.style.setProperty('--dock-sr', (side && !lis ? dock.offsetWidth + 14 : 0) + 'px');
     refit();
   }
   // plein écran, barre cachée : un toucher sur la carte la fait revenir (sans retourner la carte ni changer de grain)
@@ -9069,7 +9133,8 @@
     if (peek) peekFor(4000);   // on s'en sert : elle reste encore un moment
     sig = ''; setTimeout(soon, 30); setTimeout(soon, 450); setTimeout(soon, 900);
   });
-  new MutationObserver(soon).observe(B, { attributes: true, attributeFilter: ['class', 'aria-pressed', 'hidden', 'disabled'], subtree: true, childList: true });
+  let tailT = 0;   // nouveau calcul une fois les pages arrivées (leurs animations ne préviennent pas)
+  new MutationObserver(() => { soon(); clearTimeout(tailT); tailT = setTimeout(() => { sig = ''; soon(); }, 520); }).observe(B, { attributes: true, attributeFilter: ['class', 'aria-pressed', 'hidden', 'disabled'], subtree: true, childList: true });
   addEventListener('resize', soon); addEventListener('scroll', soon, { passive: true });
   ['touchend', 'animationend', 'transitionend'].forEach(ev => document.addEventListener(ev, () => setTimeout(soon, 60), { passive: true }));
   setTimeout(soon, 800);
