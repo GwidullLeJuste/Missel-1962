@@ -601,6 +601,14 @@ body.bar-off .tab-grip { bottom: max(-10px, calc(env(safe-area-inset-bottom, 0px
 body.bar-off .tab-grip svg { transform: rotate(180deg); }
 body.ms-full .tab-grip, body.pc-fix .tab-grip { display: none; }   /* sous les pages ouvertes (calendrier, chapelet…) la flèche reste en place, cachée par la page : la carte garde sa taille en revenant */
 body.eco .tab-grip, body.eco .tab-grip svg { transition: none; }
+/* la flèche n'est jamais posée nue sur le texte : petite pastille de carte (Normal) ou de verre (Verre) ; zone tactile 56 × 40 gardée (18 déc. 2026) */
+.tab-grip { opacity: 1; }
+.tab-grip::before { content: ""; position: absolute; left: 6px; right: 6px; top: 7px; bottom: 7px; border-radius: 13px; background: var(--sheet); border: 1px solid var(--line); box-shadow: var(--sh-1, 0 1px 4px rgba(0,0,0,.12)); }
+.tab-grip svg { position: relative; width: 22px; height: 16px; filter: none; }
+body:not(.classic):not(.eco) .tab-grip::before { background: var(--glass-strong, var(--sheet)); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); border-color: var(--glass-edge, var(--line)); }
+/* messe en cartes : la barre de carte recouvrait la pastille (petite bosse sous « Plein écran ») ; on la cache, le glisser de la barre vers le bas reste ; barre cachée, la flèche revient tout en bas pour la rappeler */
+body.has-dock:not(.bar-off) .tab-grip { display: none; }
+@media (prefers-reduced-transparency: reduce) { body:not(.classic) .tab-grip::before { background: var(--sheet); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 @media (prefers-reduced-motion: reduce) { .tabs { transition: none; } }
 /* tous les formats sauf le téléphone en portrait (paysage, petits écrans des clapets fermés, tablettes et pliants ouverts) : la barre des onglets entre dans la bulle du haut, entre le titre et les boutons (icônes seules ; app.js la déplace : placeTabs) */
 @media (orientation: landscape) and (min-width: 560px), (max-height: 480px) and (max-width: 559px), (min-width: 700px) {
@@ -1115,7 +1123,6 @@ body.has-wp:not(.classic) { --glass: rgba(255, 255, 255, .74); }
 .wpbtn.del { color: var(--rubric); }
 .wpbtn[hidden] { display: none; }
 .wpnote { margin: -8px 0 0; font-size: 14px; color: var(--ink-soft); }
-body.classic .wprow, body.classic .wpnote { opacity: .5; }
 /* paysage, tablettes et pliants ouverts : Introït, Recherche, Propre / Messe entière et Partitions / Texte sur une seule ligne */
 @media (orientation: landscape) and (min-width: 560px), (min-width: 700px) {
   .top { display: flex; flex-wrap: wrap; align-items: center; }
@@ -1467,7 +1474,7 @@ body.ms-deck[data-sect="messe"] main.gut { padding-top: 4px !important; } body.m
 .deo-pop b { font-size: 21px; font-style: italic; font-weight: 600; letter-spacing: .04em; } .deo-pop span { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; } .deo-pop svg { width: 20px; height: 14px; fill: var(--frame, #b08a3e); }
 @keyframes deoUp { 0% { opacity: 0; transform: translate(-50%, -70%) scale(.7); } 18% { opacity: 1; transform: translate(-50%, -120%) scale(1.05); } 70% { opacity: 1; transform: translate(-50%, -190%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -240%); } }
 body.eco .pr-candle.on .cd-fl, body.eco .pr-candle.pop .cd-fl { animation: none; } body.eco .deo-pop { animation: none; transform: translate(-50%, -150%); } #neuv .pcard { position: relative; } #neuv .cf-in .pcard { margin-bottom: 18px; box-shadow: 0 7px 0 -4px var(--sheet), 0 7px 0 -2px color-mix(in srgb, var(--frame) 70%, var(--line)), 0 14px 0 -9px var(--sheet), 0 14px 0 -7px color-mix(in srgb, var(--frame) 55%, var(--line)), 0 16px 28px rgba(40,20,60,.14); } #neuv .pcard > .cfs { top: 14px; right: 14px; } .nv-dots i.vd { outline: 2px dashed var(--acc); outline-offset: 2px; } #view .pcard.flip > .pc-foot { z-index: 7; } body.eco #view .pcard > .pc-foot .dk-arr, #neuv .pcard > .pc-foot .dk-arr { animation: none; }
-html body #view .mc-deck:not(.mc-meas) .dk-stack > .dk-card:not(.pc-anim) .pc-face { padding-bottom: 62px !important; -webkit-mask-image: linear-gradient(transparent 0, transparent 36px, #000 50px, #000 calc(100% - 62px), transparent calc(100% - 50px)) !important; mask-image: linear-gradient(transparent 0, transparent 36px, #000 50px, #000 calc(100% - 62px), transparent calc(100% - 50px)) !important; }
+html body:not(.has-dock) #view .mc-deck:not(.mc-meas) .dk-stack > .dk-card:not(.pc-anim) .pc-face { padding-bottom: 62px !important; -webkit-mask-image: linear-gradient(transparent 0, transparent 36px, #000 50px, #000 calc(100% - 62px), transparent calc(100% - 50px)) !important; mask-image: linear-gradient(transparent 0, transparent 36px, #000 50px, #000 calc(100% - 62px), transparent calc(100% - 50px)) !important; }
 .mc-deck .dk-stack > .dk-card.mc-scroll .pc-fr { overflow-y: auto !important; touch-action: pan-y; }
 .mc-deck .dk-stack > .dk-card .pc-face { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 16px 16px 10px; min-height: 0 !important; height: 100%; }
 #view .mc-deck .pcard::before, #view .mc-deck .pcard::after { display: none; } #view .mc-deck .dk-stack > .dk-card { position: absolute; inset: 0; margin: 0; }
@@ -1514,7 +1521,14 @@ body.eco.ms-deck .mc-deck, body.eco #msBarBtn { animation: none !important; }
 /* première carte de la messe : la bulle du jour */
 .mc-day .pc-fr { padding-top: 22px !important; } .mc-day .day-band { position: absolute; top: 0; left: 0; right: 0; height: 10px; margin: 0; z-index: 1; background: var(--lit); box-shadow: inset 0 -1px 0 var(--line); }
 .mc-day .day-in { text-align: center; justify-items: center; } .mc-day .mc-body { display: flex; flex-direction: column; justify-content: center; } .mc-day .day-in { padding: 18px 4px; gap: 8px; }
-.mc-day .day-title { font-size: clamp(28px, 7.4vw, 38px); }
+.mc-day .day-title { font-size: clamp(28px, 7.4vw, 38px); font-family: var(--serif); letter-spacing: 0; text-transform: none; }   /* comme la bulle du jour (tablette) : « 4e dimanche », jamais « 4E » en petites capitales */
+/* 1re carte de la messe trop haute pour la carte (téléphone, barre de carte) : mcDayFit() (app.js) ajoute mc-t1 puis mc-t2 tant que le contenu dépasse */
+.mc-day.mc-t1 .day-in { padding: 0 2px; gap: 4px; } .mc-day.mc-t1 .day-title { font-size: 26px; } .mc-day.mc-t1 .day-title.long { font-size: 21px; } .mc-day.mc-t1 .chips { margin-top: 2px; } .mc-day.mc-t1 .actions { margin-top: 2px; } .mc-day.mc-t1 .sortie-row { margin-top: 2px; } .mc-day.mc-t1 .sortie-row .sr-l { display: none; } .mc-day.mc-t1 .dk-guide { margin-top: 6px; padding: 6px 8px; } .mc-day.mc-t1 .dkg-t { display: none; }
+.mc-day.mc-t2 .day-la, .mc-day.mc-t2 .chips .chip:last-child:not(:first-child), .mc-day.mc-t2 .dkg-l { display: none; } .mc-day.mc-t2 .dkg-i { width: 24px; height: 24px; } .mc-day.mc-t2 .dkg-r { gap: 6px; }
+/* téléphone couché : la 1re carte en deux colonnes (le jour à gauche, PDF / Credo / chants de fin à droite) et le mode d’emploi sur une seule rangée */
+@media (orientation: landscape) and (max-height: 500px) { .mc-day .pc-fr { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: 18px; row-gap: 4px; align-content: center; align-items: center; justify-items: center; text-align: center; } .mc-day :is(.mc-body, .day-in) { display: contents; } .mc-day .pc-fr > .dk-guide, .mc-day .day-in > * { grid-column: 1; } .mc-day .day-in > .actions { grid-column: 2; grid-row: 1 / span 2; margin: 0; } .mc-day .day-in > .sortie-row { grid-column: 2; grid-row: 3 / span 4; margin-top: 0; } .mc-day .pc-fr > .dk-guide { width: 100%; margin: 4px 0 0; } }
+.mc-day.mc-t1 .day-title { font-size: min(26px, 7.6vw); }
+.mc-day.mc-over .pc-fr { align-content: start !important; }   /* trop long même resserré : on part du haut (centré, le haut serait coupé sans pouvoir y défiler) */
 .mc-day .day-title.long { font-size: clamp(22px, 5.8vw, 30px); line-height: 1.15; }   /* longs titres de fête : plus petits pour laisser la place au guide */
 #office .spage-body { overflow: hidden; padding-bottom: 0; display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto !important; height: auto !important; max-height: none !important; } #office .of-in.deck { flex: 1; min-height: 0; width: 100%; }
 .deck { display: flex; flex-direction: column; } .dk-stack { position: relative; flex: 1; min-height: 120px; margin: 4px 0 0; }
@@ -2726,6 +2740,9 @@ html body .mc-day :is(.btn, .pdfbtn, .actions button) { font-weight: 500; }
 /* en-têtes du chapelet, du chemin de croix et du calendrier : comme les autres pages */
 html body .ro-head h2 { font-family: var(--ui); font-weight: 700; letter-spacing: 0; font-size: 18px; color: var(--ink); }
 html body .ro-x { font-family: var(--ui); font-weight: 500; font-size: 17px; letter-spacing: 0; }
+/* « Retour » du chapelet, du chemin de croix et du calendrier = même bouton que .spage-back (chevron + mot) */
+html body .ro-x { display: inline-flex; align-items: center; gap: 4px; padding: 8px 6px; margin-left: -6px; }
+.ro-x svg { width: 11px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 /* fond : vitrail plus effacé en style normal */
 html body.classic:not(.has-wp) #bgfix { background: linear-gradient(color-mix(in srgb, var(--paper) 86%, transparent), var(--paper) 62%), var(--vit, url("icons/vitrail.svg")) center top / min(100vw, 520px) auto no-repeat, var(--paper); }
 
@@ -2741,6 +2758,22 @@ html body .top .bar #calBtn { width: auto; padding: 0 14px 0 10px; gap: 6px; bac
 html body .top .bar #calBtn::after { content: "Calendrier"; }
 html body .top .bar #calBtn svg { width: 20px; height: 20px; }
 @media (max-height: 500px) { html body .top .bar #calBtn::after { content: none; } html body .top .bar #calBtn { padding: 0; width: 42px; } }
+/* barre du haut, tous formats (18 déc. 2026) : texte indicatif de la recherche qui finit par « … » au lieu d'être coupé (320 px) */
+html body .top .search input, html body .top .search input::placeholder { text-overflow: ellipsis; }
+/* onglets dans la bulle (paysage, tablettes, pliants) : 36 px de haut + bord et marge = la hauteur des boutons ronds (42 px), cible facile au doigt, bulle pas plus haute */
+@media (orientation: landscape) and (min-width: 560px), (max-height: 480px) and (max-width: 559px), (min-width: 700px) {
+  html body .top .bar .tabs { padding: 2px; }
+  html body .top .bar .tabs button, html body .top .bar .tabs #sect-accueil { height: 36px; }
+}
+/* écran extérieur du clapet (≈ 360 × 380) : titre, 5 onglets et 2 boutons sur une ligne ; avant, les boutons de 42 px de la refonte faisaient sortir « Calendrier » de l'écran */
+@media (max-height: 480px) and (max-width: 559px) {
+  html body .secttl, html body .brand { font-size: 20px; padding-left: 2px; }
+  html body .top .bar { gap: 2px; }
+  html body .top .bar .ib.flat, html body .top .bar #calBtn { width: 36px; height: 36px; min-width: 36px; }
+  html body .top .bar .ib.flat svg { width: 20px; height: 20px; }
+  html body .top .bar .tabs { margin: 0 4px !important; gap: 2px; }
+  html body .top .bar .tabs button, html body .top .bar .tabs #sect-accueil { min-width: 30px; height: 34px; }
+}
 /* Prières | Chants */
 .seg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; margin: 2px 0 6px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 7%, transparent); }
 .seg2 button { min-height: 40px; border: 0; border-radius: 11px; background: transparent; color: var(--ink-soft); font-family: var(--ui); font-weight: 700; font-size: 16px; cursor: pointer; transition: background .2s, color .2s; }
@@ -2865,6 +2898,79 @@ body.eco .cdock { transition: none; }
    (15 déc. 2026, Ludwig : « les autres cartes sont trop courtes, il y a du vide ») — la marge intérieure des bulles (.part) ne s'applique pas aux cartes */
 html body .part.pcard { padding: 0; }
 html body.pc-fix #view .pcard { margin-top: 2px; }
+
+/* listes de Prier, Apprendre, Moi : une seule typographie de rangée (18 déc. 2026)
+   — sous-titre « aujourd'hui » du chemin de croix : petite ligne avec un point liturgique (avant : grosse étiquette .nowtag)
+   — rubriques de la Catéchèse (onglet Apprendre et page Catéchèse) : titre gras + sous-titre comme « Lectures de l'année »,
+     barre d'avancement fine sous le sous-titre ; « Mon avancement » au style des bulles */
+html body .libfeat button span.lr-now { color: var(--ink); }
+html body .libfeat button span.lr-now::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: var(--acc); vertical-align: 1px; }
+html body .cq-in .cq-g { border-radius: var(--r-lg); box-shadow: var(--sh-1); }
+html body.classic .cq-in .cq-g { border-radius: var(--r-md); }
+html body .cq-in .cq-g > summary { gap: 14px; padding: 12px 16px; min-height: 62px; }
+html body .cq-in .cq-g .sgrp-t { gap: 1px; font: 700 17px/1.25 var(--ui); letter-spacing: 0; color: var(--ink); }
+html body .cq-in .cq-g .sgrp-t small { font: 500 14px/1.3 var(--ui); color: var(--ink-soft); white-space: normal; }
+html body .cq-in .cq-g .sgrp-t .cq-pg { height: 3px; margin-top: 6px; max-width: 220px; }
+html body .cq-in .cq-g .sgrp-chev { width: 8px; height: 14px; opacity: .55; }
+html body .cq-in .cq-tot { gap: 8px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--sh-1); }
+html body.classic .cq-in .cq-tot { border-radius: var(--r-md); }
+html body .cq-in .cq-tot b { font: 700 17px/1.25 var(--ui); letter-spacing: 0; color: var(--ink); }
+html body .cq-in .cq-tot em { font: 700 15px/1.25 var(--ui); color: var(--frame); }
+html body .cq-in .cq-tot .cq-pg { height: 5px; }
+html body .ap-cq .sgrp { margin-bottom: 0; }
+/* parties d'une rubrique ouverte : rangées simples séparées par un filet, alignées sur le titre (plus de carte dans la carte) */
+html body .cq-in .cq-g .sgrp-in.cq-list { gap: 0; padding: 0; }
+html body:not(.no-skin) .cq-in .cq-list .cq-it { display: grid; gap: 2px; padding: 12px 16px 13px 64px; min-height: 56px; border: 0; border-radius: 0; background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html body .cq-in .cq-list .cq-it + .cq-it { border-top: 1px solid var(--line); }
+html body .cq-in .cq-list .cq-it:active { background: color-mix(in srgb, var(--ink) 6%, transparent); transform: none; }
+html body .cq-in .cq-list .cq-it b { font: 700 16px/1.25 var(--ui); letter-spacing: 0; color: var(--ink); }
+html body .cq-in .cq-list .cq-it > span:not(.cq-row) { font: 500 14px/1.3 var(--ui); color: var(--ink-soft); }
+html body .cq-in .cq-list .cq-it .cq-row { margin-top: 4px; } html body .cq-in .cq-list .cq-it .cq-row .cq-pg { height: 3px; max-width: 220px; }
+html body .cq-in .cq-list .cq-it .cq-row em { font: 500 12.5px/1.2 var(--ui); }
+@media (max-width: 360px) { html body:not(.no-skin) .cq-in .cq-list .cq-it { padding-left: 16px; } }
+/* ---------- bas des pages (18 déc. 2026) : le texte ne se voit plus, coupé, à côté et sous la barre flottante des onglets.
+   Voile fixe en bas de l'écran (fond de la page qui monte en fondu), sous la barre (z 24 / bulle 20) et au-dessus du texte.
+   Portrait : pilule des onglets ; autres formats : toute la bulle .top est en bas (--head-h). Pas sur les cartes ni barre cachée. */
+main::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; z-index: 19; pointer-events: none;
+  height: calc(var(--pl-h, 0px) + max(14px, env(safe-area-inset-bottom, 0px)) + 84px);
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--paper) 86%, transparent) 58%, var(--paper));
+  transition: opacity .3s; }
+body:not(.classic) main::after { background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--paper) 80%, transparent) 58%, color-mix(in srgb, var(--paper) 96%, transparent)); }
+@media (orientation: landscape) and (min-width: 560px), (max-height: 480px) and (max-width: 559px), (min-width: 700px) {
+  main::after { height: calc(max(8px, env(safe-area-inset-bottom, 0px)) + var(--head-h, 50px) + 18px); }
+}
+body.bar-off main::after, body.pc-fix main::after, body.ms-deck main::after, body.ms-full main::after, body.has-dock main::after, .fold-tabletop main::after { opacity: 0; }
+body.eco main::after { transition: none; }
+/* Aujourd'hui : toute la ligne d'une prière du programme ou du mois se touche (le bouton faisait 23 px de haut) ; la flèche de repli du mois ne couvre plus la fin du texte */
+.dn-l li > .qz-go { min-height: 40px; align-content: center; }
+.today-card .hm-mois-in > :last-child { padding-right: 38px; }
+.today-card:has(.hm-mois.off) .hm-gorow { padding-right: 40px; }   /* mois replié : la flèche ne passe plus sur le bouton PDF (320 px) */
+/* ==================== corrections d'affichage (audit du 18 déc. 2026) ==================== */
+/* Neuvaine : la carte est dans une page qui défile ; tant qu'elle n'est pas au milieu de l'écran, la barre de carte
+   n'apparaît pas et ses boutons FR / plein écran restent sur la carte : le titre se tient entre eux */
+#neuv .pcard .pc-face .ph { padding-left: 40px; padding-right: 40px; }
+/* Mon carnet : champs au style des autres champs ; onglets qui défilent avec un fondu sur le bord où il en reste */
+.cn-add input:is([type=text], [type=date], :not([type])), .cn-q input { font: inherit; font-family: var(--serif); font-size: 16px; letter-spacing: 0; color: var(--ink); background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; box-sizing: border-box; min-width: 0; -webkit-appearance: none; appearance: none; }
+.cn-add input:focus, .cn-q input:focus { outline: 2px solid var(--acc); outline-offset: 1px; }
+.cn-add input::placeholder, .cn-q input::placeholder { color: var(--ink-soft); opacity: .8; font-size: 15px; }
+.cn-add input[type=text] { flex: 100 1 250px; }
+.cn-add > .btn { flex: 1 0 auto; }
+body.classic .cn-add input, body.classic .cn-q input { border-radius: 8px; }
+html body:not(.classic) :is(.cn-add input, .cn-q input) { background: var(--glass); border-color: var(--glass-edge); box-shadow: inset 0 1px 0 var(--glass-hi); }
+html body.eco:not(.classic) :is(.cn-add input, .cn-q input) { background: var(--sheet); }
+.cn-tabs.fade-r { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent); }
+.cn-tabs.fade-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 30px); mask-image: linear-gradient(90deg, transparent, #000 30px); }
+.cn-tabs.fade-l.fade-r { -webkit-mask-image: linear-gradient(90deg, transparent, #000 30px, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(90deg, transparent, #000 30px, #000 calc(100% - 30px), transparent); }
+/* Chapelet : les quatre mystères sur une seule ligne, « du jour » sous le nom */
+.ro-sets { display: grid; grid-auto-flow: column; grid-auto-columns: auto; justify-content: center; align-items: stretch; flex-wrap: nowrap; gap: 6px; }
+.ro-sets button { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; padding: 5px 11px; min-height: 36px; }
+.ro-sets button small { display: block; font-size: 10.5px; }
+@media (max-width: 345px) { .ro-sets { gap: 5px; } .ro-sets button { padding: 5px 8px; font-size: 12px; letter-spacing: .01em; } .ro-sets button small { font-size: 10px; } }
+/* Mes couronnes : le nombre au-dessus du mot, détaché du bord */
+.dn-head .dn-big { flex-direction: column; align-items: center; gap: 2px; min-width: 86px; padding: 0 4px; }
+.dn-head .dn-big small { font-size: 15px; }
+/* Fenêtres à cadre doré (PDF, fiches) : les boutons ne touchent plus le filet */
+html body .mcdlg .os-body { padding-left: 24px; padding-right: 24px; }
 </style>
 
 <div id="bgfix" aria-hidden="true"></div>
@@ -2936,9 +3042,10 @@ html body.pc-fix #view .pcard { margin-top: 2px; }
           <button data-theme-set="dark" aria-pressed="false">Sombre</button>
         </div>
       </div>
-      <div class="row"><span>Calendrier<small class="row-sub">Le calendrier moderne change les noms des fêtes affichés ; la messe reste celle du missel de 1962.</small></span>
+      <div class="row"><span>Calendrier</span>
         <div class="seg" role="group" aria-label="Calendrier"><button data-calset="1962" aria-pressed="true">1962</button><button data-calset="moderne" aria-pressed="false">Moderne</button></div>
       </div>
+      <p class="wpnote">Le calendrier moderne change les noms des fêtes affichés ; la messe reste celle du missel de 1962.</p>
       <label class="ck"><input type="checkbox" id="optGros"><span>Grand texte<small>Pour mieux lire : texte de la messe, des prières et des cartes plus grand, plus contrasté, boutons plus larges.</small></span></label>
       <div class="iconrow"><span>Icône de l’application</span>
         <div class="iconpick" role="radiogroup" aria-label="Icône de l’application">
